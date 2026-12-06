@@ -69,3 +69,5 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - User (screenshot, hero copy sat above the photo): hero text and button should sit on top of the background image, not separate. Outcome: from 1280 px the headline, line and buttons are laid over the calm left of the Parliament photo with a soft cream lift; phones and tablets unchanged.
 
 - User: does not want the top settings strip; the date and year can stay in the hero. Outcome: strip removed; Bangla date now above the hero headline; text size and contrast controls moved to the footer (saved settings still apply on every page).
+
+- User (screenshot, empty water area at the bottom of the hero): fill up this empty space. Outcome: the three action cards now lift further up over the photo on desktop (10rem from 1280 px, 15rem from 1536 px); checked at 1280, 1440 and 1920 px.

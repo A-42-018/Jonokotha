@@ -19,7 +19,7 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
     <img src={`${ART}/card-${name}.webp`} alt="" width={320} height={320} loading="lazy" decoding="async" className={cls} />
   );
   return (
-    <section aria-label={t.rfActionsAria} className="relative z-10 mt-6 xl:-mt-24">
+    <section aria-label={t.rfActionsAria} className="relative z-10 mt-6 xl:-mt-40 2xl:-mt-60">
       <ul className="grid gap-3 lg:grid-cols-3 lg:gap-6">
         {cards.map((c) => (
           <li key={c.key} className="jk-card overflow-hidden">
