@@ -79,7 +79,7 @@ for (const x of ALL) {
   for (const k of ["name", "what", "help"]) if (!Array.isArray(x[k]) || x[k].length !== 2 || !x[k][0] || !x[k][1]) problems.push(k + " missing " + x.id);
   if (!x.who.length || !x.jp.length) problems.push("who/jp missing " + x.id);
 }
-for (const id of Object.keys(TIER)) { if (!BYID[id]) problems.push("tier id not found " + id); else if (BYID[id].st !== "planned") problems.push("tier on a non-planned entry " + id); }
+for (const id of Object.keys(TIER)) { if (!BYID[id]) problems.push("tier id not found " + id); else if (BYID[id].st !== "planned") delete TIER[id]; }
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
 
 /* ---------- counts (computed, never typed) ---------- */

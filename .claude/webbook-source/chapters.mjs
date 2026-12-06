@@ -25,7 +25,7 @@ export function chapters(x) {
   const cover = `<section class="cover" aria-labelledby="cover-h">
   <h1 id="cover-h" class="t"><span class="en" lang="en">Jonokotha Webbook</span><span class="bn" lang="bn">জনকথা ওয়েববুক</span></h1>
   ${P("Every function of the final Jonokotha website, how it helps, and whether it is built, partial or planned.", "জনকথার চূড়ান্ত ওয়েবসাইটের প্রতিটি সুবিধা, তা কীভাবে সাহায্য করে, আর সেটি তৈরি আছে, আংশিক না পরিকল্পিত।", "sub")}
-  ${P("Written on 6 December 2026 from the files in the project folder. The live website was not opened.", `${bn(6)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইল দেখে লেখা। চালু ওয়েবসাইট খোলা হয়নি।`, "stamp")}
+  ${P("Updated on 7 December 2026 from the files in the project folder. The live website was not opened.", `${bn(7)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইল দেখে হালনাগাদ করা। চালু ওয়েবসাইট খোলা হয়নি।`, "stamp")}
 </section>
 <section class="honest" aria-labelledby="honest-h">
   <h2 id="honest-h" class="t"><span class="en" lang="en">Please read this first</span><span class="bn" lang="bn">আগে এটি পড়ুন</span></h2>
@@ -123,24 +123,24 @@ export function chapters(x) {
     ["Open the site on a phone. It can be added to the home screen and opens in Bangla.", "ফোনে সাইটটি খুলুন। এটি হোম স্ক্রিনে যোগ করা যায় এবং বাংলায় খোলে।", ["f-pwa", "f-lang"]],
     ["Say or write the problem in your own words, in Bangla, English or Banglish.", "সমস্যাটি নিজের ভাষায় বলুন বা লিখুন: বাংলা, ইংরেজি বা বাংলিশে।", ["a-voice", "a-text"]],
     ["The AI drafts a title, a problem type and an area. Phone and ID numbers are removed before the AI sees the text.", "এআই একটি শিরোনাম, সমস্যার ধরন ও এলাকা খসড়া করে। এআই-কে লেখা দেখানোর আগে ফোন ও পরিচয়ের নম্বর সরিয়ে ফেলা হয়।", ["a-draft", "e-redact"]],
-    ["Before sending, you will see similar public reports nearby and can add “me too” instead of filing a copy.", "পাঠানোর আগে কাছের একই রকম প্রকাশ্য অভিযোগ দেখতে পাবেন এবং নতুন করে না পাঠিয়ে “আমারও একই সমস্যা” যোগ করতে পারবেন।", ["a-similar"]],
+    ["Before sending, you see similar public reports nearby and can add “me too” instead of filing a copy.", "পাঠানোর আগে কাছের একই রকম প্রকাশ্য অভিযোগ দেখতে পান এবং নতুন করে না পাঠিয়ে “আমারও একই সমস্যা” যোগ করতে পারেন।", ["a-similar"]],
     ["Check and change the draft, pin the place on a map, add photos, and review all five steps.", "খসড়াটি দেখে বদলান, মানচিত্রে জায়গা চিহ্নিত করুন, ছবি যোগ করুন এবং পাঁচটি ধাপ পর্যালোচনা করুন।", ["a-steps", "a-place", "a-photo"]],
     ["If the text sounds like an emergency, short safety guidance is shown right after saving. Jonokotha is not an emergency service.", "লেখায় বিপদের কথা থাকলে সংরক্ষণের ঠিক পরে ছোট নিরাপত্তা-নির্দেশ দেখানো হয়। জনকথা জরুরি সেবা নয়।", ["a-emergency"]],
     ["Send. If the network is weak, the report waits on the phone and is sent later, once only.", "পাঠান। নেটওয়ার্ক দুর্বল হলে অভিযোগ ফোনেই থাকে এবং পরে একবারই পাঠানো হয়।", ["a-offline", "a-draftsave"]],
-    ["You get a reference ID. A receipt with a QR code is planned.", "আপনি একটি রেফারেন্স নম্বর পান। কিউআর কোডসহ রসিদ পরিকল্পিত।", ["a-ref", "a-receipt"]],
+    ["You get a reference ID and a receipt with a QR code that anyone can check on a public page.", "আপনি একটি রেফারেন্স নম্বর ও কিউআর কোডসহ রসিদ পান, যা যে কেউ প্রকাশ্য পাতায় যাচাই করতে পারেন।", ["a-ref", "a-receipt"]],
     ["Follow the progress on the public page, with the responsible agency and honest referral steps. Notices arrive inside the app.", "প্রকাশ্য পাতায় অগ্রগতি অনুসরণ করুন, সঙ্গে দায়িত্বপ্রাপ্ত সংস্থা ও সৎ রেফারেল-ধাপ। বিজ্ঞপ্তি অ্যাপের ভেতরেই আসে।", ["b-page", "b-timeline", "b-agency", "b-notify"]],
     ["Read the official reply, see before-and-after photos, then rate the result, reopen it or appeal.", "সরকারি উত্তর পড়ুন, আগে-পরের ছবি দেখুন, তারপর ফলাফলে মত দিন, আবার খুলুন বা আপিল করুন।", ["b-reply", "b-photos", "b-feedback"]],
   ])}
   ${h3("An MP office: from the queue to resolution", "এমপির অফিস: সারি থেকে সমাধান পর্যন্ত")}
   ${journey([
-    ["Sign in. Powerful roles are meant to use a second step; today it is available but not enforced.", "সাইন ইন করুন। ক্ষমতাবান ভূমিকার জন্য দ্বিতীয় ধাপ ব্যবহারের কথা; আজ এটি আছে কিন্তু বাধ্যতামূলক নয়।", ["e-mfa"]],
+    ["Sign in. Powerful roles are meant to use a second step; it is available, with recovery codes, but not enforced until the team switches it on.", "সাইন ইন করুন। ক্ষমতাবান ভূমিকার জন্য দ্বিতীয় ধাপ ব্যবহারের কথা; এটি পুনরুদ্ধার-কোডসহ আছে, কিন্তু দল চালু না করা পর্যন্ত বাধ্যতামূলক নয়।", ["e-mfa"]],
     ["Open the queue and filter it by area, status or category.", "সারি খুলুন এবং এলাকা, অবস্থা বা ধরন অনুযায়ী ছাঁকুন।", ["d-queue"]],
     ["See why a case ranks where it does: two gauges and the visible parts of the priority.", "একটি অভিযোগ কেন এই অবস্থানে, তা দেখুন: দুটি মাপক ও অগ্রাধিকারের দৃশ্যমান অংশ।", ["d-gauges"]],
     ["Open the case. The copilot summarises it and points to numbered facts from the case.", "অভিযোগটি খুলুন। সহায়ক সারাংশ দেয় এবং অভিযোগের সংখ্যাযুক্ত তথ্যের উল্লেখ করে।", ["d-case", "d-copilot", "e-cite"]],
     ["Check for duplicates and read the agency suggestion with its source.", "একই রকম অভিযোগ আছে কি না দেখুন এবং উৎসসহ সংস্থার পরামর্শ পড়ুন।", ["d-dups", "d-routing"]],
     ["Decide: accept, edit or dismiss the suggestion. The choice is recorded, and a status can change only by an allowed move.", "সিদ্ধান্ত নিন: পরামর্শ গ্রহণ, সম্পাদনা বা বাতিল। পছন্দটি লেখা থাকে, আর অবস্থা বদলানো যায় শুধু অনুমোদিত ধাপে।", ["e-human", "d-states"]],
     ["Refer the case to the right agency, with honest steps shown to the citizen.", "সঠিক সংস্থার কাছে অভিযোগটি পাঠান; নাগরিককে সৎ ধাপগুলো দেখানো হয়।", ["d-refer", "d-receipt"]],
-    ["Reply to the citizen. Nudges and step checklists across agencies are planned.", "নাগরিককে উত্তর দিন। নাগরিকের উত্তর-তাগিদ ও সংস্থার ধাপভিত্তিক তালিকা পরিকল্পিত।", ["b-reply", "d-sla", "d-nudge", "d-checklist"]],
+    ["Reply to the citizen. A step checklist across agencies is built; a reminder ladder shows which rung a case has reached, but nothing is sent yet.", "নাগরিককে উত্তর দিন। সংস্থার ধাপভিত্তিক তালিকা তৈরি আছে; স্মারক-মই দেখায় অভিযোগ কোন ধাপে পৌঁছেছে, কিন্তু এখনো কিছু পাঠানো হয় না।", ["b-reply", "d-sla", "d-nudge", "d-checklist"]],
     ["Resolve the case and add the after photo. The citizen can rate the result.", "অভিযোগটি সমাধান করুন এবং পরের ছবি যোগ করুন। নাগরিক ফলাফলে মত দিতে পারেন।", ["b-photos", "b-feedback"]],
     ["Read the dashboard and the hotspot map, and post announcements to the area.", "ড্যাশবোর্ড ও ঘনত্বের মানচিত্র দেখুন এবং এলাকায় ঘোষণা দিন।", ["d-analytics", "d-hotmap", "d-announce"]],
     ["Every important action is written to an audit trail that cannot be edited.", "প্রতিটি গুরুত্বপূর্ণ কাজ এমন একটি অডিট-নথিতে লেখা হয়, যা বদলানো যায় না।", ["e-audit"]],
@@ -184,9 +184,9 @@ export function chapters(x) {
     ["Provider accounts and keys for SMS, WhatsApp, email, phone push, speech and search-by-meaning. None is confirmed, so no real message has been sent through them.", "এসএমএস, হোয়াটসঅ্যাপ, ইমেইল, ফোনে বার্তা, কণ্ঠ ও অর্থ-ভিত্তিক খোঁজের সেবাদাতার অ্যাকাউন্ট ও চাবি। কিছুই নিশ্চিত নয়, তাই এগুলো দিয়ে কোনো আসল বার্তা যায়নি।"],
     ["The AI numbers come from synthetic cases, one run on 16 November 2026. There is no test on real citizens, and copilot reply quality and Bangla speech accuracy have not been scored.", "এআই-র সংখ্যা কৃত্রিম নমুনার, ১৬ নভেম্বর ২০২৬-এর একটি পরীক্ষার। প্রকৃত নাগরিকদের নিয়ে পরীক্ষা নেই, আর সহায়কের উত্তরের মান ও বাংলা কথার নির্ভুলতা মাপা হয়নি।"],
     ["The emergency wording is a draft that awaits the team’s approval and a native review.", "জরুরি অবস্থার লেখাটি খসড়া, দলের অনুমোদন ও বাংলাভাষীর পর্যালোচনার অপেক্ষায়।"],
-    ["Figures and interview or survey evidence on the size of the problem, and documents on the team, collaborators, scalability, ethics and how AI was used to build the product, were not found.", "সমস্যার আকারের সংখ্যা ও সাক্ষাৎকার বা জরিপের প্রমাণ, এবং দল, সহযোগী, স্কেলযোগ্যতা, নৈতিকতা ও পণ্যটি বানাতে এআই-র ব্যবহারের নথি পাওয়া যায়নি।"],
+    ["Figures and interview or survey evidence on the size of the problem are missing, and the team and collaborators documents are templates that only the team can fill. Drafts exist for scalability, ethics and how AI was used to build the product.", "সমস্যার আকারের সংখ্যা ও সাক্ষাৎকার বা জরিপের প্রমাণ নেই, আর দল ও সহযোগীদের নথি শুধু ছাঁচ, যা শুধু দল পূরণ করতে পারে। স্কেলযোগ্যতা, নৈতিকতা ও পণ্যটি বানাতে এআই-র ব্যবহারের খসড়া আছে।"],
     ["No real pilot office exists, so there is no measured time saved, no measured cost and no result from real use.", "কোনো আসল পাইলট অফিস নেই, তাই মাপা সময়ের সাশ্রয়, মাপা খরচ বা প্রকৃত ব্যবহারের ফল নেই।"],
-    ["The “hero” feature (AI themes) is a provisional pick and may change or be dropped.", "“মুখ্য” সুবিধা (এআই-বিষয়বস্তু) সাময়িক বাছাই; বদলাতে বা বাদ পড়তে পারে।"],
+    ["The “hero” feature (AI themes with source links) is built, but it has been tested only on invented cases and has never been run against a database or with a real model.", "“মুখ্য” সুবিধা (উৎস-লিংকসহ এআই-বিষয়বস্তু) তৈরি আছে, কিন্তু শুধু বানানো নমুনায় পরীক্ষিত এবং ডাটাবেস বা আসল মডেলে কখনো চালানো হয়নি।"],
     ["Screen-reader use on real phones, and Bangla conjunct letters on cheap, older Android phones, have not been checked on real devices.", "আসল ফোনে স্ক্রিন রিডারের ব্যবহার এবং সস্তা, পুরোনো অ্যান্ড্রয়েডে বাংলা যুক্তাক্ষর আসল ডিভাইসে দেখা হয়নি।"],
   ];
   const ch8 = (table) => sec("ch8", 8, "Counts and open facts", "সংখ্যা ও যা নিশ্চিত করা বাকি", `

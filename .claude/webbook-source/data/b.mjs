@@ -159,12 +159,16 @@ export default [
     ["c", "j"], ["resp", "inn"],
     { wp: "WP 7" }),
 
-  E("b-whoopened", "planned",
+  E("b-whoopened", "built",
     ["“Who opened my report”, by role", "“আমার অভিযোগ কে খুলেছে”, পদ অনুযায়ী"],
-    ["The citizen will see which kind of staff (for example case officer) opened the report and when, without personal names.",
-     "নাগরিক দেখতে পাবেন কোন ধরনের কর্মী (যেমন কেস অফিসার) কখন অভিযোগটি খুলেছেন; ব্যক্তির নাম থাকবে না।"],
+    ["The citizen sees which kind of staff (for example case officer) opened the report and on which day, without personal names.",
+     "নাগরিক দেখতে পান কোন ধরনের কর্মী (যেমন কেস অফিসার) কোন দিন অভিযোগটি খুলেছেন; ব্যক্তির নাম থাকে না।"],
     ["Makes the office accountable to the person who reported.",
      "যিনি জানিয়েছেন, তাঁর কাছে অফিসের জবাবদিহি বাড়ে।"],
     ["c", "o"], ["resp", "tech"],
-    { wp: "WP 10" }),
+    { ev: "src/components/issue/WhoOpened.tsx · src/app/api/v1/issues/[ref]/openers/route.ts · supabase/migrations/0101_who_opened.sql · tests/unit/who-opened.test.tsx",
+      where: "/issue/[ref]",
+      note: ["Shown by role and by day only. The migration has never been applied to a database.",
+             "শুধু ভূমিকা ও দিন অনুযায়ী দেখানো হয়। মাইগ্রেশন কোনো ডাটাবেসে প্রয়োগ হয়নি।"] }),
+
 ];
