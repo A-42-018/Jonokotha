@@ -22,8 +22,8 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
     <section aria-label={t.rfActionsAria} className="relative z-10 mt-6 xl:-mt-40 2xl:-mt-60">
       <ul className="grid gap-3 lg:grid-cols-3 lg:gap-6">
         {cards.map((c) => (
-          <li key={c.key} className={`jk-card overflow-hidden lg:flex lg:border-t-[5px] ${c.band} lg:flex lg:flex-col lg:transition-transform lg:duration-200 lg:hover:-translate-y-1 motion-reduce:lg:transition-none motion-reduce:lg:hover:translate-y-0`}>
-            <Link href={c.href} className={`group flex h-full items-center gap-3 rounded-2xl p-3 lg:flex-col lg:items-stretch lg:gap-0 lg:p-0 ${focus}`}>
+          <li key={c.key} className={`jk-card overflow-hidden lg:rounded-[2rem]! lg:flex lg:border-t-[6px] ${c.band} lg:flex lg:flex-col lg:transition-transform lg:duration-200 lg:hover:-translate-y-1 motion-reduce:lg:transition-none motion-reduce:lg:hover:translate-y-0`}>
+            <Link href={c.href} className={`group flex h-full items-center gap-3 rounded-2xl p-3 lg:rounded-[2rem]! lg:flex-col lg:items-stretch lg:gap-0 lg:p-0 ${focus}`}>
               {art(c.key, "size-16 shrink-0 rounded-full bg-cream lg:ms-6 lg:mt-6 lg:size-20 lg:ring-2 lg:ring-line")}
               <span className="min-w-0 flex-1 lg:flex lg:flex-col lg:px-6 lg:pb-6 lg:pt-4">
                 <span className="block font-heading text-[1.1875rem] font-semibold leading-snug text-foreground lg:text-[1.375rem]">{c.title}</span>
@@ -34,7 +34,7 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
             </Link>
           </li>
         ))}
-        <li id="track" className="jk-card overflow-hidden lg:flex lg:flex-col lg:border-t-[5px] lg:border-t-brand-deep">
+        <li id="track" className="jk-card overflow-hidden lg:rounded-[2rem]! lg:flex lg:flex-col lg:border-t-[6px] lg:border-t-brand-deep">
           <div className="flex items-start gap-3 p-3 lg:block lg:flex-1 lg:px-6 lg:pb-6 lg:pt-6">
             {art("track", "size-16 shrink-0 rounded-full bg-cream lg:size-20 lg:ring-2 lg:ring-line")}
             <div className="min-w-0 flex-1 lg:mt-4">

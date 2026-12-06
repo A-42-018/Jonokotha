@@ -75,3 +75,5 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - User (screenshot of the three action cards): make these cards more professional and user friendly. Outcome: desktop cards redesigned (equal height, thin colour accent, clean icon, pill action button with moving arrow, hover lift); phones unchanged.
 
 - User (screenshot, accent line on the cards cut off at the corners): follow the cornering. Outcome: card top accent is now a top border that follows the rounded corners.
+
+- User: I did not understand; the round should match the marker (bigger rounded corners on the cards). Outcome: desktop cards now have a 32 px corner radius (an override was needed because the .jk-card rule wins over utilities); the colour accent follows the curve.
