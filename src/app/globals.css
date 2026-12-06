@@ -146,3 +146,13 @@ html[data-contrast="high"] .jk-card, html[data-contrast="high"] details { box-sh
 html[data-theme="dark"][data-contrast="high"] { --foreground: #fff; --color-muted: #fff; --color-line: #fff; }
 html[data-theme="dark"][data-contrast="high"] .text-muted { color: #fff; }
 html[data-theme="dark"][data-contrast="high"] .jk-card, html[data-theme="dark"][data-contrast="high"] details { box-shadow: 0 0 0 2px #fff; }
+
+/* River-village scene band above the footer: the picture's sky is transparent, so a cream-to-sage wash fills it and fades into the page at the top. */
+.jk-scene { background: linear-gradient(to bottom, transparent 0%, #e3efe4 55%, #cfe3d3 100%); }
+.jk-scene + .jk-skyline { margin-top: 0; }
+html[data-theme="dark"] .jk-scene { background: linear-gradient(to bottom, transparent 0%, #14261f 55%, #183328 100%); }
+html[data-theme="dark"] .jk-scene img { filter: brightness(0.7) saturate(0.9); }
+html[data-contrast="high"] .jk-scene { background: linear-gradient(to bottom, transparent 0%, #fff 70%); }
+html[data-theme="dark"][data-contrast="high"] .jk-scene { background: linear-gradient(to bottom, transparent 0%, #000 70%); }
+/* Soft edges: the picture has its own rounded frame, so its sides and bottom fade out instead of showing a hard box. */
+.jk-scene img { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }

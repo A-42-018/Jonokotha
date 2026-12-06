@@ -23,5 +23,6 @@ On screen: `/demo` carries the guided three-minute tour (six numbered steps, eac
 | AI evaluation numbers | measured, synthetic | 118 invented cases from one author, one run. Say so whenever a number is quoted (`docs/aibc/eval-results.md`) |
 | Pilot with a real office, real citizens, cost per case | planned, not done | `docs/aibc/pilot/pilot-plan.md` says no office is signed up |
 | SMS and WhatsApp reporting | planned, not connected | Labelled that way on the home page |
+| Public meetings, appeals admin panel, search synonyms, sending of nudges, staff priority-setting screen, evidence file upload | planned, not live | Cut line (PM, WP 14): everything built stays; these are not built or not switched on. Screens say "not switched on yet". Never present them as working |
 | Reviews: counsel, native Bangla, security test, screen reader | not done | `docs/aibc/signoffs.md` rows are empty |
 | Recorded backup video | not made | Checklist only |
