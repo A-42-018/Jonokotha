@@ -11,6 +11,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/office">)
     { href: "/office/mine", label: t.owNavMine },
     { href: "/office/issues", label: t.owNavAll },
     { href: "/office/map", label: t.ooNav },
+    { href: "/office/themes", label: t.tuThemesOffice },
     { href: "/office/ideas", label: t.owNavIdeas },
     { href: "/office/questions", label: t.owNavQuestions },
     { href: "/office/projects", label: t.owNavProjects },

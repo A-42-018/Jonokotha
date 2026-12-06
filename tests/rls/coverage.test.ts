@@ -29,6 +29,9 @@ const WP3_TABLES = ["question_answer_checks", "question_supports"];
 const WP3_VIEWS = ["public_answer_check_summary", "public_question_supports", "public_question_about"];
 // WP 15 (migration 0113); own line so merges with other work stay trivial.
 const WP15_TABLES = ["project_evidence"];
+// WP 11 (migrations 0106-0108); own lines so merges with other work stay trivial. public_voice_items is for signed-in users only, so it is not an anonymous view.
+const WP11_TABLES = ["voice_themes", "voice_theme_sources"];
+const WP11_VIEWS = ["public_themes", "public_theme_sources"];
 const PUBLIC_VIEWS = ["public_analytics_reports", "public_announcements", "public_case_events", "public_cases", "public_ideas", "public_project_milestones", "public_projects", "public_question_messages", "public_questions"];
 const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_transitions", "knowledge_sources", "office_permissions", "representative_constituencies", "representative_fields", "representatives"];
 
@@ -41,14 +44,14 @@ ANON_READABLE.push("admin_units", "constituency_units", "country_adapters");
 describe("RLS coverage guard", () => {
   it("every public table has RLS enabled and RLS tests", () => withClient(async (c) => {
     const { rows } = await c.query("select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'");
-    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES].sort());
+    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES].sort());
     expect(rows.filter((r) => !r.relrowsecurity).map((r) => r.relname)).toEqual([]);
   }));
 
   it("anonymous visitors hold no privileges except on reference tables and the two public views", () => withClient(async (c) => {
     const { rows } = await c.query(
       `select table_name from information_schema.role_table_grants where grantee='anon' and table_schema='public' group by table_name order by 1`);
-    expect(rows.map((r) => r.table_name)).toEqual([...ANON_READABLE, ...PUBLIC_VIEWS, ...PHASE6_VIEWS, ...PHASE7_VIEWS, ...PHASE8_VIEWS, ...WP3_VIEWS].sort());
+    expect(rows.map((r) => r.table_name)).toEqual([...ANON_READABLE, ...PUBLIC_VIEWS, ...PHASE6_VIEWS, ...PHASE7_VIEWS, ...PHASE8_VIEWS, ...WP3_VIEWS, ...WP11_VIEWS].sort());
     const { rows: w } = await c.query("select 1 from information_schema.role_table_grants where grantee='anon' and table_schema='public' and privilege_type <> 'SELECT'");
     expect(w).toEqual([]);
   }));

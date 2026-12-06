@@ -1,4 +1,5 @@
 import { ApiError, auditAdminRead, run } from "@/lib/api";
+import { noteCaseOpen } from "@/lib/audit/chain";
 import { getOffice } from "@/lib/issues-service";
 
 const REF = /^[A-Za-z0-9-]{3,40}$/;
@@ -10,6 +11,8 @@ export async function GET(req: Request, ctx: RouteContext<"/api/v1/office/issues
   return run(req, params, { name: "GET /api/v1/office/issues/{ref}", auth: "required", limit: { user: 240, ip: 240 } }, async (c) => {
     if (!REF.test(params.ref)) throw new ApiError("not_found", "Issue not found.");
     await auditAdminRead(c, "issue", params.ref);
-    return { data: await getOffice(c.sb, params.ref) };
+    const detail = await getOffice(c.sb, params.ref);
+    await noteCaseOpen(c.sb, params.ref);   // role-level "who opened my report" (WP 10); only after the read was allowed, never blocks it
+    return { data: detail };
   });
 }

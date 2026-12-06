@@ -33,6 +33,7 @@
     "backup:local": "bash scripts/backup-local.sh",
     "lint:migrations": "node scripts/migration-lint.mjs",
     "check:names": "node scripts/name-guard.mjs",
+    "verify:chain": "node scripts/verify-chain.mjs",
     "check:environment": "node scripts/check-environment.mjs"
   },
   "dependencies": {

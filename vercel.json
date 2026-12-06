@@ -2,6 +2,7 @@
   "crons": [
     { "path": "/api/internal/maintenance", "schedule": "17 3 * * *" },
     { "path": "/api/internal/jobs/run", "schedule": "32 3 * * *" },
-    { "path": "/api/internal/notifications/deliver", "schedule": "47 3 * * *" }
+    { "path": "/api/internal/notifications/deliver", "schedule": "47 3 * * *" },
+    { "path": "/api/internal/audit/fingerprint", "schedule": "52 3 * * *" }
   ]
 }

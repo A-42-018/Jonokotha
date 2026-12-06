@@ -9,6 +9,7 @@ Status labels: **configured** = in the repository; **needs you** = something onl
 | Maintenance: retention sweep, erasure after grace period, health check with alert, public-data ingestion of due sources, helpline expiry | `/api/internal/maintenance` | `vercel.json` cron | daily 03:17 UTC (configured) |
 | Job runner: periodic jobs, retries with backoff, dead letters | `/api/internal/jobs/run` | `vercel.json` cron (new) | daily 03:32 UTC (configured). Every 5 minutes through GitHub when switched on |
 | Notice delivery (email, web push, others when their keys exist) | `/api/internal/notifications/deliver` | `vercel.json` cron | daily 03:47 UTC (configured). Every 5 minutes through GitHub when switched on |
+| Daily fingerprint of the case history (WP 10; counts and hashes, no personal data; repeating it the same day changes nothing) | `/api/internal/audit/fingerprint` | `vercel.json` cron | daily 03:52 UTC (configured). Also in the 5-minute GitHub run when switched on |
 | Uptime check of `/api/health` | none (public) | `.github/workflows/uptime.yml` | every 15 minutes when switched on |
 | Real-model quality run (weekly, capped calls, result recorded for `/admin/ai-evals`; needs `ANTHROPIC_API_KEY` and `CRON_SECRET` as repository secrets) | `/api/internal/eval-record` | `.github/workflows/eval-real.yml` | weekly Monday 02:17 UTC when switched on; manual run any time (new) |
 | Backup dump | none | `.github/workflows/backup.yml` | daily (unchanged) |

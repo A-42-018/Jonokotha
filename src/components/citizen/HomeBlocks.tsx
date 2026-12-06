@@ -131,6 +131,7 @@ export function ExploreLinks({ t }: { t: Dict }) {
     <nav aria-labelledby="home-more" className="space-y-3">
       <h2 id="home-more" className="jk-h2">{t.hvMoreTitle}</h2>
       <ul className="flex flex-wrap gap-2">
+        <li><Link href="/themes" className="inline-flex min-h-11 items-center rounded-full border border-civic/30 bg-white px-4 text-[0.9375rem] font-medium text-civic focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.tuThemesLink}</Link></li>
         {items.map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-11 items-center rounded-full border border-civic/30 bg-white px-4 text-[0.9375rem] font-medium text-civic hover:bg-civic/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t[i.key]}</Link></li>)}
       </ul>
     </nav>
