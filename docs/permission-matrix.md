@@ -122,3 +122,7 @@ New office permissions (kept identical in `src/lib/auth.ts`; `tests/db/roles.tes
 | `office_inbox_counts` | managers (`acknowledge`), MP (`view_analytics`), admins; published to Realtime |
 
 **Agency liaison** (per agency and area): no direct table access to issues or events. `liaison_cases()` returns the safe columns for referrals to their agency in their area; `liaison_acknowledge`, `liaison_add_update`, `liaison_record_reference` and `liaison_close_task` are the only writes. **Platform roles** moderator and admin can also be granted by invitation (`create_platform_invitation`, `accept_platform_invitation`).
+
+## Changing staff roles (WP 15, migration 0112)
+
+Nobody changes their own role or status, administrators included. An office manager moves a member between case officer and agency liaison (a liaison needs an agency) and suspends or reactivates those two roles. Only an administrator changes a manager or an MP, or makes someone a manager or an MP. The last active manager cannot be demoted or suspended. A reason of 5 characters is required and is written to the audit log (`staff.role_change`, `staff.status_change`).

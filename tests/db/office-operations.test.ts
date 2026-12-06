@@ -93,7 +93,8 @@ describe("step checklist (0105)", () => {
     expect((await attempt(c, "select issue_step_set($1, false, null)", [id])).ok).toBe(true);
     expect((await attempt(c, "select issue_step_remove($1)", [id])).ok).toBe(true);
     await actAs(c, w.citizen);
-    expect((await attempt(c, "select 1 from issue_steps")).ok && (await attempt(c, "select 1 from issue_steps")).rowCount === 0, "citizen sees none").toBe(true);
+    const seen = await attempt(c, "select 1 from issue_steps");
+    expect(seen.ok && seen.rowCount === 0, "citizen sees none").toBe(true);
     await actAsOwner(c);
     expect(await scalar(c, "select count(*)::int from audit_logs where action like 'issue_step.%'")).toBe(4);
   })));
