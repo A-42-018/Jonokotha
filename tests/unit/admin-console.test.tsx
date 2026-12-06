@@ -40,8 +40,8 @@ describe("admin console (F5.7)", () => {
   it("every section has a unique page and each planned feature panel has no control", () => {
     const s = adminSections(t);
     expect(new Set(s.map((x) => x.href)).size).toBe(s.length);
-    const { container } = render(<>{planned("adminAppeals", t.acAppealsT, t.acAppealsB)}{planned("adminDemo", t.acDemoT, t.acDemoB)}</>);
-    expect(container.querySelectorAll("[data-planned]")).toHaveLength(2);
+    const { container } = render(<>{planned("adminAppeals", t.acAppealsT, t.acAppealsB)}</>);
+    expect(container.querySelectorAll("[data-planned]")).toHaveLength(1);
     expect(container.querySelectorAll("button, input, select, textarea, a")).toHaveLength(0);
   });
 

@@ -103,3 +103,11 @@ export async function removeStep(c: Ctx) {
   if (!z.uuid().safeParse(c.params.id).success) throw new ApiError("not_found", "Step not found.");
   return { data: await rpc(c.sb, "issue_step_remove", { p_step: c.params.id }) };
 }
+
+/** Other reports with a photo identical to one on this case (same content hash). Staff only; a hint, nothing is changed. */
+export async function photoMatches(c: Ctx): Promise<{ data: { refs: string[] } }> {
+  requireOffice(c);
+  const id = await issueId(c, c.params.ref);
+  const r = await rpc<{ refs?: string[] }>(c.sb, "issue_photo_matches", { p_issue: id });
+  return { data: { refs: Array.isArray(r?.refs) ? r.refs : [] } };
+}

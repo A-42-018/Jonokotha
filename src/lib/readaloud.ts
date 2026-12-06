@@ -7,7 +7,7 @@ import { country } from "@/lib/country";
  *  2. the browser's own voice (`speechSynthesis`, bn-BD), which needs no network and sends nothing anywhere.
  * If neither can speak the button is not drawn. The text is only ever text already on the screen.
  */
-export interface SpeakInfo { available: boolean; lang?: string; max_chars?: number; fallback?: string }
+export interface SpeakInfo { available: boolean; external?: boolean; lang?: string; max_chars?: number; fallback?: string }
 export const SERVER_MAX = 1200;
 
 /** Cuts text into pieces of at most `max` characters at sentence ends (। . ? !), then at spaces, so the voice never stops mid-word. */

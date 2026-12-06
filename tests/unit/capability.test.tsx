@@ -23,8 +23,15 @@ describe("dataStatusOf", () => {
     expect(worstStatus([])).toBe("live");
   });
   it("planned features name the backend item that will switch them on", () => {
-    expect(featureStatus("polls")).toBe("planned");
+    expect(featureStatus("realtime")).toBe("planned");
     for (const f of Object.values(FEATURES)) expect(f.backend).toMatch(/^[BM][.0-9]/);
+  });
+  it("registry hygiene (WP 16 e): every flag is read by a screen or helper outside the registry and its tests", () => {
+    const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = path.join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
+    const files = walk(path.join(process.cwd(), "src")).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(`${path.sep}capability.ts`));
+    const text = files.map((f) => readFileSync(f, "utf8")).join(" ");
+    const unread = Object.keys(FEATURES).filter((k) => !new RegExp(`["']${k}["']`).test(text));
+    expect(unread).toEqual([]);
   });
 });
 

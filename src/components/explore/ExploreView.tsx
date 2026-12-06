@@ -12,6 +12,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import StatusChip from "@/components/ui/StatusChip";
 import HeatPanel from "@/components/explore/HeatPanel";
+import SearchAllResults from "@/components/explore/SearchAllResults";
 import { useHeat } from "@/components/explore/useHeat";
 import Tabs from "@/components/ui/Tabs";
 import { useLang } from "@/components/ui/useLang";
@@ -67,6 +68,7 @@ function ExploreInner({ constituency, signedIn }: { constituency: string; signed
     () => sortIssues(filterIssues(issues, filters, now, (c) => t.cats[c], (s) => t.statuses[s]), sort, origin),
     [issues, filters, now, sort, origin, t],
   );
+  const shownRefs = useMemo(() => new Set(shown.map((i) => i.ref)), [shown]);
   const updated = query.dataUpdatedAt ? new Date(query.dataUpdatedAt).toISOString() : undefined; // when this list was fetched
   const active = filters.q || filters.category !== "all" || filters.status !== "all" || filters.range !== "all";
   const pick = shown.find((i) => i.ref === selected);
@@ -171,6 +173,8 @@ function ExploreInner({ constituency, signedIn }: { constituency: string; signed
           {geo === "denied" && <p role="status" className="text-sm text-muted">{t.exLocationDenied}</p>}
         </div>
       </form>
+
+      <SearchAllResults q={filters.q} constituency={AREA} skip={shownRefs} />
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted" aria-live="polite">
         <span>{fillNum(t.exCount, { n: shown.length }, lang)}</span>

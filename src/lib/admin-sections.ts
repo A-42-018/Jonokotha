@@ -20,6 +20,7 @@ export function adminSections(t: Dict) {
     { href: "/admin/ai-runs", nav: t.adNavAi, title: t.adAiTitle, lead: t.adAiLead, live: true },
     { href: "/admin/ai-evals", nav: t.acNavEvals, title: t.acEvalTitle, lead: t.acEvalLead, live: true },
     { href: "/admin/shadow", nav: t.tgsTitle, title: t.tgsTitle, lead: t.tgsLead, live: true },
+    { href: "/admin/pilot", nav: t.plNav, title: t.plPageTitle, lead: t.plPageLead, live: true },
     { href: "/admin/stats", nav: t.adNavStats, title: t.adStatsTitle, lead: t.adStatsLead, live: true },
     { href: "/admin/demo", nav: t.acNavDemo, title: t.acDemoTitle, lead: t.acDemoLead, live: false },
     ...(R2.admin ? [

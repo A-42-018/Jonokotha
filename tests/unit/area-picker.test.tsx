@@ -7,7 +7,6 @@ import QueryProvider from "@/components/QueryProvider";
 import I18nProvider from "@/components/ui/I18nProvider";
 import { deepest, isNotSwitchedOn, needsConfirm, trimChain } from "@/lib/areas-api";
 import { ApiError } from "@/lib/api-client";
-import { FEATURES } from "@/lib/capability";
 import { dict } from "@/lib/i18n";
 
 const t = dict.bn;
@@ -37,10 +36,6 @@ describe("area helpers", () => {
     expect(isNotSwitchedOn(new ApiError("x", 501))).toBe(true);
     expect(isNotSwitchedOn(new ApiError("internal_error", 500))).toBe(false);
     expect(isNotSwitchedOn(new ApiError("network", 0))).toBe(false);
-  });
-  it("lists the hierarchy as planned until B5.7 ships", () => {
-    expect(FEATURES.areaHierarchy).toMatchObject({ status: "planned", backend: "B5.7" });
-    expect(FEATURES.areaCorrection.backend).toBe("B5.7");
   });
 });
 

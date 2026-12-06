@@ -13,6 +13,11 @@ let override: TtsProvider | null | undefined;
 export const setTtsProviderForTests = (p: TtsProvider | null | undefined) => { override = p; };
 export const MAX_TTS_CHARS = 1200;
 
+/** Daily character cap for the outside speech provider (cost limit), counted per server instance. TTS_DAILY_CHARS, default 20000. At the cap the route answers "unavailable" and the app uses the phone's own voice. */
+const dailyCap = () => Number(process.env.TTS_DAILY_CHARS) || 20000;
+let capDay = "", capUsed = 0;
+export const resetTtsCapForTests = () => { capDay = ""; capUsed = 0; };
+
 export function ttsProvider(): TtsProvider | null {
   if (override !== undefined) return override;
   // ElevenLabs (WP 17e): used when its key and a voice id are set. The model is chosen by setting, because only a model that lists Bangla should be used;
@@ -41,7 +46,7 @@ export function ttsProvider(): TtsProvider | null {
 
 export async function ttsConfig(): Promise<Result> {
   const p = ttsProvider();
-  return { data: { available: !!p, lang: "bn-BD", max_chars: MAX_TTS_CHARS, fallback: "browser_speech_synthesis",
+  return { data: { available: !!p, external: !!p, lang: "bn-BD", max_chars: MAX_TTS_CHARS, fallback: "browser_speech_synthesis",
     note: p ? "Audio is generated on the server for the text you send." : "No speech provider is configured: use the browser's speech synthesis with lang bn-BD." } };
 }
 
@@ -49,7 +54,12 @@ export async function speak(c: Ctx): Promise<Result> {
   const b = parse(z.strictObject({ text: z.string().trim().min(1).max(MAX_TTS_CHARS), lang: z.enum(["bn-BD", "en-US"]).default("bn-BD") }), c.body);
   const p = ttsProvider();
   if (!p) throw new ApiError("unavailable", "No speech provider is configured. Use the browser's speech synthesis (lang bn-BD).", { _: "tts_not_configured" });
-  const out = await p.speak(redactPii(b.text).text, b.lang);
+  const text = redactPii(b.text).text;
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== capDay) { capDay = today; capUsed = 0; }
+  if (capUsed + text.length > dailyCap()) throw new ApiError("unavailable", "The daily limit of the speech provider is used up. Use the browser's speech synthesis.", { _: "tts_daily_cap" });
+  const out = await p.speak(text, b.lang);
+  if (out.ok) capUsed += text.length;
   if (!out.ok) throw new ApiError("unavailable", "The speech provider did not answer. Try again, or use the browser's speech synthesis.", { _: "tts_failed" });
   return { raw: { body: out.audio as unknown as BodyInit, contentType: out.contentType } };
 }

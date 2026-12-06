@@ -8,6 +8,8 @@ import { location } from "./location";
 import { admin } from "./admin";
 import { adminConsole } from "./adminConsole";
 import { adminSecurity } from "./adminSecurity";
+import { adminRest } from "./adminRest";
+import { adminPilot } from "./adminPilot";
 import { aiHelpers } from "./aiHelpers";
 import { aiTrust } from "./aiTrust";
 import { trustUi } from "./trustUi";
@@ -44,6 +46,7 @@ import { projects } from "./projects";
 import { priorities } from "./priorities";
 import { push } from "./push";
 import { readaloud } from "./readaloud";
+import { readaloud17e } from "./readaloud17e";
 import { referral } from "./referral";
 import { reportExtras } from "./reportExtras";
 import { reportFlow } from "./reportFlow";
@@ -63,9 +66,10 @@ import { triageStrings } from "./triage";
 import { officeOps } from "./officeOps";
 import { plainStrings } from "./plain";
 import { wp17 } from "./wp17";
+import { search as searchStrings } from "./search";
 import { office15 } from "./office15";
 
-const parts = [explore, location, voice, ideas, mp, engage, ask, feed, share, pages, office, officeWs, liaison, live, admin, adminConsole, adminSecurity, offline, security, mfa, emergency, legal, metrics, push, community, capability, referral, reportExtras, reportFlow, refresh, nav, home, homeRedesign, locateSeat, projects, areas, aiHelpers, aiTrust, trustUi, personalize, about, seats, pilot, release11, consult, ideas11, checkins, channels, surveys, tracker, priorities, office11, readaloud, heatmap, theme, release2a, release2b, helper, journey, demoKit, receipt, triageStrings, officeOps, plainStrings, wp17, office15];
+const parts = [explore, location, voice, ideas, mp, engage, ask, feed, share, pages, office, officeWs, liaison, live, admin, adminConsole, adminSecurity, adminRest, adminPilot, offline, security, mfa, emergency, legal, metrics, push, community, capability, referral, reportExtras, reportFlow, refresh, nav, home, homeRedesign, locateSeat, projects, areas, aiHelpers, aiTrust, trustUi, personalize, about, seats, pilot, release11, consult, ideas11, checkins, channels, surveys, tracker, priorities, office11, readaloud, heatmap, theme, release2a, release2b, helper, journey, demoKit, receipt, triageStrings, officeOps, plainStrings, wp17, office15, readaloud17e, searchStrings];
 
 type UnionToIntersection<U> = (U extends unknown ? (x: U) => void : never) extends (x: infer I) => void ? I : never;
 type Bn = UnionToIntersection<(typeof parts)[number]["bn"]>;
