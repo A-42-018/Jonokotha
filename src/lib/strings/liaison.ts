@@ -1,0 +1,43 @@
+import { pair } from "./pair";
+
+/** Agency liaison workspace (F5.5): only the cases referred to the liaison's agency. */
+export const liaison = pair(
+  {
+    lsNav: "সংস্থার কাজ",
+    lsTitle: "সংস্থার কাজ",
+    lsLead: "এখানে শুধু আপনার সংস্থাকে জানানো সমস্যাগুলো দেখা যায়।",
+    lsNotOfficial: "এটি কোনো সরকারি সংস্থার নিজস্ব ব্যবস্থার সঙ্গে সংযোগ নয়। সংস্থা নিজে নিশ্চিত না করলে জনকথা তা দাবি করে না। এখানে লেখা তথ্য আপনার নিজের জানানো তথ্য।",
+    lsEmpty: "আপনার সংস্থার কাছে এখন কোনো সমস্যা নেই",
+    lsOpenDetail: "খুলুন",
+    lsCloseDetail: "বন্ধ করুন",
+    lsOpenCase: "সমস্যার পাতা",
+    lsLoadingDetail: "বিবরণ আনা হচ্ছে…",
+    lsReferralTitle: "কী জানানো হয়েছে",
+    lsNoReferral: "এই সমস্যার জানানোর তথ্য এখানে নেই।",
+    lsNoteTitle: "হালনাগাদ লিখুন",
+    lsNote: "আপনার হালনাগাদ",
+    lsNoteShort: "অন্তত ১০টি অক্ষর লিখুন",
+    lsNotePublic: "নাগরিককে দেখান",
+    lsNotePublicHint: "টিক না দিলে শুধু অফিস দেখবে। টিক দিলে নাগরিকের সময়রেখায় যাবে।",
+    lsNoteSend: "হালনাগাদ পাঠান",
+  },
+  {
+    lsNav: "Agency work",
+    lsTitle: "Agency work",
+    lsLead: "You see only the issues that were referred to your agency.",
+    lsNotOfficial: "This is not a connection to any government agency's own system. Jonokotha does not claim one unless the agency confirms it. What you write here is information you give yourself.",
+    lsEmpty: "No issues are with your agency right now",
+    lsOpenDetail: "Open",
+    lsCloseDetail: "Close",
+    lsOpenCase: "Issue page",
+    lsLoadingDetail: "Loading details…",
+    lsReferralTitle: "What was referred",
+    lsNoReferral: "The referral details for this issue are not available here.",
+    lsNoteTitle: "Write an update",
+    lsNote: "Your update",
+    lsNoteShort: "Write at least 10 characters",
+    lsNotePublic: "Show to the citizen",
+    lsNotePublicHint: "Unticked, only the office sees it. Ticked, it goes on the citizen's timeline.",
+    lsNoteSend: "Send update",
+  },
+);

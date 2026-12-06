@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/* Brand (homepage redesign, docs/HOMEPAGE_REDESIGN_PLAN.md §3): Bangladesh flag green, warm cream page, ink text. */
+:root { --background: #fbf6ec; --foreground: #1b2a22; }
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-civic: #006a4e;
+  /* Hover for filled civic buttons (white text 8.3:1). */
+  --color-civic-dark: #005a42;
+  /* Header and footer band (white text 12.2:1, marigold text 5.9:1). */
+  --color-brand-deep: #0b3d2e;
+  /* Main report button on cream (white text 5.2:1; hover 7.3:1). Not on the deep band: there it is only 2.4:1. */
+  --color-brick: #c2410c;
+  --color-brick-dark: #9a3412;
+  /* Body copy (8.7:1 on cream) and ink that stays dark on pastel tiles in both themes. */
+  --color-ink-2: #3b4a41;
+  --color-ink: #1b2a22;
+  --color-cream: #fbf6ec;
+  /* Status accents for the home area cards (on white: 5.7:1 and 5.4:1); "reported" uses brick. */
+  --color-st-progress: #1f6f8b;
+  --color-st-done: #1f7a3f;
+  --color-teal: #0f8b8d;
+  --color-leaf: #3a9d5d;
+  --color-amber: #f2a33a;
+  /* AA-safe variants for text and for fills behind white text (brand teal/leaf are 4.1 / 3.4 on white). */
+  --color-teal-strong: #0b6b6d;
+  --color-leaf-strong: #25723f;
+  --color-danger: #b42318;
+  /* Muted text, meta lines only (5.9 on cream, 6.4 on white) and form-control borders (4.5 on white, above the 3:1 non-text minimum). */
+  --color-muted: #55625a;
+  --color-line: #64748b;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-heading: var(--font-head), var(--font-body), sans-serif;
+}
+
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); overflow-wrap: break-word; }
+h1, h2, h3 { font-family: var(--font-heading); }
+
+/* Readable Bangla body text (redesign §3.2): 17px with 1.7 line height; never below 15px for meta. */
+.jk-body { font-size: 1.0625rem; line-height: 1.7; }
+/* Site-wide: every page reads like the home page. Plain text inside <main> gets the same 17px and relaxed line height; anything with its own
+   text-* size keeps it. */
+main { font-size: 1.0625rem; line-height: 1.65; }
+/* Headings share the home scale (22/28px sections). Colour is the page ink, so it switches with the theme; green stays for links and buttons. */
+.jk-h1 { font-family: var(--font-heading); font-size: 1.75rem; line-height: 1.25; font-weight: 700; color: var(--foreground); }
+.jk-h2 { font-family: var(--font-heading); font-size: 1.375rem; line-height: 1.3; font-weight: 600; color: var(--foreground); }
+.jk-h3 { font-family: var(--font-heading); font-size: 1.1875rem; line-height: 1.35; font-weight: 600; color: var(--foreground); }
+@media (min-width: 64rem) {
+  .jk-h1 { font-size: 2.25rem; line-height: 1.2; }
+  .jk-h2 { font-size: 1.5rem; }
+  .jk-h3 { font-size: 1.25rem; }
+}
+/* Soft card depth instead of grey borders (redesign §3.3). */
+/* The header is sticky from xl (1280px): keep anchors and keyboard focus clear of it. */
+@media (min-width: 80rem) { html { scroll-padding-top: 5rem; } }
+/* Below 1280px the fixed bottom tab bar (64px + raised report button + safe area) covers the foot of the screen: keyboard focus and anchors scroll clear of it (WCAG 2.4.11). */
+@media (width < 80rem) { html { scroll-padding-bottom: 7rem; } }
+
+/* Desktop hero (xl+, 1280px): the scene is a full-width background and the headline sits on its empty left side. The art stops 6rem above the hero bottom (the cards
+   lift 6rem over that strip), with a short fade on its bottom edge so the ground dissolves into the page. The scene is light in both themes, so the copy keeps fixed dark ink (the small link uses ink: over the orange water it is 6.0:1 median and 4.7:1 worst case; #004d38 was 4.0 and 3.1). */
+@media (min-width: 80rem) {
+  .jk-hero-pic img {
+    -webkit-mask-image: linear-gradient(to bottom, #000 94%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 94%, transparent 100%);
+  }
+  html[data-theme="dark"] .jk-hero-pic .jk-hero-art { border-radius: 0; }
+  html[data-theme="dark"] .jk-hero-copy h1 { color: var(--color-ink); }
+  html[data-theme="dark"] .jk-hero-copy p { color: var(--color-ink-2); }
+  html[data-theme="dark"] .jk-hero-copy a.text-civic { color: var(--color-ink); }
+}
+
+/* The one elevation recipe (green-tinted). Cards use .jk-card, standalone raised controls such as the hero button use .jk-lift; no Tailwind shadow-md on the home page. */
+.jk-lift { box-shadow: 0 1px 2px rgb(27 42 34 / 0.06), 0 8px 24px rgb(27 42 34 / 0.08); }
+.jk-card { background: #fff; border-radius: 1rem; box-shadow: 0 1px 2px rgb(27 42 34 / 0.06), 0 8px 24px rgb(27 42 34 / 0.08); }
+html[data-theme="dark"] .jk-card { background: var(--dk-surface); box-shadow: 0 0 0 1px var(--dk-s200); }
+
+/* Footer skyline: the footer green on the cream page; lifted in the dark theme so it shows against the dark page. */
+.jk-skyline { color: #0b3d2e; }
+html[data-theme="dark"] .jk-skyline { color: #1a6a50; }
+
+/* Reduced motion (WCAG 2.3.3): no animation or smooth scrolling for people who ask the OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Simple-language mode (F5.15): extra explanations are hidden, the task and its buttons stay; pictures get bigger. */
+html[data-simple="true"] .jk-more { display: none; }
+html[data-simple="true"] main img[src^="/illustrations/card-"], html[data-simple="true"] main img[src^="/illustrations/home/card-"] { width: 8rem; height: 8rem; }
+
+/*
+ * Dark theme (F7.10). Switched on by data-theme="dark" on <html> (ThemeApplier, behind the darkMode flag).
+ * The light tokens above are not changed. Fills that carry white text (bg-civic, bg-danger, bg-leaf-strong, bg-teal-strong) keep their colour;
+ * only surfaces, text colours and borders move. Pairs are checked in tests/unit/contrast.test.ts (--dk-* are the dark tokens).
+ */
+:root {
+  --dk-bg: #0e1621; --dk-fg: #e6edf5; --dk-surface: #17222f; --dk-s50: #131d29; --dk-s100: #1d2a39; --dk-s200: #2a3b4f; --dk-s300: #3a4f67;
+  --dk-muted: #b3c1d1; --dk-line: #8fa3b8; --dk-civic: #7ed3b2; --dk-teal: #6fd0d2; --dk-leaf: #86d9a2; --dk-danger: #ff9f94; --dk-amber-text: #f6c76b; --dk-brick: #f6a06b; --dk-st-progress: #7cc4e0;
+}
+html[data-theme="dark"] { color-scheme: dark; --background: var(--dk-bg); --foreground: var(--dk-fg); --color-muted: var(--dk-muted); --color-line: var(--dk-line); }
+/* Tailwind inlines the theme colours (@theme inline), so changing the variables above would not reach these two utilities; they are set directly. */
+html[data-theme="dark"] .text-muted { color: var(--dk-muted); }
+html[data-theme="dark"] [class*="border-line"] { border-color: var(--dk-line); }
+html[data-theme="dark"] .bg-white { background-color: var(--dk-surface); }
+html[data-theme="dark"] .bg-slate-50 { background-color: var(--dk-s50); }
+html[data-theme="dark"] .bg-slate-100 { background-color: var(--dk-s100); }
+html[data-theme="dark"] .bg-slate-200 { background-color: var(--dk-s200); }
+html[data-theme="dark"] .bg-slate-300 { background-color: var(--dk-s300); }
+html[data-theme="dark"] .border-slate-200, html[data-theme="dark"] .border-slate-300 { border-color: var(--dk-s300); }
+html[data-theme="dark"] .divide-slate-100 > :not(:last-child) { border-color: var(--dk-s200); }
+html[data-theme="dark"] .text-slate-600, html[data-theme="dark"] .text-slate-700 { color: var(--dk-muted); }
+html[data-theme="dark"] .text-slate-800, html[data-theme="dark"] .text-slate-900 { color: var(--dk-fg); }
+html[data-theme="dark"] .text-civic { color: var(--dk-civic); }
+html[data-theme="dark"] .border-civic { border-color: var(--dk-civic); }
+html[data-theme="dark"] .text-teal-strong { color: var(--dk-teal); }
+html[data-theme="dark"] .text-leaf-strong { color: var(--dk-leaf); }
+html[data-theme="dark"] .text-danger { color: var(--dk-danger); }
+html[data-theme="dark"] .text-amber-900, html[data-theme="dark"] .text-amber-800 { color: var(--dk-amber-text); }
+/* Buttons and chips that sit on a light-blue (civic) tint keep readable text; filled civic buttons keep their white text. */
+html[data-theme="dark"] .bg-civic { background-color: #006a4e; }
+/* Redesign surfaces: cream turns into the dark page, body ink into the dark muted text. Pastel tiles keep their tint and their fixed dark ink (text-ink). */
+html[data-theme="dark"] .bg-cream { background-color: var(--dk-bg); }
+html[data-theme="dark"] .text-ink-2 { color: var(--dk-muted); }
+/* The phone hero art has the light cream page colour baked in: in the dark theme it shows as a rounded light card instead of a hard box. */
+html[data-theme="dark"] .jk-hero-art { border-radius: 1.25rem; }
+html[data-theme="dark"] .text-brick { color: var(--dk-brick); }
+html[data-theme="dark"] .text-st-progress { color: var(--dk-st-progress); }
+html[data-theme="dark"] .text-st-done { color: var(--dk-leaf); }
+html[data-theme="dark"] button[aria-pressed="false"].bg-white, html[data-theme="dark"] .bg-white.text-civic { color: var(--dk-civic); }
+html[data-theme="dark"] dialog { background-color: var(--dk-surface); color: var(--dk-fg); }
+html[data-theme="dark"] dialog::backdrop { background-color: rgb(0 0 0 / 0.65); }
+/* Photos and drawings keep their own colours; they only get a little dimmer so a bright picture does not glare in a dark room. */
+html[data-theme="dark"] main img { filter: brightness(0.92); }
+/* Illustrations that carry their own cream background (empty and error states, spot art) would show as a hard light square on the dark page; round them like the other art. */
+html[data-theme="dark"] main img[src^="/illustrations/"] { border-radius: 1rem; }
+
+/* WP 8: text size and contrast, device-local (AccessToolbar sets data-text-size and data-contrast on <html>). Everything is rem-based, so the root size scales the page. */
+html[data-text-size="large"] { font-size: 112.5%; }
+html[data-text-size="xlarge"] { font-size: 125%; }
+html[data-contrast="high"] { --foreground: #000; --color-muted: #1b2a22; --color-line: #000; --color-ink-2: #1b2a22; }
+html[data-contrast="high"] .text-muted { color: #1b2a22; }
+html[data-contrast="high"] main a { text-decoration: underline; text-underline-offset: 3px; }
+html[data-contrast="high"] .jk-card, html[data-contrast="high"] details { box-shadow: 0 0 0 2px #000; }
+html[data-theme="dark"][data-contrast="high"] { --foreground: #fff; --color-muted: #fff; --color-line: #fff; }
+html[data-theme="dark"][data-contrast="high"] .text-muted { color: #fff; }
+html[data-theme="dark"][data-contrast="high"] .jk-card, html[data-theme="dark"][data-contrast="high"] details { box-shadow: 0 0 0 2px #fff; }

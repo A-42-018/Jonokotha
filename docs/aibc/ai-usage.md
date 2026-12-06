@@ -1,0 +1,38 @@
+# AI usage record (DRAFT)
+
+Required by the submission guide (masterplan §2.4; the competition's code of conduct on AI use). It lists the AI tools used to **build** Jonokotha and what they produced, and separately the AI the shipped product **uses**. The longer record with prompts and context files is `docs/aibc/build-provenance.md`; this file is the short, checkable summary. Items marked **TODO (team)** can only be answered by the people who did the work.
+
+## 1. AI tools used to build the product
+
+| Tool | Used for | Evidence | Human check |
+|---|---|---|---|
+| Claude Code (Anthropic), in the Claude desktop app | Writing and refactoring code, tests, migrations and documents across the frontend and backend work, in sessions with written plans and task lists | `Co-Authored-By: Claude` trailers in the commit history; `docs/aibc/build-provenance.md` §1, §3 | Every change had to pass lint, types, unit, database, accessibility and evaluation checks; the team reviewed and merged. **TODO (team): who reviewed which parts.** |
+| Recraft (Recraft V4.1 Vector; V4.1 Pro raster) | Illustrations: homepage scenes, cards, category tiles, navbar logo art, desktop hero background | `docs/HOMEPAGE_REDESIGN_PLAN.md` §6, `public/illustrations/home/`, `public/brand/` | Checked against a Bangladesh-accuracy list; the parliament-style building is AI-drawn and stylised, not an exact copy of the real building |
+| Nano Banana 2.1 (Google, run inside Recraft) | Two layout mockup images only | `docs/mockups/` | Mockups, not shipped art |
+| Ollama with a small local model | One local evaluation run | `docs/aibc/local-llm.md` | Result was below the keyword fallback, so it is not recommended for citizens |
+| n8n (run locally) | An alert workflow tested against mock endpoints | `docs/aibc/n8n-workflow.md` | Not run against a real database |
+
+**TODO (team):** the code editor or IDE used; any other AI tool used (chat assistants, translation, image or video tools, voice for the pitch video); which tools each team member used. Delete rows that are wrong; add rows that are missing. Do not leave a tool out because it seems minor.
+
+Working files the coding agent reads (`AGENTS.md`, `docs/masterplan_JONOKOTHA.md`, `docs/masterplan-coverage.md`) are listed in `docs/aibc/build-provenance.md` §5. Prompts used to build the app are not stored in the repository: **TODO (team): add the prompts that mattered, one line each, with the commit or file they produced.**
+
+## 2. AI the product uses (what citizens and staff meet)
+
+| Agent | Model access | What it may do | What stops it |
+|---|---|---|---|
+| Intake draft | Anthropic API, server side | Draft title, category, description, area hint, urgency | Citizen reviews and edits; redaction first; keyword fallback |
+| Office copilot | Same | Summary, missing information, Bangla reply draft | Must cite facts that exist; staff accept, edit or dismiss |
+| Routing | Same plus retrieval over a sourced agency directory | Suggest an agency with source and date | Below the threshold it says "no confident suggestion" |
+| Duplicates | Embeddings (BGE-M3 via an OpenAI-compatible endpoint) | Candidate duplicates with reasons | Staff decide; embedding quality **not measured** |
+| Translation, transcription | Provider optional | Machine translation, speech to text | Labelled; typing always works; keys not set in every environment |
+| Insight | Same as intake | Short note on aggregate numbers | Dropped if it contains a number not in the data |
+
+Model and prompt versions are written to `ai_runs` on every call (`src/lib/ai/run.ts`). Quality figures and their limits: `docs/aibc/eval-results.md`. Safeguards: `docs/aibc/ethics.md`.
+
+## 3. Data used
+
+Synthetic evaluation cases written by the team (118), a sourced agency directory, sample data flagged `is_demo`, and district outlines from geoBoundaries (CC BY 3.0 IGO). No real citizen data has been used to build or evaluate anything. No model is trained or fine-tuned on citizen data.
+
+## 4. What is not claimed
+
+No claim that AI wrote nothing, or everything. No claim of accuracy beyond `eval-results.md`. The scheduled real-model evaluation run, if added later, will be recorded in `docs/aibc/eval-results.md`, not here.

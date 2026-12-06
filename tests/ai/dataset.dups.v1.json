@@ -1,0 +1,156 @@
+{
+ "version": "dups-v1",
+ "note": "Invented texts (no real citizens) for measuring the duplicate finder on its own, in addition to dataset.v0.json. Reports with the same dup_group describe the same problem in different words; 'hard negative' cases share words and place with a group but are a different problem. Written by the project team, so wording is less varied than real reports.",
+ "cases": [
+  { "id": "D001", "lang": "en", "text": "A deep pothole has opened on the main road near Mirpur 2 bus stop, motorbikes are skidding.", "category": "roads", "agency": "ag-lged", "area": "Mirpur 2", "dup_group": "H01"
+  },
+  { "id": "D002", "lang": "en", "text": "The road surface at the Mirpur 2 bus stop has collapsed into a big hole, riders are falling.", "category": "roads", "agency": "ag-lged", "area": "Mirpur 2", "dup_group": "H01"
+  },
+  { "id": "D003", "lang": "bn", "text": "বনানী ১১ এর প্রধান সড়কে পিচ উঠে গিয়ে বড় গর্ত, রাতে গাড়ি আটকে যায়।", "category": "roads", "agency": "ag-lged", "area": "Banani 11", "dup_group": "H02"
+  },
+  { "id": "D004", "lang": "bn", "text": "বনানী ১১ নম্বর রাস্তার কার্পেটিং নষ্ট, বিশাল খাদ তৈরি হয়েছে, রাতে দেখা যায় না।", "category": "roads", "agency": "ag-lged", "area": "Banani 11", "dup_group": "H02"
+  },
+  { "id": "D005", "lang": "banglish", "text": "Rampura bridger kache rasta bhenge gese, gari chola mushkil.", "category": "roads", "agency": "ag-lged", "area": "Rampura", "dup_group": "H03"
+  },
+  { "id": "D006", "lang": "bn", "text": "রামপুরা ব্রিজের পাশের রাস্তা ভেঙে গেছে, যানবাহন চলতে পারছে না।", "category": "roads", "agency": "ag-lged", "area": "Rampura", "dup_group": "H03"
+  },
+  { "id": "D007", "lang": "en", "text": "The drain beside Shyamoli square has been blocked for weeks and dirty water spills onto the footpath.", "category": "drainage", "agency": "ag-wasa", "area": "Shyamoli", "dup_group": "H04"
+  },
+  { "id": "D008", "lang": "en", "text": "Sewage overflows from a clogged drain at Shyamoli square, the footpath is under dirty water.", "category": "drainage", "agency": "ag-wasa", "area": "Shyamoli", "dup_group": "H04"
+  },
+  { "id": "D009", "lang": "bn", "text": "মালিবাগ মোড়ের নর্দমা ময়লায় আটকে গেছে, সামান্য বৃষ্টিতেই পানি রাস্তায় উঠে আসে।", "category": "drainage", "agency": "ag-wasa", "area": "মালিবাগ", "dup_group": "H05"
+  },
+  { "id": "D010", "lang": "bn", "text": "মালিবাগের ড্রেন বন্ধ হয়ে আছে, বৃষ্টি হলেই রাস্তা ডুবে যায়, ময়লা পানি ঢোকে দোকানে।", "category": "drainage", "agency": "ag-wasa", "area": "মালিবাগ", "dup_group": "H05"
+  },
+  { "id": "D011", "lang": "en", "text": "There has been no tap water in Uttara sector 4 for three days, we are buying water.", "category": "water", "agency": "ag-wasa", "area": "Uttara sector 4", "dup_group": "H06"
+  },
+  { "id": "D012", "lang": "bn", "text": "উত্তরা ৪ নম্বর সেক্টরে তিন দিন ধরে পাইপে পানি আসছে না, কিনে খেতে হচ্ছে।", "category": "water", "agency": "ag-wasa", "area": "Uttara sector 4", "dup_group": "H06"
+  },
+  { "id": "D013", "lang": "bn", "text": "কল্যাণপুরে ট্যাপের পানি ঘোলা আর দুর্গন্ধ, খাওয়া যাচ্ছে না।", "category": "water", "agency": "ag-wasa", "area": "কল্যাণপুর", "dup_group": "H07"
+  },
+  { "id": "D014", "lang": "bn", "text": "কল্যাণপুর এলাকার সরবরাহের পানিতে কাদা মেশা, গন্ধ আছে, পান করা যায় না।", "category": "water", "agency": "ag-wasa", "area": "কল্যাণপুর", "dup_group": "H07"
+  },
+  { "id": "D015", "lang": "banglish", "text": "Badda te line er pani kal theke aashe na, pump o kaj korche na.", "category": "water", "agency": "ag-wasa", "area": "Badda", "dup_group": "H08"
+  },
+  { "id": "D016", "lang": "en", "text": "Water supply in Badda has stopped since yesterday and the pump is not working.", "category": "water", "agency": "ag-wasa", "area": "Badda", "dup_group": "H08"
+  },
+  { "id": "D017", "lang": "en", "text": "The street light poles along Dhanmondi 8 are dark every night, women are afraid to walk.", "category": "electricity", "agency": "ag-power", "area": "Dhanmondi 8", "dup_group": "H09"
+  },
+  { "id": "D018", "lang": "en", "text": "All the street lamps on road 8 in Dhanmondi stopped working, the road is completely dark at night.", "category": "electricity", "agency": "ag-power", "area": "Dhanmondi 8", "dup_group": "H09"
+  },
+  { "id": "D019", "lang": "bn", "text": "পল্লবীতে দিনে পাঁচ ছয় বার বিদ্যুৎ চলে যায়, ছাত্রদের পড়ালেখা হচ্ছে না।", "category": "electricity", "agency": "ag-power", "area": "পল্লবী", "dup_group": "H10"
+  },
+  { "id": "D020", "lang": "bn", "text": "পল্লবী এলাকায় ঘন ঘন লোডশেডিং, দিনে অনেকবার কারেন্ট যায়, পরীক্ষার সময় খুব কষ্ট।", "category": "electricity", "agency": "ag-power", "area": "পল্লবী", "dup_group": "H10"
+  },
+  { "id": "D021", "lang": "en", "text": "A live wire is hanging low from a pole near Gulshan 2 market and touches the tin shed when it rains.", "category": "electricity", "agency": "ag-power", "area": "Gulshan 2", "dup_group": "H11"
+  },
+  { "id": "D022", "lang": "bn", "text": "গুলশান ২ বাজারের কাছে খুঁটি থেকে বিদ্যুতের তার ঝুলে আছে, বৃষ্টিতে টিনের চালায় লাগে।", "category": "electricity", "agency": "ag-power", "area": "Gulshan 2", "dup_group": "H11"
+  },
+  { "id": "D023", "lang": "en", "text": "Garbage has not been collected in Mohammadpur Town Hall road for a week and it smells terrible.", "category": "waste", "agency": "ag-city", "area": "Mohammadpur", "dup_group": "H12"
+  },
+  { "id": "D024", "lang": "en", "text": "The rubbish bins at Town Hall road, Mohammadpur are overflowing, no pickup for seven days.", "category": "waste", "agency": "ag-city", "area": "Mohammadpur", "dup_group": "H12"
+  },
+  { "id": "D025", "lang": "bn", "text": "কাওরান বাজারের পেছনে ময়লার স্তূপ জমে আছে, দুর্গন্ধে টেকা যায় না।", "category": "waste", "agency": "ag-city", "area": "কাওরান বাজার", "dup_group": "H13"
+  },
+  { "id": "D026", "lang": "bn", "text": "কাওরান বাজার এলাকায় আবর্জনা সরানো হচ্ছে না, বড় স্তূপ হয়ে গেছে, মাছি আর গন্ধ।", "category": "waste", "agency": "ag-city", "area": "কাওরান বাজার", "dup_group": "H13"
+  },
+  { "id": "D027", "lang": "en", "text": "Water has entered homes in Jatrabari after the rain and has not drained for two days.", "category": "flooding", "agency": "ag-wasa", "area": "Jatrabari", "dup_group": "H14"
+  },
+  { "id": "D028", "lang": "bn", "text": "যাত্রাবাড়ীতে বৃষ্টির পানি ঘরে ঢুকে গেছে, দুই দিনেও নামছে না।", "category": "flooding", "agency": "ag-wasa", "area": "Jatrabari", "dup_group": "H14"
+  },
+  { "id": "D029", "lang": "banglish", "text": "Demra te brishti hole kothao pani nambe na, bari bari jol joma.", "category": "flooding", "agency": "ag-wasa", "area": "Demra", "dup_group": "H15"
+  },
+  { "id": "D030", "lang": "bn", "text": "ডেমরায় বৃষ্টির পর রাস্তা আর বাড়ির উঠান পানিতে ডুবে থাকে, পানি নামে না।", "category": "flooding", "agency": "ag-wasa", "area": "Demra", "dup_group": "H15"
+  },
+  { "id": "D031", "lang": "en", "text": "The community clinic in Mirpur 14 has no doctor on duty and no medicine for fever.", "category": "health", "agency": "ag-city", "area": "Mirpur 14", "dup_group": "H16"
+  },
+  { "id": "D032", "lang": "en", "text": "No doctor and no basic medicine at Mirpur 14 community clinic, patients are sent away.", "category": "health", "agency": "ag-city", "area": "Mirpur 14", "dup_group": "H16"
+  },
+  { "id": "D033", "lang": "bn", "text": "লালবাগের স্বাস্থ্যকেন্দ্রে ডাক্তার আসেন না, রোগীরা ফিরে যায়।", "category": "health", "agency": "ag-city", "area": "লালবাগ", "dup_group": "H17"
+  },
+  { "id": "D034", "lang": "bn", "text": "লালবাগ স্বাস্থ্যকেন্দ্রে কোনো চিকিৎসক নেই, ওষুধও নেই, রোগীদের ফেরত পাঠানো হয়।", "category": "health", "agency": "ag-city", "area": "লালবাগ", "dup_group": "H17"
+  },
+  { "id": "D035", "lang": "en", "text": "The roof of the primary school in Tejgaon leaks badly and classes stop whenever it rains.", "category": "education", "agency": "ag-edu", "area": "Tejgaon", "dup_group": "H18"
+  },
+  { "id": "D036", "lang": "en", "text": "Rainwater pours through the roof of Tejgaon primary school, children cannot sit in class.", "category": "education", "agency": "ag-edu", "area": "Tejgaon", "dup_group": "H18"
+  },
+  { "id": "D037", "lang": "bn", "text": "খিলগাঁও সরকারি স্কুলে মেয়েদের জন্য আলাদা টয়লেট নেই, অনেকে স্কুলে আসা বন্ধ করেছে।", "category": "education", "agency": "ag-edu", "area": "খিলগাঁও", "dup_group": "H19"
+  },
+  { "id": "D038", "lang": "bn", "text": "খিলগাঁওয়ের স্কুলে ছাত্রীদের ব্যবহারের টয়লেট নেই, কয়েকজন মেয়ে স্কুল ছেড়ে দিচ্ছে।", "category": "education", "agency": "ag-edu", "area": "খিলগাঁও", "dup_group": "H19"
+  },
+  { "id": "D039", "lang": "en", "text": "Pickpockets and snatchers are active every evening near the Farmgate overpass, no police nearby.", "category": "safety", "agency": "ag-police", "area": "Farmgate", "dup_group": "H20"
+  },
+  { "id": "D040", "lang": "en", "text": "Mobile snatching happens daily at dusk by the Farmgate overpass and there is no police presence.", "category": "safety", "agency": "ag-police", "area": "Farmgate", "dup_group": "H20"
+  },
+  { "id": "D041", "lang": "bn", "text": "শ্যামপুর মোড়ে রাতে ছিনতাই হচ্ছে, পুলিশের টহল দেখা যায় না।", "category": "safety", "agency": "ag-police", "area": "শ্যামপুর", "dup_group": "H21"
+  },
+  { "id": "D042", "lang": "bn", "text": "শ্যামপুরের মোড়ে প্রতি রাতে ছিনতাইকারীরা ঘোরে, পুলিশ আসে না।", "category": "safety", "agency": "ag-police", "area": "শ্যামপুর", "dup_group": "H21"
+  },
+  { "id": "D043", "lang": "en", "text": "A tannery is releasing black smoke every night in Hazaribagh and people cannot breathe.", "category": "environment", "agency": "ag-city", "area": "Hazaribagh", "dup_group": "H22"
+  },
+  { "id": "D044", "lang": "bn", "text": "হাজারীবাগে রাতে কারখানা থেকে কালো ধোঁয়া বের হয়, শ্বাস নেওয়া কঠিন।", "category": "environment", "agency": "ag-city", "area": "Hazaribagh", "dup_group": "H22"
+  },
+  { "id": "D045", "lang": "en", "text": "The footbridge at Mohakhali has broken steps and no railing, an old man fell yesterday.", "category": "facilities", "agency": "ag-lged", "area": "Mohakhali", "dup_group": "H23"
+  },
+  { "id": "D046", "lang": "en", "text": "Steps of the Mohakhali foot overbridge are broken and the railing is missing, people have fallen.", "category": "facilities", "agency": "ag-lged", "area": "Mohakhali", "dup_group": "H23"
+  },
+  { "id": "D047", "lang": "bn", "text": "মতিঝিলের পাবলিক টয়লেটে তালা দেওয়া, কোনোদিন খোলা হয় না।", "category": "facilities", "agency": "ag-lged", "area": "মতিঝিল", "dup_group": "H24"
+  },
+  { "id": "D048", "lang": "bn", "text": "মতিঝিলের গণশৌচাগার সব সময় বন্ধ থাকে, ব্যবহার করা যায় না।", "category": "facilities", "agency": "ag-lged", "area": "মতিঝিল", "dup_group": "H24"
+  },
+  { "id": "D049", "lang": "en", "text": "Traffic signal at Mirpur 10 roundabout is dead, vehicles jam from every side.", "category": "roads", "agency": "ag-lged", "area": "Mirpur 10", "dup_group": "H25"
+  },
+  { "id": "D050", "lang": "en", "text": "The Mirpur 10 roundabout signal light is not working, huge jams every morning.", "category": "roads", "agency": "ag-lged", "area": "Mirpur 10", "dup_group": "H25"
+  },
+  { "id": "D051", "lang": "bn", "text": "মিরপুর ১০ গোলচত্বরের সিগন্যাল বাতি বন্ধ, প্রতিদিন সকালে বিশাল জ্যাম।", "category": "roads", "agency": "ag-lged", "area": "Mirpur 10", "dup_group": "H25"
+  },
+  { "id": "D052", "lang": "en", "text": "Street vendors have taken over the footpath at Mirpur 2 bus stop and pedestrians must walk on the road.", "category": "roads", "agency": "ag-lged", "area": "Mirpur 2", "note": "hard negative N01: same category/area as a group, different problem"
+  },
+  { "id": "D053", "lang": "en", "text": "Please paint zebra crossing lines on the main road near Banani 11, they have faded.", "category": "roads", "agency": "ag-lged", "area": "Banani 11", "note": "hard negative N02: same category/area as a group, different problem"
+  },
+  { "id": "D054", "lang": "bn", "text": "রামপুরা ব্রিজের নিচে অবৈধ পার্কিং, রাস্তা সরু হয়ে গেছে।", "category": "roads", "agency": "ag-lged", "area": "রামপুরা", "note": "hard negative N03: same category/area as a group, different problem"
+  },
+  { "id": "D055", "lang": "en", "text": "The manhole cover at Shyamoli square is missing and a child could fall in.", "category": "drainage", "agency": "ag-wasa", "area": "Shyamoli", "note": "hard negative N04: same category/area as a group, different problem"
+  },
+  { "id": "D056", "lang": "bn", "text": "মালিবাগ মোড়ের ড্রেনের ঢাকনা ভাঙা, রাতে কেউ পড়ে যেতে পারে।", "category": "drainage", "agency": "ag-wasa", "area": "মালিবাগ", "note": "hard negative N05: same category/area as a group, different problem"
+  },
+  { "id": "D057", "lang": "en", "text": "The water bill for Uttara sector 4 flats has doubled without any notice.", "category": "water", "agency": "ag-wasa", "area": "Uttara sector 4", "note": "hard negative N06: same category/area as a group, different problem"
+  },
+  { "id": "D058", "lang": "bn", "text": "কল্যাণপুরে পানির লাইনের পাইপ ফেটে রাস্তায় পানি জমে আছে।", "category": "water", "agency": "ag-wasa", "area": "কল্যাণপুর", "note": "hard negative N07: same category/area as a group, different problem"
+  },
+  { "id": "D059", "lang": "en", "text": "A public tube well in Badda needs a new handle, the old one is broken.", "category": "water", "agency": "ag-wasa", "area": "Badda", "note": "hard negative N08: same category/area as a group, different problem"
+  },
+  { "id": "D060", "lang": "en", "text": "The electricity meter reader in Dhanmondi 8 charges extra money to flats.", "category": "electricity", "agency": "ag-power", "area": "Dhanmondi 8", "note": "hard negative N09: same category/area as a group, different problem"
+  },
+  { "id": "D061", "lang": "bn", "text": "পল্লবীতে নতুন বিদ্যুৎ সংযোগের আবেদন তিন মাস ধরে পড়ে আছে।", "category": "electricity", "agency": "ag-power", "area": "পল্লবী", "note": "hard negative N10: same category/area as a group, different problem"
+  },
+  { "id": "D062", "lang": "en", "text": "A transformer near Gulshan 2 market makes a loud humming noise at night.", "category": "electricity", "agency": "ag-power", "area": "Gulshan 2", "note": "hard negative N11: same category/area as a group, different problem"
+  },
+  { "id": "D063", "lang": "en", "text": "Please place more dustbins along the Mohammadpur Town Hall road, there are none.", "category": "waste", "agency": "ag-city", "area": "Mohammadpur", "note": "hard negative N12: same category/area as a group, different problem"
+  },
+  { "id": "D064", "lang": "bn", "text": "কাওরান বাজারের ময়লার গাড়ি ভোর রাতে বিকট শব্দ করে, ঘুম ভেঙে যায়।", "category": "waste", "agency": "ag-city", "area": "কাওরান বাজার", "note": "hard negative N13: same category/area as a group, different problem"
+  },
+  { "id": "D065", "lang": "en", "text": "The embankment near Jatrabari ghat should be repaired before the rainy season.", "category": "flooding", "agency": "ag-wasa", "area": "Jatrabari", "note": "hard negative N14: same category/area as a group, different problem"
+  },
+  { "id": "D066", "lang": "en", "text": "The Mirpur 14 community clinic needs a ramp so wheelchair users can enter.", "category": "health", "agency": "ag-city", "area": "Mirpur 14", "note": "hard negative N15: same category/area as a group, different problem"
+  },
+  { "id": "D067", "lang": "bn", "text": "লালবাগে বিনামূল্যে টিকা দেওয়ার ক্যাম্প করলে ভালো হয়।", "category": "health", "agency": "ag-city", "area": "লালবাগ", "note": "hard negative N16: same category/area as a group, different problem"
+  },
+  { "id": "D068", "lang": "en", "text": "The Tejgaon primary school playground is used as a parking lot on weekends.", "category": "education", "agency": "ag-edu", "area": "Tejgaon", "note": "hard negative N17: same category/area as a group, different problem"
+  },
+  { "id": "D069", "lang": "bn", "text": "খিলগাঁও সরকারি স্কুলের লাইব্রেরিতে নতুন বই দরকার।", "category": "education", "agency": "ag-edu", "area": "খিলগাঁও", "note": "hard negative N18: same category/area as a group, different problem"
+  },
+  { "id": "D070", "lang": "en", "text": "Street lights near the Farmgate overpass flicker, please replace the bulbs.", "category": "safety", "agency": "ag-police", "area": "Farmgate", "note": "hard negative N19: same category/area as a group, different problem"
+  },
+  { "id": "D071", "lang": "bn", "text": "শ্যামপুর মোড়ে দ্রুত গতির বাস চলে, গতিরোধক দরকার।", "category": "safety", "agency": "ag-police", "area": "শ্যামপুর", "note": "hard negative N20: same category/area as a group, different problem"
+  },
+  { "id": "D072", "lang": "en", "text": "Trees along the Hazaribagh road were cut and no new ones were planted.", "category": "environment", "agency": "ag-city", "area": "Hazaribagh", "note": "hard negative N21: same category/area as a group, different problem"
+  },
+  { "id": "D073", "lang": "en", "text": "The Mohakhali footbridge needs a lift or ramp for elderly people.", "category": "facilities", "agency": "ag-lged", "area": "Mohakhali", "note": "hard negative N22: same category/area as a group, different problem"
+  },
+  { "id": "D074", "lang": "bn", "text": "মতিঝিলের পার্কে বসার বেঞ্চ ভাঙা, নতুন বেঞ্চ দরকার।", "category": "facilities", "agency": "ag-lged", "area": "মতিঝিল", "note": "hard negative N23: same category/area as a group, different problem"
+  },
+  { "id": "D075", "lang": "bn", "text": "মিরপুর ১০ গোলচত্বরের ফুটপাত দখল করে দোকান বসেছে।", "category": "roads", "agency": "ag-lged", "area": "Mirpur 10", "note": "hard negative N24: same category/area as a group, different problem"
+  }
+ ]
+}
