@@ -74,6 +74,17 @@ html[data-theme="dark"][data-contrast="high"] .jk-hero-chip { color: #fff; }
 .jk-lift { box-shadow: 0 1px 2px rgb(27 42 34 / 0.06), 0 8px 24px rgb(27 42 34 / 0.08); }
 .jk-card { background: #fff; border-radius: 1rem; box-shadow: 0 1px 2px rgb(27 42 34 / 0.06), 0 8px 24px rgb(27 42 34 / 0.08); }
 html[data-theme="dark"] .jk-card { background: var(--dk-surface); box-shadow: 0 0 0 1px var(--dk-s200); }
+/* Home action cards (lg+): a 6px gradient top band drawn as the border, so it follows the rounded corners. */
+.jk-action-idea { --jk-accent: linear-gradient(90deg, #f29a7e, #c2410c); }
+.jk-action-ask { --jk-accent: linear-gradient(90deg, #3a9d5d, #006a4e); }
+.jk-action-track { --jk-accent: linear-gradient(90deg, #0f8b8d, #0b3d2e); }
+/* Keep the card pictures round in the dark theme (the general dark rule gives illustrations 1rem corners). */
+html[data-theme="dark"] main .jk-action img.rounded-full { border-radius: 9999px; }
+@media (min-width: 64rem) {
+  .jk-card.jk-action { border-top: 6px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--jk-accent) border-box; }
+  html[data-theme="dark"] .jk-card.jk-action { background: linear-gradient(var(--dk-surface), var(--dk-surface)) padding-box, var(--jk-accent) border-box; }
+  html[data-theme="dark"] .jk-action img { --tw-ring-color: var(--dk-s200); }
+}
 
 /* Footer skyline: the footer green on the cream page; lifted in the dark theme so it shows against the dark page. */
 .jk-skyline { color: #0b3d2e; }
