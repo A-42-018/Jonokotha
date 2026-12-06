@@ -14,3 +14,4 @@ export const fetchSteps = (ref: string) => api<IssueStep[]>(`/office/issues/${en
 export const addStepTo = (ref: string, title: string, agencyName?: string) => api<unknown>(`/office/issues/${enc(ref)}/steps`, { body: { title: title.trim(), ...(agencyName?.trim() ? { agency_name: agencyName.trim() } : {}) } });
 export const setStepDone = (ref: string, id: string, done: boolean) => api<unknown>(`/office/issues/${enc(ref)}/steps/${enc(id)}`, { body: { done } });
 export const removeStepFrom = (ref: string, id: string) => api<unknown>(`/office/issues/${enc(ref)}/steps/${enc(id)}`, { method: "DELETE" });
+export const fetchPhotoMatches = (ref: string) => api<{ refs: string[] }>(`/office/issues/${enc(ref)}/photo-matches`).then((r) => r.data.refs);

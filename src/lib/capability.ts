@@ -39,18 +39,8 @@ export function worstStatus(items: readonly ({ data_status?: unknown; is_sample?
  * A screen asks `featureStatus(key)` and shows `PlannedPanel` instead of a control that cannot work.
  */
 export const FEATURES = {
-  polls: { status: "planned", backend: "B5.5" },
   realtime: { status: "planned", backend: "B5.8" },
-  consultations: { status: "planned", backend: "B7.1" },
-  authorContest: { status: "planned", backend: "M.9" },
-  areaHierarchy: { status: "planned", backend: "B5.7" },
-  areaCorrection: { status: "planned", backend: "B5.7" },
-  commentReports: { status: "planned", backend: "B5.5" },
-  adminAreaRecords: { status: "planned", backend: "B5.3" },
   adminAppeals: { status: "planned", backend: "B5.3" },
-  adminHealthDetail: { status: "planned", backend: "B5.3" },
-  adminKnowledgeManage: { status: "planned", backend: "B5.3" },
-  adminDemo: { status: "planned", backend: "B5.3" },
   ideaClarity: { status: "live", backend: "B5.10" },
   insightBrief: { status: "live", backend: "B5.10" },
 } as const satisfies Record<string, { status: DataStatus; backend: string }>;

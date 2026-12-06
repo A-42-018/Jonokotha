@@ -16,6 +16,7 @@ export default function ReadAloud({ text, what }: { text: string; what: string }
   const t = useT();
   const lang = useLang();
   const [state, setState] = useState<State>("idle");
+  const [outside, setOutside] = useState(false);   // true once audio came from the outside speech provider, so the screen says so
   const can = useSyncExternalStore(() => () => {}, () => browserCanSpeak(), () => false);   // false on the server and first paint, then what this device can do
   const run = useRef(0);                       // bumped on stop, so a late answer cannot start speaking
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -34,6 +35,7 @@ export default function ReadAloud({ text, what }: { text: string; what: string }
     const id = ++run.current;
     const alive = () => run.current === id;
     setState("loading");
+    setOutside(false);
     const info = await fetchSpeakInfo();
     const tag = speechLang(lang);
     if (info.available) {
@@ -45,6 +47,7 @@ export default function ReadAloud({ text, what }: { text: string; what: string }
         if (!blob) { ok = false; break; }
         if (!alive()) return;
         setState("playing");
+        if (info.external) setOutside(true);
         const done = await new Promise<boolean>((resolve) => {
           const a = new Audio(URL.createObjectURL(blob));
           audio.current = a;
@@ -57,6 +60,7 @@ export default function ReadAloud({ text, what }: { text: string; what: string }
       if (ok) { if (alive()) setState("idle"); return; }
     }
     if (!alive()) return;
+    setOutside(false);
     if (!browserCanSpeak()) { setState("fail"); return; }
     const synth = window.speechSynthesis;
     if (!hasVoice(synth.getVoices(), tag)) { setState("novoice"); return; }
@@ -80,6 +84,7 @@ export default function ReadAloud({ text, what }: { text: string; what: string }
       <Button variant="ghost" aria-label={`${shown}: ${what}`} aria-pressed={busy} onClick={() => (busy ? stop() : void play())}>
         <span aria-hidden>{busy ? "■" : "🔊"}</span> {shown}
       </Button>
+      {outside && busy && <span role="note" className="text-xs text-muted">{t.raOutside} {t.raProviderNote}</span>}
       {state === "novoice" && <span role="status" className="text-sm text-muted">{t.raNoVoice}</span>}
       {state === "fail" && <span role="alert" className="text-sm text-danger">{t.raFail}</span>}
     </span>

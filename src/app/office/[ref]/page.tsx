@@ -12,6 +12,7 @@ import { auditFromTimeline } from "@/lib/office-actions";
 import ReferralStatus from "@/components/issue/ReferralStatus";
 import Outbox from "@/components/office/Outbox";
 import StepChecklist from "@/components/office/StepChecklist";
+import SamePhotoHint from "@/components/office/SamePhotoHint";
 import { readReferral } from "@/lib/referral";
 import { getCase } from "@/lib/store";
 import { guardStaff } from "@/lib/guard";
@@ -56,6 +57,7 @@ export default async function Case({ params }: PageProps<"/office/[ref]">) {
       <div className="space-y-4">
         <Copilot c={c} agency={agency} />
         <Outbox cref={c.ref} />
+        <SamePhotoHint cref={c.ref} />
         <StepChecklist cref={c.ref} />
         <section aria-labelledby="act-h" className="space-y-3 jk-card p-4">
           <h2 id="act-h" className="font-medium">{t.ofActions}</h2>

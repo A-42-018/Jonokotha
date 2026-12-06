@@ -589,6 +589,7 @@ Office staff only; the database (`office_can`, `transition_issue`, `assign_issue
 | `GET /office/queue-flags?constituency=` | `again`: open reports near an earlier resolved one (150 m, 180 days, same type); `nudge`: cases past their reply-time target in rungs 1 to 3. Nothing is sent. |
 | `GET` / `POST /office/issues/{ref}/steps` | Step checklist of one case: list, add (`title`, optional `agency_name`). |
 | `POST` / `DELETE /office/issues/{ref}/steps/{id}` | Tick or untick (`{done}`), or remove a step that is not ticked. Audited. Never changes the case status. |
+| `GET /office/issues/{ref}/photo-matches` | Staff only: `{refs}` of other reports (that the caller may view) holding a photo with the same content hash. A hint; changes nothing. |
 
 ## Office screens (WP 15)
 

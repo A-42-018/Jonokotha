@@ -13,6 +13,14 @@ public case content; the public issue page shows no personal data.
 - Browser speech-to-text may be processed by the browser vendor; typing is
   always available.
 
+## Read-aloud and the speech provider
+When a speech provider is configured (ElevenLabs, through `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`), it acts as a processor of the text that is read aloud:
+the server sends it that text and receives audio. Only public notice and reply text already on the screen is read, never a citizen's contact details. Phone numbers,
+emails and ID-length numbers are removed on the server before the text leaves it, and the text is not stored by us. The app says on screen when audio comes from an outside
+service. We have not reviewed the provider's own data-handling terms: that review is open. Spending is capped by a daily character limit (`TTS_DAILY_CHARS`, default 20000,
+counted per server instance); at the cap, or when the provider fails or is not configured, the app falls back to the phone's own voice (bn-BD), which sends nothing anywhere.
+How well the Bangla voice sounds on phones is not measured yet.
+
 ## What reaches the model provider
 Before any call to the model, phone numbers, email addresses and ID-length
 numbers (Bangla and English digits) are replaced with placeholders (`src/lib/pii.ts`,

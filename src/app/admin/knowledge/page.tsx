@@ -1,11 +1,12 @@
 import { KnowledgePanel } from "@/components/admin/console/AdminConsole";
-import { adminPage, planned } from "@/lib/admin-page";
+import { KnowledgeSourcesPanel } from "@/components/admin/console/AdminRest";
+import { adminPage } from "@/lib/admin-page";
 
 export default function Page() {
-  return adminPage("/admin/knowledge", (t) => t.acKnowTitle, (t) => t.acKnowLead, (t) => (
-    <div className="grid gap-4 md:grid-cols-2">
+  return adminPage("/admin/knowledge", (t) => t.acKnowTitle, (t) => t.acKnowLead, () => (
+    <div className="space-y-4">
       <KnowledgePanel />
-      {planned("adminKnowledgeManage", t.acKnowManageT, t.acKnowManageB)}
+      <KnowledgeSourcesPanel />
     </div>
   ));
 }
