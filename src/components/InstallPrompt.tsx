@@ -13,7 +13,7 @@ function isDismissed() {
 /** Dismissible install banner driven by `beforeinstallprompt`. Hidden once installed or dismissed. */
 export default function InstallPrompt() {
   const t = useT();
-  const [evt, setEvt] = useState<InstallEvent | null>(null);
+  const [evt, setEvt] = useState<InstallEvent | null>(() => (typeof window === "undefined" || isDismissed() ? null : ((window as Window & { __jkInstallEvent?: Event }).__jkInstallEvent as InstallEvent | undefined) ?? null));
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {

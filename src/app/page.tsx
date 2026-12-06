@@ -4,7 +4,7 @@ import FollowedFeed from "@/components/citizen/FollowedFeedLazy";
 import ActionCards from "@/components/citizen/ActionCards";
 import CategoryGrid from "@/components/citizen/CategoryGrid";
 import HomeHero from "@/components/citizen/HomeHero";
-import BeforeAfter from "@/components/citizen/BeforeAfter";
+import BeforeAfter from "@/components/citizen/BeforeAfterLazy";
 import HowItWorks from "@/components/citizen/HowItWorks";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
 import { ChannelsExplainer, HomeFaq, TrustBand } from "@/components/citizen/TrustBlocks";

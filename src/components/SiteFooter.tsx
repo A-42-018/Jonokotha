@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
 import { FOOTER_RINGS } from "./footerRings";
 import SkylineStrip from "./SkylineStrip";
+import SceneBand from "./ui/SceneBand";
 
 const LINK = "inline-flex min-h-11 items-center rounded text-white/85 underline-offset-4 transition-colors hover:text-white hover:underline hover:decoration-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 const HEAD = "mb-2 text-sm font-bold tracking-wide text-amber";
@@ -44,6 +45,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
   ];
   return (
     <>
+      <SceneBand />
       <SkylineStrip />
       <footer className="relative overflow-hidden border-t-2 border-amber/60 bg-brand-deep text-white print:hidden">
         <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full text-amber" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMid slice" fill="none">
