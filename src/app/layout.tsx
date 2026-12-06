@@ -23,6 +23,7 @@ import { getArea } from "@/lib/constituency-server";
 import { DADU } from "@/lib/flags-dadu";
 import { currentUser } from "@/lib/supabase/server";
 import { dict, getLang } from "@/lib/i18n";
+import { rootDict } from "@/lib/client-dict";
 
 // preload: false keeps ~190 KB of font files from competing with the page on slow links. display: swap (redesign §3.2) so the brand
 // Bangla font is used on the first visit too; with display: optional most first visits fell back to each device's own Bangla font,
@@ -62,7 +63,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={lang} className={`${head.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col">
-        <I18nProvider lang={lang} dicts={{ [lang]: t }}>
+        <I18nProvider lang={lang} dicts={{ [lang]: rootDict(lang) }}>
         {inDemo && <DemoBanner text={demoText.banner[lang]} gallery={demoText.gallery[lang]} exit={demoText.exit[lang]} />}
         <AccessToolbar />
         <TopNav

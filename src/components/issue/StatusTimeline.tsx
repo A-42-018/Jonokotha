@@ -1,5 +1,5 @@
 import type { Dict, Lang } from "@/lib/i18n";
-import { fmtDate } from "@/lib/i18n";
+import { fmtDate } from "@/lib/format";
 import type { Status } from "@/lib/types";
 import StatusChip from "@/components/ui/StatusChip";
 

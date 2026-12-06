@@ -1,3 +1,4 @@
+import GroupDict from "@/components/ui/GroupDict";
 import PanelSidebar from "@/components/ui/PanelSidebar";
 import { adminSections } from "@/lib/admin-sections";
 import { dict, getLang } from "@/lib/i18n";
@@ -9,7 +10,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
       <PanelSidebar aria={t.adNavAria} title={t.appName} links={links} />
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0"><GroupDict groups={["admin"]}>{children}</GroupDict></div>
     </div>
   );
 }

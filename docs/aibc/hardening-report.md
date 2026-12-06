@@ -42,6 +42,37 @@ Limits: axe finds about a third of real accessibility problems. Colour contrast 
 
 Read these honestly: they are lab scores from a laptop with simulated throttling, on a local server, not a real phone on a real network. The home page is the weak one. Measured causes: the home document is about 599 KB uncompressed (123 KB gzip), and the first-load script includes a 608 KB chunk (224 KB and 160 KB are other chunks); the hero image itself is small (21 KB) and is requested early with high priority. Lighthouse's observed breakdown of the LCP element was about 1.3 s, so most of the 8.7 to 9.7 s is the simulated slow network parsing the large document and scripts. Not fixed in this pass (it touches the shared string dictionary sent to the browser). `/report` and `/themes` lose points on "best practices" because of an inspector issue (not examined) and on back/forward cache. Earlier reports in `docs/aibc/lighthouse/` are from a different, earlier build and are not comparable.
 
+### Performance pass 2026-12-07 (home page weight)
+
+Same method as above (Lighthouse 13.7.0, mobile, simulated slow 4G and 4x CPU, `next build` then `next start` on this laptop; performance category only). Before = the tree at HEAD built in a separate folder; after = the working tree. Home: 5 runs each, median shown; /report and /themes: 3 runs each. Simulated throttling: lab numbers, not a real phone. LCP on the home page moves between runs by up to a second in the simulator, so read the median.
+
+| Measure | Before | After |
+|---|---|---|
+| Home performance score (median) | 65 | 68 |
+| Home LCP (median, runs) | 9.2 s (8.7 to 9.3) | 6.7 s (6.7 to 7.2) |
+| Home FCP | 4.1 s | 3.5 s |
+| Home TBT | 17 ms | 16 ms |
+| Home page weight in Lighthouse | 2,220 KiB | 1,505 KiB |
+| Home HTML document (uncompressed / gzip) | 598 KB / 123 KB | 492 KB / 102 KB |
+| First-load JavaScript, scripts in the home HTML (raw / gzip) | 1,113 KB / 304 KB | 505 KB / 153 KB |
+| Largest JavaScript file | 608 KB | 224 KB (React DOM) |
+| /report performance (median) | 80 | 87 |
+| /report HTML document | 861 KB | 426 KB |
+| /report LCP | 3.8 s | 3.2 s |
+| /themes performance (median) | 82 | 87 |
+| /themes LCP | 3.6 s | 3.2 s |
+
+In 2 of the 11 first runs on the new build /report and /themes showed one outlier each (LCP 10.5 s and 15.9 s, a later text element became the LCP element); 12 further runs on /themes gave 3.2 s every time and the old build gave none in 15 runs. Treat that as simulator noise that was seen, not proven.
+
+What changed:
+
+1. **The 608 KB script was the whole string dictionary in both languages.** Client components that imported only a number or date helper from `@/lib/i18n` pulled the whole module (both languages) into the browser. They now import from `@/lib/format` (23 files; type imports stay on `@/lib/i18n`). Rule: a client component never imports a value from `@/lib/i18n`, only types.
+2. **The page data carried the dictionary twice on /report** (once in the provider, once as a `t` prop to the report form). `ReportForm` now reads the strings from the provider (the `t` prop is still accepted for tests).
+3. **Staff-only strings left out of the root page data.** The root layout sent every string of the language (about 190 KB of text). `src/lib/client-dict.ts` leaves out the office and admin groups; `app/office/layout.tsx`, `app/admin/layout.tsx` and `app/dev/layout.tsx` add their group back (`GroupDict`, nested providers now merge per language). `tests/unit/client-dict.test.ts` guards it: root plus groups equals the whole dictionary, and no client file outside the workspaces uses a group key.
+4. **The 66 KB header logo SVG** was preloaded on every page, also on phones where it is not shown (hidden below 640 px). The header and footer logo images are now lazy (header also low priority), so the preload is gone and the hero picture has the bandwidth.
+
+What remains: every page still carries about 370 KB (uncompressed) of strings in its page data, now about 150 KB of text for the root; the next step is more groups (feature areas such as the open-data and budget pages, legal text) or per-page strings. First-load JavaScript is 153 KB gzip, 3 KB over the 150 KB budget in `tests/e2e/perf.spec.ts` (React DOM 70 KB and Next 44 KB are the base; the old state was 304 KB, so that test was failing before). The Bangla heading font file (156 KB) and the 71 KB stylesheet are still loaded; the stylesheet blocks first paint. Playwright (budget test, axe) was not run in this pass (needs a browser); the accessibility markup was not changed.
+
 ### Security refresh
 
 See `docs/aibc/security-review-refresh.md`. Headline: 308 of 320 route files use `run()`, the other 12 have their own gate; all 132 public tables have RLS on the live project; `anon` has no write grant; the bundle check is clean (186 files); open findings are listed with severity.

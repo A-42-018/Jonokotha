@@ -1,4 +1,5 @@
-import { fmtNum, type Lang } from "@/lib/i18n";
+import { fmtNum } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
 import { CHART_COLORS } from "./Donut";
 
 /** Vertical bars with the value printed above each bar and the label below (never colour or height alone). */

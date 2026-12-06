@@ -12,7 +12,8 @@ import Card from "@/components/ui/Card";
 import TranslatedText from "@/components/ui/TranslatedText";
 import PlannedPanel from "@/components/ui/PlannedPanel";
 import StatusChip from "@/components/ui/StatusChip";
-import { fmtDate, type Dict, type Lang } from "@/lib/i18n";
+import { fmtDate } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 import type { ReferralInfo } from "@/lib/referral";
 import type { CaseRecord } from "@/lib/types";
 

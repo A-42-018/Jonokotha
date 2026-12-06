@@ -4,7 +4,8 @@ import Card from "@/components/ui/Card";
 import { buttonClass } from "@/components/ui/Button";
 import type { DataStatus } from "@/lib/capability";
 import { TOUR_STEPS, tourSeconds } from "@/lib/demo/tour";
-import { fmtNum, type Dict, type Lang } from "@/lib/i18n";
+import { fmtNum } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 
 /** WP 12 (U1): the numbered three-minute tour. Server component. Every step carries a label for what it really is. */
 const STATUS: Record<DataStatus, { tone: BadgeTone; icon: string; key: "dkStatusDemo" | "dkStatusLive" | "dkStatusSample" | "dkStatusPlanned" }> = {

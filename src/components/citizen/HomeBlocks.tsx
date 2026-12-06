@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { fillNum, fmtDate, fmtDay, fmtNum, type Dict, type Lang } from "@/lib/i18n";
+import { fillNum, fmtDate, fmtDay, fmtNum } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 import { shownCount, type HomeIdea, type HomeRep, type Loaded, type Snapshot } from "@/lib/home-data";
 import { metricHref } from "@/lib/metrics";
 import { moreNav, primaryNav } from "@/lib/nav-items";

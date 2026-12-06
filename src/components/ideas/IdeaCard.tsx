@@ -19,7 +19,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ApiError } from "@/lib/api-client";
 import { fillNum, fmtDate } from "@/lib/format";
 import { setSupport } from "@/lib/ideas-api";
-import { type Dict } from "@/lib/i18n";
+import type { Dict } from "@/lib/i18n";
 import { type Idea, type IdeaStatus } from "@/lib/ideas";
 
 const NONE: string[] = [];

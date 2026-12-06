@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { fillNum } from "@/lib/format";
-import { type Dict, type Lang } from "@/lib/i18n";
+import type { Dict, Lang } from "@/lib/i18n";
 import { checkVideo, MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS, VIDEO_TYPES, type CheckedVideo } from "@/lib/video-client";
 import Button from "../ui/Button";
 import Card from "../ui/Card";

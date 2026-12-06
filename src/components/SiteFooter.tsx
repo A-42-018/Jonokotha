@@ -54,7 +54,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/jonokotha-scene.svg" alt="" width={980} height={430} className="h-12 w-auto" />
+                <img src="/brand/jonokotha-scene.svg" alt="" width={980} height={430} loading="lazy" decoding="async" className="h-12 w-auto" />
                 <p className="font-heading text-2xl font-semibold text-amber">{t.appName}</p>
               </div>
               <p className="max-w-sm text-[0.9375rem] leading-relaxed text-white/85">{t.tagline}</p>

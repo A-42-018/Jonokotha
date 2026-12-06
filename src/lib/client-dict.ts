@@ -1,0 +1,48 @@
+import { dict, type Dict, type Lang } from "./i18n";
+import { admin } from "./strings/admin";
+import { adminConsole } from "./strings/adminConsole";
+import { adminPilot } from "./strings/adminPilot";
+import { adminRest } from "./strings/adminRest";
+import { liaison } from "./strings/liaison";
+import { office } from "./strings/office";
+import { office11 } from "./strings/office11";
+import { office15 } from "./strings/office15";
+import { officeOps } from "./strings/officeOps";
+import { officeWs } from "./strings/officeWs";
+import { referral } from "./strings/referral";
+import { triageStrings } from "./strings/triage";
+
+/**
+ * Which strings the browser receives. Server components read the whole dictionary; only client components need strings
+ * in the page data, and the staff workspaces carry about 40% of all text. The root layout therefore leaves the office
+ * and admin groups out, and `app/office/layout.tsx` / `app/admin/layout.tsx` add their own group back (nested providers
+ * merge). tests/unit/client-dict.test.ts guards the split: no client file outside the workspaces may use a group key.
+ */
+export type DictGroup = "office" | "admin";
+
+export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
+  office: [office, office11, office15, officeOps, officeWs, liaison, referral, triageStrings],
+  admin: [admin, adminConsole, adminPilot, adminRest, triageStrings],
+};
+
+/** Group keys that a client component outside the workspaces still reads (ui/ConfirmAction). They stay in the root. */
+const ALWAYS = new Set(["cpCancel"]);
+
+const keysOf = (g: DictGroup) => new Set(GROUP_PARTS[g].flatMap((p) => Object.keys(p.bn)).filter((k) => !ALWAYS.has(k)));
+const KEYS: Record<DictGroup, Set<string>> = { office: keysOf("office"), admin: keysOf("admin") };
+const ROOT_LEFT_OUT = new Set([...KEYS.office, ...KEYS.admin]);
+
+function pick(lang: Lang, keep: (k: string) => boolean): Dict {
+  return Object.fromEntries(Object.entries(dict[lang]).filter(([k]) => keep(k))) as unknown as Dict;
+}
+
+/** The dictionary for the root layout: everything except the workspace groups. */
+export function rootDict(lang: Lang): Dict {
+  return pick(lang, (k) => !ROOT_LEFT_OUT.has(k));
+}
+
+/** The strings one workspace group adds on top of the root. */
+export function groupDict(lang: Lang, ...groups: DictGroup[]): Dict {
+  const want = new Set(groups.flatMap((g) => [...KEYS[g]]));
+  return pick(lang, (k) => want.has(k));
+}

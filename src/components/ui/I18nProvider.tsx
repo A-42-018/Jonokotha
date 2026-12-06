@@ -10,6 +10,12 @@ const Ctx = createContext<Value>({ lang: "bn", dicts: {} });
 let fallback: Dicts = {};
 export function registerFallbackDicts(d: Dicts) { fallback = d; }
 
+function mergeDicts(a: Dicts, b: Dicts): Dicts {
+  const out: Dicts = { ...a };
+  for (const l of Object.keys(b) as Lang[]) out[l] = { ...a[l], ...b[l] } as Dict;
+  return out;
+}
+
 /**
  * Hands the page language and its strings to client components. The server layout passes only that language, so
  * the browser never downloads the other one (about 15 KB gzip) as JavaScript. Nested providers add languages
@@ -17,7 +23,7 @@ export function registerFallbackDicts(d: Dicts) { fallback = d; }
  */
 export default function I18nProvider({ lang, dicts, children }: { lang?: Lang; dicts: Dicts; children: ReactNode }) {
   const parent = useContext(Ctx);
-  return <Ctx.Provider value={{ lang: lang ?? parent.lang, dicts: { ...parent.dicts, ...dicts } }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ lang: lang ?? parent.lang, dicts: mergeDicts(parent.dicts, dicts) }}>{children}</Ctx.Provider>;
 }
 
 /** Page language as the server rendered it: what server rendering and hydration use before the browser can be asked. */

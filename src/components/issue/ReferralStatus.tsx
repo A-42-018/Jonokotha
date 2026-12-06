@@ -1,6 +1,7 @@
 import Badge, { type BadgeTone } from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
-import { fmtDay, type Dict, type Lang } from "@/lib/i18n";
+import { fmtDay } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 import { safeHref } from "@/lib/safe";
 import { hasReferralStory, referralStages, type ReferralInfo, type StageState } from "@/lib/referral";
 import type { Status } from "@/lib/types";

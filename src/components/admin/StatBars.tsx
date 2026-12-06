@@ -1,4 +1,5 @@
-import { fillNum, fmtNum, type Lang } from "@/lib/i18n";
+import { fillNum, fmtNum } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
 
 /** Horizontal bars with the number always printed (never colour or length alone). */
 export default function StatBars({ rows, lang, countLabel }: { rows: { key: string; label: string; count: number; note?: string }[]; lang: Lang; countLabel: string }) {
