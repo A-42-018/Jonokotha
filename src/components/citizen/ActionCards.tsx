@@ -6,7 +6,7 @@ const focus = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visi
 
 /**
  * Three ways to take part besides reporting (redesign §4.3 row 4): share an idea, ask your MP, track a report.
- * Desktop: cards with a coloured band and a round picture, lifted over the bottom of the hero (reference A).
+ * Desktop: cards with a coloured band and a round picture, set just below the hero scene (the scene is not covered).
  * Phones: compact rows, so the area status is not pushed a screen down. The track card is a plain GET form to /issue/find.
  */
 export default function ActionCards({ t, trackError }: { t: Dict; trackError: boolean }) {
@@ -19,7 +19,7 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
     <img src={`${ART}/card-${name}.webp`} alt="" width={320} height={320} loading="lazy" decoding="async" className={cls} />
   );
   return (
-    <section aria-label={t.rfActionsAria} className="relative z-10 mt-6 xl:-mt-40 2xl:-mt-60">
+    <section aria-label={t.rfActionsAria} className="relative z-10 mt-6 lg:mt-8">
       <ul className="grid gap-3 lg:grid-cols-3 lg:gap-6">
         {cards.map((c) => (
           <li key={c.key} className={`jk-card overflow-hidden lg:rounded-[2rem]! lg:flex lg:border-t-[6px] ${c.band} lg:flex lg:flex-col lg:transition-transform lg:duration-200 lg:hover:-translate-y-1 motion-reduce:lg:transition-none motion-reduce:lg:hover:translate-y-0`}>

@@ -58,14 +58,17 @@ main { font-size: 1.0625rem; line-height: 1.65; }
 /* Below 1280px the fixed bottom tab bar (64px + raised report button + safe area) covers the foot of the screen: keyboard focus and anchors scroll clear of it (WCAG 2.4.11). */
 @media (width < 80rem) { html { scroll-padding-bottom: 7rem; } }
 
-/* Desktop hero (xl+, 1280px): the whole photo sits under the copy; a short fade on its bottom edge dissolves it into the cream band where the action cards lift over the hero. */
-@media (min-width: 80rem) {
-  .jk-hero-pic img {
-    -webkit-mask-image: linear-gradient(to bottom, #000 94%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 94%, transparent 100%);
-  }
-  html[data-theme="dark"] .jk-hero-pic .jk-hero-art { border-radius: 0; }
-}
+/* Home hero: a soft sky (white with a faint green glow) that settles into the cream page, so the transparent-sky scene sits on it seamlessly. */
+.jk-hero { background: radial-gradient(60% 55% at 50% 0%, rgb(0 106 78 / 0.07), transparent 70%), linear-gradient(to bottom, #fff 0%, #fbfaf5 55%, var(--color-cream) 100%); }
+html[data-theme="dark"] .jk-hero { background: radial-gradient(60% 55% at 50% 0%, rgb(46 160 120 / 0.14), transparent 70%), linear-gradient(to bottom, var(--dk-surface) 0%, var(--dk-bg) 100%); }
+html[data-theme="dark"] .jk-hero .bg-white\/70 { background-color: rgb(255 255 255 / 0.06); }
+html[data-theme="dark"] .jk-hero-chip { color: var(--dk-civic); background-color: rgb(46 160 120 / 0.16); }
+/* The scene keeps its full colours in the dark theme (it is the hero, not a content photo). */
+html[data-theme="dark"] main img.jk-hero-scene { filter: none; }
+html[data-contrast="high"] .jk-hero { background: #fff; }
+html[data-contrast="high"] .jk-hero-chip { color: #003d2c; box-shadow: inset 0 0 0 2px currentColor; }
+html[data-theme="dark"][data-contrast="high"] .jk-hero { background: #000; }
+html[data-theme="dark"][data-contrast="high"] .jk-hero-chip { color: #fff; }
 
 /* The one elevation recipe (green-tinted). Cards use .jk-card, standalone raised controls such as the hero button use .jk-lift; no Tailwind shadow-md on the home page. */
 .jk-lift { box-shadow: 0 1px 2px rgb(27 42 34 / 0.06), 0 8px 24px rgb(27 42 34 / 0.08); }
@@ -123,8 +126,6 @@ html[data-theme="dark"] .bg-civic { background-color: #006a4e; }
 /* Redesign surfaces: cream turns into the dark page, body ink into the dark muted text. Pastel tiles keep their tint and their fixed dark ink (text-ink). */
 html[data-theme="dark"] .bg-cream { background-color: var(--dk-bg); }
 html[data-theme="dark"] .text-ink-2 { color: var(--dk-muted); }
-/* The phone hero art has the light cream page colour baked in: in the dark theme it shows as a rounded light card instead of a hard box. */
-html[data-theme="dark"] .jk-hero-art { border-radius: 1.25rem; }
 html[data-theme="dark"] .text-brick { color: var(--dk-brick); }
 html[data-theme="dark"] .text-st-progress { color: var(--dk-st-progress); }
 html[data-theme="dark"] .text-st-done { color: var(--dk-leaf); }

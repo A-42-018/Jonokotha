@@ -47,9 +47,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="space-y-10 lg:space-y-14">
-      {/* Hero and cards share a wrapper so the cards can lift over the hero's bottom edge on desktop. */}
+      {/* Hero, then the three action cards straight under the scene. */}
       <div>
-        <HomeHero t={t} />
+        <HomeHero t={t} areaName={areaName} />
         <ActionCards t={t} trackError={trackError} />
       </div>
       <HomeSnapshot t={t} lang={lang} snap={snap} areaName={areaName} sample={area.sample} />
