@@ -20,16 +20,16 @@ export default function AccessToolbar() {
   const today = useSyncExternalStore(noopSubscribe, () => formatBanglaDate(Date.now()), () => "");
   useEffect(() => { applyPrefs(document.documentElement, size, contrast); }, [size, contrast]);
   return (
-    <div className="border-b border-slate-200 bg-cream">
+    <section aria-label={t.tuTextSize} className="border-b border-slate-200 bg-cream">
       <div className="mx-auto flex w-full max-w-[90rem] flex-wrap items-center justify-between gap-x-3 px-3 text-sm min-[360px]:px-4 sm:px-6 lg:px-8">
         <p lang="bn" className="min-h-6 py-1 text-muted" aria-label={t.tuBnTitle}>{today}</p>
-        <div role="group" aria-label={t.tuTextSize} className="flex items-center gap-1 py-0.5">
-          <button type="button" className={btn} aria-label={t.tuSmaller} disabled={size === "normal"} onClick={() => setSize(smaller(size))}><span aria-hidden>A−</span></button>
-          <button type="button" className={btn} aria-label={t.tuNormal} aria-pressed={size === "normal"} onClick={() => setSize("normal")}><span aria-hidden>A</span></button>
-          <button type="button" className={btn} aria-label={t.tuLarger} disabled={size === "xlarge"} onClick={() => setSize(larger(size))}><span aria-hidden>A+</span></button>
+        <div className="flex items-center gap-1 py-0.5">
+          <button type="button" className={btn} disabled={size === "normal"} onClick={() => setSize(smaller(size))}><span aria-hidden>A−</span><span className="sr-only">{t.tuSmaller}</span></button>
+          <button type="button" className={btn} aria-pressed={size === "normal"} onClick={() => setSize("normal")}><span aria-hidden>A</span><span className="sr-only">{t.tuNormal}</span></button>
+          <button type="button" className={btn} disabled={size === "xlarge"} onClick={() => setSize(larger(size))}><span aria-hidden>A+</span><span className="sr-only">{t.tuLarger}</span></button>
           <button type="button" className={btn} aria-pressed={contrast === "high"} aria-label={t.tuContrast} title={contrast === "high" ? t.tuContrastOn : t.tuContrast} onClick={() => setContrast(contrast === "high" ? "normal" : "high")}><span aria-hidden>◐</span></button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
