@@ -1,7 +1,8 @@
 import Card from "@/components/ui/Card";
 import ColumnChart from "@/components/charts/ColumnChart";
 import Donut from "@/components/charts/Donut";
-import { fillNum, type Dict, type Lang } from "@/lib/i18n";
+import { fillNum } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 import type { CaseRecord } from "@/lib/types";
 import { areaCounts, categoryCounts, statusCounts } from "@/lib/office-charts";
 

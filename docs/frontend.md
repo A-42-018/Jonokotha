@@ -237,6 +237,7 @@ All seven Phase 3 items are built; each commit message ends with its task number
 | 3.7 | Audit report, screenshots, axe and Lighthouse results in `docs/aibc/` | none |
 
 Things to know:
+- **Performance note 2026-12-07** (details in `docs/aibc/hardening-report.md`): a client component must not import a value (not even `fmtNum`) from `@/lib/i18n`; use `@/lib/format`. A Dict prop from a server page repeats the whole dictionary in the page data: use `useT()`. Office and admin strings are added by `GroupDict` in their layouts (`lib/client-dict.ts`), not by the root layout.
 - **Strings in client components** now come from `I18nProvider` (root layout, `useT()`), not from importing `dict`. Never import `dict` into a client component: it puts both languages (about 29 KB gzip) back into the first-load bundle. Format helpers live in `lib/format.ts`; the category list in `lib/categories.ts` (also re-exported by `types.ts`).
 - `/dev/screens/<name>` (report, issue, issue-long, issue-xss, office, case, case-long, announcements, admin-verification, admin-moderation, no-access-*, boom) needs `NODE_ENV !== production` or `JK_AUDIT=1`. Playwright's own server sets it; never set it in staging or production.
 - Shared files touched: `next.config.ts` (build id for the service-worker cache), `package.json` (`check:bundle`), `.github/workflows/ci.yml` (build and bundle scan before e2e), `src/lib/types.ts` (re-exports `CATEGORIES`). Tell the backend owner.

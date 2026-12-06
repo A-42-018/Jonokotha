@@ -4,7 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { saveConstituency, type Area } from "@/lib/constituency";
 import { api } from "@/lib/api-client";
 import type { AreaMatch } from "@/lib/geo";
-import { fmtNum, type Lang } from "@/lib/i18n";
+import { fmtNum } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
 import Button from "@/components/ui/Button";
 import { fill } from "@/components/ui/cx";
 

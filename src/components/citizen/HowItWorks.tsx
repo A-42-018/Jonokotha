@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { fmtNum, type Dict, type Lang } from "@/lib/i18n";
+import { fmtNum } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 
 const svg = (d: ReactNode) => <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
 

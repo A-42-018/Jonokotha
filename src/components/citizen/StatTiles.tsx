@@ -1,4 +1,5 @@
-import { fmtNum, type Dict, type Lang } from "@/lib/i18n";
+import { fmtNum } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 import type { CaseRecord } from "@/lib/types";
 import { IssuesIcon, ProgressIcon, ResolvedIcon } from "@/components/ui/TileIcons";
 

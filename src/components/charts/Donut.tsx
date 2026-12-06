@@ -1,4 +1,5 @@
-import { fmtNum, type Lang } from "@/lib/i18n";
+import { fmtNum } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
 
 export const CHART_COLORS = ["#1d5fa8", "#f2a33a", "#287a44", "#6d28d9", "#b42318", "#0b6b6d", "#64748b"];
 

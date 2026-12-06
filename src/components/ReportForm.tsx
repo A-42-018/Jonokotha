@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { fillNum } from "@/lib/format";
-import { type Dict, type Lang } from "@/lib/i18n";
+import type { Dict, Lang } from "@/lib/i18n";
 import {
   DRAFT_KEY, FIELDS, LEGACY_DRAFT_KEY, STEP_FIELDS, hasPersonalNumber, reportSchema,
   type ReportData, type ReportField, type ReportValues,
@@ -44,6 +44,7 @@ import EmergencyGuidance from "@/components/EmergencyGuidance";
 import { country } from "@/lib/country";
 import type { Emergency } from "@/lib/types";
 import { useToast } from "./ui/Toast";
+import { useT } from "./ui/useT";
 import { useKeyboardInset } from "./ui/useKeyboardInset";
 import { demoOnBrowser } from "@/lib/demo-mode";
 import { demoDraft } from "@/lib/demo/intake";
@@ -70,8 +71,10 @@ function readSaved(): Saved | null {
 }
 
 /** `signedIn` false: the person can fill in the whole draft and is asked to sign in only when they send (the draft stays on the phone). */
-export default function ReportForm(props: { t: Dict; lang: Lang; constituencyId: string; initialCategory?: Category; signedIn?: boolean }) {
-  return <QueryProvider><ReportFormInner {...props} /></QueryProvider>;
+export default function ReportForm(props: { t?: Dict; lang: Lang; constituencyId: string; initialCategory?: Category; signedIn?: boolean }) {
+  // The strings come from the page provider, not from a prop: a Dict prop from a server page would send the whole dictionary a second time (about 300 KB) in the page data.
+  const fromPage = useT(props.lang);
+  return <QueryProvider><ReportFormInner {...props} t={props.t ?? fromPage} /></QueryProvider>;
 }
 
 function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = true }: { t: Dict; lang: Lang; constituencyId: string; initialCategory?: Category; signedIn?: boolean }) {

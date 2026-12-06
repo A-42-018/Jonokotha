@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { fillNum } from "@/lib/format";
-import { type Dict, type Lang } from "@/lib/i18n";
+import type { Dict, Lang } from "@/lib/i18n";
 import { checkPhoto, compressImage, MAX_PHOTO_BYTES, PHOTO_TYPES } from "@/lib/image";
 import { analysePhoto, type PhotoTip } from "@/lib/photo-quality";
 import { MAX_CAPTION, MAX_PHOTOS } from "@/lib/report";

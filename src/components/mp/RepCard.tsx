@@ -3,7 +3,8 @@ import Badge from "@/components/ui/Badge";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
 import { buttonClass } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { fillNum, fmtDay, type Dict, type Lang } from "@/lib/i18n";
+import { fillNum, fmtDay } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 import { sourceHost, type RepView } from "@/lib/mp-api";
 
 /** Verified representative card: verification date and source always shown; sample entries say so. */

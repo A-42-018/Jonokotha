@@ -1,6 +1,7 @@
 import Card from "@/components/ui/Card";
 import ReadAloud from "@/components/ui/ReadAloud";
-import { fillNum, fmtDate, type Dict, type Lang } from "@/lib/i18n";
+import { fillNum, fmtDate } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 
 /** Public office reply. Placeholder until the API exposes one. */
 export default function OfficialResponse({ t, lang, response }: { t: Dict; lang: Lang; response?: { text: string; at: string } }) {

@@ -21,7 +21,7 @@ export default async function Report({ searchParams }: PageProps<"/report">) {
     <>
       <EmergencyNote t={dict[lang]} />
       {FLAGS.channels && <p className="mb-2 text-sm"><Link href="/help/channels" className="inline-flex min-h-11 items-center text-civic underline">{dict[lang].chnNavLink}</Link></p>}
-      <ReportForm t={dict[lang]} lang={lang} constituencyId={(await getConstituencyId()) ?? DEMO_CONSTITUENCY.id} initialCategory={category} signedIn={signedIn} />
+      <ReportForm lang={lang} constituencyId={(await getConstituencyId()) ?? DEMO_CONSTITUENCY.id} initialCategory={category} signedIn={signedIn} />
     </>
   );
 }

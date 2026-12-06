@@ -1,5 +1,6 @@
 import Card from "@/components/ui/Card";
-import { fmtDate, type Dict, type Lang } from "@/lib/i18n";
+import { fmtDate } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 import type { AuditEntry } from "@/lib/office-actions";
 
 const ACT = { received: "oaActReceived", acknowledge: "oaActAcknowledge", request_info: "oaActRequestInfo", refer: "oaActRefer", resolve: "oaActResolve" } as const;

@@ -5,7 +5,8 @@ import Card from "@/components/ui/Card";
 import { cx, focusRing } from "@/components/ui/cx";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusChip from "@/components/ui/StatusChip";
-import { fillNum, fmtDate, fmtNum, type Dict, type Lang } from "@/lib/i18n";
+import { fillNum, fmtDate, fmtNum } from "@/lib/format";
+import type { Dict, Lang } from "@/lib/i18n";
 import { countByStatus, reportsHref, selectPage, STATUS_FILTERS, type MyReport, type StatusFilter } from "@/lib/my-reports";
 import ReportsPager from "./ReportsPager";
 

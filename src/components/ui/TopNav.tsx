@@ -30,7 +30,7 @@ export default function TopNav({ isStaff, userId = null, picker, account }: { is
         <Link href="/" className={cx("-ms-1 flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-0.5 font-heading font-bold text-amber sm:gap-2.5 sm:px-1", ringOnDark)}>
           {/* Logo lockup: street scene art (drawn for the deep green band, no plate) and the Bangla wordmark in every language. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/jonokotha-scene.svg" alt="" width={980} height={430} className="hidden h-7 w-auto sm:block sm:h-11 xl:h-7 2xl:h-11" />
+          <img src="/brand/jonokotha-scene.svg" alt="" width={980} height={430} loading="lazy" decoding="async" fetchPriority="low" className="hidden h-7 w-auto sm:block sm:h-11 xl:h-7 2xl:h-11" />
           <span aria-hidden="true" lang="bn" className="text-xl leading-none sm:text-3xl xl:text-xl 2xl:text-3xl">জনকথা</span>
           <span className="sr-only">{t.appName}</span>
         </Link>
