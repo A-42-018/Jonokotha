@@ -12,7 +12,7 @@ const head = (...b: number[]) => { const a = new Uint8Array(2000); a.set(b); ret
 const MP4 = head(0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d);
 const MOV = head(0, 0, 0, 20, 0x66, 0x74, 0x79, 0x70, 0x71, 0x74, 0x20, 0x20);
 const WEBM = head(0x1a, 0x45, 0xdf, 0xa3);
-const file = (bytes: Uint8Array, name = "v.mp4") => new File([bytes], name, { type: "video/mp4" });
+const file = (bytes: Uint8Array, name = "v.mp4") => new File([bytes as unknown as BlobPart], name, { type: "video/mp4" });
 afterEach(() => vi.unstubAllGlobals());
 
 describe("video limits and checks (WP 17a)", () => {

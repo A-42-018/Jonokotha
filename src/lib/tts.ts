@@ -15,6 +15,19 @@ export const MAX_TTS_CHARS = 1200;
 
 export function ttsProvider(): TtsProvider | null {
   if (override !== undefined) return override;
+  // ElevenLabs (WP 17e): used when its key and a voice id are set. The model is chosen by setting, because only a model that lists Bangla should be used;
+  // the real Bangla quality has to be measured on phones (WP 13) before the app claims it.
+  const elKey = process.env.ELEVENLABS_API_KEY, elVoice = process.env.ELEVENLABS_VOICE_ID;
+  if (elKey && elVoice && /^[A-Za-z0-9_-]{6,64}$/.test(elVoice)) {
+    const model = process.env.ELEVENLABS_MODEL || "eleven_v3";
+    return { async speak(text) {
+      try {
+        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${elVoice}`, { method: "POST", headers: { "content-type": "application/json", accept: "audio/mpeg", "xi-api-key": elKey }, body: JSON.stringify({ text, model_id: model }), signal: AbortSignal.timeout(15000) });
+        if (!res.ok) return { ok: false, error: `http_${res.status}` };
+        return { ok: true, audio: new Uint8Array(await res.arrayBuffer()), contentType: res.headers.get("content-type") ?? "audio/mpeg" };
+      } catch (e) { return { ok: false, error: (e as Error)?.name ?? "error" }; }
+    } };
+  }
   const url = process.env.TTS_API_URL, key = process.env.TTS_API_KEY;
   if (!url || !key || !/^https:\/\//.test(url)) return null;
   return { async speak(text, lang) {

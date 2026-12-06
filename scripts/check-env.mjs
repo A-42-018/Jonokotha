@@ -13,7 +13,7 @@ const need = [
   ["SMS_API_URL", false], ["SMS_API_KEY", false], ["SMS_SENDER", false], ["SMS_WEBHOOK_SECRET", false], ["SMS_COST_PER_SEGMENT_USD", false],
   // Optional local model (docs/aibc/local-llm.md) and model-written chunk context (docs/aibc/rag-upgrade.md)
   ["AI_PROVIDER", false], ["OLLAMA_BASE_URL", false], ["OLLAMA_MODEL", false], ["KNOWLEDGE_CONTEXT_LLM", false],
-  ["TTS_API_URL", false], ["TTS_API_KEY", false], ["TTS_VOICE", false], ["AZURE_SPEECH_KEY", false], ["AZURE_SPEECH_REGION", false], ["AZURE_SPEECH_DAILY_CHARS", false],
+  ["ELEVENLABS_API_KEY", false], ["ELEVENLABS_VOICE_ID", false], ["ELEVENLABS_MODEL", false], ["TTS_API_URL", false], ["TTS_API_KEY", false], ["TTS_VOICE", false], ["AZURE_SPEECH_KEY", false], ["AZURE_SPEECH_REGION", false], ["AZURE_SPEECH_DAILY_CHARS", false],
 ];
 // Masterplan §26 names accepted as aliases (keep equal to src/lib/env-aliases.ts; tests/unit/env-aliases.test.ts checks it).
 const ALIASES = { AI_MODEL: "ANTHROPIC_MODEL", EMBEDDING_MODEL: "EMBEDDINGS_MODEL", EMBEDDING_ENDPOINT: "EMBEDDINGS_BASE_URL", EMBEDDING_API_KEY: "EMBEDDINGS_API_KEY", STT_API_KEY: "TRANSCRIBE_API_KEY", STT_ENDPOINT: "TRANSCRIBE_BASE_URL", STT_MODEL: "TRANSCRIBE_MODEL" };

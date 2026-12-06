@@ -589,3 +589,19 @@ Office staff only; the database (`office_can`, `transition_issue`, `assign_issue
 | `GET /office/queue-flags?constituency=` | `again`: open reports near an earlier resolved one (150 m, 180 days, same type); `nudge`: cases past their reply-time target in rungs 1 to 3. Nothing is sent. |
 | `GET` / `POST /office/issues/{ref}/steps` | Step checklist of one case: list, add (`title`, optional `agency_name`). |
 | `POST` / `DELETE /office/issues/{ref}/steps/{id}` | Tick or untick (`{done}`), or remove a step that is not ticked. Audited. Never changes the case status. |
+
+## Office screens (WP 15)
+
+Office only; the database (`office_can`, `is_admin`) decides. Migrations 0111 to 0113, not yet applied to any database. Reply-time targets are goals of the office and are never shown to citizens.
+
+| Route | What it does |
+|---|---|
+| `GET /office/queue-overview?constituency=` | `state` (exact counts and one timer per open case from `office_queue_state`), `satisfaction` (public summary, nothing under 5 ratings), `suggested` (rule-based level per case, no model), `again`, `nudge`. Any part that cannot be read is `null`. |
+| `GET /office/staff?constituency=` | Members of one office: name, office role, status, `can_edit`. No e-mail address. Manager, MP, administrator. |
+| `POST /office/staff/{id}/role` `{role, reason}` | Never your own. A manager: case officer and agency liaison only (a liaison needs an agency). An administrator: any role. The last manager cannot be demoted. Audited with the reason. |
+| `POST /office/staff/{id}/status` `{status: active\|suspended, reason}` | Same limits. Audited with the reason. |
+| `GET /office/approval-queue?constituency=&status=` | Requests waiting for the MP, with the text to decide on. Decide with `POST /office/approvals/{id}/decision`. |
+| `GET /office/approval-state?constituency=` | Switch state, whether an MP is active, whether the caller may decide or switch. Switch with `POST /office/constituencies/{key}/mp-approval`. |
+| `GET` / `POST /office/projects/{ref}/evidence` | Office-only evidence notes (`note`, optional `url`). Add: manager or MP, audited. Nothing is published. |
+| `GET /office/audit-log?constituency=&before=&limit=` | Audit trail of one office, no before/after values, actors as office roles. Manager, MP, administrator. The read is itself recorded. |
+| `GET /liaison/cases`, `POST /liaison/referrals/{id}/acknowledge \| updates \| reference \| close` | Already existed; the agency liaison screen now uses them. |

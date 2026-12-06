@@ -27,6 +27,8 @@ const PHASE8_VIEWS = ["public_budget_sources", "public_budget_entries", "public_
 // WP 3 (migrations 0130-0132); own lines so merges with other work stay trivial.
 const WP3_TABLES = ["question_answer_checks", "question_supports"];
 const WP3_VIEWS = ["public_answer_check_summary", "public_question_supports", "public_question_about"];
+// WP 15 (migration 0113); own line so merges with other work stay trivial.
+const WP15_TABLES = ["project_evidence"];
 const PUBLIC_VIEWS = ["public_analytics_reports", "public_announcements", "public_case_events", "public_cases", "public_ideas", "public_project_milestones", "public_projects", "public_question_messages", "public_questions"];
 const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_transitions", "knowledge_sources", "office_permissions", "representative_constituencies", "representative_fields", "representatives"];
 
@@ -39,7 +41,7 @@ ANON_READABLE.push("admin_units", "constituency_units", "country_adapters");
 describe("RLS coverage guard", () => {
   it("every public table has RLS enabled and RLS tests", () => withClient(async (c) => {
     const { rows } = await c.query("select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'");
-    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES].sort());
+    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES].sort());
     expect(rows.filter((r) => !r.relrowsecurity).map((r) => r.relname)).toEqual([]);
   }));
 

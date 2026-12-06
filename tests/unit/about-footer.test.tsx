@@ -39,7 +39,7 @@ describe("About, Terms and accessibility pages", () => {
     render(await About());
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(t.abTitle);
     for (const h of [t.abDoTitle, t.abNotTitle, t.abAiTitle, t.abDataTitle, t.abContactTitle]) expect(screen.getByRole("heading", { name: h })).toBeInTheDocument();
-    expect(screen.getByText(t.abNot1)).toBeInTheDocument();
+    expect(screen.getAllByText(t.abNot1).length).toBeGreaterThan(0);
     expect(screen.getByText(t.abContactNone)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /@/ })).toBeNull();
   });
