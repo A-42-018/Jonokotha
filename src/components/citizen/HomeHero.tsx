@@ -5,7 +5,7 @@ const ART = "/illustrations/home";
 
 /**
  * Home hero (redesign §4). Below xl (1280px): headline, one line, the voice-and-photo button, then the neighbours scene below the text.
- * every width: the copy, then the whole Parliament House photo (see the comment on the picture) behind the whole hero, like the reference mockups. The picture is a single
+ * the copy, then a picture: the vector scene below xl, the whole Parliament House photo from xl (see the comment on the picture) behind the whole hero, like the reference mockups. The picture is a single
  * continuous painted sky with the sun and soft clouds across its full width; the left half is only sky and calm water (so the copy sits on it, with a
  * warm light lift baked in behind the copy so dark ink keeps 4.8:1 or better over the darkest clouds), and the Sangsad-style complex, skyline,
  * boats, bridge, village and cyclist are on the right half. The art stops 6rem above the hero bottom (the action cards lift 6rem over it).
@@ -34,20 +34,23 @@ export default function HomeHero({ t }: { t: Dict }) {
           {t.hmNewHere}<span aria-hidden className="rtl:rotate-180">›</span>
         </Link>
       </div>
-      {/* Hero picture: the Jatiya Sangsad Bhaban at golden hour, supplied by the project team (1493x640, 7:3), shown whole at every width: never cropped or zoomed.
-          It sits under the copy. From xl the section keeps 6rem of cream below it, which is where the action cards lift over the hero. */}
+      {/* Hero picture. Below xl (phones and tablets): the neighbours vector scene under the copy. From xl (1280px, desktop): the Jatiya Sangsad Bhaban photo at golden hour,
+          supplied by the project team (1493x640, 7:3), shown whole at full width, never cropped or zoomed. From xl the section keeps 6rem of cream below the
+          picture, which is where the action cards lift over the hero. */}
       <picture className="jk-hero-pic block">
-        <source type="image/avif" srcSet={`${ART}/hero-parliament-800.avif 800w, ${ART}/hero-parliament-1200.avif 1200w, ${ART}/hero-parliament-1493.avif 1493w`} sizes="(min-width: 90rem) 1376px, 100vw" />
+        <source media="(min-width: 1280px)" type="image/avif" srcSet={`${ART}/hero-parliament-1200.avif 1200w, ${ART}/hero-parliament-1493.avif 1493w`} sizes="(min-width: 90rem) 1376px, 100vw" />
+        <source media="(min-width: 1280px)" type="image/webp" srcSet={`${ART}/hero-parliament-1200.webp 1200w, ${ART}/hero-parliament-1493.webp 1493w`} sizes="(min-width: 90rem) 1376px, 100vw" />
+        <source type="image/avif" srcSet={`${ART}/hero-neighbours-800.avif 800w, ${ART}/hero-neighbours-1200.avif 1200w`} sizes="(min-width: 640px) 36rem, 100vw" />
         <img
-          src={`${ART}/hero-parliament-1200.webp`}
-          srcSet={`${ART}/hero-parliament-800.webp 800w, ${ART}/hero-parliament-1200.webp 1200w, ${ART}/hero-parliament-1493.webp 1493w`}
-          sizes="(min-width: 90rem) 1376px, 100vw"
-          width={1493}
-          height={640}
+          src={`${ART}/hero-neighbours-800.webp`}
+          srcSet={`${ART}/hero-neighbours-800.webp 800w, ${ART}/hero-neighbours-1200.webp 1200w`}
+          sizes="(min-width: 640px) 36rem, 100vw"
+          width={800}
+          height={588}
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="jk-hero-art block h-auto w-full"
+          className="jk-hero-art mx-auto block h-auto w-full max-w-xl xl:aspect-[1493/640] xl:max-w-none xl:object-cover"
         />
       </picture>
     </section>
