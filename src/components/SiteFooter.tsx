@@ -1,3 +1,4 @@
+import { AccessControls } from "@/components/ui/AccessToolbar";
 import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
 import { FOOTER_RINGS } from "./footerRings";
@@ -67,6 +68,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
                 <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 text-amber" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
                 <strong>{t.footEmergencyHead}</strong>
               </a>
+              <AccessControls />
             </div>
             <nav aria-label={t.footNav} className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-3">
               {groups.map((g) => (

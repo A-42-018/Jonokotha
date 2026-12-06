@@ -67,3 +67,5 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - User (screenshot of 1920 px desktop with empty side margins): the site does not adjust to wider screens, add to queue. Outcome: content cap raised from 1440 px to 1920 px on 2xl screens (top bar, toolbar, main shell, footer, hero sizes); checked at 1920 px.
 
 - User (screenshot, hero copy sat above the photo): hero text and button should sit on top of the background image, not separate. Outcome: from 1280 px the headline, line and buttons are laid over the calm left of the Parliament photo with a soft cream lift; phones and tablets unchanged.
+
+- User: does not want the top settings strip; the date and year can stay in the hero. Outcome: strip removed; Bangla date now above the hero headline; text size and contrast controls moved to the footer (saved settings still apply on every page).
