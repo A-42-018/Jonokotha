@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
+import { BanglaToday } from "@/components/ui/AccessToolbar";
 
 const ART = "/illustrations/home";
 
@@ -16,6 +17,7 @@ export default function HomeHero({ t }: { t: Dict }) {
   return (
     <section aria-labelledby="home-hero" className="relative -mx-4 -mt-6 overflow-hidden bg-cream sm:-mx-6 lg:-mx-8 xl:pb-24 min-[90rem]:mx-0 min-[90rem]:mt-0 min-[90rem]:rounded-3xl">
       <div className="jk-hero-copy space-y-4 px-4 pb-2 pt-7 sm:px-6 lg:px-8 xl:absolute xl:inset-y-0 xl:bottom-24 xl:left-0 xl:z-10 xl:flex xl:w-[40%] 2xl:w-[44%] xl:flex-col xl:justify-start xl:bg-gradient-to-r xl:from-cream/90 xl:via-cream/60 xl:to-transparent xl:pb-6 xl:pt-8 2xl:pt-12">
+        <BanglaToday className="text-sm font-medium text-ink-2 xl:text-base" />
         <h1 id="home-hero" className="max-w-xl text-[1.85rem] font-bold leading-tight text-foreground sm:text-4xl 2xl:text-5xl xl:leading-[1.2]">{t.tagline}</h1>
         <p className="jk-body max-w-lg text-ink-2 xl:text-lg">{t.hmHeroSub}</p>
         <Link
