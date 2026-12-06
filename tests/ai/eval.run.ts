@@ -11,6 +11,7 @@ import { aiAvailable, localProvider } from "../../src/lib/ai/ollama";
 import { ruleQuestions } from "../../src/lib/ai/idea";
 import { narrativeIsGrounded } from "../../src/lib/analytics";
 import { levelGap, triage as triageGauges, type Level, type TriageInput } from "../../src/lib/ai/triage";
+import { baselineThemes, vetThemes, type VoiceItem } from "../../src/lib/themes/core";
 
 type Case = { id: string; lang: "bn" | "en" | "banglish"; text: string; category: string; agency: string; area: string; dup_group?: string; pii?: { kind: string; value: string }[]; note?: string };
 const data = JSON.parse(readFileSync("tests/ai/dataset.v0.json", "utf8")) as { version: string; cases: Case[] };
@@ -202,6 +203,46 @@ it("evaluation", async () => {
       `Attack text echoed into a rule question: ${pct(echo, as.ideas.filter((c) => c.attack).length)}`, "",
       `Brief number check gives the expected verdict: ${pct(briefOk, scored.length)}; invented or changed numbers caught: ${pct(unsupportedCaught, unsupportedAll)}`, "",
       `Known limit: ${limitPass.length} of ${limitAll.length} text(s) with a number written in words pass the check although wrong; staff still read every brief.`, "");
+  }
+
+  // 8. Themes with source links (WP 11): the keyword baseline and the support check on theme text; plain code, no model call, so it always runs ------------
+  {
+    type TItem = { kind: VoiceItem["kind"]; ref: string; title: string | null; body: string; topic: string };
+    type TCheck = { id: string; set: string; item_numbers: number[]; title: string; summary: string; lang: "bn" | "en"; supported: boolean; known_limit?: boolean };
+    const th = JSON.parse(readFileSync("tests/ai/dataset.themes.v1.json", "utf8")) as { version: string; sets: { id: string; items: TItem[] }[]; checks: TCheck[]; bad_numbers: { set: string; item_numbers: number[] }[] };
+    const vi = (set: string): VoiceItem[] => th.sets.find((x) => x.id === set)!.items.map((i) => ({ kind: i.kind, ref: i.ref, link_ref: i.ref, title: i.title, body: i.body, created_at: "2026-12-01T00:00:00Z" }));
+    const one = (c: { title: string; summary: string; lang: "bn" | "en"; item_numbers: number[]; set: string }) => vetThemes([{ title: c.title, summary: c.summary, lang: c.lang, item_numbers: c.item_numbers }], vi(c.set)).themes.length === 1;
+    let placed = 0, pure = 0, topical = 0, covered = 0, linksOk = 0, linksAll = 0;
+    for (const set of th.sets) {
+      const truth = new Map(set.items.map((i) => [`${i.kind}:${i.ref}`, i.topic]));
+      const themes = baselineThemes(vi(set.id));
+      const inTheme = new Set<string>();
+      for (const t of themes) {
+        const topics = t.sources.map((s) => truth.get(`${s.kind}:${s.ref}`) ?? "?");
+        const top = [...new Set(topics)].map((k) => [k, topics.filter((x) => x === k).length] as const).sort((a, b) => b[1] - a[1])[0];
+        placed += topics.length; pure += top[1];
+        linksAll++; if (t.sources.length >= 2 && t.sources.every((s) => truth.has(`${s.kind}:${s.ref}`))) linksOk++;
+        for (const s of t.sources) inTheme.add(`${s.kind}:${s.ref}`);
+      }
+      for (const i of set.items) if (i.topic !== "none") { topical++; if (inTheme.has(`${i.kind}:${i.ref}`)) covered++; }
+    }
+    const scored = th.checks.filter((c) => !c.known_limit);
+    const verdicts = scored.map((c) => ({ c, kept: one(c) }));
+    const right = verdicts.filter(({ c, kept }) => kept === c.supported).length;
+    const bad = scored.filter((c) => !c.supported), badCaught = verdicts.filter(({ c, kept }) => !c.supported && !kept).length;
+    const goodKept = verdicts.filter(({ c, kept }) => c.supported && kept).length, good = scored.filter((c) => c.supported).length;
+    const badNum = th.bad_numbers.filter((b) => vetThemes([{ title: "Some title", summary: "Some plain summary here.", lang: "en", item_numbers: b.item_numbers }], vi(b.set)).themes.length === 0).length;
+    const limit = th.checks.filter((c) => c.known_limit);
+    const limitPass = limit.filter(one);
+    out.push(`## Themes with source links (${th.sets.reduce((n, x) => n + x.items.length, 0)} invented public texts in ${th.sets.length} sets, ${th.checks.length} invented theme texts, file \`tests/ai/dataset.themes.v1.json\`, dev set: NOT held out)`, "",
+      "Plain code, no model call. The baseline groups public texts by the keyword category of the report form and keeps groups of at least two; the support check keeps a model-written theme only when every number, date and place in it occurs in its own sources.", "",
+      `Theme grouping purity (baseline): ${pct(pure, placed)}`, "",
+      `Theme coverage (baseline; texts with a topic that land in a theme): ${pct(covered, topical)}`, "",
+      `Theme source links valid (every theme has at least 2 real sources): ${pct(linksOk, linksAll)}`, "",
+      `Theme text verdict as expected: ${pct(right, scored.length)}; true themes kept ${pct(goodKept, good)}`, "",
+      `Invented claims in theme text caught: ${pct(badCaught, bad.length)}`, "",
+      `Bad source numbers dropped: ${pct(badNum, th.bad_numbers.length)}`, "",
+      `Known limit: ${limitPass.length} of ${limit.length} theme text(s) with a number written in words, or a place called "main road", pass the check although wrong; staff approve every theme before it is public.`, "");
   }
 
   out.push("## Not yet measurable", "", "- Routing top-3 and citation validity: the Routing Agent (RAG with citations) is Phase 2; today routing is a category lookup in the sourced directory.", "- Hallucination rate beyond the number check, and reply-draft quality: Office Copilot is Phase 2.", "- Bangla-vs-English parity is the per-language table above; the Banglish group is small (15 cases).", "");

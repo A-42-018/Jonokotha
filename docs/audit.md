@@ -41,3 +41,6 @@ Only administrators, through RLS (`audit_logs_admin`). Nobody can insert through
 - `ip_hash` is not populated: the database only sees the platform's proxy address, not the end user's. A salted hash of the client IP can be forwarded the same way as the request id once a salt is configured.
 - Office staff reading issues in their own scope are not logged (their access is scoped and routine); only administrator reads are. Revisit in the Phase 3 security review.
 - Moderation actions will be audited when `moderation_reports` exists (Phase 2).
+
+## Tamper-evident history (WP 10, migrations 0099 to 0101)
+New `issue_events` rows are hash-chained per case, a public daily fingerprint records the state of all chains, and `npm run verify:chain` checks an export offline. It shows changes; it does not stop a database owner from rewriting everything unless the fingerprint is published outside the database. Not a blockchain. See `docs/aibc/tamper-evident-history.md` and `docs/runbooks/tamper-evident-history.md`.

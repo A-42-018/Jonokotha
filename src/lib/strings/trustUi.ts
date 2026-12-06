@@ -42,6 +42,8 @@ export const trustUi = pair(
     tuStuck: "আটকে গেছেন? আমাদের লিখুন",
     tuStuckNoMail: "যোগাযোগের ঠিকানা এখনও ঠিক হয়নি। সাহায্যের পাতায় দেখুন।",
     tuStuckHelp: "সাহায্যের পাতা",
+    tuThemesLink: "মানুষ কী বলছে",
+    tuThemesOffice: "বিষয়ভিত্তিক সারাংশ",
   },
   {
     tuBnTitle: "Bangla date",
@@ -79,5 +81,7 @@ export const trustUi = pair(
     tuStuck: "Stuck? Write to us",
     tuStuckNoMail: "A contact address has not been set yet. See the help page.",
     tuStuckHelp: "Help page",
+    tuThemesLink: "What people are saying",
+    tuThemesOffice: "Themes",
   },
 );

@@ -43,6 +43,7 @@ export const FEATURES = {
   adminAppeals: { status: "planned", backend: "B5.3" },
   ideaClarity: { status: "live", backend: "B5.10" },
   insightBrief: { status: "live", backend: "B5.10" },
+  voiceThemes: { status: "live", backend: "B11.1" },
 } as const satisfies Record<string, { status: DataStatus; backend: string }>;
 
 export type FeatureKey = keyof typeof FEATURES;

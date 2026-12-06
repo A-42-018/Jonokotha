@@ -6,6 +6,7 @@ import MoreInfo from "@/components/issue/MoreInfo";
 import ProgressEvidence from "@/components/issue/ProgressEvidence";
 import ReferralStatus from "@/components/issue/ReferralStatus";
 import StatusTimeline from "@/components/issue/StatusTimeline";
+import WhoOpened from "@/components/issue/WhoOpened";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import TranslatedText from "@/components/ui/TranslatedText";
@@ -47,6 +48,7 @@ export default function IssueView({ c, t, lang, signedIn = false, referral = nul
           <Card title={t.timeline}>
             <StatusTimeline steps={steps} t={t} lang={lang} />
           </Card>
+          {signedIn && <WhoOpened refId={c.ref} />}
           <IssueActions refId={c.ref} title={c.title} signedIn={signedIn} />
           {signedIn && <PlannedPanel as="h3" title={t.rxStillTitle} body={t.rxStillBody} />}
           <p className="text-sm text-muted">{t.isOfficialNote}</p>

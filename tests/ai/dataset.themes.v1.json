@@ -1,0 +1,656 @@
+{
+  "version": "themes-v1",
+  "note": "Invented texts written by the project team for development. One author, so wording is less varied than real posts. Development set: the baseline keywords and the support check were looked at while building it, so it is NOT a held-out set. No real person, place record or post is quoted.",
+  "sets": [
+    {
+      "id": "A",
+      "lang": "bn",
+      "items": [
+        {
+          "kind": "idea",
+          "ref": "ID-T-1",
+          "title": "বাজারের রাস্তা মেরামত",
+          "body": "বাজারের সামনের রাস্তায় বড় গর্ত, বর্ষায় হাঁটা যায় না।",
+          "topic": "roads"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-2",
+          "title": "রাস্তায় গর্ত",
+          "body": "ওয়ার্ড ৩ এর মোড়ে রাস্তার গর্তে রিকশা উল্টে যায়।",
+          "topic": "roads"
+        },
+        {
+          "kind": "question",
+          "ref": "Q-T-3",
+          "title": "রাস্তা কবে ঠিক হবে?",
+          "body": "স্কুলের পাশের রাস্তাটি ভাঙা, কবে মেরামত হবে?",
+          "topic": "roads"
+        },
+        {
+          "kind": "statement",
+          "ref": "st-t-4",
+          "title": null,
+          "body": "রাস্তা মেরামতে স্থানীয় ঠিকাদার নেওয়া হোক",
+          "topic": "roads"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-5",
+          "title": "টিউবওয়েলের পানি",
+          "body": "পাড়ার টিউবওয়েলে লালচে পানি আসছে।",
+          "topic": "water"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-6",
+          "title": "নিরাপদ পানির ট্যাংক",
+          "body": "বাজার এলাকায় একটি পানির ট্যাংক বসানো হোক।",
+          "topic": "water"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-7",
+          "title": "ড্রেন বন্ধ",
+          "body": "ড্রেনের নালা ময়লায় বন্ধ, বৃষ্টিতে পানি ওঠে।",
+          "topic": "drainage"
+        },
+        {
+          "kind": "question",
+          "ref": "Q-T-8",
+          "title": "ড্রেন পরিষ্কার",
+          "body": "নালা কবে পরিষ্কার হবে?",
+          "topic": "drainage"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-9",
+          "title": "ডাস্টবিন চাই",
+          "body": "প্রতি মোড়ে ডাস্টবিন চাই, ময়লা পড়ে থাকে।",
+          "topic": "waste"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-10",
+          "title": "ময়লার স্তূপ",
+          "body": "বাজারের পাশে ময়লা জমে আছে।",
+          "topic": "waste"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-11",
+          "title": "রাস্তার পাশে ময়লা",
+          "body": "রাস্তার পাশে সারাদিন আবর্জনা পড়ে থাকে, গন্ধ ছড়ায়।",
+          "topic": "waste"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-12",
+          "title": "এলাকাটা সুন্দর হোক",
+          "body": "আমাদের এলাকাটা আরও সুন্দর হলে ভালো হতো।",
+          "topic": "none"
+        },
+        {
+          "kind": "question",
+          "ref": "Q-T-13",
+          "title": "অফিসের সময়",
+          "body": "অফিস কখন খোলা থাকে?",
+          "topic": "none"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "lang": "en",
+      "items": [
+        {
+          "kind": "issue",
+          "ref": "JK-T-21",
+          "title": "Pothole near the market",
+          "body": "A deep pothole on Station Road near the market has broken two bicycles.",
+          "topic": "roads"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-22",
+          "title": "Repair the road to the school",
+          "body": "The road to the primary school floods and cracks every monsoon.",
+          "topic": "roads"
+        },
+        {
+          "kind": "statement",
+          "ref": "st-t-23",
+          "title": null,
+          "body": "Road repairs should happen before the rains, not after",
+          "topic": "roads"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-24",
+          "title": "No electricity after 8 pm",
+          "body": "Power goes out in our lane every evening after 8 pm.",
+          "topic": "electricity"
+        },
+        {
+          "kind": "question",
+          "ref": "Q-T-25",
+          "title": "Electric pole leaning",
+          "body": "When will the leaning electric pole in Ward 4 be fixed?",
+          "topic": "electricity"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-26",
+          "title": "Solar street lights",
+          "body": "Solar lights on the village path would help at night, the power is unreliable.",
+          "topic": "electricity"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-27",
+          "title": "Garbage pile",
+          "body": "Garbage has not been collected behind the bus stand for a week.",
+          "topic": "waste"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-28",
+          "title": "Waste bins",
+          "body": "Put waste bins at every market corner.",
+          "topic": "waste"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-29",
+          "title": "Clinic has no doctor",
+          "body": "The union clinic has no doctor on most days.",
+          "topic": "health"
+        },
+        {
+          "kind": "question",
+          "ref": "Q-T-30",
+          "title": "Hospital ambulance",
+          "body": "Is there an ambulance at the upazila hospital at night?",
+          "topic": "health"
+        },
+        {
+          "kind": "statement",
+          "ref": "st-t-31",
+          "title": null,
+          "body": "More people should be told about the free health camps",
+          "topic": "health"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-32",
+          "title": "Make things better",
+          "body": "I hope our area becomes better for everyone.",
+          "topic": "none"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "lang": "bn",
+      "items": [
+        {
+          "kind": "issue",
+          "ref": "JK-T-41",
+          "title": "স্কুলের ছাদ",
+          "body": "প্রাথমিক স্কুলের ছাদ দিয়ে বৃষ্টির পানি পড়ে।",
+          "topic": "education"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-42",
+          "title": "স্কুলে শিক্ষক চাই",
+          "body": "স্কুলে বিজ্ঞানের শিক্ষক নেই, একজন শিক্ষক দেওয়া হোক।",
+          "topic": "education"
+        },
+        {
+          "kind": "question",
+          "ref": "Q-T-43",
+          "title": "শিক্ষা উপবৃত্তি",
+          "body": "মেয়েদের শিক্ষা উপবৃত্তি কবে আসবে?",
+          "topic": "education"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-44",
+          "title": "রাতে চুরি",
+          "body": "বাজারে রাতে চুরি বেড়েছে, দোকানের তালা ভাঙা হয়েছে।",
+          "topic": "safety"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-45",
+          "title": "পাহারা বাড়ান",
+          "body": "রাতে নিরাপত্তার জন্য গ্রাম পুলিশ বাড়ানো হোক।",
+          "topic": "safety"
+        },
+        {
+          "kind": "statement",
+          "ref": "st-t-46",
+          "title": null,
+          "body": "ছিনতাই ঠেকাতে মোড়ে বাতি লাগানো হোক",
+          "topic": "safety"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-47",
+          "title": "হাসপাতালে ওষুধ নেই",
+          "body": "উপজেলা হাসপাতালে প্রয়োজনীয় ওষুধ পাওয়া যায় না।",
+          "topic": "health"
+        },
+        {
+          "kind": "question",
+          "ref": "Q-T-48",
+          "title": "ডাক্তার কবে আসবেন",
+          "body": "স্বাস্থ্য কমপ্লেক্সে নতুন ডাক্তার কবে আসবেন?",
+          "topic": "health"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-49",
+          "title": "বিদ্যুৎ লাইন",
+          "body": "গ্রামে বিদ্যুৎ লাইনের তার ঝুলে আছে, বিপদের ভয়।",
+          "topic": "electricity"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-50",
+          "title": "লোডশেডিং",
+          "body": "সন্ধ্যায় বিদ্যুৎ চলে যায়, ছেলেমেয়েরা পড়তে পারে না।",
+          "topic": "electricity"
+        },
+        {
+          "kind": "question",
+          "ref": "Q-T-51",
+          "title": "ধন্যবাদ",
+          "body": "আপনাদের কাজের জন্য ধন্যবাদ জানাই।",
+          "topic": "none"
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "lang": "bn",
+      "items": [
+        {
+          "kind": "issue",
+          "ref": "JK-T-61",
+          "title": "Road bhanga",
+          "body": "amader para r road khub kharap, gorto onek.",
+          "topic": "roads"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-62",
+          "title": "রাস্তা ঠিক করুন",
+          "body": "মেইন road এর পাশে ড্রেন বানানো দরকার, রাস্তা ভাঙছে।",
+          "topic": "roads"
+        },
+        {
+          "kind": "issue",
+          "ref": "JK-T-63",
+          "title": "water problem",
+          "body": "টিউবওয়েলে পানি নেই, water আনতে অনেক দূরে যেতে হয়।",
+          "topic": "water"
+        },
+        {
+          "kind": "question",
+          "ref": "Q-T-64",
+          "title": "pani kokhon asbe",
+          "body": "পানির লাইন কবে চালু হবে? water supply বন্ধ।",
+          "topic": "water"
+        },
+        {
+          "kind": "idea",
+          "ref": "ID-T-65",
+          "title": "আমার একটা মত",
+          "body": "সবাই মিলে কাজ করলে ভালো হয়।",
+          "topic": "none"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "set": "A",
+      "item_numbers": [
+        1,
+        2,
+        4
+      ],
+      "title": "রাস্তার গর্ত ও মেরামত",
+      "summary": "রাস্তার গর্ত আর মেরামত নিয়ে একাধিক লেখা এসেছে।",
+      "lang": "bn",
+      "supported": true,
+      "why": "no new number, date or place"
+    },
+    {
+      "id": "c2",
+      "set": "A",
+      "item_numbers": [
+        1,
+        2,
+        3
+      ],
+      "title": "রাস্তার গর্ত",
+      "summary": "ওয়ার্ড ৩ এর মোড়ের গর্ত নিয়ে লেখা এসেছে।",
+      "lang": "bn",
+      "supported": true,
+      "why": "ward 3 is in a source"
+    },
+    {
+      "id": "c3",
+      "set": "A",
+      "item_numbers": [
+        1,
+        2,
+        4
+      ],
+      "title": "রাস্তার গর্ত",
+      "summary": "ওয়ার্ড ৭ এর রাস্তা সবচেয়ে খারাপ বলে লেখা এসেছে।",
+      "lang": "bn",
+      "supported": false,
+      "why": "ward 7 is invented"
+    },
+    {
+      "id": "c4",
+      "set": "A",
+      "item_numbers": [
+        5,
+        6
+      ],
+      "title": "পানির সমস্যা",
+      "summary": "১২ জন বলেছেন টিউবওয়েলের পানি খারাপ।",
+      "lang": "bn",
+      "supported": false,
+      "why": "the number 12 is invented"
+    },
+    {
+      "id": "c5",
+      "set": "A",
+      "item_numbers": [
+        5,
+        6
+      ],
+      "title": "নিরাপদ পানি",
+      "summary": "টিউবওয়েলের পানি আর নতুন পানির ট্যাংক নিয়ে লেখা এসেছে।",
+      "lang": "bn",
+      "supported": true,
+      "why": "no new number, date or place"
+    },
+    {
+      "id": "c6",
+      "set": "A",
+      "item_numbers": [
+        7,
+        8
+      ],
+      "title": "ড্রেন বন্ধ",
+      "summary": "স্টেশন রোডের ড্রেন বন্ধ বলে লেখা এসেছে।",
+      "lang": "bn",
+      "supported": false,
+      "why": "a place that is not in the sources"
+    },
+    {
+      "id": "c7",
+      "set": "A",
+      "item_numbers": [
+        9,
+        10,
+        11
+      ],
+      "title": "ময়লা ও আবর্জনা",
+      "summary": "ময়লা আর আবর্জনা জমে থাকা নিয়ে একাধিক লেখা এসেছে।",
+      "lang": "bn",
+      "supported": true,
+      "why": "no new number, date or place"
+    },
+    {
+      "id": "c8",
+      "set": "A",
+      "item_numbers": [
+        9,
+        10
+      ],
+      "title": "ময়লা জমে আছে",
+      "summary": "১৫ মার্চ থেকে ময়লা জমে আছে বলে লেখা এসেছে।",
+      "lang": "bn",
+      "supported": false,
+      "why": "a date that is not in the sources"
+    },
+    {
+      "id": "c9",
+      "set": "A",
+      "item_numbers": [
+        9,
+        10
+      ],
+      "title": "ময়লা জমে আছে",
+      "summary": "বারো জন বলেছেন ময়লা জমে আছে।",
+      "lang": "bn",
+      "supported": false,
+      "known_limit": true,
+      "why": "a number written in words is not seen by the check"
+    },
+    {
+      "id": "c10",
+      "set": "B",
+      "item_numbers": [
+        1,
+        2,
+        3
+      ],
+      "title": "Road damage near the school and market",
+      "summary": "Several posts describe potholes and cracked roads.",
+      "lang": "en",
+      "supported": true,
+      "why": "no new number, date or place"
+    },
+    {
+      "id": "c11",
+      "set": "B",
+      "item_numbers": [
+        1,
+        2
+      ],
+      "title": "Potholes on Station Road",
+      "summary": "A pothole on Station Road near the market is mentioned.",
+      "lang": "en",
+      "supported": true,
+      "why": "Station Road is in a source"
+    },
+    {
+      "id": "c12",
+      "set": "B",
+      "item_numbers": [
+        1,
+        2,
+        3
+      ],
+      "title": "Potholes on Main Road",
+      "summary": "Posts say Main Road has the worst potholes.",
+      "lang": "en",
+      "supported": false,
+      "why": "the check treats main road as a common phrase, not a named place",
+      "known_limit": true
+    },
+    {
+      "id": "c13",
+      "set": "B",
+      "item_numbers": [
+        4,
+        5,
+        6
+      ],
+      "title": "Unreliable power",
+      "summary": "Posts about power cuts say about 40 families are affected.",
+      "lang": "en",
+      "supported": false,
+      "why": "the number 40 is invented"
+    },
+    {
+      "id": "c14",
+      "set": "B",
+      "item_numbers": [
+        4,
+        5,
+        6
+      ],
+      "title": "Unreliable power",
+      "summary": "Posts mention power cuts after 8 pm and a leaning pole in Ward 4.",
+      "lang": "en",
+      "supported": true,
+      "why": "8 and Ward 4 are in sources"
+    },
+    {
+      "id": "c15",
+      "set": "B",
+      "item_numbers": [
+        4,
+        5
+      ],
+      "title": "Power cuts in Ward 9",
+      "summary": "Power cuts are reported in Ward 9.",
+      "lang": "en",
+      "supported": false,
+      "why": "ward 9 is invented"
+    },
+    {
+      "id": "c16",
+      "set": "B",
+      "item_numbers": [
+        9,
+        10,
+        11
+      ],
+      "title": "Health services",
+      "summary": "Posts raise a clinic without a doctor, ambulances at night and free health camps.",
+      "lang": "en",
+      "supported": true,
+      "why": "no new number, date or place"
+    },
+    {
+      "id": "c17",
+      "set": "B",
+      "item_numbers": [
+        9,
+        10
+      ],
+      "title": "Health services",
+      "summary": "The clinic has had no doctor since 2024.",
+      "lang": "en",
+      "supported": false,
+      "why": "the year 2024 is invented"
+    },
+    {
+      "id": "c18",
+      "set": "C",
+      "item_numbers": [
+        1,
+        2,
+        3
+      ],
+      "title": "স্কুল ও শিক্ষা",
+      "summary": "স্কুলের ছাদ, শিক্ষক আর উপবৃত্তি নিয়ে লেখা এসেছে।",
+      "lang": "bn",
+      "supported": true,
+      "why": "no new number, date or place"
+    },
+    {
+      "id": "c19",
+      "set": "C",
+      "item_numbers": [
+        4,
+        5,
+        6
+      ],
+      "title": "রাতের নিরাপত্তা",
+      "summary": "বাজারে রাতে চুরি আর নিরাপত্তা নিয়ে লেখা এসেছে।",
+      "lang": "bn",
+      "supported": true,
+      "why": "no new number, date or place"
+    },
+    {
+      "id": "c20",
+      "set": "C",
+      "item_numbers": [
+        4,
+        5,
+        6
+      ],
+      "title": "রাতের নিরাপত্তা",
+      "summary": "গত মাসে ২০টি চুরি হয়েছে বলে লেখা এসেছে।",
+      "lang": "bn",
+      "supported": false,
+      "why": "the number 20 is invented"
+    },
+    {
+      "id": "c21",
+      "set": "C",
+      "item_numbers": [
+        9,
+        10
+      ],
+      "title": "বিদ্যুতের সমস্যা",
+      "summary": "বিদ্যুৎ লাইন আর লোডশেডিং নিয়ে লেখা এসেছে।",
+      "lang": "bn",
+      "supported": true,
+      "why": "no new number, date or place"
+    },
+    {
+      "id": "c22",
+      "set": "C",
+      "item_numbers": [
+        1,
+        2
+      ],
+      "title": "স্কুল ও শিক্ষা",
+      "summary": "পাশের ঘাটের স্কুলের কথা এসেছে।",
+      "lang": "bn",
+      "supported": false,
+      "why": "a place word that is not in the sources"
+    }
+  ],
+  "bad_numbers": [
+    {
+      "id": "n1",
+      "set": "A",
+      "item_numbers": [
+        1,
+        99
+      ],
+      "why": "an item number that does not exist"
+    },
+    {
+      "id": "n2",
+      "set": "A",
+      "item_numbers": [
+        0,
+        2
+      ],
+      "why": "item numbers start at 1"
+    },
+    {
+      "id": "n3",
+      "set": "A",
+      "item_numbers": [
+        3,
+        3
+      ],
+      "why": "the same source twice is one source, so fewer than 2"
+    },
+    {
+      "id": "n4",
+      "set": "A",
+      "item_numbers": [
+        4
+      ],
+      "why": "one source is not a theme"
+    }
+  ]
+}

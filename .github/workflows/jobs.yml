@@ -1,5 +1,6 @@
 name: Scheduled jobs
 # Frequent runs for what Vercel's daily crons (vercel.json) cannot do: the job runner (retries, dead letters) and notice delivery every 5 minutes.
+# audit/fingerprint (WP 10) writes the fingerprint of the finished UTC day; calling it again the same day changes nothing, so a missed daily cron heals itself.
 # Needs repository secret CRON_SECRET (same value as in Vercel) and optional variable APP_URL.
 # COST SWITCH: the schedule below always exists, but the jobs only run when the repository variable SCHEDULES_ON is "true"
 # (Settings > Secrets and variables > Actions > Variables). While it is unset, each run is skipped at no cost and sends no failure email.
@@ -18,6 +19,6 @@ jobs:
           APP: ${{ vars.APP_URL || 'https://jonokotha.vercel.app' }}
         run: |
           test -n "$CRON_SECRET" || { echo "::error::CRON_SECRET is not set"; exit 1; }
-          for path in jobs/run notifications/deliver; do
+          for path in jobs/run notifications/deliver audit/fingerprint; do
             curl -fsS --max-time 60 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP/api/internal/$path" >/dev/null || { echo "::error::$path failed"; exit 1; }
           done
