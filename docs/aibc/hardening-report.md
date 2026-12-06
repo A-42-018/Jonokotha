@@ -1,0 +1,86 @@
+# Hardening report (WP 13, first pass, what could be done on one machine)
+
+Date: 2026-12-07. Environment: Windows 11, the dev server (`npm run dev`, port 3000) against the user's real Supabase project, the built-in browser pane, Chrome for Lighthouse. Nothing here was written to the live database. This is a self-check by the build team's session, not an outside test.
+
+## 1. What was run, with the numbers
+
+### Browser pass (signed out)
+
+Pages: `/`, `/report` (draft screen only, nothing submitted), `/area`, `/ideas`, `/ask`, `/themes`, `/verify`, `/transparency`, `/transparency/decisions`, `/demo`, `/accessibility`, `/about`, `/help`, `/me`, `/login` (also `/login?need=1`). `/office`, `/office/map` and `/admin` were opened too: signed out they redirect to `/login?need=1&next=...`, so their content was **not** seen (no staff session here).
+
+- Widths: 375 px and 1280 px (viewport emulation), Bangla and English. Total 15 pages x 2 widths x 2 languages = 60 page checks, plus home and report, home, area and themes with large text and high contrast.
+- Per page the script measured: horizontal overflow (`scrollWidth` minus viewport), elements wider than the viewport, one `h1`, and text of an error page. **Result: 0 px overflow, no wide elements (outside SVG), exactly one `h1`, no error text on all 60 checks.**
+- Console: the pane keeps only recent messages (9586 older ones were dropped before they could be read, probably development hot-reload output). The messages left at the end contained no errors. This is **not** a complete console audit.
+- Not seen with eyes: only the home page at 375 px, `/report` at 375 px and the home page at 1280 px were looked at in screenshots. The other pages were checked by the measurements above, not by looking.
+
+### The garbled home sample card
+
+Source: not code. The row is `issues.ref = 'JK-2026-1004'` (created 2026-11-19, status `submitted`). Its stored `title` is `পাড়ার মোড়ে রাস্তায় বড় গর্ত, , দ্রারুত মেরামত দরকারতে বাইক পড়ে যাচ্ছে`; its `description` is clean. The neighbouring row `JK-2026-1005` (created 13 minutes later) has the intended title `পাড়ার মোড়ে রাস্তায় বড় গর্ত, রাতে বাইক পড়ে যাচ্ছে — দ্রুত মেরামত দরকার`. The garbled title looks like the same sentence with a phrase inserted at the wrong position. No code in `src` splices or edits a stored title (searched for caret and range edits, and read `AreaNews.tsx`, which renders `c.title` as stored; `src/lib/pii.ts` does not touch titles). It was probably typed or dictated on 2026-11-19 during testing. **Needs the PM or the user:** correct or delete that one row (`issues.title`), because the home page "area news" lists real reports only. It was not changed here (no writes to the live project).
+
+### Accessibility with axe-core 4.x (injected in the page, WCAG A/AA rule set plus best practices)
+
+| State | Before fix | After fix |
+|---|---|---|
+| Home, 375 px, Bangla | 1 serious (`label-content-name-mismatch`, the A- and A+ buttons), 1 moderate (`region`, the toolbar sat outside a landmark) | 0 |
+| All 15 pages, 375 px and 1280 px, Bangla and English | same two items on every page (shared toolbar) | **0 violations** |
+| Home and `/report` with the largest text size and high contrast on, 375 and 1280 px | not measured before | 0 violations |
+| `/area`, `/themes` with largest text and high contrast, 375 px | not measured before | 0 violations |
+
+Limits: axe finds about a third of real accessibility problems. Colour contrast over the hero photograph at 1280 px is reported by axe as "needs review", not pass; it was not reviewed by a person. Pages behind sign-in (office, admin, report review and send, case view) were **not** scanned.
+
+### Fixes made
+
+- `src/components/ui/AccessToolbar.tsx`: the text-size buttons (A-, A, A+) had an `aria-label` that did not contain their visible text; the name now comes from hidden text beside the visible "A-" (still read in the page language). The toolbar is now a labelled region (`<section aria-label>`) so it sits in a landmark. No string changed.
+
+### Lighthouse 13.7.0, mobile (simulated slow 4G, 4x CPU), production build served locally (`next start`)
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | FCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|
+| `/` (two runs) | 63 and 65 | 100 | 100 | 100 | 9.7 s and 8.7 s | 4.1 s | 140 ms and 10 ms | 0 |
+| `/report` | 80 | 100 | 96 | 100 | 3.8 s | 3.8 s | 70 ms | 0.004 |
+| `/themes` | 82 | 100 | 96 | 100 | 3.6 s | 3.6 s | 50 ms | 0.011 |
+
+Read these honestly: they are lab scores from a laptop with simulated throttling, on a local server, not a real phone on a real network. The home page is the weak one. Measured causes: the home document is about 599 KB uncompressed (123 KB gzip), and the first-load script includes a 608 KB chunk (224 KB and 160 KB are other chunks); the hero image itself is small (21 KB) and is requested early with high priority. Lighthouse's observed breakdown of the LCP element was about 1.3 s, so most of the 8.7 to 9.7 s is the simulated slow network parsing the large document and scripts. Not fixed in this pass (it touches the shared string dictionary sent to the browser). `/report` and `/themes` lose points on "best practices" because of an inspector issue (not examined) and on back/forward cache. Earlier reports in `docs/aibc/lighthouse/` are from a different, earlier build and are not comparable.
+
+### Security refresh
+
+See `docs/aibc/security-review-refresh.md`. Headline: 308 of 320 route files use `run()`, the other 12 have their own gate; all 132 public tables have RLS on the live project; `anon` has no write grant; the bundle check is clean (186 files); open findings are listed with severity.
+
+### Full checks (run last, after the fix)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | 0 errors |
+| `npm run lint` | 0 errors, 10 warnings (existing, unused variables in tests) |
+| `npm test` | 142 test files passed, 1 skipped; 1248 tests passed, 1 skipped |
+| `npm run build` (into a separate folder so the dev server kept running) then `npm run check:bundle` | build OK; `OK: 186 files ... no secrets found` |
+| `npm run eval` and `npm run eval:gate` | OK; every floor passed (offline dataset; no real model call) |
+| `npm run lint:migrations` | OK, 69 migrations |
+
+## 2. What remains (found, not fixed)
+
+1. Home page weight (above): the document and the shared script are large; needs a decision on how the string dictionary is sent.
+2. The garbled row `JK-2026-1004` in the live database (above).
+3. Contrast over the hero photograph at desktop width needs a person to look at it.
+4. Screens behind sign-in were not scanned by axe or Lighthouse (office queue, map, approvals, themes review, admin panels, report review and send, case view).
+5. Lighthouse `/report` and `/themes` best-practices 96: the inspector issue was not read in detail.
+6. Console errors: a full audit across navigation would need a recorder that survives page loads.
+
+## 3. Checks that need people, Docker or outside accounts (NOT run)
+
+| Check | Why it was not run |
+|---|---|
+| Database, RLS and API suites (`npm run test:db`, `test:rls`, `tests/api`) for migrations 0090 to 0132 | Need Docker and a local Supabase; they write and delete data, so they must never run against the live project |
+| Restore drill (`docs/aibc/restore-drill.md`) | Needs a scratch database; not repeated |
+| Playwright end-to-end suite | Needs a browser setup and a seeded local database |
+| Golden path with each switch group on and off (r11, r2, Dadu, channels, MFA enforcement) | Needs a throw-away environment where switches can be flipped and data written |
+| Real phones: matrix of cheap Android and iPhone, slow network | Needs devices and people |
+| Real screen reader pass (TalkBack, VoiceOver, NVDA) | Needs a person; `docs/aibc/screen-reader-checklist.md` |
+| Bangla conjunct letters on an old Android | Needs the device |
+| Bangla speech accuracy of report-by-voice and read-aloud (the speech key works; audio quality has not been heard by a person) | Needs people and phones; results must be published as measured |
+| Office queue live refresh with a real staff session on the live site | No staff session in this environment |
+| Channel delivery end to end (SMS, WhatsApp, email) | Needs provider test accounts (WP 18) |
+| Real authenticator against MFA enforcement | Needs a person and a test admin account |
+| Real-model eval run (scheduled workflow) | Needs the deployed app and cost cap; local `npm run eval` is offline |
+| Independent penetration test | Needs an outside tester |
+| Item 6 of the WP 13 brief (dead flags and "coming soon" screens) | Dead flags: the registry test in `tests/unit/capability.test.tsx` passes (each remaining flag is read by a screen). A site-wide search for "coming soon" wording on screens that work was **not** done |
