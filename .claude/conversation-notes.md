@@ -71,3 +71,5 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - User: does not want the top settings strip; the date and year can stay in the hero. Outcome: strip removed; Bangla date now above the hero headline; text size and contrast controls moved to the footer (saved settings still apply on every page).
 
 - User (screenshot, empty water area at the bottom of the hero): fill up this empty space. Outcome: the three action cards now lift further up over the photo on desktop (10rem from 1280 px, 15rem from 1536 px); checked at 1280, 1440 and 1920 px.
+
+- User (screenshot of the three action cards): make these cards more professional and user friendly. Outcome: desktop cards redesigned (equal height, thin colour accent, clean icon, pill action button with moving arrow, hover lift); phones unchanged.
