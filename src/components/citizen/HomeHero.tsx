@@ -38,8 +38,8 @@ export default function HomeHero({ t }: { t: Dict }) {
           supplied by the project team (1493x640, 7:3), shown whole at full width, never cropped or zoomed. From xl the section keeps 6rem of cream below the
           picture, which is where the action cards lift over the hero. */}
       <picture className="jk-hero-pic block">
-        <source media="(min-width: 1280px)" type="image/avif" srcSet={`${ART}/hero-parliament-1200.avif 1200w, ${ART}/hero-parliament-1493.avif 1493w`} sizes="(min-width: 90rem) 1376px, 100vw" />
-        <source media="(min-width: 1280px)" type="image/webp" srcSet={`${ART}/hero-parliament-1200.webp 1200w, ${ART}/hero-parliament-1493.webp 1493w`} sizes="(min-width: 90rem) 1376px, 100vw" />
+        <source media="(min-width: 1280px)" type="image/avif" srcSet={`${ART}/hero-parliament-1200.avif 1200w, ${ART}/hero-parliament-1493.avif 1493w`} sizes="(min-width: 120rem) 1800px, (min-width: 90rem) 1376px, 100vw" />
+        <source media="(min-width: 1280px)" type="image/webp" srcSet={`${ART}/hero-parliament-1200.webp 1200w, ${ART}/hero-parliament-1493.webp 1493w`} sizes="(min-width: 120rem) 1800px, (min-width: 90rem) 1376px, 100vw" />
         <source type="image/avif" srcSet={`${ART}/hero-neighbours-800.avif 800w, ${ART}/hero-neighbours-1200.avif 1200w`} sizes="(min-width: 640px) 36rem, 100vw" />
         <img
           src={`${ART}/hero-neighbours-800.webp`}

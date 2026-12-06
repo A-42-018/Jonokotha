@@ -51,7 +51,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
         <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full text-amber" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMid slice" fill="none">
           <path d={FOOTER_RINGS} stroke="currentColor" strokeOpacity="0.1" />
         </svg>
-        <div className="relative mx-auto max-w-[90rem] px-4 pb-6 pt-10 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-[90rem] 2xl:max-w-[120rem] px-4 pb-6 pt-10 sm:px-6 lg:px-8">
           <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_repeat(3,minmax(0,1fr))]">
             <div className="space-y-4">
               <div className="flex items-center gap-3">
@@ -87,7 +87,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
           </div>
         </div>
         <div className="relative border-t border-amber/25 bg-black/20">
-          <p className="mx-auto max-w-[90rem] px-4 py-3 text-sm text-white/70 sm:px-6 lg:px-8">{t.footCopy}</p>
+          <p className="mx-auto max-w-[90rem] 2xl:max-w-[120rem] px-4 py-3 text-sm text-white/70 sm:px-6 lg:px-8">{t.footCopy}</p>
         </div>
       </footer>
     </>

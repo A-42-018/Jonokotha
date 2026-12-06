@@ -21,7 +21,7 @@ export default function AccessToolbar() {
   useEffect(() => { applyPrefs(document.documentElement, size, contrast); }, [size, contrast]);
   return (
     <section aria-label={t.tuTextSize} className="border-b border-slate-200 bg-cream">
-      <div className="mx-auto flex w-full max-w-[90rem] flex-wrap items-center justify-between gap-x-3 px-3 text-sm min-[360px]:px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[90rem] 2xl:max-w-[120rem] flex-wrap items-center justify-between gap-x-3 px-3 text-sm min-[360px]:px-4 sm:px-6 lg:px-8">
         <p lang="bn" className="min-h-6 py-1 text-muted" aria-label={t.tuBnTitle}>{today}</p>
         <div className="flex items-center gap-1 py-0.5">
           <button type="button" className={btn} disabled={size === "normal"} onClick={() => setSize(smaller(size))}><span aria-hidden>A−</span><span className="sr-only">{t.tuSmaller}</span></button>
