@@ -60,3 +60,5 @@ Newest entries go at the bottom.
 WP 0.4 built in the working tree, no commit (see backlog).
 
 - User (2026-12-06): "dont wait for me and dont need for approvals, act as a project manager and work continuously using sub session,you analyze the sessions and order them how to work" -> PM mode: WP 7+8 done; wave A started (WP 12, 16, 2, 3, 4 in parallel sub sessions), wave B (5, 6, 9), wave C (15, 17) follow; stop at checkpoint A.
+
+- User (images 4.jpg, 5.jpg, 6.webp): asked for a before/after compare view on the home page using the two photos, like the reference, done professionally. Outcome: built BeforeAfter slider section after "How it works", labelled as an example picture; checks pass; committed.

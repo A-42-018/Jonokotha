@@ -4,7 +4,9 @@ import FollowedFeed from "@/components/citizen/FollowedFeedLazy";
 import ActionCards from "@/components/citizen/ActionCards";
 import CategoryGrid from "@/components/citizen/CategoryGrid";
 import HomeHero from "@/components/citizen/HomeHero";
+import BeforeAfter from "@/components/citizen/BeforeAfter";
 import HowItWorks from "@/components/citizen/HowItWorks";
+import CapabilityLabel from "@/components/ui/CapabilityLabel";
 import { ChannelsExplainer, HomeFaq, TrustBand } from "@/components/citizen/TrustBlocks";
 import { AreaRepCard, ExploreLinks, HomeSnapshot, PopularIdeas } from "@/components/citizen/HomeBlocks";
 import { getArea } from "@/lib/constituency-server";
@@ -53,6 +55,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <HomeSnapshot t={t} lang={lang} snap={snap} areaName={areaName} sample={area.sample} />
       <CategoryGrid t={t} />
       <HowItWorks t={t} lang={lang} />
+      <section aria-labelledby="home-compare" className="space-y-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 id="home-compare" className="jk-h2">{t.baTitle}</h2>
+          <CapabilityLabel status="sample" />
+        </div>
+        <p className="text-muted">{t.baLead}</p>
+        <BeforeAfter lang={lang} labels={{ before: t.baBefore, after: t.baAfter, group: t.baGroup, slider: t.baSlider, value: t.baValue }} />
+        <p className="text-sm text-muted">{t.baCaption}</p>
+        <Link href="/report" className="inline-flex min-h-11 items-center rounded-full bg-brick px-5 font-semibold text-white jk-lift hover:bg-brick-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brick">{t.hmCta}</Link>
+      </section>
       <TrustBand t={t} />
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
         <div className="space-y-10">
