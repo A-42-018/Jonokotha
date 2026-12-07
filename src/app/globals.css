@@ -274,6 +274,13 @@ html[data-theme="dark"][data-contrast="high"] .jk-qs-panel [aria-pressed="true"]
   .jk-qs-tab, .jk-qs-gear, .jk-qs-knob { transition: none; }
 }
 
+/* Sign-in page (src/app/login, LoginForm): the green heading, the cream "use a code" pill and the mint privacy note follow the theme. */
+html[data-theme="dark"] .jk-lg-title { color: var(--foreground); }
+html[data-theme="dark"] .jk-lg-alt { background-color: var(--dk-s100); }
+html[data-theme="dark"] .jk-lg-alt:hover { background-color: var(--dk-s200); }
+html[data-theme="dark"] .jk-lg-note { background-color: rgb(46 160 120 / 0.16); }
+html[data-contrast="high"] .jk-lg-alt, html[data-contrast="high"] .jk-lg-note { box-shadow: 0 0 0 2px currentColor; }
+
 /*
  * Hero report bar glow: a thin brand-colour edge (amber, brick, green) that travels slowly round the bar, and a soft warm halo that breathes.
  * Both quicken a little under the pointer or keyboard focus. Reduced motion keeps a still glow; high contrast keeps a plain black edge.
@@ -298,3 +305,4 @@ html[data-theme="dark"][data-contrast="high"] .jk-glow { background: #000; borde
 @media (prefers-reduced-motion: reduce) {
   .jk-glow { animation: none; box-shadow: var(--jk-sh-1), 0 0 22px 3px rgb(242 163 58 / 0.32), 0 0 44px 8px rgb(0 106 78 / 0.12); }
 }
+

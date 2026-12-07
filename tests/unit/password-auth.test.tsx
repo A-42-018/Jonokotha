@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }), usePat
 vi.mock("@/lib/supabase/client", () => ({ supabaseBrowser: () => ({ auth: { signInWithPassword, signUp, resetPasswordForEmail, resend } }) }));
 
 const t = dict.bn;
-const password = () => screen.getByLabelText(new RegExp(`^${t.paPassword}|^${t.paPasswordNew}`));
+const password = () => screen.getByLabelText(new RegExp(`^${t.paPassword}|^${t.paPasswordNew}`), { selector: "input" });
 
 beforeEach(() => { [push, refresh, signInWithPassword, signUp, resetPasswordForEmail, resend].forEach((f) => f.mockReset()); });
 
