@@ -280,6 +280,11 @@ html[data-theme="dark"] .jk-lg-alt { background-color: var(--dk-s100); }
 html[data-theme="dark"] .jk-lg-alt:hover { background-color: var(--dk-s200); }
 html[data-theme="dark"] .jk-lg-note { background-color: rgb(46 160 120 / 0.16); }
 html[data-contrast="high"] .jk-lg-alt, html[data-contrast="high"] .jk-lg-note { box-shadow: 0 0 0 2px currentColor; }
+/* Constituency picker dialog: the mint "current area" chip and the chosen row, and the list card, follow the theme. */
+html[data-theme="dark"] .jk-cp-current, html[data-theme="dark"] .jk-cp-row[aria-pressed="true"] { background-color: rgb(46 160 120 / 0.2); }
+html[data-theme="dark"] .jk-cp-list { border-color: var(--dk-s300); }
+html[data-theme="dark"] .jk-cp-list > li { border-color: var(--dk-s200); }
+html[data-contrast="high"] .jk-cp-current, html[data-contrast="high"] .jk-cp-row[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
 
 /*
  * Hero report bar glow: a thin brand-colour edge (amber, brick, green) that travels slowly round the bar, and a soft warm halo that breathes.
