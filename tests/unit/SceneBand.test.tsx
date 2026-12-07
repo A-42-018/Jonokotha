@@ -9,8 +9,8 @@ describe("SceneBand", () => {
     const img = container.querySelector("img")!;
     expect(img.getAttribute("alt")).toBe("");
     expect(img.getAttribute("loading")).toBe("lazy");
-    expect(img.getAttribute("width")).toBe("1344");
-    expect(img.getAttribute("height")).toBe("768");
+    expect(img.getAttribute("width")).toBe("2986");
+    expect(img.getAttribute("height")).toBe("600");
     expect(container.querySelectorAll("source")).toHaveLength(2);
     expect(container.textContent).toBe("");
   });

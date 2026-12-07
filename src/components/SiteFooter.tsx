@@ -2,14 +2,13 @@ import { AccessControls } from "@/components/ui/AccessToolbar";
 import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
 import { FOOTER_RINGS } from "./footerRings";
-import SkylineStrip from "./SkylineStrip";
 import SceneBand from "./ui/SceneBand";
 
 const LINK = "inline-flex min-h-11 items-center rounded text-white/85 underline-offset-4 transition-colors hover:text-white hover:underline hover:decoration-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 const HEAD = "mb-2 text-sm font-bold tracking-wide text-amber";
 
 /**
- * Footer on every page (F5.17): a village → town → office skyline standing on a full-width deep green panel, a brand block, three link columns and one
+ * Footer on every page (F5.17): the owner's river panorama (SceneBand) standing on a full-width deep green panel, a brand block, three link columns and one
  * notice card. It keeps the two things a visitor must never get wrong: this is not an emergency service and not an official government channel.
  */
 export default function SiteFooter({ t }: { t: Dict }) {
@@ -47,7 +46,6 @@ export default function SiteFooter({ t }: { t: Dict }) {
   return (
     <>
       <SceneBand />
-      <SkylineStrip />
       <footer className="relative overflow-hidden border-t-2 border-amber/60 bg-brand-deep text-white print:hidden">
         <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full text-amber" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMid slice" fill="none">
           <path d={FOOTER_RINGS} stroke="currentColor" strokeOpacity="0.1" />
