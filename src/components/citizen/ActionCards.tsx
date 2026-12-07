@@ -32,7 +32,13 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
   const title = "block font-heading text-[1.1875rem] font-semibold leading-snug text-foreground lg:text-[1.5rem] lg:font-bold";
   const body = "block text-[0.9375rem] leading-snug text-ink-2 lg:mt-1.5 lg:text-[1.0625rem] lg:leading-relaxed";
   return (
-    <section aria-label={t.rfActionsAria} className="relative z-10 mt-6 lg:mt-8">
+    <section aria-labelledby="home-actions" className="relative z-10 mt-10 sm:mt-12 lg:mt-16 2xl:mt-20">
+      {/* Section heading: gives the cards their own space after the hero, centred like the hero copy. */}
+      <div className="mb-5 flex flex-col items-center text-center lg:mb-8 2xl:mb-10">
+        <span aria-hidden className="mb-3 h-1 w-12 rounded-full bg-gradient-to-r from-brick via-civic to-teal" />
+        <h2 id="home-actions" className="text-balance text-[1.5rem] font-bold leading-snug text-foreground sm:text-[1.75rem] lg:text-[2.25rem] 2xl:text-[2.5rem]">{t.hmActTitle}</h2>
+        <p className="mt-2 max-w-2xl text-pretty text-[0.9375rem] text-ink-2 sm:text-base lg:text-lg">{t.hmActLead}</p>
+      </div>
       <ul className="grid gap-3 lg:grid-cols-3 lg:gap-6 2xl:gap-8">
         {cards.map((c) => (
           <li key={c.key} className={`${shell} ${c.accent}`}>
@@ -54,7 +60,7 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
           <div className="flex items-start gap-3 p-3 lg:flex-1 lg:flex-col lg:items-stretch lg:gap-0 lg:p-0">
             {art("track", "bg-[#d3eef0]")}
             <div className="min-w-0 flex-1 lg:flex lg:flex-col lg:px-7 lg:pb-7 lg:pt-5">
-              <h2 className={title}>{t.hmTrackTitle}</h2>
+              <h3 className={title}>{t.hmTrackTitle}</h3>
               <p className={body}>{t.hmTrackBody}</p>
               <form action="/issue/find" method="get" className="mt-3 space-y-1 lg:mt-auto lg:pt-5">
                 <label htmlFor="track-ref" className="block text-[0.9375rem] font-medium text-foreground lg:text-sm lg:text-ink-2">{t.refId}</label>
