@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { AuthError } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -18,7 +18,10 @@ const okEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
  * and "forgot password" (an emailed link lands on /reset-password through /auth/callback).
  * Supabase sends these emails; with its built-in sender only the project team receives them, so a custom SMTP sender must be set in the project.
  */
-export default function PasswordAuth({ next = "/report" }: { next?: string }) {
+export type PasswordMode = Mode;
+
+/** `top` sits under the sign-in / new-account tabs (the Google and Facebook buttons), `bottom` under the main button; neither shows on "forgot password". `onMode` tells the page which tab is open. */
+export default function PasswordAuth({ next = "/report", top, bottom, onMode }: { next?: string; top?: ReactNode; bottom?: ReactNode; onMode?: (m: Mode) => void }) {
   const t = useT();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("signin");
@@ -40,7 +43,7 @@ export default function PasswordAuth({ next = "/report" }: { next?: string }) {
     if (e.code === "email_not_confirmed") return t.paErrUnconfirmed;
     return t.paErrGeneric;
   };
-  const switchTo = (m: Mode) => { setMode(m); setErr(null); setSent(""); setUnconfirmed(false); setResent(false); };
+  const switchTo = (m: Mode) => { setMode(m); onMode?.(m); setErr(null); setSent(""); setUnconfirmed(false); setResent(false); };
 
   async function submit() {
     setErr(null); setUnconfirmed(false);
@@ -79,7 +82,7 @@ export default function PasswordAuth({ next = "/report" }: { next?: string }) {
     <button
       type="button" aria-pressed={mode === m} onClick={() => switchTo(m)}
       className={cx("min-h-11 flex-1 rounded-lg px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic",
-        mode === m ? "jk-lift bg-white text-civic" : "text-muted hover:text-foreground")}
+        mode === m ? "jk-lift bg-brand-deep text-white" : "text-foreground hover:bg-white/70")}
     >{label}</button>
   );
 
@@ -98,35 +101,44 @@ export default function PasswordAuth({ next = "/report" }: { next?: string }) {
       {mode === "forgot" ? (
         <h2 className="text-lg font-semibold">{t.paForgotTitle}</h2>
       ) : (
-        <div role="group" aria-label={t.paModes} className="flex gap-1 rounded-xl bg-slate-100 p-1 jk-pa-tabs">
+        <div role="group" aria-label={t.paModes} className="flex gap-1 rounded-full bg-slate-100 p-1 jk-pa-tabs [&>button]:rounded-full">
           {tab("signin", t.paTabSignIn)}
           {tab("signup", t.paTabSignUp)}
         </div>
       )}
+      {mode !== "forgot" && top}
       {mode === "signup" && <Input label={t.paName} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} error={err?.field === "name" ? err.text : undefined} />}
-      <Input label={t.paEmail} type="email" autoComplete="email" inputMode="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} error={err?.field === "email" ? err.text : undefined} />
+      <Input label={t.paEmail} type="email" autoComplete="email" inputMode="email" dir="ltr" placeholder="email@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={err?.field === "email" ? err.text : undefined} />
       {mode !== "forgot" && (
-        <div className="relative">
-          <Input
-            label={mode === "signup" ? t.paPasswordNew : t.paPassword}
-            type={show ? "text" : "password"}
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            dir="ltr" className="pe-28"
-            value={password} onChange={(e) => setPassword(e.target.value)}
-            hint={mode === "signup" ? t.paPasswordHint : undefined}
-            error={err?.field === "password" ? err.text : undefined}
-          />
-          <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} className="absolute end-1 top-8 inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-civic focus-visible:outline-2 focus-visible:outline-civic">
-            {show ? t.paHide : t.paShow}
-          </button>
-        </div>
+        <Input
+          label={mode === "signup" ? t.paPasswordNew : t.paPassword}
+          type={show ? "text" : "password"}
+          autoComplete={mode === "signup" ? "new-password" : "current-password"}
+          dir="ltr" className="pe-12"
+          value={password} onChange={(e) => setPassword(e.target.value)}
+          hint={mode === "signup" ? t.paPasswordHint : undefined}
+          error={err?.field === "password" ? err.text : undefined}
+          labelAside={mode === "signin" ? (
+            <button type="button" onClick={() => switchTo("forgot")} className="inline-flex min-h-11 items-center text-sm font-medium text-civic underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-civic">{t.paForgot}</button>
+          ) : undefined}
+          trailing={(
+            <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={show ? t.paHide : t.paShow} title={show ? t.paHide : t.paShow} className="inline-flex size-11 items-center justify-center rounded-lg text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-civic">
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+                {!show && <path d="M3 3l18 18" />}
+              </svg>
+            </button>
+          )}
+        />
       )}
       {err && !err.field && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/5 p-3 text-sm">{err.text}</p>}
       {unconfirmed && (resent ? <p className="text-sm text-muted">{t.paResent}</p> : <Button variant="ghost" onClick={() => void resend()}>{t.paResend}</Button>)}
       <Button type="submit" full loading={busy} className="jk-cta jk-cta-green">
         {busy ? t.paWorking : mode === "signup" ? t.paSignUp : mode === "forgot" ? t.paForgotSend : t.paSignIn}
+        {!busy && <span aria-hidden className="ms-2">→</span>}
       </Button>
-      {mode === "signin" && <button type="button" onClick={() => switchTo("forgot")} className="inline-flex min-h-11 items-center text-sm font-medium text-civic underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-civic">{t.paForgot}</button>}
+      {mode !== "forgot" && bottom}
       {mode === "forgot" && <button type="button" onClick={() => switchTo("signin")} className="inline-flex min-h-11 items-center text-sm font-medium text-civic underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-civic">{t.paBack}</button>}
     </form>
   );
