@@ -70,10 +70,30 @@ html[data-contrast="high"] .jk-hero-chip { color: #003d2c; box-shadow: inset 0 0
 html[data-theme="dark"][data-contrast="high"] .jk-hero { background: #000; }
 html[data-theme="dark"][data-contrast="high"] .jk-hero-chip { color: #fff; }
 
-/* The one elevation recipe (green-tinted). Cards use .jk-card, standalone raised controls such as the hero button use .jk-lift; no Tailwind shadow-md on the home page. */
-.jk-lift { box-shadow: 0 1px 2px rgb(27 42 34 / 0.06), 0 8px 24px rgb(27 42 34 / 0.08); }
-.jk-card { background: #fff; border-radius: 1rem; box-shadow: 0 1px 2px rgb(27 42 34 / 0.06), 0 8px 24px rgb(27 42 34 / 0.08); }
-html[data-theme="dark"] .jk-card { background: var(--dk-surface); box-shadow: 0 0 0 1px var(--dk-s200); }
+/*
+ * One elevation scale (green-tinted, layered so it reads soft on the cream page). No Tailwind shadow-* on the home page:
+ *  --jk-sh-1  resting: every card (.jk-card), coloured panels (.jk-elev) and raised controls (.jk-lift)
+ *  --jk-sh-2  raised: a link card under the pointer (.jk-raise lifts 2px and takes this shadow)
+ *  .jk-cta    a solid coloured button: a short shadow tinted by its own --jk-cta-tint (brick; .jk-cta-green for green)
+ * The dark theme swaps the tint for black and adds a hairline edge, so cards still separate from the dark page.
+ */
+:root {
+  --jk-sh-1: 0 1px 2px rgb(27 42 34 / 0.05), 0 4px 10px -2px rgb(27 42 34 / 0.05), 0 14px 32px -10px rgb(27 42 34 / 0.12);
+  --jk-sh-2: 0 2px 4px rgb(27 42 34 / 0.06), 0 10px 22px -6px rgb(27 42 34 / 0.12), 0 26px 48px -14px rgb(27 42 34 / 0.18);
+}
+html[data-theme="dark"] {
+  --jk-sh-1: 0 0 0 1px var(--dk-s200), 0 2px 4px rgb(0 0 0 / 0.25), 0 14px 32px -10px rgb(0 0 0 / 0.55);
+  --jk-sh-2: 0 0 0 1px var(--dk-s300), 0 4px 8px rgb(0 0 0 / 0.3), 0 26px 48px -14px rgb(0 0 0 / 0.65);
+}
+.jk-lift, .jk-elev { box-shadow: var(--jk-sh-1); }
+.jk-card { background: #fff; border-radius: 1rem; box-shadow: var(--jk-sh-1); }
+html[data-theme="dark"] .jk-card { background: var(--dk-surface); }
+.jk-raise { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.jk-raise:hover { transform: translateY(-2px); box-shadow: var(--jk-sh-2); }
+.jk-cta { --jk-cta-tint: 154 52 18; box-shadow: 0 1px 2px rgb(var(--jk-cta-tint) / 0.2), 0 8px 18px -8px rgb(var(--jk-cta-tint) / 0.55); }
+.jk-cta-green { --jk-cta-tint: 15 81 50; }
+html[data-theme="dark"] .jk-cta { box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.6); }
+@media (prefers-reduced-motion: reduce) { .jk-raise, .jk-raise:hover { transition: none; transform: none; } }
 /* Home action cards (lg+): a 6px gradient top band drawn as the border, so it follows the rounded corners. */
 .jk-action-idea { --jk-accent: linear-gradient(90deg, #f29a7e, #c2410c); }
 .jk-action-ask { --jk-accent: linear-gradient(90deg, #3a9d5d, #006a4e); }

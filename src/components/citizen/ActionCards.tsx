@@ -28,7 +28,7 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
       </picture>
     );
   };
-  const shell = "jk-card jk-action overflow-hidden lg:flex lg:flex-col lg:rounded-[2rem]! lg:transition-transform lg:duration-200 lg:hover:-translate-y-1 motion-reduce:lg:transition-none motion-reduce:lg:hover:translate-y-0";
+  const shell = "jk-card jk-action overflow-hidden lg:flex lg:flex-col lg:rounded-[2rem]! jk-raise";
   const title = "block font-heading text-[1.1875rem] font-semibold leading-snug text-foreground lg:text-[1.5rem] lg:font-bold";
   const body = "block text-[0.9375rem] leading-snug text-ink-2 lg:mt-1.5 lg:text-[1.0625rem] lg:leading-relaxed";
   return (
