@@ -124,25 +124,34 @@ export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: L
   );
 }
 
-/** The verified representative of the chosen area, with the verification date and the source host; none published says so. */
+/**
+ * The verified representative of the chosen area (owner's reference): a wide card with a green top band, a round avatar, the area
+ * chip and title, then the name, verification date and source host, and one green button. No photo is shown: the avatar is a plain
+ * person icon, never a made-up face. None published says so and the button finds your MP instead.
+ */
 export function AreaRepCard({ t, lang, rep, areaName }: { t: Dict; lang: Lang; rep: Loaded<HomeRep | null>; areaName: string }) {
   const host = rep.ok && rep.data ? sourceHost(rep.data.source_url) : null;
+  const btn = "group mt-2 inline-flex min-h-12 w-fit items-center gap-2 rounded-xl bg-civic px-5 font-semibold text-white transition-colors hover:bg-civic-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-civic";
+  const arrow = <span aria-hidden className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180">→</span>;
   return (
-    <section aria-labelledby="home-rep" className="jk-card flex items-start gap-4 p-5">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img loading="lazy" decoding="async" src="/illustrations/spot-find-mp.svg" alt="" className="size-20 shrink-0 rounded-2xl bg-cream p-1" />
-      <div className="min-w-0 space-y-1">
-        <h2 id="home-rep" className="jk-h2">{t.homeRepTitle}</h2>
-        <p className="text-[0.9375rem] text-muted">{areaName}</p>
-        {!rep.ok ? <p role="alert" className="text-[0.9375rem] text-ink-2">{t.hvRepError}</p> : !rep.data ? <p className="text-[0.9375rem] leading-relaxed text-ink-2">{t.hvRepNone}</p> : (
+    <section aria-labelledby="home-rep" className="jk-card jk-rep flex flex-col gap-4 border-t-[6px] border-t-civic p-5 sm:flex-row sm:items-center sm:gap-6 lg:p-8">
+      <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-full bg-[#e3efe6] text-civic ring-4 ring-civic/70 ring-offset-4 ring-offset-[var(--jk-rep-bg)] lg:size-24">
+        <svg viewBox="0 0 24 24" className="size-10 lg:size-12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+      </span>
+      <div className="min-w-0 space-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span className="rounded-full bg-[#ebe2cf] px-3 py-1 text-sm font-medium text-ink">{areaName}</span>
+          <h2 id="home-rep" className="text-[1.375rem] font-bold leading-snug text-foreground lg:text-[1.75rem]">{t.homeRepTitle}</h2>
+        </div>
+        {!rep.ok ? <p role="alert" className="text-[1rem] text-ink-2 lg:text-lg">{t.hvRepError}</p> : !rep.data ? <p className="text-[1rem] leading-relaxed text-ink-2 lg:text-lg">{t.hvRepNone}</p> : (
           <>
-            <p className="break-words text-[1.0625rem] font-medium text-foreground">{lang === "bn" ? rep.data.full_name_bn || rep.data.full_name : rep.data.full_name}{rep.data.is_demo && sampleChip(t.capSample)}</p>
+            <p className="break-words text-[1.125rem] font-semibold text-foreground lg:text-xl">{lang === "bn" ? rep.data.full_name_bn || rep.data.full_name : rep.data.full_name}{rep.data.is_demo && sampleChip(t.capSample)}</p>
             {rep.data.office_title && <p className="text-[0.9375rem] text-ink-2">{rep.data.office_title}</p>}
             <p className="text-[0.9375rem] text-muted">{t.mpVerified}{rep.data.verified_at && <> · {fillNum(t.mpVerifiedOn, { date: fmtDay(rep.data.verified_at, lang) }, lang)}</>}{host && <> · {t.mpSource}: {host}</>}</p>
-            <Link href={`/mp/${rep.data.id}`} className={link}>{t.mpProfile}</Link>
+            <Link href={`/mp/${rep.data.id}`} className={btn}>{t.mpProfile}{arrow}</Link>
           </>
         )}
-        {(!rep.ok || !rep.data) && <Link href="/mp" className={link}>{t.mpFindTitle}</Link>}
+        {(!rep.ok || !rep.data) && <Link href="/mp" className={btn}>{t.mpFindTitle}{arrow}</Link>}
       </div>
     </section>
   );
@@ -158,15 +167,33 @@ export function ActivePolls({ t }: { t: Dict }) {
   );
 }
 
-/** Pages that are not in the phone tab bar: projects, ask, find your MP, polls, help. On phones this list is the only way to them. */
+/* A small icon per explore link (decoration only); unknown links get a plain dot. */
+const exploreIcon = (href: string) => {
+  const d: Record<string, ReactNode> = {
+    "/themes": <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />,
+    "/projects": <><path d="M4 21V9l5-3v15M9 21V4l6 3v14M15 21V10l5 2v9" /></>,
+    "/ask": <><path d="M4 5h16v11H9l-5 4Z" /><path d="M8 9h8M8 12h5" /></>,
+    "/mp": <><circle cx="11" cy="11" r="6" /><path d="m20 20-4.2-4.2" /></>,
+    "/polls": <><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></>,
+    "/help": <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01" /></>,
+  };
+  return <svg aria-hidden viewBox="0 0 24 24" className="size-4 shrink-0 text-brick" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d[href] ?? <circle cx="12" cy="12" r="3" />}</svg>;
+};
+
+/** Pages that are not in the phone tab bar: projects, ask, find your MP, polls, help, as icon chips in one card. On phones this list is the only way to them. */
 export function ExploreLinks({ t }: { t: Dict }) {
-  const items = [...primaryNav().filter((i) => !["navHome", "navArea", "navIdeas"].includes(i.key)), ...moreNav().filter((i) => i.key !== "navTerms" && i.key !== "navAbout")];
+  const items = [{ href: "/themes", label: t.tuThemesLink }, ...[...primaryNav().filter((i) => !["navHome", "navArea", "navIdeas"].includes(i.key)), ...moreNav().filter((i) => i.key !== "navTerms" && i.key !== "navAbout")].map((i) => ({ href: i.href, label: t[i.key] }))];
   return (
-    <nav aria-labelledby="home-more" className="space-y-3">
-      <h2 id="home-more" className="jk-h2">{t.hvMoreTitle}</h2>
-      <ul className="flex flex-wrap gap-2">
-        <li><Link href="/themes" className="inline-flex min-h-11 items-center rounded-full border border-civic/30 bg-white px-4 text-[0.9375rem] font-medium text-civic focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.tuThemesLink}</Link></li>
-        {items.map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-11 items-center rounded-full border border-civic/30 bg-white px-4 text-[0.9375rem] font-medium text-civic hover:bg-civic/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t[i.key]}</Link></li>)}
+    <nav aria-labelledby="home-more" className="jk-card h-full space-y-4 p-5 lg:p-7">
+      <h2 id="home-more" className="text-[1.375rem] font-bold leading-snug text-foreground lg:text-[1.625rem]">{t.hvMoreTitle}</h2>
+      <ul className="flex flex-wrap gap-2.5">
+        {items.map((i) => (
+          <li key={i.href}>
+            <Link href={i.href} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line/35 bg-white px-4 text-[0.9375rem] font-medium text-foreground transition-colors hover:border-civic hover:bg-civic/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">
+              {exploreIcon(i.href)}{i.label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

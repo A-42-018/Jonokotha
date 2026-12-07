@@ -3,7 +3,7 @@ import { CATEGORIES, type Category } from "@/lib/categories";
 import type { Dict } from "@/lib/i18n";
 
 /** Pastel disc per category behind its picture (decoration only). */
-const TINT: Record<Category, string> = {
+export const TINT: Record<Category, string> = {
   roads: "bg-[#fde3cf]", drainage: "bg-[#f9d5cc]", water: "bg-[#d6ecf8]", electricity: "bg-[#fce9b8]", waste: "bg-[#d5edd9]", flooding: "bg-[#cfe3f5]",
   health: "bg-[#cdebe6]", education: "bg-[#fbefc2]", safety: "bg-[#e3daf3]", environment: "bg-[#dcefc9]", facilities: "bg-[#d3eef0]", other: "bg-[#eceae6]",
 };
