@@ -228,6 +228,24 @@ html[data-contrast="high"] .jk-scene { background: linear-gradient(to bottom, tr
 html[data-theme="dark"][data-contrast="high"] .jk-scene { background: linear-gradient(to bottom, transparent 0%, #000 70%); }
 
 /*
+ * Report wizard card (ReportForm.tsx): the footer band rests at the bottom of the card and sticks to the screen's bottom edge while the step is taller than the screen.
+ * The dark-green text tones (#8a5a00 clock, civic chip) swap to lighter ones in dark mode; high contrast gets plain edges.
+ */
+/* Toasts rise above the report footer band instead of covering its button. */
+body:has(.jk-report-foot) .jk-toasts { bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+.jk-report-foot { background: #f5f5ef; box-shadow: 0 -10px 18px -16px rgb(27 42 34 / 0.35); }
+html[data-theme="dark"] .jk-report-foot { background: #18241f; box-shadow: 0 -10px 18px -14px rgb(0 0 0 / 0.7); }
+html[data-theme="dark"] .jk-quick { background: rgb(124 193 150 / 0.08); border-color: rgb(124 193 150 / 0.4); }
+html[data-theme="dark"] .jk-autofill { color: var(--dk-civic); background: rgb(124 193 150 / 0.14); }
+html[data-theme="dark"] .jk-restored svg { color: #f2c46d; }
+html[data-theme="dark"] .jk-em-pill { background: rgb(240 120 110 / 0.14); }
+html[data-theme="dark"] .jk-em-pill a[href^="tel"] { color: #ffb4a8; }
+html[data-theme="dark"] .jk-speak { color: var(--foreground) !important; border-color: rgb(255 255 255 / 0.25) !important; }
+html[data-contrast="high"] .jk-report-foot { background: Canvas; box-shadow: none; border-top: 2px solid currentColor; }
+html[data-contrast="high"] .jk-quick, html[data-contrast="high"] .jk-restored, html[data-contrast="high"] .jk-em-pill { background: transparent; border: 2px solid currentColor; }
+html[data-contrast="high"] .jk-cat-tile:has(:checked) { outline: 3px solid currentColor; outline-offset: -3px; }
+
+/*
  * Quick settings tab (QuickSettings.tsx): slides in from the right edge shortly after load with a small overshoot and one soft pulse,
  * widens and turns its gear under the pointer, turns the gear half way and goes civic green while open; the panel unfolds from the tab.
  * All of it stops for people who ask the OS for less motion.

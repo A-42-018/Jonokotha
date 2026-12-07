@@ -27,6 +27,7 @@ import Badge from "./ui/Badge";
 import AiSuggestionNote from "./ui/AiSuggestionNote";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
+import { fill } from "./ui/cx";
 import Dialog from "./ui/Dialog";
 import Input from "./ui/Input";
 import Select from "./ui/Select";
@@ -71,13 +72,20 @@ function readSaved(): Saved | null {
 }
 
 /** `signedIn` false: the person can fill in the whole draft and is asked to sign in only when they send (the draft stays on the phone). */
-export default function ReportForm(props: { t?: Dict; lang: Lang; constituencyId: string; initialCategory?: Category; signedIn?: boolean }) {
+const MicIcon = () => (
+  <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+  </svg>
+);
+
+/** `aside`: shown at the end of the title row (the report page passes the emergency pill). */
+export default function ReportForm(props: { t?: Dict; lang: Lang; constituencyId: string; initialCategory?: Category; signedIn?: boolean; aside?: React.ReactNode }) {
   // The strings come from the page provider, not from a prop: a Dict prop from a server page would send the whole dictionary a second time (about 300 KB) in the page data.
   const fromPage = useT(props.lang);
   return <QueryProvider><ReportFormInner {...props} t={props.t ?? fromPage} /></QueryProvider>;
 }
 
-function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = true }: { t: Dict; lang: Lang; constituencyId: string; initialCategory?: Category; signedIn?: boolean }) {
+function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = true, aside }: { t: Dict; lang: Lang; constituencyId: string; initialCategory?: Category; signedIn?: boolean; aside?: React.ReactNode }) {
   const toast = useToast();
   const schema = useMemo(() => reportSchema(t), [t]);
   const { register, control, setValue, reset, trigger, handleSubmit, getValues, getFieldState, formState: { errors } } = useForm<ReportValues, unknown, ReportData>({
@@ -112,11 +120,12 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   // One Idempotency-Key per report: a second tap or a retry after a lost answer is replayed, not duplicated.
   const reportKey = useRef(newId());
   const [quickDone, setQuickDone] = useState(false);
+  const [draftNeedsSignIn, setDraftNeedsSignIn] = useState(false);
   const speech = useSpeech(country().speechLocale[lang], (text) => setQuick((q) => appendTranscript(q, text)));
   const [modes] = usePersonalModes();
   const micButton = speech.listening
     ? <Button variant="danger" size={modes.voiceFirst ? "lg" : undefined} full={modes.voiceFirst} icon={<span aria-hidden>⏹</span>} onClick={speech.stop}>{t.vStop}</Button>
-    : <Button variant={modes.voiceFirst ? "primary" : "secondary"} size={modes.voiceFirst ? "lg" : undefined} full={modes.voiceFirst} icon={<span aria-hidden>🎤</span>} onClick={speech.start}>{t.speak}</Button>;
+    : <Button variant={modes.voiceFirst ? "primary" : "secondary"} size={modes.voiceFirst ? "lg" : undefined} full={modes.voiceFirst} icon={<MicIcon />} className={modes.voiceFirst ? undefined : "jk-speak border-line! text-foreground! jk-lift"} onClick={speech.start}>{t.speak}</Button>;
   const loaded = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const stepMounted = useRef(false);
@@ -202,14 +211,17 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   function clearDraft() {
     photos.forEach((p) => URL.revokeObjectURL(p.url));
     reset({ title: "", description: "", area: "" });
-    setQuick(""); setAi([]); setEdited([]); setPhotos([]); setVideo(null); setVideoConsent(false); setPin(undefined); setDuration(""); setWho(""); setStep(0); setRestored(false); setQuickDone(false);
+    setQuick(""); setAi([]); setEdited([]); setPhotos([]); setVideo(null); setVideoConsent(false); setPin(undefined); setDuration(""); setWho(""); setStep(0); setRestored(false); setQuickDone(false); setDraftNeedsSignIn(false);
   }
 
   async function makeDraft() {
+    // The AI draft service needs a signed-in person (it is rate-limited per account). Signed out, say so plainly instead of calling it and failing.
+    if (!signedIn && !demoOnBrowser()) { setDraftNeedsSignIn(true); return; }
     setBusy("draft");
     try {
       // Simulated demo mode: draft the form from the words typed, in code, without calling the AI service.
       const res = demoOnBrowser() ? new Response(JSON.stringify({ draft: demoDraft(quick) })) : await fetch("/api/v1/ai/intake", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: quick }) });
+      if (res.status === 401) { setDraftNeedsSignIn(true); setBusy(""); return; }
       if (!res.ok) throw new Error("draft failed");
       const body = (await res.json()) as { draft?: Partial<ReportValues>; data?: Partial<ReportValues> & { area_hint?: string } };
       // /api/v1 wraps the draft in `data` and names the place `area_hint`; the demo mode returns a bare `draft`.
@@ -303,7 +315,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   const steps = [t.wizSteps.category, t.wizSteps.describe, t.wizSteps.location, t.wizSteps.evidence, t.wizSteps.review];
   const titles = [t.stCategory, t.stDescribe, t.stLocation, t.stEvidence, t.stReview];
 
-  if (queued) return <ReportQueued t={t} onAnother={() => { setQueued(false); reportKey.current = newId(); clearDraft(); }} />;
+  if (queued) return <>{aside}<ReportQueued t={t} onAnother={() => { setQueued(false); reportKey.current = newId(); clearDraft(); }} /></>;
   // Imminent harm flagged by the server: guidance first, instead of the normal success screen, until the person chooses to go on.
   if (sentRef && emergency && !emergencySeen) {
     return (
@@ -312,7 +324,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
       </EmergencyGuidance>
     );
   }
-  if (sentRef) return <ReportSuccess t={t} lang={lang} refId={sentRef} constituencyId={constituencyId} category={category} failedPhotos={failedPhotos} emergency={emergency} onAnother={() => { setSentRef(""); setFailedPhotos([]); setEmergency(undefined); setEmergencySeen(false); reportKey.current = newId(); clearDraft(); }} />;
+  if (sentRef) return <>{aside}<ReportSuccess t={t} lang={lang} refId={sentRef} constituencyId={constituencyId} category={category} failedPhotos={failedPhotos} emergency={emergency} onAnother={() => { setSentRef(""); setFailedPhotos([]); setEmergency(undefined); setEmergencySeen(false); reportKey.current = newId(); clearDraft(); }} /></>;
 
   const isLast = step === LAST;
   return (
@@ -320,41 +332,58 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
       noValidate
       aria-label={t.reportCta}
       onSubmit={(e) => { e.preventDefault(); if (isLast) void handleSubmit(submit, jumpToError)(); else void next(); }}
-      className="space-y-5 pb-28 [&_input]:scroll-mb-32 [&_select]:scroll-mb-32 [&_textarea]:scroll-mb-32"
+      className="jk-card jk-report -mx-1 space-y-6 px-4 pt-6 sm:mx-0 sm:px-8 sm:pt-8 [&_input]:scroll-mb-32 [&_select]:scroll-mb-32 [&_textarea]:scroll-mb-32"
     >
-      <h1 className="jk-h1">{t.reportCta}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h1 className="jk-h1">{t.reportCta}</h1>
+        {aside}
+      </div>
       <Stepper steps={steps} current={step} label={t.uiStepperAria} stepOf={fillNum(t.uiStepOf, { current: step + 1, total: steps.length }, lang)} />
 
       {restored && (
-        <Card tone="info" className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <p role="status">{t.draftRestored}</p>
-          <Button variant="ghost" onClick={() => setConfirmDiscard(true)}>{t.draftDiscard}</Button>
-        </Card>
+        <div className="jk-restored flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-amber/40 bg-amber/10 px-4 py-1.5 text-sm">
+          <p role="status" className="flex items-center gap-2">
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 text-[#8a5a00]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7.5V12l3 2" /></svg>
+            {t.draftRestored}
+          </p>
+          <button type="button" onClick={() => setConfirmDiscard(true)} className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-2 hover:text-civic focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.draftDiscard}</button>
+        </div>
       )}
 
       <h2 ref={heading} tabIndex={-1} className="jk-h2 outline-none">{titles[step]}</h2>
 
       {step === 0 && (
-        <div className="space-y-5">
-          <Card tone="info" className="space-y-3">
+        <div className="space-y-6">
+          <section aria-labelledby="rp-quick" className="jk-quick space-y-3 rounded-2xl border-2 border-dashed border-civic/35 bg-civic/5 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 id="rp-quick" className="text-lg font-semibold">{t.rpQuickTitle}</h3>
+              <span className="jk-autofill rounded-full bg-civic/10 px-3 py-1 text-xs font-semibold text-civic">{t.rpAutoFill}</span>
+            </div>
             {modes.voiceFirst && <div data-voice-first>{micButton}</div>}
             <Textarea
-              label={t.quickTitle}
+              label={t.rpQuickTitle}
+              labelHidden
               hint={t.quickHint}
               placeholder={t.quickPlaceholder}
-              rows={4}
+              rows={3}
               maxLength={3000}
               value={quick}
               onChange={(e) => setQuick(e.target.value)}
             />
             {warn && hasPersonalNumber(quick) && <PrivacyWarning t={t} />}
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap justify-end gap-3">
               {!modes.voiceFirst && micButton}
-              <Button loading={busy === "draft"} disabled={quick.trim().length < 3 || busy !== ""} onClick={() => void makeDraft()}>
+              <Button className="jk-cta jk-cta-green" loading={busy === "draft"} disabled={quick.trim().length < 3 || busy !== ""} onClick={() => void makeDraft()}>
                 {busy === "draft" ? t.drafting : t.draft}
               </Button>
             </div>
             <p role="status" className="sr-only">{busy === "draft" ? t.drafting : ""}</p>
+            {draftNeedsSignIn && (
+              <div role="status" className="jk-draft-signin space-y-1 rounded-xl border border-civic/30 bg-white p-3 text-sm">
+                <p>{t.rpDraftSignIn}</p>
+                <a href={REPORT_LOGIN} className="inline-flex min-h-11 items-center font-semibold text-civic underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.rpDraftSignInGo}</a>
+              </div>
+            )}
             {speech.listening && (
               <div role="status" aria-live="polite" className="rounded-xl border border-civic/30 bg-white p-3 text-sm">
                 <p className="font-medium text-civic"><span aria-hidden>🎤 </span>{t.listening} {t.vLive}</p>
@@ -375,9 +404,15 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               </div>
             )}
             {ai.length > 0 && <p className="text-sm text-muted">{t.aiNote}</p>}
-          </Card>
+          </section>
+          <div className="flex items-center gap-4 text-sm font-medium uppercase tracking-wide text-muted">
+            <span aria-hidden className="h-px flex-1 bg-line" />
+            {t.rpOr}
+            <span aria-hidden className="h-px flex-1 bg-line" />
+          </div>
           <CategoryPicker
             t={t}
+            legend={t.rpPickManual}
             value={category}
             badge={badge("category")}
             error={errors.category?.message}
@@ -458,16 +493,21 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
 
       <div
         style={{ bottom: inset, paddingBottom: inset > 0 ? 0 : "env(safe-area-inset-bottom)" }}
-        className="fixed inset-x-0 z-30 mb-0 border-t border-line/40 bg-white/95 backdrop-blur"
+        className="jk-report-foot sticky z-30 -mx-4 rounded-b-2xl border-t border-line/70 sm:-mx-8"
       >
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+        <div className="flex items-center gap-3 px-4 py-3 sm:px-8 sm:py-4">
           {step > 0 && <Button variant="secondary" onClick={() => setStep((s) => s - 1)} disabled={submitting}>{t.wizBack}</Button>}
+          {step === 0 && category && (
+            <p className="hidden min-w-0 flex-1 truncate text-sm text-muted sm:block">{t.rpSelected} <strong className="font-semibold text-foreground">{t.cats[category]}</strong></p>
+          )}
           {isLast ? (
-            <Button type="submit" variant="success" size="lg" className="flex-1" loading={submitting} disabled={busy !== "" || submitting}>
+            <Button type="submit" variant="success" size="lg" className="jk-cta jk-cta-green flex-1" loading={submitting} disabled={busy !== "" || submitting}>
               {submitting ? (sendingVideo ? t.vdUploading : upload ? fillNum(t.rxUploading, upload, lang) : t.submitting) : signedIn ? t.submit : t.rfSignInSend}
             </Button>
           ) : (
-            <Button type="submit" className="flex-1" disabled={busy === "draft"}>{t.wizNext}</Button>
+            <Button type="submit" className="jk-cta jk-cta-green ms-auto flex-1 sm:flex-none" disabled={busy === "draft"}>
+              {fill(t.rpContinue, { step: steps[step + 1] })}<span aria-hidden>→</span>
+            </Button>
           )}
         </div>
       </div>

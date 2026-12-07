@@ -154,7 +154,7 @@ describe("ReportForm sign in at send", () => {
     // No sign-in wall: the first step is there, and picking a type shows the "what helps" tips for it.
     expect(await screen.findByRole("heading", { level: 2, name: t.stCategory })).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: new RegExp(t.cats.water) }));
-    await user.click(screen.getByRole("button", { name: t.wizNext }));
+    await user.click(screen.getByRole("button", { name: t.rpContinue.replace("{step}", t.wizSteps.describe) }));
     expect(await screen.findByText(t.rfH_water_1)).toBeInTheDocument();
   });
 });

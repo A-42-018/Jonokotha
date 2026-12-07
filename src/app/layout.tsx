@@ -23,6 +23,7 @@ import { demoText } from "@/lib/demo/text";
 import { getArea } from "@/lib/constituency-server";
 import { DADU } from "@/lib/flags-dadu";
 import { currentUser } from "@/lib/supabase/server";
+import { accountLabel } from "@/lib/accountLabel";
 import { dict, getLang } from "@/lib/i18n";
 import { rootDict } from "@/lib/client-dict";
 
@@ -57,8 +58,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   try {
     const { user, isStaff: staff, role: r } = await currentUser();
     role = r;
-    email = user?.email ?? null;
     userId = user?.id ?? null;
+    email = accountLabel(user, t.account);   // a Facebook account may have no email
     isStaff = staff;
   } catch { /* Supabase not configured: show signed-out header */ }
   return (

@@ -8,6 +8,7 @@ import State from "@/components/ui/State";
 import { dict, getLang } from "@/lib/i18n";
 import { listMyReports, parseFilter, parsePage, type MyReport } from "@/lib/my-reports";
 import { currentUser } from "@/lib/supabase/server";
+import { accountLabel } from "@/lib/accountLabel";
 
 export default async function Me({ searchParams }: PageProps<"/me">) {
   const lang = await getLang();
@@ -21,7 +22,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
   try {
     const cu = await currentUser();
     const { sb, user, isStaff: staff } = cu;
-    email = user?.email ?? null;
+    email = accountLabel(user, t.account);   // a Facebook account may have no email
     isStaff = staff;
     role = cu.role;
     if (user) {
