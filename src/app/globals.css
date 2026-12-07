@@ -78,12 +78,11 @@ html[data-theme="dark"] .jk-card { background: var(--dk-surface); box-shadow: 0 
 .jk-action-idea { --jk-accent: linear-gradient(90deg, #f29a7e, #c2410c); }
 .jk-action-ask { --jk-accent: linear-gradient(90deg, #3a9d5d, #006a4e); }
 .jk-action-track { --jk-accent: linear-gradient(90deg, #0f8b8d, #0b3d2e); }
-/* Keep the card pictures round in the dark theme (the general dark rule gives illustrations 1rem corners). */
-html[data-theme="dark"] main .jk-action img.rounded-full { border-radius: 9999px; }
 @media (min-width: 64rem) {
   .jk-card.jk-action { border-top: 6px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--jk-accent) border-box; }
   html[data-theme="dark"] .jk-card.jk-action { background: linear-gradient(var(--dk-surface), var(--dk-surface)) padding-box, var(--jk-accent) border-box; }
-  html[data-theme="dark"] .jk-action img { --tw-ring-color: var(--dk-s200); }
+  /* The card picture runs edge to edge under the band: no corners of its own, also in the dark theme. */
+  html[data-theme="dark"] main .jk-action img { border-radius: 0; }
 }
 
 /* Footer skyline: the footer green on the cream page; lifted in the dark theme so it shows against the dark page. */
