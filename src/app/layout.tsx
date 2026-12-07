@@ -87,7 +87,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               email={email}
               avatar={avatar}
               role={role}
-              labels={{ account: t.account, signIn: t.signIn, signOut: t.signOut, signingOut: t.signingOut, staff: t.staffRole, admin: t.roleAdmin, citizen: t.roleCitizen }}
+              labels={{ account: t.account, signIn: t.signIn, signOut: t.signOut, signingOut: t.signingOut, staff: t.staffRole, admin: t.roleAdmin, citizen: t.roleCitizen, profile: t.amProfile, settings: t.stTitle, office: t.officeCta, menu: t.amMenu }}
             />
           }
         />
