@@ -6,7 +6,7 @@ export default function QrCode({ value, label, size = 176 }: { value: string; la
   const q = useMemo(() => { try { return qrSvg(value); } catch { return null; } }, [value]);
   if (!q) return null;
   return (
-    <svg role="img" aria-label={label} viewBox={`0 0 ${q.size} ${q.size}`} width={size} height={size} shapeRendering="crispEdges" className="bg-white">
+    <svg role="img" aria-label={label} viewBox={`0 0 ${q.size} ${q.size}`} width={size} height={size} shapeRendering="crispEdges" className="bg-[#fff]">
       <path d={q.path} fill="#000" />
     </svg>
   );

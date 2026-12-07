@@ -289,6 +289,12 @@ html[data-contrast="high"] .jk-cp-current, html[data-contrast="high"] .jk-cp-row
 html[data-theme="dark"] .jk-ar-area { background-color: rgb(46 160 120 / 0.2); color: var(--foreground); }
 html[data-theme="dark"] .jk-ar-thumb { background-color: var(--dk-s100); }
 html[data-contrast="high"] .jk-ar-chip, html[data-contrast="high"] .jk-ar-pill { border-width: 2px; border-color: currentColor; }
+/* "Report sent" screen: the mint number box and receipt panel, the cream timeline and art circle, and the green heading follow the theme. */
+html[data-theme="dark"] .jk-sn-title { color: var(--foreground); }
+html[data-theme="dark"] .jk-sn-ref, html[data-theme="dark"] .jk-sn-receipt { background-color: rgb(46 160 120 / 0.14); }
+html[data-theme="dark"] .jk-sn-receipt-head { background-color: rgb(0 0 0 / 0.15); }
+html[data-theme="dark"] .jk-sn-steps, html[data-theme="dark"] .jk-sn-art { background-color: var(--dk-s100); }
+html[data-contrast="high"] .jk-sn-ref, html[data-contrast="high"] .jk-sn-receipt, html[data-contrast="high"] .jk-sn-steps { box-shadow: 0 0 0 2px currentColor; }
 
 /*
  * Hero report bar glow: a thin brand-colour edge (amber, brick, green) that travels slowly round the bar, and a soft warm halo that breathes.
