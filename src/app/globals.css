@@ -255,3 +255,28 @@ html[data-theme="dark"][data-contrast="high"] .jk-qs-panel [aria-pressed="true"]
   .jk-qs-tab, .jk-qs-tab::after, .jk-qs-panel:not([hidden]) { animation: none; }
   .jk-qs-tab, .jk-qs-gear, .jk-qs-knob { transition: none; }
 }
+
+/*
+ * Hero report bar glow: a thin brand-colour edge (amber, brick, green) that travels slowly round the bar, and a soft warm halo that breathes.
+ * Both quicken a little under the pointer or keyboard focus. Reduced motion keeps a still glow; high contrast keeps a plain black edge.
+ */
+@property --jk-glow-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.jk-glow {
+  --jk-glow-in: #fff;
+  border-width: 2px; border-color: transparent;
+  background: linear-gradient(var(--jk-glow-in), var(--jk-glow-in)) padding-box,
+    conic-gradient(from var(--jk-glow-a), #f2a33a, #e0735a, #006a4e, #7cc196, #f2a33a) border-box;
+  animation: jk-glow-spin 7s linear infinite, jk-glow-pulse 3.2s ease-in-out infinite;
+}
+.jk-glow:hover, .jk-glow:focus-visible { animation-duration: 3s, 1.8s; border-color: transparent; }
+@keyframes jk-glow-spin { to { --jk-glow-a: 360deg; } }
+@keyframes jk-glow-pulse {
+  0%, 100% { box-shadow: var(--jk-sh-1), 0 0 18px 2px rgb(242 163 58 / 0.34), 0 0 40px 8px rgb(0 106 78 / 0.12); }
+  50% { box-shadow: var(--jk-sh-1), 0 0 30px 7px rgb(242 163 58 / 0.55), 0 0 64px 16px rgb(0 106 78 / 0.22); }
+}
+html[data-theme="dark"] .jk-glow { --jk-glow-in: var(--dk-surface); }
+html[data-contrast="high"] .jk-glow { animation: none; background: #fff; border-color: #000; box-shadow: none; }
+html[data-theme="dark"][data-contrast="high"] .jk-glow { background: #000; border-color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .jk-glow { animation: none; box-shadow: var(--jk-sh-1), 0 0 22px 3px rgb(242 163 58 / 0.32), 0 0 44px 8px rgb(0 106 78 / 0.12); }
+}
