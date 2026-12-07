@@ -18,6 +18,7 @@ export const homeSections = pair(
     hmFaqTech: "এআই ও প্রযুক্তি",
     hmFaqMore: "উত্তর পাননি?",
     hmFaqHelp: "সাহায্যের পাতায় দেখুন",
+    hmRepMp: "সংসদ সদস্য",
   },
   {
     hmHowCta: "Learn more",
@@ -35,5 +36,6 @@ export const homeSections = pair(
     hmFaqTech: "AI and technology",
     hmFaqMore: "No answer here?",
     hmFaqHelp: "See the help page",
+    hmRepMp: "Member of Parliament",
   },
 );

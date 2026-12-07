@@ -5,7 +5,7 @@ import type { Dict, Lang } from "@/lib/i18n";
 import { shownCount, type HomeIdea, type HomeRep, type Loaded, type Snapshot } from "@/lib/home-data";
 import { metricHref } from "@/lib/metrics";
 import { moreNav, primaryNav } from "@/lib/nav-items";
-import { sourceHost } from "@/lib/mp-api";
+import { repPhotoUrl, sourceHost } from "@/lib/mp-api";
 
 /* Server components only: the home page's first-load JavaScript budget is nearly used up, so nothing here may be a client component. */
 
@@ -151,13 +151,23 @@ export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: L
  */
 export function AreaRepCard({ t, lang, rep, areaName }: { t: Dict; lang: Lang; rep: Loaded<HomeRep | null>; areaName: string }) {
   const host = rep.ok && rep.data ? sourceHost(rep.data.source_url) : null;
+  // The official photo copied from the parliament profile when we hold one (as on the MP pages); otherwise a plain person icon, never a made-up face.
+  const photo = rep.ok && rep.data ? repPhotoUrl(rep.data.photo_path) : null;
+  const name = rep.ok && rep.data ? (lang === "bn" ? rep.data.full_name_bn || rep.data.full_name : rep.data.full_name) : null;
+  // The stored title is English; on the Bangla page the usual title is shown in Bangla, any other title as stored.
+  const role = rep.ok && rep.data?.office_title ? (/^member of parliament$/i.test(rep.data.office_title.trim()) ? t.hmRepMp : lang === "en" ? rep.data.office_title : null) : null;
   const btn = "jk-cta jk-cta-green group mt-2 inline-flex min-h-12 w-fit items-center gap-2 rounded-xl bg-civic px-5 font-semibold text-white transition-colors hover:bg-civic-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-civic";
   const arrow = <span aria-hidden className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180">→</span>;
   return (
     <section aria-labelledby="home-rep" className="jk-card jk-rep flex flex-col gap-4 border-t-[6px] border-t-civic p-5 sm:flex-row sm:items-center sm:gap-6 lg:p-8">
-      <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-full bg-[#e3efe6] text-civic ring-4 ring-civic/70 ring-offset-4 ring-offset-[var(--jk-rep-bg)] lg:size-24">
-        <svg viewBox="0 0 24 24" className="size-10 lg:size-12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-      </span>
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt={name ?? ""} width={96} height={96} loading="lazy" decoding="async" className="size-20 shrink-0 rounded-full bg-[#e3efe6] object-cover object-top ring-4 ring-civic/70 ring-offset-4 ring-offset-[var(--jk-rep-bg)] lg:size-24" />
+      ) : (
+        <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-full bg-[#e3efe6] text-civic ring-4 ring-civic/70 ring-offset-4 ring-offset-[var(--jk-rep-bg)] lg:size-24">
+          <svg viewBox="0 0 24 24" className="size-10 lg:size-12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+        </span>
+      )}
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <span className="rounded-full bg-[#ebe2cf] px-3 py-1 text-sm font-medium text-ink">{areaName}</span>
@@ -165,9 +175,9 @@ export function AreaRepCard({ t, lang, rep, areaName }: { t: Dict; lang: Lang; r
         </div>
         {!rep.ok ? <p role="alert" className="text-[1rem] text-ink-2 lg:text-lg">{t.hvRepError}</p> : !rep.data ? <p className="text-[1rem] leading-relaxed text-ink-2 lg:text-lg">{t.hvRepNone}</p> : (
           <>
-            <p className="break-words text-[1.125rem] font-semibold text-foreground lg:text-xl">{lang === "bn" ? rep.data.full_name_bn || rep.data.full_name : rep.data.full_name}{rep.data.is_demo && sampleChip(t.capSample)}</p>
-            {rep.data.office_title && <p className="text-[0.9375rem] text-ink-2">{rep.data.office_title}</p>}
-            <p className="text-[0.9375rem] text-muted">{t.mpVerified}{rep.data.verified_at && <> · {fillNum(t.mpVerifiedOn, { date: fmtDay(rep.data.verified_at, lang) }, lang)}</>}{host && <> · {t.mpSource}: {host}</>}</p>
+            <p className="break-words text-[1.125rem] font-semibold text-foreground lg:text-xl">{name}{rep.data.is_demo && sampleChip(t.capSample)}</p>
+            {role && <p className="text-[0.9375rem] text-ink-2">{role}</p>}
+            <p className="text-[0.9375rem] text-muted">{t.mpVerified}{rep.data.verified_at && <> · {fillNum(t.mpVerifiedOn, { date: fmtDay(rep.data.verified_at, lang) }, lang)}</>}{host && <> · {t.mpSource}: {host}</>}{photo && <> · {t.mpPhotoCredit}</>}</p>
             <Link href={`/mp/${rep.data.id}`} className={btn}>{t.mpProfile}{arrow}</Link>
           </>
         )}

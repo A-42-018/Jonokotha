@@ -67,9 +67,17 @@ describe("home blocks (F5.2)", () => {
   });
 
   it("representative card: verified rep with date and source, none published, and error", () => {
-    const rep = { id: "r1", full_name: "রহিম", full_name_bn: null, office_title: "সংসদ সদস্য", source_url: "https://parliament.example/x", verified_at: "2026-10-01T00:00:00Z", is_demo: false };
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://db.example");
+    const rep = { id: "r1", full_name: "রহিম", full_name_bn: null, office_title: "Member of Parliament", photo_path: "r1.jpg", source_url: "https://parliament.example/x", verified_at: "2026-10-01T00:00:00Z", is_demo: false };
     const { rerender } = render(<AreaRepCard t={t} lang="bn" rep={{ ok: true, data: rep }} areaName="এলাকা" />);
     expect(screen.getByText("রহিম")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "রহিম" })).toHaveAttribute("src", "https://db.example/storage/v1/object/public/rep-photos/r1.jpg");
+    expect(screen.getByText(t.hmRepMp)).toBeInTheDocument();
+    expect(screen.queryByText("Member of Parliament")).toBeNull();
+    rerender(<AreaRepCard t={t} lang="bn" rep={{ ok: true, data: { ...rep, photo_path: null } }} areaName="এলাকা" />);
+    expect(screen.queryByRole("img", { name: "রহিম" })).toBeNull();
+    vi.unstubAllEnvs();
+    rerender(<AreaRepCard t={t} lang="bn" rep={{ ok: true, data: rep }} areaName="এলাকা" />);
     expect(screen.getByText(/parliament\.example/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: t.mpProfile })).toHaveAttribute("href", "/mp/r1");
     rerender(<AreaRepCard t={t} lang="bn" rep={{ ok: true, data: null }} areaName="এলাকা" />);
