@@ -9,7 +9,7 @@ const ICON = "size-5 shrink-0 text-civic";
 const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start font-medium text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-civic";
 
 /** The round account picture: the person's own Google/Facebook photo when there is one (and it loads), otherwise their initial. */
-function Avatar({ src, letter, size }: { src: string | null; letter: string; size: string }) {
+export function Avatar({ src, letter, size }: { src: string | null; letter: string; size: string }) {
   const [failed, setFailed] = useState(false);
   if (src && !failed) {
     // eslint-disable-next-line @next/next/no-img-element

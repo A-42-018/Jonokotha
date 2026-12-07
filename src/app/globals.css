@@ -303,6 +303,15 @@ html[data-theme="dark"] .jk-ip-foot, html[data-theme="dark"] .jk-ip-ref { backgr
 html[data-theme="dark"] .jk-ip-outline { border-color: var(--dk-line); }
 html[data-contrast="high"] .jk-ip-note, html[data-contrast="high"] .jk-ip-foot { box-shadow: inset 0 0 0 2px currentColor; }
 html[data-contrast="high"] .jk-ip-dot, html[data-contrast="high"] .jk-ip-icon { border: 2px solid currentColor; }
+/* Profile page (/me): side card tints, list rows, chips, the active menu item and tab, and the three office tiles. */
+html[data-theme="dark"] .jk-pf .text-brand-deep { color: var(--foreground); }
+html[data-theme="dark"] .jk-pf .border-brand-deep { border-color: var(--dk-civic); }
+html[data-theme="dark"] .jk-pf-photo, html[data-theme="dark"] .jk-pf-stats, html[data-theme="dark"] .jk-pf-more, html[data-theme="dark"] .jk-pf-area, html[data-theme="dark"] .jk-pf-ico, html[data-theme="dark"] .jk-pf-pill { background-color: var(--dk-s100); color: var(--foreground); }
+html[data-theme="dark"] .jk-pf-row, html[data-theme="dark"] .jk-pf-chip { background-color: var(--dk-s50); color: var(--foreground); }
+html[data-theme="dark"] .jk-pf-active, html[data-theme="dark"] .jk-pf-role:not(.bg-civic) { background-color: rgb(46 160 120 / 0.18); color: var(--dk-civic); }
+html[data-theme="dark"] .jk-pf-tile { filter: saturate(0.85) brightness(0.92); }
+html[data-contrast="high"] .jk-pf-row, html[data-contrast="high"] .jk-pf-tile, html[data-contrast="high"] .jk-pf-stats, html[data-contrast="high"] .jk-pf-pill, html[data-contrast="high"] .jk-pf-role, html[data-contrast="high"] .jk-pf-area { box-shadow: inset 0 0 0 2px currentColor; }
+html[data-contrast="high"] .jk-pf-active { outline: 2px solid currentColor; outline-offset: -2px; }
 
 /*
  * Hero report bar glow: a thin brand-colour edge (amber, brick, green) that travels slowly round the bar, and a soft warm halo that breathes.
