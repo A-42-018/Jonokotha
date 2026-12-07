@@ -47,12 +47,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="space-y-10 lg:space-y-14">
-      {/* Hero, then the three action cards straight under the scene. */}
-      <div>
-        <HomeHero t={t} areaName={areaName} />
-        <ActionCards t={t} trackError={trackError} />
-      </div>
+      <HomeHero t={t} areaName={areaName} />
+      {/* The area at a glance comes straight after the hero, then the three other ways to take part (owner's order). */}
       <HomeSnapshot t={t} lang={lang} snap={snap} areaName={areaName} sample={area.sample} />
+      <ActionCards t={t} trackError={trackError} />
       <CategoryGrid t={t} />
       <HowItWorks t={t} lang={lang} />
       <section aria-labelledby="home-compare" className="space-y-4">
