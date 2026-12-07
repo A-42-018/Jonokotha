@@ -75,7 +75,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </div>
         </div>
       </section>
-      <TrustBand t={t} />
+      <TrustBand t={t} lang={lang} />
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
         <div className="space-y-10">
           {signedIn ? <FollowedFeed signedIn /> : <AreaNews t={t} lang={lang} cases={cases} failed={failed} now={nowMs()} />}
