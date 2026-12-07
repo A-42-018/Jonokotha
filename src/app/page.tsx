@@ -85,8 +85,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           {isStaff && <Link href="/office" className="inline-flex min-h-11 items-center font-medium text-civic underline underline-offset-4">{t.officeCta}</Link>}
         </div>
       </div>
-      <PopularIdeas t={t} lang={lang} ideas={ideas} />
-      <ChannelsExplainer t={t} />
+      {/* Popular ideas beside the SMS and WhatsApp card (owner's reference). */}
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+        <PopularIdeas t={t} lang={lang} ideas={ideas} />
+        <ChannelsExplainer t={t} />
+      </div>
       <HomeFaq t={t} />
     </div>
   );

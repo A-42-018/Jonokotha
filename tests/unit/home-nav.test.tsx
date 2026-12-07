@@ -60,7 +60,8 @@ describe("home blocks (F5.2)", () => {
     const { rerender } = render(<PopularIdeas t={t} lang="bn" ideas={{ ok: true, data: [{ ref: "ID-1", title: "আলো", support_count: 8, is_demo: false }] }} />);
     expect(screen.getByText("আলো")).toBeInTheDocument();
     rerender(<PopularIdeas t={t} lang="bn" ideas={{ ok: true, data: [] }} />);
-    expect(screen.getByText(t.hvIdeasEmpty)).toBeInTheDocument();
+    expect(screen.getByText(t.hmIdeaFirst)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /আইডিয়া দিন/ })).toHaveAttribute("href", "/ideas/new");
     rerender(<PopularIdeas t={t} lang="bn" ideas={{ ok: false }} />);
     expect(screen.getByRole("alert")).toHaveTextContent(t.hvIdeasError);
   });
