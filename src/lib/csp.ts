@@ -2,6 +2,8 @@
 // (src/proxy.ts / next.config.ts). docs/aibc/security-ui.md says how to switch it on; tests/e2e/security.spec.ts proves
 // the app runs without a single violation under this policy.
 
+import { AVATAR_CSP } from "./accountLabel";
+
 export interface CspOptions {
   /** NEXT_PUBLIC_SUPABASE_URL: the browser talks to it for sign-in. */
   supabaseUrl?: string;
@@ -19,8 +21,9 @@ export function buildCsp({ supabaseUrl, nonce }: CspOptions = {}): string {
     "script-src": [script],
     // Tailwind and React style attributes need inline styles; MapLibre sets inline styles at runtime.
     "style-src": ["'self'", "'unsafe-inline'"],
-    // Report photos are previewed from blob: URLs; map tiles come from OpenStreetMap; MP photos come from this project's public storage bucket.
-    "img-src": ["'self'", "data:", "blob:", "https://tile.openstreetmap.org", ...(supa ? [supa] : [])],
+    // Report photos are previewed from blob: URLs; map tiles come from OpenStreetMap; MP photos come from this project's public storage bucket;
+    // the signed-in person's own profile photo comes from their Google or Facebook sign-in (AVATAR_CSP).
+    "img-src": ["'self'", "data:", "blob:", "https://tile.openstreetmap.org", ...(supa ? [supa] : []), ...AVATAR_CSP],
     "font-src": ["'self'"],
     // Sign-in and live office updates (Supabase over https and wss) and map labels (glyph server). Add the speech or AI hosts here if they ever move to the browser.
     "connect-src": ["'self'", ...(supa ? [supa, supa.replace(/^http/, "ws")] : []), "https://demotiles.maplibre.org", "https://tile.openstreetmap.org"],
