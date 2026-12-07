@@ -29,5 +29,8 @@ export default async function Issue({ params }: PageProps<"/issue/[ref]">) {
   if (!c) notFound();
   let signedIn = false;
   try { signedIn = !!(await currentUser()).user || (await demoOn()); } catch { /* signed out */ }
-  return <IssueView c={c} t={dict[lang]} lang={lang} signedIn={signedIn} referral={signedIn && !demo ? await readReferral(sb, ref) : null} />;
+  // The public point is already approximate (grid cell centre); the exact spot stays private.
+  const pt = demo ? null : (await sb.from("public_cases").select("public_lat,public_lng").eq("ref", ref).maybeSingle()).data as { public_lat: number | null; public_lng: number | null } | null;
+  const place = pt?.public_lat != null && pt.public_lng != null ? { lat: pt.public_lat, lng: pt.public_lng, sample: false } : null;
+  return <IssueView c={c} t={dict[lang]} lang={lang} signedIn={signedIn} place={place} referral={signedIn && !demo ? await readReferral(sb, ref) : null} />;
 }

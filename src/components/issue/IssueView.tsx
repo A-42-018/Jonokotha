@@ -1,43 +1,76 @@
 import Link from "next/link";
 import ResolutionFeedback from "@/components/issue/ResolutionFeedback";
 import IssueActions from "@/components/issue/IssueActions";
+import IssueMiniMap from "@/components/issue/IssueMiniMap";
+import IssueProgress from "@/components/issue/IssueProgress";
+import IssueReplyNote from "@/components/issue/IssueReplyNote";
 import OfficialResponse from "@/components/issue/OfficialResponse";
 import MoreInfo from "@/components/issue/MoreInfo";
 import ProgressEvidence from "@/components/issue/ProgressEvidence";
 import ReferralStatus from "@/components/issue/ReferralStatus";
-import StatusTimeline from "@/components/issue/StatusTimeline";
 import WhoOpened from "@/components/issue/WhoOpened";
 import Badge from "@/components/ui/Badge";
-import Card from "@/components/ui/Card";
 import TranslatedText from "@/components/ui/TranslatedText";
 import PlannedPanel from "@/components/ui/PlannedPanel";
 import StatusChip from "@/components/ui/StatusChip";
+import { fill } from "@/components/ui/cx";
+import { DEMO_PHOTOS } from "@/lib/demoPhotos";
 import { fmtDate } from "@/lib/format";
 import type { Dict, Lang } from "@/lib/i18n";
 import type { ReferralInfo } from "@/lib/referral";
 import type { CaseRecord } from "@/lib/types";
 
+/** Where the report sits on the map: the public, approximate point, or a labelled sample point for a demo report saved without one. */
+export type IssuePlace = { lat: number; lng: number; sample: boolean };
+
 /** Public issue page body. Reads public fields only; ai.* and timeline notes are never rendered. */
-export default function IssueView({ c, t, lang, signedIn = false, referral = null }: { c: CaseRecord; t: Dict; lang: Lang; signedIn?: boolean; referral?: ReferralInfo | null }) {
-  const steps = c.timeline.map((e) => ({ status: e.status, at: e.at }));
+export default function IssueView({ c, t, lang, signedIn = false, referral = null, place = null }: { c: CaseRecord; t: Dict; lang: Lang; signedIn?: boolean; referral?: ReferralInfo | null; place?: IssuePlace | null }) {
+  const photo = DEMO_PHOTOS[c.ref];
+  const where = place ?? (photo?.at ? { ...photo.at, sample: true } : null);
+  const description = <TranslatedText text={c.description} className="whitespace-pre-wrap break-words text-[1.0625rem] leading-relaxed" signedIn={signedIn} next={`/issue/${encodeURIComponent(c.ref)}`} />;
+  const osm = where && `https://www.openstreetmap.org/?mlat=${where.lat}&mlon=${where.lng}#map=17/${where.lat}/${where.lng}`;
+
   return (
-    <div className="space-y-4">
-      <Link href="/" className="inline-flex min-h-11 items-center text-civic underline focus-visible:outline-2 focus-visible:outline-civic">← {t.isBackHome}</Link>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
+    <div className="jk-ip mx-auto max-w-[66rem] space-y-4">
+      <Link href="/area" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink-2 hover:underline focus-visible:outline-2 focus-visible:outline-civic">
+        <span aria-hidden>←</span>{t.ipBackArea}
+      </Link>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5">
         <div className="space-y-4">
-          <header className="space-y-2">
-            <h1 className="break-words jk-h1">{c.title}</h1>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
-              <span>{t.refId}: <b className="select-all text-foreground">{c.ref}</b></span>
-              <StatusChip status={c.status} label={t.statuses[c.status]} />
-              <Badge tone="teal">{t.cats[c.category]}</Badge>
-              <span className="min-w-0 max-w-full break-words">{c.area || t.isNoArea}</span>
-              <span>{t.isReportedOn}: {fmtDate(c.createdAt, lang)}</span>
-            </div>
-          </header>
-          <Card title={t.isReportDetails}>
-            <TranslatedText text={c.description} className="whitespace-pre-wrap break-words" signedIn={signedIn} next={`/issue/${encodeURIComponent(c.ref)}`} />
-          </Card>
+          <article className="jk-card space-y-5 p-4 sm:p-6">
+            <header className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone="success" className="px-3 py-1 text-sm">{t.cats[c.category]}</Badge>
+                <span className="jk-ip-ref rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-ink-2">
+                  <span className="sr-only">{t.refId}: </span><span className="select-all">{c.ref}</span>
+                </span>
+                <span className="ms-auto"><StatusChip status={c.status} label={t.statuses[c.status]} /></span>
+              </div>
+              <h1 className="break-words font-heading text-2xl font-bold leading-snug text-brand-deep sm:text-[1.875rem]">{c.title}</h1>
+              <p className="text-ink-2">
+                <span className="break-words">{c.area || t.isNoArea}</span>
+                <span aria-hidden> • </span>
+                <span><span className="sr-only">{t.isReportedOn}: </span><time dateTime={c.createdAt}>{fmtDate(c.createdAt, lang)}</time></span>
+              </p>
+            </header>
+            {photo ? (
+              <div className="grid gap-4 sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] sm:items-center">
+                <figure className="space-y-1">
+                  <div className="jk-ar-thumb relative aspect-[4/3] overflow-hidden rounded-xl bg-[#eef4ee]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photo.src} alt={photo.alt[lang]} width={640} height={480} decoding="async" className="absolute inset-0 size-full object-cover" />
+                    <span className="absolute bottom-2 start-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-medium text-white">{t.arDemoPhoto}</span>
+                  </div>
+                  <figcaption className="text-xs text-muted">
+                    <a href={photo.source} target="_blank" rel="noopener noreferrer" className="underline">{fill(t.ipPhotoBy, { author: photo.author, licence: photo.licence })}<span className="sr-only"> ({t.shNewTab})</span></a>
+                  </figcaption>
+                </figure>
+                {description}
+              </div>
+            ) : description}
+            <IssueProgress c={c} t={t} lang={lang} />
+            {c.status === "received" && <IssueReplyNote t={t} lang={lang} constituencyId={c.constituencyId} category={c.category} />}
+          </article>
           <OfficialResponse t={t} lang={lang} />
           <ReferralStatus timeline={c.timeline} referral={referral} t={t} lang={lang} />
           <ProgressEvidence refId={c.ref} signedIn={signedIn} />
@@ -46,11 +79,21 @@ export default function IssueView({ c, t, lang, signedIn = false, referral = nul
           {c.status === "resolved" && signedIn && <ResolutionFeedback refId={c.ref} />}
         </div>
         <div className="space-y-4">
-          <Card title={t.timeline}>
-            <StatusTimeline steps={steps} t={t} lang={lang} />
-          </Card>
-          {signedIn && <WhoOpened refId={c.ref} />}
           <IssueActions refId={c.ref} title={c.title} signedIn={signedIn} />
+          <section aria-labelledby="ip-place" className="jk-card space-y-3 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="ip-place" className="font-heading text-lg font-bold">{t.ipPlace}</h2>
+              {osm && (
+                <a href={osm} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-civic hover:underline">
+                  {t.ipBigger}<span aria-hidden>↗</span><span className="sr-only"> ({t.shNewTab})</span>
+                </a>
+              )}
+            </div>
+            {where && <IssueMiniMap lat={where.lat} lng={where.lng} label={t.ipMapAria} />}
+            <p className="break-words font-medium">{c.area || t.isNoArea}</p>
+            <p className="text-sm text-muted">{where ? (where.sample ? t.arDemoPlace : t.ipApprox) : t.arNoPlace}</p>
+          </section>
+          {signedIn && <WhoOpened refId={c.ref} />}
           {signedIn && <PlannedPanel as="h3" title={t.rxStillTitle} body={t.rxStillBody} />}
           <p className="text-sm text-muted">{t.isOfficialNote}</p>
         </div>
