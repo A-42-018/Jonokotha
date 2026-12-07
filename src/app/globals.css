@@ -88,6 +88,20 @@ html[data-theme="dark"] .jk-channels { background: var(--dk-surface); }
 html[data-theme="dark"] .jk-channels h2 { color: var(--foreground); }
 html[data-theme="dark"] .jk-channels > div:last-child { background: transparent; border-color: rgb(255 255 255 / 0.15); }
 html[data-contrast="high"] .jk-channels { background: #fff; border: 2px solid #000; }
+/* FAQ topic chips filter the questions with :has(); without it every question shows. */
+.jk-faq:has(#faq-topic-privacy:checked) details:not([data-topic="privacy"]),
+.jk-faq:has(#faq-topic-process:checked) details:not([data-topic="process"]),
+.jk-faq:has(#faq-topic-tech:checked) details:not([data-topic="tech"]) { display: none; }
+html[data-theme="dark"] .jk-faq details[open] { background: rgb(124 193 150 / 0.12); }
+html[data-theme="dark"] .jk-faq label { border-color: rgb(255 255 255 / 0.18); }
+html[data-theme="dark"] .jk-faq input:not(:checked) + label { color: var(--foreground); }
+html[data-contrast="high"] .jk-faq details[open] { background: #fff; outline: 2px solid #000; }
+/* Dark theme for the ideas card and FAQ (the app's theme switch, not the OS setting). */
+html[data-theme="dark"] :is(.jk-ideas, .jk-faq) .text-\[\#0b3d2e\],
+html[data-theme="dark"] .jk-faq .text-\[\#0f5132\] { color: var(--foreground); }
+html[data-theme="dark"] .jk-faq .text-brick-dark { color: #f4a48c; }
+html[data-theme="dark"] :is(.jk-ideas, .jk-faq) :is(.divide-slate-100, .divide-slate-200) > *,
+html[data-theme="dark"] .jk-faq .border-slate-200 { border-color: rgb(255 255 255 / 0.1); }
 @media (min-width: 64rem) { .jk-ba-wrap > .jk-card { aspect-ratio: 16 / 10; height: 100%; } }
 @media (min-width: 96rem) { .jk-ba-wrap > .jk-card { aspect-ratio: 16 / 9; } }
 @media (min-width: 64rem) {
