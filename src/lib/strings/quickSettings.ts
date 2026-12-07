@@ -1,0 +1,21 @@
+import { pair } from "./pair";
+
+/** The floating quick-settings tab on the right edge: its button, panel title, the move hint and the link to all settings. */
+export const quickSettings = pair(
+  {
+    qsOpen: "দ্রুত সেটিংস",
+    qsTitle: "দ্রুত সেটিংস",
+    qsMove: "টেনে ওপরে-নিচে সরাতে পারেন। কিবোর্ডে ওপর বা নিচের তীর চাপুন।",
+    qsColours: "পাতার রং",
+    qsAll: "সব সেটিংস",
+    qsClose: "বন্ধ করুন",
+  },
+  {
+    qsOpen: "Quick settings",
+    qsTitle: "Quick settings",
+    qsMove: "Drag it up or down. With a keyboard, press the up or down arrow.",
+    qsColours: "Page colours",
+    qsAll: "All settings",
+    qsClose: "Close",
+  },
+);

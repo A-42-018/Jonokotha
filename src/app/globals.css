@@ -226,3 +226,32 @@ html[data-theme="dark"] .jk-scene { background: linear-gradient(to bottom, trans
 html[data-theme="dark"] .jk-scene img { filter: brightness(0.7) saturate(0.9); }
 html[data-contrast="high"] .jk-scene { background: linear-gradient(to bottom, transparent 0%, #fff 70%); }
 html[data-theme="dark"][data-contrast="high"] .jk-scene { background: linear-gradient(to bottom, transparent 0%, #000 70%); }
+
+/*
+ * Quick settings tab (QuickSettings.tsx): slides in from the right edge shortly after load with a small overshoot and one soft pulse,
+ * widens and turns its gear under the pointer, turns the gear half way and goes civic green while open; the panel unfolds from the tab.
+ * All of it stops for people who ask the OS for less motion.
+ */
+.jk-qs-tab { box-shadow: var(--jk-sh-2); transition: width 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease; animation: jk-qs-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1.2s both; }
+.jk-qs-tab::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgb(244 162 54 / 0.55); animation: jk-qs-ping 1.6s ease-out 2s 2; pointer-events: none; }
+.jk-qs-tab:hover, .jk-qs-tab:focus-visible { width: 3.25rem; }
+.jk-qs-tab.jk-qs-open { background-color: var(--color-civic); width: 3.25rem; }
+.jk-qs-gear { transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.jk-qs-tab:hover .jk-qs-gear { transform: rotate(60deg); }
+.jk-qs-tab.jk-qs-open .jk-qs-gear { transform: rotate(180deg); }
+.jk-qs-panel:not([hidden]) { transform-origin: right center; animation: jk-qs-unfold 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+.jk-qs-knob { transition: inset-inline-start 0.2s ease; }
+@keyframes jk-qs-in { from { transform: translateX(110%); } to { transform: none; } }
+@keyframes jk-qs-ping { to { box-shadow: 0 0 0 14px rgb(244 162 54 / 0); } }
+@keyframes jk-qs-unfold { from { opacity: 0; transform: translateX(18px) scale(0.9); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+html[data-theme="dark"] .jk-qs-tab { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), var(--jk-sh-2); }
+html[data-contrast="high"] .jk-qs-tab { outline: 2px solid currentColor; outline-offset: -4px; }
+html[data-contrast="high"] .jk-qs-panel [aria-pressed="true"] { background: #000; color: #fff; border-color: #000; }
+html[data-contrast="high"] .jk-qs-panel [role="switch"] > span { background: #fff; outline: 2px solid #000; }
+html[data-contrast="high"] .jk-qs-panel [role="switch"][aria-checked="true"] > span { background: #000; }
+html[data-contrast="high"] .jk-qs-panel [role="switch"][aria-checked="true"] .jk-qs-knob { background: #fff; }
+html[data-theme="dark"][data-contrast="high"] .jk-qs-panel [aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .jk-qs-tab, .jk-qs-tab::after, .jk-qs-panel:not([hidden]) { animation: none; }
+  .jk-qs-tab, .jk-qs-gear, .jk-qs-knob { transition: none; }
+}

@@ -14,6 +14,7 @@ import MainShell from "@/components/ui/MainShell";
 import OfflineBanner from "@/components/ui/OfflineBanner";
 import TopNav from "@/components/ui/TopNav";
 import AccessToolbar from "@/components/ui/AccessToolbar";
+import QuickSettings from "@/components/ui/QuickSettings";
 import { ToastProvider } from "@/components/ui/Toast";
 import DaduLauncher from "@/components/dadu/DaduLauncher";
 import DemoBanner from "@/components/DemoBanner";
@@ -66,6 +67,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <I18nProvider lang={lang} dicts={{ [lang]: rootDict(lang) }}>
         {inDemo && <DemoBanner text={demoText.banner[lang]} gallery={demoText.gallery[lang]} exit={demoText.exit[lang]} />}
         <AccessToolbar />
+        <QuickSettings />
         <TopNav
           isStaff={isStaff}
           userId={userId}
