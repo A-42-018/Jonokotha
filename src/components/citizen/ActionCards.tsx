@@ -32,8 +32,8 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
   const title = "block font-heading text-[1.1875rem] font-semibold leading-snug text-foreground lg:text-[1.5rem] lg:font-bold";
   const body = "block text-[0.9375rem] leading-snug text-ink-2 lg:mt-1.5 lg:text-[1.0625rem] lg:leading-relaxed";
   return (
-    <section aria-labelledby="home-actions" className="relative z-10 mt-10 sm:mt-12 lg:mt-16 2xl:mt-20">
-      {/* Section heading: gives the cards their own space after the hero, centred like the hero copy. */}
+    <section aria-labelledby="home-actions" className="pt-2 lg:pt-4">
+      {/* Section heading: gives the cards their own space, centred like the hero copy. */}
       <div className="mb-5 flex flex-col items-center text-center lg:mb-8 2xl:mb-10">
         <span aria-hidden className="mb-3 h-1 w-12 rounded-full bg-gradient-to-r from-brick via-civic to-teal" />
         <h2 id="home-actions" className="text-balance text-[1.5rem] font-bold leading-snug text-foreground sm:text-[1.75rem] lg:text-[2.25rem] 2xl:text-[2.5rem]">{t.hmActTitle}</h2>
