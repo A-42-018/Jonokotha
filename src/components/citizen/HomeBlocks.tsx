@@ -112,20 +112,20 @@ export function HomeSnapshot({ t, lang, snap, areaName, sample }: { t: Dict; lan
 export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: Loaded<HomeIdea[]> }) {
   const empty = ideas.ok && ideas.data.length === 0;
   return (
-    <section aria-labelledby="home-ideas" className="jk-card flex flex-col gap-4 p-5 sm:p-6 lg:gap-5 lg:rounded-[1.75rem]! lg:p-8">
+    <section aria-labelledby="home-ideas" className="jk-card jk-ideas flex flex-col gap-4 p-5 sm:p-6 lg:gap-5 lg:rounded-[1.75rem]! lg:p-8">
       <div className="flex items-center gap-3">
         <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#fde3da] text-brick lg:size-14">
           <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" /><path d="M4.2 3.7l.8.8M19.8 3.7l-.8.8M2 10h1M21 10h1" /></svg>
         </span>
-        <h2 id="home-ideas" className="text-[1.25rem] font-semibold leading-snug text-[#0b3d2e] dark:text-foreground lg:text-[1.5rem]">{t.hvIdeasTitle}</h2>
+        <h2 id="home-ideas" className="text-[1.25rem] font-semibold leading-snug text-[#0b3d2e] lg:text-[1.5rem]">{t.hvIdeasTitle}</h2>
       </div>
       {!ideas.ok ? err(t.hvIdeasError) : empty ? (
         <div className="space-y-2">
-          <p className="text-balance text-[1.625rem] font-bold leading-tight text-[#0b3d2e] dark:text-foreground lg:text-[2.25rem]">{t.hmIdeaFirst}</p>
+          <p className="text-balance text-[1.625rem] font-bold leading-tight text-[#0b3d2e] lg:text-[2.25rem]">{t.hmIdeaFirst}</p>
           <p className="max-w-md text-pretty text-[1.0625rem] leading-relaxed text-ink-2 lg:text-lg">{t.hvIdeasEmpty} {t.hmIdeaFirstBody}</p>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100 dark:divide-white/10">
+        <ul className="divide-y divide-slate-100">
           {ideas.data.map((i) => (
             <li key={i.ref} className="flex items-center justify-between gap-3 py-3">
               <Link href={`/ideas/${encodeURIComponent(i.ref)}`} className="min-h-11 min-w-0 content-center break-words text-[1.0625rem] font-medium text-foreground hover:text-civic hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{i.title}{i.is_demo && sampleChip(t.capSample)}</Link>
@@ -138,7 +138,7 @@ export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: L
         <Link href="/ideas/new" className="group inline-flex min-h-12 items-center gap-2 rounded-xl bg-brick px-5 font-semibold text-white shadow-[0_8px_20px_-8px_rgb(200_80_60/0.7)] transition-colors hover:bg-brick-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brick">
           {t.hmIdeaGo}<span aria-hidden className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">→</span>
         </Link>
-        <Link href="/ideas" className="inline-flex min-h-11 items-center font-semibold text-[#0b3d2e] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic dark:text-foreground">{t.hvIdeasAll}</Link>
+        <Link href="/ideas" className="inline-flex min-h-11 items-center font-semibold text-[#0b3d2e] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.hvIdeasAll}</Link>
       </div>
     </section>
   );
