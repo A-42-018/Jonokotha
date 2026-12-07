@@ -24,7 +24,7 @@ export async function supabaseServer(requestId?: string) {
 /** Platform role as the frontend sees it (profiles.role; the finer office roles live in `actor`). */
 export type Role = "citizen" | "staff" | "admin";
 
-export type SessionUser = { id: string; email?: string };
+export type SessionUser = { id: string; email?: string; user_metadata?: Record<string, unknown> | null };
 type Sb = Awaited<ReturnType<typeof supabaseServer>>;
 
 /**
@@ -34,7 +34,11 @@ type Sb = Awaited<ReturnType<typeof supabaseServer>>;
  */
 async function claimsUser(sb: Sb): Promise<SessionUser | null> {
   const { data } = await sb.auth.getClaims();
-  if (data?.claims?.sub) return { id: data.claims.sub, email: typeof data.claims.email === "string" ? data.claims.email : undefined };
+  if (data?.claims?.sub) {
+    // user_metadata (name and profile photo from Google or Facebook) is in the token too; the header uses it for the account button.
+    const meta = data.claims.user_metadata;
+    return { id: data.claims.sub, email: typeof data.claims.email === "string" ? data.claims.email : undefined, user_metadata: meta && typeof meta === "object" ? (meta as Record<string, unknown>) : null };
+  }
   return null;
 }
 

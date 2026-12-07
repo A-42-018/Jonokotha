@@ -23,7 +23,7 @@ import { demoText } from "@/lib/demo/text";
 import { getArea } from "@/lib/constituency-server";
 import { DADU } from "@/lib/flags-dadu";
 import { currentUser } from "@/lib/supabase/server";
-import { accountLabel } from "@/lib/accountLabel";
+import { accountAvatar, accountLabel } from "@/lib/accountLabel";
 import { dict, getLang } from "@/lib/i18n";
 import { rootDict } from "@/lib/client-dict";
 
@@ -52,6 +52,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const inDemo = await demoOn();
   const areaPromise = getArea();   // started now so it runs while the user lookup waits on the database
   let email: string | null = null;
+  let avatar: string | null = null;
   let isStaff = false;
   let userId: string | null = null;
   let role: "citizen" | "staff" | "admin" | null = null;
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     role = r;
     userId = user?.id ?? null;
     email = accountLabel(user, t.account);   // a Facebook account may have no email
+    avatar = accountAvatar(user);
     isStaff = staff;
   } catch { /* Supabase not configured: show signed-out header */ }
   return (
@@ -83,6 +85,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           account={
             <AccountMenu
               email={email}
+              avatar={avatar}
               role={role}
               labels={{ account: t.account, signIn: t.signIn, signOut: t.signOut, signingOut: t.signingOut, staff: t.staffRole, admin: t.roleAdmin, citizen: t.roleCitizen }}
             />
