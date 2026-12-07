@@ -9,6 +9,8 @@ import { DRAFT_KEY } from "@/lib/report";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/report" }));
 
 const t = dict.bn;
+/** The footer button names the next step: "Continue to Details" on step 1, and so on. */
+const next = (to: keyof typeof t.wizSteps) => ({ name: t.rpContinue.replace("{step}", t.wizSteps[to]) });
 const setup = () => render(<ToastProvider><ReportForm t={t} lang="bn" constituencyId="sample" /></ToastProvider>);
 
 describe("ReportForm", () => {
@@ -16,7 +18,7 @@ describe("ReportForm", () => {
     const user = userEvent.setup();
     setup();
     expect(screen.getByRole("heading", { level: 2, name: t.stCategory })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: t.wizNext }));
+    await user.click(screen.getByRole("button", next("describe")));
     expect(await screen.findByText(t.errCategory)).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: t.stCategory })).toBeInTheDocument();
   });
@@ -25,9 +27,9 @@ describe("ReportForm", () => {
     const user = userEvent.setup();
     setup();
     await user.click(screen.getByRole("radio", { name: new RegExp(t.cats.drainage) }));
-    await user.click(screen.getByRole("button", { name: t.wizNext }));
+    await user.click(screen.getByRole("button", next("describe")));
     expect(await screen.findByRole("heading", { level: 2, name: t.stDescribe })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: t.wizNext }));
+    await user.click(screen.getByRole("button", next("location")));
     expect(await screen.findByText(t.errTitleMin)).toBeInTheDocument();
     expect(screen.getByText(t.errDescMin)).toBeInTheDocument();
   });
@@ -35,8 +37,21 @@ describe("ReportForm", () => {
   it("warns when the quick-start text contains a phone number", async () => {
     const user = userEvent.setup();
     setup();
-    await user.type(screen.getByLabelText(t.quickTitle), "call 01712345678");
+    await user.type(screen.getByRole("textbox", { name: t.rpQuickTitle }), "call 01712345678");
     expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("signed out, Create draft explains that the AI draft needs sign-in instead of calling the service", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    render(<ToastProvider><ReportForm t={t} lang="bn" constituencyId="sample" signedIn={false} /></ToastProvider>);
+    await user.type(screen.getByRole("textbox", { name: t.rpQuickTitle }), "রাস্তায় বড় গর্ত");
+    await user.click(screen.getByRole("button", { name: t.draft }));
+    expect(await screen.findByText(t.rpDraftSignIn)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: t.rpDraftSignInGo })).toHaveAttribute("href", expect.stringContaining("/login"));
+    expect(fetchSpy).not.toHaveBeenCalledWith("/api/v1/ai/intake", expect.anything());
+    fetchSpy.mockRestore();
+    localStorage.removeItem(DRAFT_KEY);
   });
 
   it("preselects the category chosen on a home tile, and a saved draft wins over it", async () => {

@@ -2,6 +2,7 @@ import SettingsPanel from "@/components/me/SettingsPanel";
 import { dict, getLang } from "@/lib/i18n";
 import { safeStatusUrl } from "@/lib/notifications-api";
 import { currentUser } from "@/lib/supabase/server";
+import { accountLabel } from "@/lib/accountLabel";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ export default async function Settings() {
   const t = dict[await getLang()];
   let email: string | null = null;
   let role: string | null = null;
-  try { const cu = await currentUser(); email = cu.user?.email ?? null; role = cu.user ? cu.role : null; } catch { /* signed out */ }
+  try { const cu = await currentUser(); email = accountLabel(cu.user, t.account); role = cu.user ? cu.role : null; } catch { /* signed out */ }
   return (
     <div className="space-y-4">
       <h1 className="jk-h1">{t.stTitle}</h1>

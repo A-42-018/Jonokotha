@@ -7,7 +7,8 @@ import Input from "@/components/ui/Input";
 import { useT } from "@/components/ui/useT";
 import { cleanDigits } from "@/lib/numerals";
 
-export default function LoginForm({ next = "/report" }: { next?: string }) {
+/** `social`: the "continue with Google / Facebook" buttons; `password`: email-and-password sign-in. Both sit above the email code, with dividers between. */
+export default function LoginForm({ next = "/report", social, password }: { next?: string; social?: React.ReactNode; password?: React.ReactNode }) {
   const t = useT();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -20,7 +21,7 @@ export default function LoginForm({ next = "/report" }: { next?: string }) {
   async function send() {
     if (!email.includes("@")) { setEmailErr(t.loginEmailBad); return; }
     setBusy(true); setEmailErr("");
-    const { error } = await supabaseBrowser().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const { error } = await supabaseBrowser().auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` } });
     setBusy(false);
     if (error) setEmailErr(t.loginSendFail); else setSent(true);
   }
@@ -31,9 +32,20 @@ export default function LoginForm({ next = "/report" }: { next?: string }) {
     if (error) setCodeErr(t.loginVerifyFail); else { router.push(next); router.refresh(); }
   }
 
+  const divider = (text: string) => (
+    <div className="flex items-center gap-4 pt-2 text-sm font-medium text-muted">
+      <span aria-hidden className="h-px flex-1 bg-line" />
+      {text}
+      <span aria-hidden className="h-px flex-1 bg-line" />
+    </div>
+  );
   return (
-    <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void (sent ? verify() : send()); }}>
+    <div className="space-y-4">
       <h1 className="jk-h1">{t.loginTitle}</h1>
+      {social}
+      {password && <>{social && divider(t.paOrPassword)}{password}</>}
+      {(social || password) && divider(t.slOr)}
+    <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void (sent ? verify() : send()); }}>
       <p className="text-muted">{t.loginHint}</p>
       <Input label={t.loginEmail} type="email" autoComplete="email" inputMode="email" placeholder="email@example.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={sent} error={emailErr} />
       {!sent ? (
@@ -45,5 +57,6 @@ export default function LoginForm({ next = "/report" }: { next?: string }) {
         </>
       )}
     </form>
+    </div>
   );
 }

@@ -20,11 +20,11 @@ async function sendReport(page: Page, lang: "bn" | "en") {
   const draft = page.getByRole("button", { name: bn ? "খসড়া তৈরি করুন" : /Create draft/i });
   // Typing before the page has hydrated is lost; retry until the button reacts to the text.
   await expect(async () => {
-    await page.getByLabel(bn ? "বলুন বা লিখুন" : /Speak or type/i).fill("একজন আমাকে মেরে ফেলার হুমকি দিচ্ছে");
+    await page.getByRole("textbox", { name: bn ? "সবচেয়ে সহজ: নিজের ভাষায় বলুন" : /Quickest way/i }).fill("একজন আমাকে মেরে ফেলার হুমকি দিচ্ছে");
     await expect(draft).toBeEnabled({ timeout: 1000 });
   }).toPass({ timeout: 20_000 });
   await draft.click();
-  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: bn ? "পরের ধাপ" : "Next", exact: true }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: bn ? /^এবার / : /^Continue to / }).click();
   await page.getByRole("button", { name: bn ? "জমা দিন" : "Submit", exact: true }).click();
 }
 

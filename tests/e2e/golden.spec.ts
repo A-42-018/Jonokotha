@@ -18,12 +18,13 @@ test.describe("citizen golden path", () => {
     await page.route("**/api/v1/issues", async (r) => { sent = r.request().postDataJSON(); await r.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ data: { ref: "JK-GOLD-1", status: "submitted" } }) }); });
     await demo(page, "report");
 
-    await page.getByLabel("বলুন বা লিখুন").fill("পাড়ার রাস্তায় বড় গর্ত, রাতে দুর্ঘটনা হচ্ছে");
+    await page.getByRole("textbox", { name: "সবচেয়ে সহজ: নিজের ভাষায় বলুন" }).fill("পাড়ার রাস্তায় বড় গর্ত, রাতে দুর্ঘটনা হচ্ছে");
     await page.getByRole("button", { name: "খসড়া তৈরি করুন" }).click();
     await expect(page.getByText("✓ ").first()).toBeVisible();
     await expect(page.getByText("এআই-এর প্রস্তাব").first()).toBeVisible(); // AI-filled fields are labelled
 
-    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "পরের ধাপ" }).click();
+    // The footer button names the next step ("এবার বিবরণ", "এবার জায়গা", ...).
+    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: /^এবার / }).click();
     await expect(page.getByRole("heading", { name: "দেখে জমা দিন" })).toBeVisible();
     await expect(page.getByText("রাস্তায় বড় গর্ত").first()).toBeVisible();
     await page.getByRole("button", { name: "জমা দিন" }).click();
@@ -36,7 +37,7 @@ test.describe("citizen golden path", () => {
 
   test("Next on an empty step shows a clear error and does not advance", async ({ page }) => {
     await demo(page, "report");
-    await page.getByRole("button", { name: "পরের ধাপ" }).click();
+    await page.getByRole("button", { name: "এবার বিবরণ" }).click();
     await expect(page.getByText("সমস্যাটি কোন ধরনের?").first()).toBeVisible();
     await expect(page.locator("[data-field-error]").first()).toBeVisible();
   });
@@ -44,7 +45,7 @@ test.describe("citizen golden path", () => {
   test("a signed-out visitor who opens the report page is sent to sign-in, then back", async ({ page }) => {
     await page.goto("/report");
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByLabel("ইমেইল")).toBeVisible();
+    await expect(page.getByLabel("ইমেইল").first()).toBeVisible(); // password sign-in and the email code each have one
   });
 
   test("public issue page shows status and timeline but no private fields", async ({ page }) => {
