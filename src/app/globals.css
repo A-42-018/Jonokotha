@@ -36,6 +36,22 @@
 }
 
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); overflow-wrap: break-word; }
+/*
+ * Page wallpaper (owner's objects: kantha, boat, kite, flag, lotus, ektara, Shaheed Minar, rickshaw, pot, fan, mosque, palace, Parliament,
+ * tiger, magpie robin, hilsa, dhol, tea, alpana, clay horse, kula, palki, lantern) drawn as one-colour line doodles on a seamless 720px tile.
+ * The tile is only a stencil (mask), so each theme picks the ink: a faint green on cream, a faint light line in dark, none in high contrast
+ * or print. It sits behind everything and never takes clicks; cards, hero and footer cover it with their own backgrounds.
+ */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-color: rgb(27 42 34 / 0.075);
+  -webkit-mask: url("/illustrations/pattern/doodle-tile.webp") 0 0 / 720px 720px repeat;
+  mask: url("/illustrations/pattern/doodle-tile.webp") 0 0 / 720px 720px repeat;
+}
+@media (max-width: 40rem) { body::before { -webkit-mask-size: 560px 560px; mask-size: 560px 560px; } }
+html[data-theme="dark"] body::before { background-color: rgb(230 237 245 / 0.05); }
+html[data-contrast="high"] body::before { display: none; }
+@media print { body::before { display: none; } }
 h1, h2, h3 { font-family: var(--font-heading); }
 
 /* Readable Bangla body text (redesign §3.2): 17px with 1.7 line height; never below 15px for meta. */
