@@ -285,6 +285,10 @@ html[data-theme="dark"] .jk-cp-current, html[data-theme="dark"] .jk-cp-row[aria-
 html[data-theme="dark"] .jk-cp-list { border-color: var(--dk-s300); }
 html[data-theme="dark"] .jk-cp-list > li { border-color: var(--dk-s200); }
 html[data-contrast="high"] .jk-cp-current, html[data-contrast="high"] .jk-cp-row[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
+/* Area issues page: the mint area chip and the soft thumbnail tint follow the theme. */
+html[data-theme="dark"] .jk-ar-area { background-color: rgb(46 160 120 / 0.2); color: var(--foreground); }
+html[data-theme="dark"] .jk-ar-thumb { background-color: var(--dk-s100); }
+html[data-contrast="high"] .jk-ar-chip, html[data-contrast="high"] .jk-ar-pill { border-width: 2px; border-color: currentColor; }
 
 /*
  * Hero report bar glow: a thin brand-colour edge (amber, brick, green) that travels slowly round the bar, and a soft warm halo that breathes.
