@@ -27,7 +27,7 @@ export default function AreaNews({ t, lang, cases, failed, now }: { t: Dict; lan
         <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {cases.slice(0, 3).map((c, i) => (
             <li key={c.ref} className={i === 2 ? "md:max-lg:hidden" : undefined}>
-              <Link href={`/issue/${c.ref}`} className="jk-card group flex h-full flex-col gap-3 p-4 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_0_0_2px_var(--color-civic)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-civic motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:p-6">
+              <Link href={`/issue/${c.ref}`} className="jk-card group flex h-full flex-col gap-3 p-4 jk-raise focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-civic motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:p-6">
                 <span className="flex flex-wrap items-center justify-between gap-2">
                   <span className={`rounded-full px-3 py-1 text-sm font-medium text-ink ${TINT[c.category]}`}>{t.cats[c.category]}</span>
                   <StatusChip status={c.status} label={t.statuses[c.status]} />

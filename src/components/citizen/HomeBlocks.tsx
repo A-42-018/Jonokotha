@@ -135,7 +135,7 @@ export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: L
         </ul>
       )}
       <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
-        <Link href="/ideas/new" className="group inline-flex min-h-12 items-center gap-2 rounded-xl bg-brick px-5 font-semibold text-white shadow-[0_8px_20px_-8px_rgb(200_80_60/0.7)] transition-colors hover:bg-brick-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brick">
+        <Link href="/ideas/new" className="group inline-flex min-h-12 items-center gap-2 rounded-xl bg-brick px-5 font-semibold text-white jk-cta transition-colors hover:bg-brick-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brick">
           {t.hmIdeaGo}<span aria-hidden className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">→</span>
         </Link>
         <Link href="/ideas" className="inline-flex min-h-11 items-center font-semibold text-[#0b3d2e] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.hvIdeasAll}</Link>
@@ -151,7 +151,7 @@ export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: L
  */
 export function AreaRepCard({ t, lang, rep, areaName }: { t: Dict; lang: Lang; rep: Loaded<HomeRep | null>; areaName: string }) {
   const host = rep.ok && rep.data ? sourceHost(rep.data.source_url) : null;
-  const btn = "group mt-2 inline-flex min-h-12 w-fit items-center gap-2 rounded-xl bg-civic px-5 font-semibold text-white transition-colors hover:bg-civic-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-civic";
+  const btn = "jk-cta jk-cta-green group mt-2 inline-flex min-h-12 w-fit items-center gap-2 rounded-xl bg-civic px-5 font-semibold text-white transition-colors hover:bg-civic-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-civic";
   const arrow = <span aria-hidden className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180">→</span>;
   return (
     <section aria-labelledby="home-rep" className="jk-card jk-rep flex flex-col gap-4 border-t-[6px] border-t-civic p-5 sm:flex-row sm:items-center sm:gap-6 lg:p-8">

@@ -37,7 +37,7 @@ export default function HomeHero({ t, areaName }: { t: Dict; areaName: string })
             <span className="sr-only">{t.hsAreaSr} </span>
             <span className="max-w-44 truncate">{areaName}</span>
           </span>
-          <span className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-full bg-brick px-4 font-semibold text-white transition-colors group-hover:bg-brick-dark sm:px-5 2xl:min-h-14 2xl:px-6 2xl:text-lg">
+          <span className="jk-cta inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-full bg-brick px-4 font-semibold text-white transition-colors group-hover:bg-brick-dark sm:px-5 2xl:min-h-14 2xl:px-6 2xl:text-lg">
             {t.hsBarGo}
             <span aria-hidden className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180">→</span>
           </span>

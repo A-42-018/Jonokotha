@@ -25,7 +25,7 @@ export default function CategoryGrid({ t }: { t: Dict }) {
           <li key={c}>
             <Link
               href={`/report?category=${c}`}
-              className="jk-card group flex h-full min-h-[4.5rem] items-center gap-2.5 px-3 py-2.5 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_0_0_2px_var(--color-civic)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-civic motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-3 sm:px-4 lg:min-h-24 lg:px-5"
+              className="jk-card group flex h-full min-h-[4.5rem] items-center gap-2.5 px-3 py-2.5 jk-raise focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-civic motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-3 sm:px-4 lg:min-h-24 lg:px-5"
             >
               <span aria-hidden className={`flex size-11 shrink-0 items-center justify-center rounded-full lg:size-14 ${TINT[c]}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
