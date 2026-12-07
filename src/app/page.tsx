@@ -76,17 +76,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
       </section>
       <TrustBand t={t} lang={lang} />
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
-        <div className="space-y-10">
-          {signedIn ? <FollowedFeed signedIn /> : <AreaNews t={t} lang={lang} cases={cases} failed={failed} now={nowMs()} />}
-          <PopularIdeas t={t} lang={lang} ideas={ideas} />
-        </div>
-        <div className="space-y-8">
-          <AreaRepCard t={t} lang={lang} rep={rep} areaName={areaName} />
+      {signedIn ? <FollowedFeed signedIn /> : <AreaNews t={t} lang={lang} cases={cases} failed={failed} now={nowMs()} />}
+      {/* The representative (wide) beside the explore links (owner's reference), then the area's popular ideas. */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
+        <AreaRepCard t={t} lang={lang} rep={rep} areaName={areaName} />
+        <div className="space-y-3">
           <ExploreLinks t={t} />
           {isStaff && <Link href="/office" className="inline-flex min-h-11 items-center font-medium text-civic underline underline-offset-4">{t.officeCta}</Link>}
         </div>
       </div>
+      <PopularIdeas t={t} lang={lang} ideas={ideas} />
       <ChannelsExplainer t={t} />
       <HomeFaq t={t} />
     </div>

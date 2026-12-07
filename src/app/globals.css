@@ -80,6 +80,9 @@ html[data-theme="dark"] .jk-card { background: var(--dk-surface); box-shadow: 0 
 .jk-action-track { --jk-accent: linear-gradient(90deg, #0f8b8d, #0b3d2e); }
 /* Home before/after: the slider sits flush inside the shared card (no corners or shadow of its own); on desktop it takes a taller frame beside the panel. */
 .jk-ba-wrap > .jk-card { border-radius: 0; box-shadow: none; }
+/* Home representative card: a warm cream card in light, the normal surface in dark; the avatar ring offset follows it. */
+.jk-card.jk-rep { --jk-rep-bg: #f7f1e3; background: linear-gradient(180deg, #faf6ec, #f4ecda); }
+html[data-theme="dark"] .jk-card.jk-rep { --jk-rep-bg: var(--dk-surface); background: var(--dk-surface); }
 @media (min-width: 64rem) { .jk-ba-wrap > .jk-card { aspect-ratio: 16 / 10; height: 100%; } }
 @media (min-width: 96rem) { .jk-ba-wrap > .jk-card { aspect-ratio: 16 / 9; } }
 @media (min-width: 64rem) {
