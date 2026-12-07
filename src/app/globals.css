@@ -44,12 +44,12 @@ body { background: var(--background); color: var(--foreground); font-family: var
  */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-color: rgb(27 42 34 / 0.075);
+  background-color: rgb(27 42 34 / 0.12);
   -webkit-mask: url("/illustrations/pattern/doodle-tile.webp") 0 0 / 720px 720px repeat;
   mask: url("/illustrations/pattern/doodle-tile.webp") 0 0 / 720px 720px repeat;
 }
 @media (max-width: 40rem) { body::before { -webkit-mask-size: 560px 560px; mask-size: 560px 560px; } }
-html[data-theme="dark"] body::before { background-color: rgb(230 237 245 / 0.05); }
+html[data-theme="dark"] body::before { background-color: rgb(230 237 245 / 0.08); }
 html[data-contrast="high"] body::before { display: none; }
 @media print { body::before { display: none; } }
 h1, h2, h3 { font-family: var(--font-heading); }
