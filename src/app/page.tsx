@@ -53,15 +53,27 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <ActionCards t={t} trackError={trackError} />
       <CategoryGrid t={t} />
       <HowItWorks t={t} lang={lang} />
-      <section aria-labelledby="home-compare" className="space-y-4">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id="home-compare" className="jk-h2">{t.baTitle}</h2>
-          <CapabilityLabel status="sample" />
+      <section aria-labelledby="home-compare" className="space-y-3 lg:space-y-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 id="home-compare" className="text-[1.375rem] font-semibold leading-snug text-foreground lg:text-[1.75rem]">{t.baTitle}</h2>
+            <CapabilityLabel status="sample" />
+          </div>
+          <p className="text-[0.9375rem] text-muted">{t.baLead}</p>
         </div>
-        <p className="text-muted">{t.baLead}</p>
-        <BeforeAfter lang={lang} labels={{ before: t.baBefore, after: t.baAfter, group: t.baGroup, slider: t.baSlider, value: t.baValue }} />
-        <p className="text-sm text-muted">{t.baCaption}</p>
-        <Link href="/report" className="inline-flex min-h-11 items-center rounded-full bg-brick px-5 font-semibold text-white jk-lift hover:bg-brick-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brick">{t.hmCta}</Link>
+        {/* The slider and a side panel in one card (owner's design sheet, option 2). The panel calls the pictures an example, never a real case. */}
+        <div className="jk-card jk-ba-wrap overflow-hidden lg:grid lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+          <BeforeAfter lang={lang} labels={{ before: t.baBefore, after: t.baAfter, group: t.baGroup, slider: t.baSlider, value: t.baValue }} />
+          <div className="flex flex-col">
+            <div className="flex-1 space-y-3 p-5 lg:p-7">
+              <p className="font-heading text-[1.25rem] font-bold leading-snug text-foreground lg:text-[1.625rem] 2xl:text-[1.875rem]">{t.baPanelTitle}</p>
+              <p className="text-[0.9375rem] leading-relaxed text-ink-2">{t.baCaption}</p>
+            </div>
+            <Link href="/report" className="group flex min-h-16 items-center justify-between gap-3 bg-brick px-5 py-4 text-[1.0625rem] font-semibold text-white transition-colors hover:bg-brick-dark focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-white lg:min-h-24 lg:px-7 lg:text-xl">
+              {t.baPanelCta}<span aria-hidden className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none rtl:rotate-180">→</span>
+            </Link>
+          </div>
+        </div>
       </section>
       <TrustBand t={t} />
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">

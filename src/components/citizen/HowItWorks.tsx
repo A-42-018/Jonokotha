@@ -6,8 +6,9 @@ import type { Dict, Lang } from "@/lib/i18n";
 const svg = (d: ReactNode) => <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
 
 /**
- * "কীভাবে কাজ করে" (redesign §2b, from reference D): three plain steps. It says what happens in general terms and promises no
- * response time or outcome. Replaces the onboarding banner, which was a client component. The panel stays light in the dark theme,
+ * "কীভাবে কাজ করে" (owner's design sheet, option 2): three steps on a stepper line inside one soft panel, with a "learn more" button.
+ * Desktop: the steps run left to right on a line, the button sits at the end. Phones: the steps run down a vertical line.
+ * It says what happens in general terms and promises no response time or outcome. The panel stays light in the dark theme,
  * so its text uses fixed dark colours rather than the theme-switched ones.
  */
 export default function HowItWorks({ t, lang }: { t: Dict; lang: Lang }) {
@@ -17,22 +18,29 @@ export default function HowItWorks({ t, lang }: { t: Dict; lang: Lang }) {
     [t.hmHow3, t.hmHow3Body, svg(<><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></>)],
   ] as const;
   return (
-    <section aria-labelledby="home-how" className="rounded-3xl bg-[#f3e6cf] p-5 sm:p-7">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="home-how" className="text-[1.375rem] font-semibold text-ink lg:text-[1.75rem]">{t.hmHowTitle}</h2>
-        <Link href="/welcome" className="inline-flex min-h-11 items-center font-medium text-[#006a4e] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.hmHowMore}</Link>
+    <section aria-labelledby="home-how" className="space-y-3 lg:space-y-4">
+      <h2 id="home-how" className="text-[1.375rem] font-semibold leading-snug text-foreground lg:text-[1.75rem]">{t.hmHowTitle}</h2>
+      <div className="flex flex-col gap-5 rounded-3xl bg-[#f1e7d4] p-5 sm:p-7 lg:flex-row lg:items-center lg:gap-8 lg:px-8 lg:py-7">
+        <ol className="flex-1 lg:grid lg:grid-cols-3">
+          {steps.map(([title, body, icon], i) => {
+            const last = i === steps.length - 1;
+            return (
+              <li key={title} className="relative flex gap-4 pb-5 last:pb-0 lg:block lg:pb-0 lg:pe-6">
+                {/* The connecting line: down to the next step on phones, across to it on desktop. */}
+                {!last && <span aria-hidden className="absolute start-[1.1875rem] top-11 bottom-0 w-0.5 bg-[#006a4e]/40 lg:start-11 lg:end-0 lg:top-[1.1875rem] lg:bottom-auto lg:h-0.5 lg:w-auto" />}
+                <span className="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full bg-[#006a4e] text-white ring-4 ring-[#f1e7d4]">{icon}</span>
+                <span className="block space-y-0.5 lg:mt-3">
+                  <span className="block text-[1.0625rem] font-semibold text-ink lg:text-lg">{fmtNum(i + 1, lang)}. {title}</span>
+                  <span className="block text-[0.9375rem] leading-relaxed text-[#3b4a41]">{body}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        <Link href="/welcome" className="inline-flex min-h-12 w-fit shrink-0 items-center gap-2 self-start rounded-xl bg-[#006a4e] px-5 font-semibold text-white transition-colors hover:bg-[#005a42] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#006a4e] lg:self-center">
+          {t.hmHowCta}<span aria-hidden className="rtl:rotate-180">→</span>
+        </Link>
       </div>
-      <ol className="grid gap-3 md:grid-cols-3 md:gap-5">
-        {steps.map(([title, body, icon], i) => (
-          <li key={title} className="flex items-start gap-3 rounded-2xl bg-white/70 p-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-civic text-white">{icon}</span>
-            <span className="space-y-0.5">
-              <span className="block text-[1.0625rem] font-semibold text-ink"><span className="text-[#006a4e]">{fmtNum(i + 1, lang)}.</span> {title}</span>
-              <span className="block text-[0.9375rem] leading-relaxed text-ink">{body}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }
