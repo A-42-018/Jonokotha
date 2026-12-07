@@ -26,7 +26,7 @@ export default function HomeHero({ t, areaName }: { t: Dict; areaName: string })
 
         <Link
           href="/report"
-          className={`jk-lift group mt-6 flex min-h-16 w-full max-w-2xl items-center gap-2 rounded-full border border-line bg-white p-2 ps-2.5 text-start transition-colors hover:border-civic/50 sm:gap-3 lg:mt-8 2xl:max-w-3xl 2xl:min-h-[4.5rem] ${focus}`}
+          className={`jk-lift jk-glow group mt-6 flex min-h-16 w-full max-w-2xl items-center gap-2 rounded-full border border-line bg-white p-2 ps-2.5 text-start transition-colors hover:border-civic/50 sm:gap-3 lg:mt-8 2xl:max-w-3xl 2xl:min-h-[4.5rem] ${focus}`}
         >
           <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full bg-civic/10 text-civic">
             <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
