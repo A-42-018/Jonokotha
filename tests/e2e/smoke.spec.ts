@@ -53,7 +53,9 @@ test.describe("phase 2 public pages", () => {
     await expect(page.getByText("১টি সমস্যা পাওয়া গেছে")).toBeVisible();
     await page.getByLabel("খুঁজুন").fill("zzzz");
     await expect(page.getByRole("heading", { name: "কিছু মেলেনি" })).toBeVisible();
-    await page.getByRole("tab", { name: "মানচিত্র" }).click();
+    // Desktop shows the map beside the list; smaller screens open it from the tab.
+    const mapTab = page.getByRole("tab", { name: "মানচিত্র" });
+    if (await mapTab.isVisible()) await mapTab.click();
     await expect(page.getByRole("region", { name: /সমস্যার মানচিত্র/ })).toBeVisible();
   });
 
