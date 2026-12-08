@@ -21,6 +21,26 @@ const KINDS = {
 } as const;
 
 /**
+ * The all-time "problems solved" number (improvement plan row 6) with a link to the before/after proof on /results.
+ * Below five it says "very few so far" instead of a number, the same small-group rule as the snapshot.
+ */
+export function SolvedCounter({ t, lang, solved }: { t: Dict; lang: Lang; solved: Loaded<number> }) {
+  if (!solved.ok) return null;
+  const n = shownCount(solved.data);
+  return (
+    <section aria-labelledby="home-solved" className="jk-card flex flex-wrap items-center gap-x-5 gap-y-2 p-4 lg:p-6">
+      <span aria-hidden className={`flex size-11 items-center justify-center rounded-full ${KINDS.resolved.tint} ${KINDS.resolved.fg}`}>{KINDS.resolved.svg}</span>
+      <div className="min-w-0 flex-1">
+        <h2 id="home-solved" className="text-[1.0625rem] font-medium text-ink-2">{t.hmSolvedTitle}</h2>
+        <p className={`font-heading font-bold text-st-done ${n === null ? "text-xl" : "text-3xl lg:text-4xl"}`}>{n === null ? t.rsCountFew : fmtNum(n, lang)}</p>
+        <p className="text-[0.9375rem] text-muted">{t.hmSolvedNote}</p>
+      </div>
+      <Link href="/results" className={link}>{t.hmSolvedLink}</Link>
+    </section>
+  );
+}
+
+/**
  * Reported, in progress and resolved for the chosen area as three cards (redesign §4.3 row 2), with the period, update time and
  * definition link (F.7 rule). Groups under five are never shown as a number, and the bars appear only when all three are shown,
  * so a bar can never hint at a hidden count.
