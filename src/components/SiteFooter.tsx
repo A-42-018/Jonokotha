@@ -19,6 +19,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
         { href: "/projects", label: t.navProjects },
         { href: "/ideas", label: t.navIdeas },
         { href: "/polls", label: t.navPolls },
+        { href: "/results", label: t.footResults },
       ],
     },
     {
