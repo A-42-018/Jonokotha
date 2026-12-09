@@ -612,3 +612,27 @@ Office only; the database (`office_can`, `is_admin`) decides. Migrations 0111 to
 | `GET` / `POST /office/projects/{ref}/evidence` | Office-only evidence notes (`note`, optional `url`). Add: manager or MP, audited. Nothing is published. |
 | `GET /office/audit-log?constituency=&before=&limit=` | Audit trail of one office, no before/after values, actors as office roles. Manager, MP, administrator. The read is itself recorded. |
 | `GET /liaison/cases`, `POST /liaison/referrals/{id}/acknowledge \| updates \| reference \| close` | Already existed; the agency liaison screen now uses them. |
+
+## Government structure (NT-G1, migration 0302)
+Public routes read only verified data and sit behind the server flag `gov_directory` (off until switched on: 404 `feature_disabled`). They are cached `public, max-age=60, s-maxage=300, stale-while-revalidate=600`. Admin routes are not behind the flag, so the data can be entered before it is shown. Every write is audited; a body or office holder is only ever public after a DIFFERENT person verified or published it (`rule_not_met` with `self_verification` or `self_review`).
+
+| Method and path | Who | Effect |
+|---|---|---|
+| `GET /gov/bodies?kind=&level=&parent=<slug>&q=&limit=&after=<slug>` | public | verified bodies, ordered by slug; `page.next_cursor` is the last slug; `parent_slug` is set only while the parent is verified |
+| `GET /gov/bodies/{slug}` | public | `{body, children, office_holders: {current, past}, agencies}` for one verified body; unknown or unverified = 404 |
+| `GET /gov/office-holders?body=<slug>&title=&current=1` | public | published and ended holders of verified bodies; `photo_path` only for a holder linked to a verified MP (that MP's existing photo) |
+| `GET /gov/office-holders/{id}` | public | one such holder; draft or withdrawn = 404 |
+| `GET /admin/gov/bodies?status=&q=&limit=&after=` | admin, moderator | every body with `created_by_me` (the signed-in person cannot verify those) |
+| `POST /admin/gov/bodies` | admin | `{slug, kind, level, name_bn, name_en, parent_slug?, admin_unit_code?, short_name?, website_url?, notice_board_url?, official_domains?, source_url?, source_checked_at?}`: create (201) or edit (200); always a draft afterwards; an unchanged repeat keeps `verified`; the website must sit on an official domain; local bodies need a unit at the matching level; cycles refused |
+| `POST /admin/gov/bodies/{slug}/verify` | admin, moderator | `{decision: verify \| reject \| deactivate \| reactivate, note?}`; `verify` is refused for the creator and needs the source link and check date; `reject` and `deactivate` need a note of 5 characters or more |
+| `POST /admin/gov/import` | admin | `{source: {name, url, license, fetched_at}, items[≤500]}`: a sourced list of bodies, parents first; imported bodies are drafts; repeatable |
+| `GET /admin/gov/office-holders?status=&body=` | admin, moderator | every holder with its body and `created_by_me` |
+| `POST /admin/gov/office-holders` | admin | `{id?, body_slug, name_bn, name_en, title, portfolio_note?, term_start, source_url, source_checked_at}`: one source link per person, dates not in the future, no photo field; an edit of a published holder sends it back to draft; an ended or withdrawn one cannot be edited. There is no bulk import of people |
+| `POST /admin/gov/office-holders/{id}/publish` | admin, moderator | a different person than the creator; the body must be verified; a body has one current `minister` and one `head_of_government` (end the earlier term first: `current_holder_exists`) |
+| `POST /admin/gov/office-holders/{id}/end` | admin, moderator | `{term_end, note?}` between the start date and today; the person stays visible as a past holder |
+| `POST /admin/gov/office-holders/{id}/withdraw` | admin, moderator | `{reason}` (5 characters or more); hides the record at once; cannot be reopened |
+| `GET /admin/gov/category-map` | admin, moderator | `{categories, map: [{category, basis, note, body}]}` |
+| `POST /admin/gov/category-map` | admin | `{category, body_slug, basis?: primary \| supporting \| oversight, note?, remove?}`; for statistics only, report routing is unchanged |
+| `POST /admin/gov/agency-link` | admin | `{agency: <agency key>, body_slug: <slug> \| null}` |
+
+The public MCP tool `agency_directory` also returns `gov_body` and `ministry` for an agency linked to a verified body (both null otherwise).

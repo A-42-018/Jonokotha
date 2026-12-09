@@ -12,18 +12,50 @@ const KEY = z.string().max(60).regex(/^[a-z0-9-]+$/);
 const REF = z.string().regex(/^[A-Za-z0-9-]{3,40}$/);
 const words = (q: string) => q.replace(/[%_,()]/g, " ").trim();
 
+interface BodyRef { slug: string; kind: string; name_bn: string; name_en: string }
+/** For each linked body id: the body itself and its ministry (the body when it is one, else the nearest verified ancestor that is). Verified bodies only, at most six levels up. */
+export async function bodyLinks(sb: SupabaseClient, ids: string[]): Promise<Map<string, { body: BodyRef; ministry: BodyRef | null }>> {
+  const out = new Map<string, { body: BodyRef; ministry: BodyRef | null }>();
+  if (!ids.length) return out;
+  const cols = "id,slug,kind,name_bn,name_en,parent_slug";
+  type Row = BodyRef & { id: string; parent_slug: string | null };
+  const first = await sb.from("public_gov_bodies").select(cols).in("id", ids);
+  if (first.error) return out;
+  const own = (first.data ?? []) as Row[];
+  const bySlug = new Map<string, Row>(own.map((r) => [r.slug, r]));
+  for (let depth = 0; depth < 6; depth++) {
+    const need = [...new Set([...bySlug.values()].map((r) => r.parent_slug).filter((x): x is string => !!x && !bySlug.has(x)))];
+    if (!need.length) break;
+    const more = await sb.from("public_gov_bodies").select(cols).in("slug", need);
+    if (more.error || !(more.data ?? []).length) break;
+    for (const r of more.data as Row[]) bySlug.set(r.slug, r);
+  }
+  const ref = (r: Row): BodyRef => ({ slug: r.slug, kind: r.kind, name_bn: r.name_bn, name_en: r.name_en });
+  for (const r of own) {
+    let cur: Row | undefined = r; let ministry: BodyRef | null = null;
+    for (let i = 0; i < 7 && cur; i++) { if (cur.kind === "ministry") { ministry = ref(cur); break; } cur = cur.parent_slug ? bySlug.get(cur.parent_slug) : undefined; }
+    out.set(r.id, { body: ref(r), ministry });
+  }
+  return out;
+}
+
 const tools: Tool[] = [
   { name: "list_categories", description: "The problem categories citizens can report (slug, Bangla and English name).",
     schema: z.strictObject({}),
     async run(sb) {
       const { data, error } = await sb.from("issue_categories").select("slug,name_bn,name_en").eq("is_active", true).order("slug"); if (error) throw error; return data ?? [];
     } },
-  { name: "agency_directory", description: "Public agencies with the categories they handle, contact channel, the source of that information and the date it was checked.",
+  { name: "agency_directory", description: "Public agencies with the categories they handle, contact channel, the source of that information and the date it was checked. When the agency is linked to a verified government body, also its body and the ministry above it.",
     schema: z.strictObject({ category: KEY.optional() }),
     async run(sb, a: { category?: string }) {
-      let q = sb.from("agencies").select("key,name_bn,name_en,categories,contact_channel,url,source,checked_at").order("name_en");
-      if (a.category) q = q.contains("categories", [a.category]);
-      const { data, error } = await q; if (error) throw error; return data ?? [];
+      const cols = "key,name_bn,name_en,categories,contact_channel,url,source,checked_at";
+      const build = (c: string) => { let q = sb.from("agencies").select(c).order("name_en"); if (a.category) q = q.contains("categories", [a.category]); return q; };
+      let res = await build(`${cols},gov_body_id`);
+      if (res.error) res = await build(cols); // the link column exists only after migration 0302: answer without the ministry rather than fail
+      if (res.error) throw res.error;
+      const rows = (res.data ?? []) as unknown as ({ gov_body_id?: string | null } & Record<string, unknown>)[];
+      const links = await bodyLinks(sb, [...new Set(rows.map((r) => r.gov_body_id).filter((x): x is string => !!x))]);
+      return rows.map(({ gov_body_id, ...r }) => ({ ...r, gov_body: (gov_body_id && links.get(gov_body_id)?.body) || null, ministry: (gov_body_id && links.get(gov_body_id)?.ministry) || null }));
     } },
   { name: "helplines", description: "Verified helplines (number, name, purpose) with their official source link and the date the entry must be reviewed again. Only verified entries are listed. In an emergency call 999.",
     schema: z.strictObject({}),
