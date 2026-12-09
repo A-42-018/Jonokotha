@@ -33,8 +33,9 @@ const WP15_TABLES = ["project_evidence"];
 const WP11_TABLES = ["voice_themes", "voice_theme_sources"];
 const WP11_VIEWS = ["public_themes", "public_theme_sources"];
 // Notices track (migrations 0300-0349); own lines so merges with other work stay trivial. NT-A1 (0301): the coverage view is anonymous-readable.
-const NT_TABLES: string[] = [];
-const NT_VIEWS = ["public_area_coverage"];
+// NT-G1 (0302): three private tables (admins and moderators read; no direct writes) and two public views (verified bodies, published or ended holders).
+const NT_TABLES: string[] = ["gov_bodies", "gov_office_holders", "category_gov_bodies"];
+const NT_VIEWS = ["public_area_coverage", "public_gov_bodies", "public_gov_office_holders"];
 const PUBLIC_VIEWS = ["public_analytics_reports", "public_announcements", "public_case_events", "public_cases", "public_ideas", "public_project_milestones", "public_projects", "public_question_messages", "public_questions"];
 const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_transitions", "knowledge_sources", "office_permissions", "representative_constituencies", "representative_fields", "representatives"];
 
