@@ -41,6 +41,10 @@ describe("CSP builder", () => {
     expect(csp).toContain("connect-src 'self' https://abc.supabase.co");
     expect(csp).not.toMatch(/script-src[^;]*\*/);
   });
+  it("lets the page play videos from the storage origin and nothing else but itself and blob (G4)", () => {
+    expect(buildCsp({ supabaseUrl: "https://abc.supabase.co" })).toMatch(/media-src 'self' blob: https:\/\/abc\.supabase\.co(;|$)/);
+    expect(buildCsp()).toMatch(/media-src 'self' blob:(;|$)/);
+  });
   it("uses a nonce instead of unsafe-inline when one is given", () => {
     expect(buildCsp({ nonce: "n1" })).toContain("script-src 'self' 'nonce-n1' 'strict-dynamic'");
     expect(buildCsp()).toContain("script-src 'self' 'unsafe-inline'");

@@ -36,7 +36,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/office">)
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
       <PanelSidebar aria={t.rfOfficeNav} title={t.appName} links={links} />
-      <div className="min-w-0"><GroupDict groups={["office"]}>{children}</GroupDict></div>
+      <div className="min-w-0"><GroupDict groups={["office", "reportMedia"]}>{children}</GroupDict></div>
     </div>
   );
 }

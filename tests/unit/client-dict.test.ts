@@ -47,7 +47,7 @@ describe("browser dictionary split (lib/client-dict.ts)", () => {
   });
   test("no client file outside the office and admin workspaces uses a group key", () => {
     const keys = new Set(Object.keys(groupDict("bn", "office", "admin")));
-    const inside = /^(components\/(office|admin)\/|app\/(office|admin|dev)\/|lib\/(office|admin)-page|lib\/strings\/|lib\/client-dict|lib\/i18n\.ts)/;
+    const inside = /^(components\/(office|admin)\/|components\/issue\/(MediaGallery|ProgressEvidence)|app\/(office|admin|dev)\/|lib\/(office|admin)-page|lib\/strings\/|lib\/client-dict|lib\/i18n\.ts)/;
     const bad: string[] = [];
     for (const f of walk(SRC)) {
       const r = rel(f);

@@ -20,10 +20,10 @@ export interface Fact { id: string; label: string; text: string }
 export interface CopilotSuggestion { id: string | null; type: "summary" | "missing_information" | "reply_draft"; payload: Record<string, unknown>; citations: { fact: string; label: string }[]; confidence: number | null }
 
 /** Fallback when the model is unavailable: deterministic, rule-based, and labelled as such. */
-export function fallbackCopilot(i: { ref: string; title: string; description: string; area: string | null; category: string; ai_summary: string | null }, hasLocation: boolean, photos: number) {
+export function fallbackCopilot(i: { ref: string; title: string; description: string; area: string | null; category: string; ai_summary: string | null }, hasLocation: boolean, photos: number, videos = 0) {
   const missing: { bn: string; en: string; fact: string }[] = [];
   if (!hasLocation && (i.area ?? "").trim().length < 3) missing.push({ bn: "ঠিক কোথায় সমস্যাটি (এলাকা বা রাস্তার নাম)", en: "Exactly where the problem is (area or road name)", fact: "F3" });
-  if (photos === 0) missing.push({ bn: "সমস্যার একটি ছবি", en: "A photo of the problem", fact: "F7" });
+  if (photos === 0 && videos === 0) missing.push({ bn: "সমস্যার একটি ছবি", en: "A photo of the problem", fact: "F7" });
   if (i.description.trim().length < 40) missing.push({ bn: "সমস্যাটি কতদিন ধরে আছে ও কতটা গুরুতর", en: "How long it has lasted and how serious it is", fact: "F2" });
   if (i.category === "other") missing.push({ bn: "সমস্যাটি কোন ধরনের", en: "What kind of problem this is", fact: "F4" });
   const summary = i.ai_summary || `${i.title}: ${i.description.slice(0, 160)}`;
@@ -44,14 +44,17 @@ export async function runCopilot(c: Ctx, ref: string): Promise<{ source: "ai" | 
   if (!can(c.actor, "update", { constituencyId: i.constituency_id, assignedTo: i.assigned_to })) throw new ApiError("forbidden", "You are not allowed to use the copilot on this issue.");
   const svc = serviceClient();
   if (!svc) throw new ApiError("unavailable", "AI suggestions are not configured on this server.");
-  const [{ count: photos }, { data: events }] = await Promise.all([
-    sb.from("issue_media").select("id", { count: "exact", head: true }).eq("issue_id", i.id),
+  const [{ data: mediaRows }, { data: events }] = await Promise.all([
+    // Only finished uploads that did not fail the safety check count as evidence (G8); photos and videos are counted apart.
+    sb.from("issue_media").select("media_type").eq("issue_id", i.id).eq("upload_status", "ready").neq("scan_status", "infected"),
     sb.from("issue_events").select("event_type,to_status,public_message,created_at").eq("issue_id", i.id).order("created_at").limit(12),
   ]);
+  const videos = (mediaRows ?? []).filter((m) => m.media_type === "video").length;
+  const photos = (mediaRows ?? []).length - videos;
   const R = (s: string | null | undefined) => redactPii(s ?? "").text;
   const facts: Fact[] = [
     { id: "F1", label: "title", text: R(i.title) }, { id: "F2", label: "description", text: R(i.description) }, { id: "F3", label: "area", text: R(i.area) || "(none)" },
-    { id: "F4", label: "category", text: i.category }, { id: "F5", label: "status", text: i.status }, { id: "F6", label: "exact location given", text: i.lat != null ? "yes" : "no" }, { id: "F7", label: "photos", text: String(photos ?? 0) },
+    { id: "F4", label: "category", text: i.category }, { id: "F5", label: "status", text: i.status }, { id: "F6", label: "exact location given", text: i.lat != null ? "yes" : "no" }, { id: "F7", label: "photos", text: String(photos) }, { id: "F8", label: "videos", text: String(videos) },
     ...(events ?? []).map((e, n) => ({ id: `E${n + 1}`, label: `event ${e.event_type}`, text: `${e.to_status ?? ""} ${R(e.public_message)}`.trim() })),
   ];
   const input = facts.map((f) => `${f.id} (${f.label}): ${f.text}`).join("\n");
@@ -62,7 +65,7 @@ export async function runCopilot(c: Ctx, ref: string): Promise<{ source: "ai" | 
   const cited = out.ok ? [...new Set(out.data.cited_facts)].filter((id) => known.has(id)) : [];
   let rows: { type: CopilotSuggestion["type"]; payload: Record<string, unknown>; confidence: number | null; cites: string[]; source?: "ai" | "fallback" }[];
   let source: "ai" | "fallback" = "ai", runId = out.ok ? out.runId : null;
-  const fb = () => fallbackCopilot({ ...i, area: i.area }, i.lat != null, photos ?? 0);
+  const fb = () => fallbackCopilot({ ...i, area: i.area }, i.lat != null, photos, videos);
   if (out.ok && cited.length) {
     // Support check (WP 1a): numbers, dates, places, phone numbers and references in the summary and the reply must come from the case.
     // Only the title, description, area and event facts count (a photo count must not "support" a promised number of days).
