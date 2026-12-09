@@ -48,7 +48,9 @@ If you change one of these, say so in the package's commit message and keep this
 | `mfa_required` | 0303 | an active publisher (`gov_members`) counts, so `enforce_mfa` covers them; publishing needs the second step regardless, through `gov_can()` and `gov_mfa_ok()` | SEC-2 |
 | `gov_bodies_select` policy, columns `gov_bodies.self_publish_reason`, `self_publish_by` | 0303 | an active member reads their own body; self-publish is set only through `gov_body_set_self_publish` | none (0302 is this track's) |
 | `moderation_reports` target-type check | 0304 | adds `notice` | moderation owner |
-| `ingestion_sources` kind check, `register_ingestion_source`, `ingest_due_sources` | 0305 | `gov_*` kinds, parser, priority | ingestion owner |
+| `ingestion_sources` kind check and columns | 0305 | `gov_*` kinds (added to whatever the constraint lists), `parser`, `issuer_body_id`, `default_kind`, `priority`, `max_new_per_run`, `fetch_detail`; trigger `ingestion_sources_gov_guard` (official domain) | ingestion owner |
+| `register_ingestion_source` | 0305 | a second function with `p_parser` for the `gov_*` kinds; the 0060 one is unchanged. A hand-written call with exactly six positional arguments would now be ambiguous (the app and the tests pass names or eight) | ingestion owner |
+| `ingest_due_sources` | 0305 | **dropped and created again** with more result columns, ordered by priority; notice sources only while `notice_collector` is on | ingestion owner |
 | `approval_requests` target-type check, `decide_approval`, `office_approval_queue` | 0306 | adds `event` | approvals owner |
 | `public_projects` | 0306 | columns appended only | P5-12 (budget lines); the second to merge rebuilds the view with both sets (0340 to 0349) |
 | `set_search_key`, `search_public` | 0307 | adds `notice` (same signature and columns) | search owner |
@@ -82,7 +84,7 @@ One owner per merge window for every shared file. A package edits a shared file 
 | `src/lib/demo-sim.ts` | NT-V1, NT-N2 |
 | `src/lib/auth.ts`, `src/lib/supabase/server.ts` | NT-G2 |
 | `src/lib/ai/run.ts` | NT-C2 (additive `documents` option; tell the owners of WP A and WP B1 first) |
-| `src/lib/ingest/run.ts` | NT-C1 |
+| `src/lib/ingest/run.ts`, `fetcher.ts`, `src/lib/pilot-service.ts` (source registration), `/api/internal/ingest` | NT-C1 |
 | `src/components/ReportForm.tsx` | NT-V2 |
 
 Files created by this track belong to the package that creates them (see the package list in the plan, section 6).
@@ -137,10 +139,11 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 | NT-W1 | Code done, merged into `notices-track` | `0306_mp_works.sql` | **NO** | **NO** (db, api and rls tests and one real-browser spec written, not run) |
 | NT-V2 | Code done, merged into `notices-track`; **no spike was run on a device or on hosted Storage** | `0309_video_record.sql` | **NO** | **NO** (db and api tests written, not run; see the browser spec note below) |
 | NT-N1 | Code done, merged into `notices-track` | `0304_notices_core.sql` | **NO** | **NO** (db, api and rls tests written, not run; the SQL has never been parsed or executed) |
+| NT-C1 | Code done, merged into `notices-track`; **no source registered, no government page read** | `0305_notice_collector.sql` | **NO** | **NO** (db and api tests written, not run; the SQL has never been parsed or executed) |
 
 ### What the Supabase teammate runs, per migration
 
-For each of 0300, 0301, 0302, 0303, 0304, 0306 and 0309 (and every later 03xx file), from `notices-track`, in this order:
+For each of 0300, 0301, 0302, 0303, 0304, 0305, 0306 and 0309 (and every later 03xx file), from `notices-track`, in this order:
 
 1. `npm run lint:migrations` (developer 2 ran it on every file below: it passes; it is a text check only)
 2. `npm run test:db`, then `npm run test:api`, then `npm run test:rls` (the unrun files are named per package)
@@ -228,3 +231,14 @@ NT-V2 is the last package of Phase 3.
 - Decisions to confirm: admin routes are not behind a flag (so notices can be prepared before the board is switched on); a malware scan fails closed only when a scanner is configured, otherwise the file is stored as `not_scanned`; uploaded images are re-encoded to JPEG (WebP is accepted); the two-person rule also covers the last editor and the submitter; columns beyond the plan (`hidden_from`, `closing_note`, `source_hash`, `correction_note`, `last_edited_by`, `submitted_at`, `reviewed_by`, `withdrawn_at`, `hidden_by`, `hidden_at`); admin routes beyond the plan (detail and change, publish, withdraw, unhide, files); administrators and moderators may withdraw a collected or typed notice, but only a body's members correct one; any administrator may unhide, including the one who hid; the daily cap of 20 counts office publications in 24 hours and a body has at most 100 open drafts; the expiry days are starting figures; the closing date may be one day before the issue date (time zones); the list of 22 topics and the Bangla kind labels in `notice-rules.ts` need review (they are outside the dictionary, so the language test does not check them).
 - Not verified: the migration itself; the bucket; a real upload, download or delete in Storage; a real scanner; the real two-step (aal2) session; any route against a real database.
 - Checks on developer 2's machine: typecheck, lint (0 errors), unit tests, `npm run build`, `npm run check:bundle`, `npm run lint:migrations`. The full `npm test` fails `chain-verify` (known Windows line-ending case), and `ReportForm.test.tsx` "preselects the category" timed out in the full run and passes alone. `npm run check:names` was skipped (no local list). No browser test: the package has no screen.
+
+### NT-C1: the collector (migration 0305, NOT applied, NOT tested against a database)
+
+- File: `supabase/migrations/0305_notice_collector.sql` (`npm run lint:migrations` passes: a text check only; the SQL has been read through but never parsed or executed). It registers **no source**, inserts the flag `notice_collector` (off) and adds no table or view, so `tests/rls/coverage.test.ts` needs no new line. New functions `notice_known_urls`, `notice_stage_collected` (service role only).
+- Teammate commands, from `notices-track`: `npm run lint:migrations`, `npm run test:db`, `npm run test:api`, `npm run test:rls`, `npm run check:migration-order -- --yes`, then `scripts/migrate-env.sh staging` with a dry run first.
+- New code: `src/lib/ingest/notice-candidates.ts` and `parsers/` (npf table, rss, atom, PDF link list, JSON list, CKAN), `fetcher.ts` (`politeFetchBinary`), `run.ts` (collector path, 40-second budget), `src/lib/notice-sources.ts` (list and preview), `src/lib/notices-admin-api.ts`, `src/components/notices-admin/`, `/admin/notice-sources` and `/admin/notices` (both only when `NEXT_PUBLIC_FLAG_GOV_ADMIN=1` or the track flag), `scripts/check-notice-source.mjs`, `.github/workflows/collector.yml`, `docs/runbooks/notice-collector.md`. New route `POST /admin/ingestion/sources/{key}/preview`; the review route also takes `constituencies`.
+- Written but unrun tests: `tests/db/notice-collector.test.ts`, `tests/api/notice-collector.test.ts`. Unit tests that pass: `notice-collector` (parsers on invented pages, candidates, the run with a fake web and database), `notice-sources` (preview, registration, the two screens with a fake server).
+- Not verified: the migration; any parser against a real government page (the page shapes are assumed: run `scripts/check-notice-source.mjs` on each page before registering it); the hourly workflow (it runs only once on the default branch with `SCHEDULES_ON=true`); the two admin screens in a real browser (they need a signed-in administrator and a database); the Bangla wording in `noticesAdmin.ts` (native review needed).
+- Decisions to confirm: both screens sit behind the government-admin build flag; `fetch_detail` and `notice_known_urls` go beyond the plan; the flag is enforced in the due list and in staging (preview works while it is off); a same-host `http` link is read as `https`; a rejected item is never collected again; the review screen offers national or parliamentary-seat scope only (no area data is loaded for districts and upazilas); detail pages and PDF files are opened only on the source's own host.
+
+- Checks on developer 2's machine: typegen, typecheck, lint, `npm run lint:migrations`, `npm test` (only the known `chain-verify` Windows line-ending case fails), `npm run build`, `npm run check:bundle`. `npm run check:names` was skipped (no local list). No browser test: the two screens need a signed-in administrator and a database.
