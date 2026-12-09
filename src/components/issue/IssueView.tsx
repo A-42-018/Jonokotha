@@ -7,6 +7,7 @@ import IssueReplyNote from "@/components/issue/IssueReplyNote";
 import OfficialResponse from "@/components/issue/OfficialResponse";
 import MoreInfo from "@/components/issue/MoreInfo";
 import ProgressEvidence from "@/components/issue/ProgressEvidence";
+import GroupDict from "@/components/ui/GroupDict";
 import ReferralStatus from "@/components/issue/ReferralStatus";
 import WhoOpened from "@/components/issue/WhoOpened";
 import Badge from "@/components/ui/Badge";
@@ -73,7 +74,7 @@ export default function IssueView({ c, t, lang, signedIn = false, referral = nul
           </article>
           <OfficialResponse t={t} lang={lang} />
           <ReferralStatus timeline={c.timeline} referral={referral} t={t} lang={lang} />
-          <ProgressEvidence refId={c.ref} signedIn={signedIn} />
+          <GroupDict groups={["reportMedia"]}><ProgressEvidence refId={c.ref} signedIn={signedIn} /></GroupDict>
           {c.statusDetail === "needs_information" && <MoreInfo refId={c.ref} signedIn={signedIn} />}
           {c.status === "referred" && <p role="note" className="rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">{t.isReferredNote}</p>}
           {c.status === "resolved" && signedIn && <ResolutionFeedback refId={c.ref} />}
