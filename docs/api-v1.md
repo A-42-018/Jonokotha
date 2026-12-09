@@ -280,6 +280,9 @@ NT-V1 changes to step 3: the server reads only the start (and, when the index si
 | `GET /admin-units?level=&parent=<code>` | public | division → district → upazila/city → union/ward (imported, sourced, dated) |
 | `POST /admin/admin-units/import` | admin | `{source: {name, url, license, fetched_at}, units[≤500]}` parent first; a union under a division is 422; repeatable |
 | `POST /admin/constituencies/{key}/units` | admin | link units to an area |
+| `GET /areas?parent=<code>` | public | NT-A1: children of one area for the area picker, `{level, label_bn, label_en, areas: [{id, name_bn, name_en}]}`; no parent = districts; unknown parent = empty list. `Cache-Control: public, s-maxage=86400` |
+| `GET /areas/{id}/constituencies` | public | NT-A1: every constituency one area can belong to, in the `/representatives/lookup` shape plus `certain` and `relation` (`covering`, `partial`, `district_fallback`) per match; `needs_manual_choice` unless exactly one covering match; unknown area = empty list; cached for a day |
+| `POST /admin/constituency-units/import` | admin | NT-A1: `{source: {name, url, license, fetched_at, reviewed_by}, items[≤500]: [{constituency_key, unit_codes[]}]}` from the delimitation gazette; second reviewer required; audited; repeatable |
 | `GET /constituencies/lookup?lat=&lng=` | public | `{candidates: [{key, name_*, method, certain}], uncertain, manual_choice_allowed}`: **all** areas that could contain the point |
 | `POST /issues` | citizen | with coordinates but no `constituencyId`, several candidates → 422 `constituencyId: ambiguous` (the person chooses) |
 | `POST /issues/{ref}/location` | reporter, office with `update` | `{lat, lng}`; same area → 200 applied; would move the report or cannot be placed → **202** `{review_id, candidates}` |
