@@ -11,6 +11,8 @@ export const FLAGS_NT = {
   govDirectory: all || process.env.NEXT_PUBLIC_FLAG_GOV_DIRECTORY === "1",
   publisher: all || process.env.NEXT_PUBLIC_FLAG_PUBLISHER === "1",
   mpWorks: all || process.env.NEXT_PUBLIC_FLAG_MP_WORKS === "1",
+  /** The office screen for area events (NT-W1). The server flag area_events has to be on as well. */
+  areaEvents: all || process.env.NEXT_PUBLIC_FLAG_AREA_EVENTS === "1",
   areaBoard: all || process.env.NEXT_PUBLIC_FLAG_AREA_BOARD === "1",
   videoRecorder: all || process.env.NEXT_PUBLIC_FLAG_VIDEO_RECORDER === "1",
   videoShrink: all || process.env.NEXT_PUBLIC_FLAG_VIDEO_SHRINK === "1",
