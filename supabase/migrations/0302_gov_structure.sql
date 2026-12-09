@@ -218,7 +218,7 @@ begin
   nw.source_checked_at := v_checked;
   -- the official website must sit under one of the stated official domains
   if nw.website_url is not null and cardinality(v_domains) > 0 then
-    v_host := lower(substring(nw.website_url from '^https://([^/:?#]+)'));
+    v_host := lower(substring(nw.website_url from '^https://([a-z0-9.-]+)(?::[0-9]*)?(?:[/?#]|$)'));
     if not exists (select 1 from unnest(v_domains) x where v_host = x or v_host like '%.' || x) then raise exception 'the website is not on an official domain' using errcode = 'JK002', detail = 'website_url'; end if;
   end if;
 

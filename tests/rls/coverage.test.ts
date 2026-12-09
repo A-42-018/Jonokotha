@@ -39,6 +39,7 @@ const NT_TABLES: string[] = ["gov_bodies", "gov_office_holders", "category_gov_b
 const NT_VIEWS = ["public_area_coverage", "public_gov_bodies", "public_gov_office_holders"];
 // NT-W1 (0306): area events (office and administrators read; no direct writes) and the public view of published or cancelled-after-publishing events.
 NT_TABLES.push("area_events");
+NT_TABLES.push("notices", "notice_areas", "notice_files", "notice_sources", "gov_source_domains");   // NT-N1 (0304): no anonymous read; the public views come with 0307
 NT_VIEWS.push("public_area_events");
 const PUBLIC_VIEWS = ["public_analytics_reports", "public_announcements", "public_case_events", "public_cases", "public_ideas", "public_project_milestones", "public_projects", "public_question_messages", "public_questions"];
 const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_transitions", "knowledge_sources", "office_permissions", "representative_constituencies", "representative_fields", "representatives"];

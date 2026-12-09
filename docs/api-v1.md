@@ -667,3 +667,34 @@ Nothing here is invented: the migration seeds no project and no event. Server fl
 | `POST /office/area-events/{ref}` | same | `{status: cancelled \| draft, reason?}`: `cancelled` needs a public reason of 5-300 characters; `draft` takes a waiting event back. Audited |
 | `POST /office/projects/{ref}/links` | manager, MP, administrator | `{representative_id?, implementing_body_slug?, agency_key?, work_kind?, location_text?, lat?, lng?}`; a key set to `null` clears it; the MP must serve the project's area, the body must be verified, latitude and longitude go together; the place is stored to about 100 m and shown publicly to about 1 km. Answers `{ref, approval_required}` |
 | `GET /projects`, `GET /projects/{ref}` | public | now also carry `representative_id, implementing_body_slug, implementing_body_name_bn/en` (a verified body only), `agency_key, work_kind, location_text, lat, lng, source_kind`; `GET /projects` also filters by `representative=`, `body=`, `kind=` and `phase=ongoing\|upcoming\|completed` |
+
+## Notices core (NT-N1, migration 0304)
+Private routes for the people who post and review notices. The public read routes come with NT-N2 (0307). Everything here answers `Cache-Control: private, no-store`. Every rule (two people, self-publish, the daily cap, the domain allowlist, the state machine, the two-step session) is the database's (`docs/state-machine.md`); each write route calls `requireGovAction` (office) or the reviewer check (admin) before it writes. Refusals: 403 with `field_errors._` = `mfa_required` (start the second step) or `no_permission`; 409 `invalid_transition` (not allowed from this status); 409 `rule_not_met` with `_` = `self_approval`, `self_publish_not_allowed`, `daily_cap`, `duplicate_memo`, `duplicate_source`, `correction_open`, `correction_target_changed`, `body_not_verified`, `draft_limit`, `file_limit` or `duplicate_file`; 422 with the field name (a link off the allowlist is `source_domain`). Written without database access: not run against a database.
+
+The office routes sit behind the server flag `gov_publishers` (404 `feature_disabled` while it is off).
+
+| Method and path | Who | Effect |
+|---|---|---|
+| `GET /office/gov/notices?body=&status=&kind=&limit=&after=` | members of a body, administrator | `{items[], source_suffixes[]}`: notices of the caller's bodies (an administrator names `body`); never collected items; cursor paging; `source_suffixes` lets a form check a link before sending |
+| `POST /office/gov/notices` | editor, approver | `{body: <slug>, kind?, topics?, title_bn?, title_en?, summary_bn?, summary_en?, body_bn?, body_en?, memo_no?, issued_on?, closes_at?, closing_note?, expires_at?, scope_level?, source_url?, source_checked_at?, areas?: [{admin_unit_id} or {constituency_id}]}`: a new draft; answers 201 `{ref, status: draft, ...}`. A plain closing day means the end of that day in the country's time zone |
+| `GET /office/gov/notices/{ref}` | any member with `view` | the notice with `areas[]` and `files[]` |
+| `PATCH /office/gov/notices/{ref}` | editor, approver | the same fields (only the keys sent; `null` clears a text) and `areas`: change a draft; 409 once it is submitted |
+| `POST /office/gov/notices/{ref}/submit` | editor, approver | draft to submitted; 422 with the first missing field (`issuer`, `title_bn`, `summary_bn`, `areas`) |
+| `POST /office/gov/notices/{ref}/return` | approver | `{note (5+)}`: submitted back to draft |
+| `POST /office/gov/notices/{ref}/publish` | approver, two-step | published; 409 `self_approval` for the person who wrote, changed or submitted it (unless the body may self-publish); 409 `self_publish_not_allowed` for a draft that was never submitted; 10 per minute |
+| `POST /office/gov/notices/{ref}/withdraw` | approver, two-step | `{reason (10+)}`: withdrawn; the page stays as a tombstone with this public reason |
+| `POST /office/gov/notices/{ref}/correct` | approver, two-step | `{note (5+), fields?}`: answers 201 with a new draft (`correction_of`); publishing it supersedes the old notice |
+| `POST /office/gov/notices/{ref}/files` | editor, approver | multipart field `file` (PDF, JPEG or PNG, 10 MB at most: a PDF must start with `%PDF-`, an image is re-encoded; scanned, 503 when a configured scanner is unreachable) or JSON `{url, title?}` for an official link; drafts only; at most 10 |
+| `DELETE /office/gov/notices/{ref}/files/{id}` | editor, approver | remove an attachment from a draft |
+| `GET /admin/notices?status=&origin=&kind=&body=&limit=&after=` | administrator, moderator | the review queue (`status` defaults to `collected`) and every other state |
+| `GET /admin/notices/{ref}` | administrator, moderator | the notice with areas, files and `possible_duplicates[]` (`same_page`, `same_page_other_source`, `same_memo`, `same_title`) |
+| `PATCH /admin/notices/{ref}` | administrator | change a draft the administrator typed from a link |
+| `POST /admin/notices/from-link` | administrator | `{issuer: <slug of a verified body>, source_url (https, allowlisted), fields?, areas?}`: a draft with origin `admin`; 409 `duplicate_source` when the page is already a notice. A different administrator or moderator publishes it |
+| `POST /admin/notices/{ref}/review` | administrator, moderator | `{decision: approve \| reject \| duplicate, note?, duplicate_of?: <ref>, changes?: {issuer?, ...fields, areas?}}`: approving needs the second step and publishes; `reject` needs a note of 5+ characters; `duplicate` keeps the other notice and remembers this link on it |
+| `POST /admin/notices/{ref}/publish` | administrator, moderator, two-step | publish a notice typed from a link; 409 `self_approval` for the typist |
+| `POST /admin/notices/{ref}/withdraw` | administrator, moderator, two-step | `{reason (10+)}`: for a collected or typed notice (a body's notice is withdrawn by the body) |
+| `POST /admin/notices/{ref}/hide` | administrator, moderator, two-step | `{reason (10+)}`: published or withdrawn to hidden (not public at all) |
+| `POST /admin/notices/{ref}/unhide` | administrator, two-step | `{reason (10+)}`: back to what it was |
+| `POST /admin/notices/{ref}/files`, `DELETE /admin/notices/{ref}/files/{id}` | administrator, moderator | the same as the office file routes, for a collected item or a typed notice |
+| `GET /admin/notice-domains` | administrator, moderator | the allowlist of official domain suffixes |
+| `POST /admin/notice-domains` | administrator | `{suffix, reason (10+), active?}`: add an exception or switch one off; the default suffix cannot be switched off (409 `default_domain`). Audited |
