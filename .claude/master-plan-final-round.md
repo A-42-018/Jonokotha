@@ -74,7 +74,7 @@ Form total with all packages: 355 + 70 = **425**.
 
 ## 5. Packages
 
-Sections 2 and 3 apply to all. Migration numbers reserved: BM-2 0140 to 0142, BM-3 0143 to 0144, BM-4 0145, BM-5 0146, BM-6 0147, SEC-1 0148, WP C 0150 to 0151, WP D 0152 to 0153, tier 5 from 0160 (PM assigns).
+Sections 2 and 3 apply to all. Migration numbers reserved: BM-2 0140 to 0142, BM-3 0143 to 0144, BM-4 0145, BM-5 0146, BM-6 0147, SEC-1 0148, WP C 0150 to 0151, WP D 0152 to 0153, tier 5 0160 to 0299 (PM assigns). 0300 to 0349 belong to the notices track (section 9).
 
 ### Tier 1: judged work
 
@@ -210,6 +210,21 @@ Settled 2026-12-09: the user said not to worry about these, so the CSV rules app
 - **D-1 Data sale.** PDF 4.6 sells anonymised trend reports to telecoms, ISPs and brands, licenses widgets, and runs a contractor directory; PDF 4.3 charges a fee per payment. The CSV says "no ads, no data sale" and "citizens free forever". Rule: open data free, widget free, no contractor directory, payment fees paid by the office, not the citizen.
 - **D-2 Political money.** PDF 4.5 includes political candidates; the CSV says "no party money" and MP offices paid centrally. Rule: offices only, no candidates.
 - **D-3 Private sector timing.** PDF 4.1 calls it immediate revenue; the CSV leads with public offices. Rule: discovery after the final (P5-15).
+
+## 9. Notices track (separate plan, developer 2)
+
+Added 2026-12-09 at the user's request: a completely separate plan for a second developer, on the branch `notices-track` (package branches `nt/<package>`), in `.claude/notices-track-plan.md` with its own check `.claude/notices-coverage-check.mjs`. It covers six features: government notice board, video upload, area notice board, minister and ministry dashboards, MP works, and free public-service listings. It is not part of this plan's packages; these rules keep the two apart:
+
+- **Migrations 0300 to 0349 are reserved for the notices track.** This plan keeps 0140 to 0153 and tier 5 uses 0160 to 0299. Out-of-order production application is handled as described in the notices plan (dry run, then `supabase db push --include-all` only when the list matches).
+- **Never touched by the notices track:** `notify_user`, `trg_notify_announcement`, `save_announcement`, `set_announcement_status` and the channel tables (BM-6); `src/lib/rate-limit.ts` (SEC-1); `me_feed`.
+- **Shared database objects the notices track redefines** (listed in its `docs/notices-track.md`): `erase_user_data_unchecked`, `run_retention`, `review_issue_media`, `issue_media_limit`, `mfa_required`, the moderation and approval target-type checks, `decide_approval`, `public_projects` (columns appended only), `set_search_key`, `search_public`, the follows constraints and `add_follow`, `ingest_due_sources`, `register_ingestion_source`, the `issue-video` bucket. A package here that changes one of these tells the notices track owner first.
+- **BM-6:** urgent government notices may later go by SMS or WhatsApp, done inside BM-6 and metered by BM-3, only with the user's yes.
+- **PERF:** `src/lib/client-dict.ts` has one owner per merge window; the notices home-page block lands only after PERF.
+- **P5-6:** the notices track adds `scanForMalwareUrl` (fail-closed); P5-6 plugs the scanner into it.
+- **P5-12:** both change `public_projects`; columns are appended only and whoever merges second reconciles (notices track range 0340 to 0349).
+- **BM-5:** the notices track uses new print routes `print/notice/[ref]` and `print/board/[key]` and reuses the QR component.
+- **WP A and WP B1:** the notices track adds an optional `documents` option to `src/lib/ai/run.ts`; additive only.
+- Merging `notices-track` into `final-round` or `main` is the user's decision.
 
 ## Appendix A. Coverage: every item from every source
 
