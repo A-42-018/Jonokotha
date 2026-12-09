@@ -43,7 +43,7 @@ If you change one of these, say so in the package's commit message and keep this
 | `run_retention` | 0300 | removes private videos of closed issues when `video_retention_days_after_close` is set | privacy owner |
 | `review_issue_media` | 0300 | refuses approve or public unless ready and clean; checklist overload | none |
 | `issue_media_limit` | 0300 | ignores stale `awaiting_upload` rows | none |
-| `issue-video` bucket limits | 0300, 0309 | 50 MB, `video/3gpp` | none |
+| `issue-video` bucket limits | 0309 (NT-V2; 0300 does not touch the bucket) | 50 MB, `video/3gpp` | none |
 | `mfa_required` | 0303 | covers government publishers | SEC-2 |
 | `moderation_reports` target-type check | 0304 | adds `notice` | moderation owner |
 | `ingestion_sources` kind check, `register_ingestion_source`, `ingest_due_sources` | 0305 | `gov_*` kinds, parser, priority | ingestion owner |
@@ -124,9 +124,37 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 
 ### Status of the track
 
-| Package | State | Migration written | Migration applied |
-|---|---|---|---|
-| NT-0 | Done (checks listed in the phase report) | none (no SQL in this package) | not applicable |
-| NT-V0 | Done (findings below, section "Video: why the option is not seen") | none | not applicable |
+| Package | State | Migration written | Migration applied | Tested against a database |
+|---|---|---|---|---|
+| NT-0 | Done (checks listed in the phase report) | none (no SQL in this package) | not applicable | not applicable |
+| NT-V0 | Done (findings below, section "Video: why the option is not seen") | none | not applicable | not applicable |
+| NT-V1 | Code done, merged into `notices-track` | `0300_video_hardening.sql` | **NO** | **NO** (db and api tests written, not run) |
+| NT-A1 | Code done, merged into `notices-track` | `0301_areas.sql` | **NO** | **NO** (db and api tests written, not run) |
 
-Nothing else has started.
+### What the Supabase teammate runs, per migration
+
+For each of 0300 and 0301 (and every later 03xx file), from `notices-track`, in this order:
+
+1. `npm run lint:migrations` (developer 2 ran it on every file below: it passes; it is a text check only)
+2. `npm run test:db`, then `npm run test:api`, then `npm run test:rls` (the unrun files are named per package)
+3. `npm run check:migration-order -- --yes` (needs Docker; builds the database in two orders and compares)
+4. `scripts/migrate-env.sh staging` with a dry run first; production only after staging is checked
+
+### NT-V1: video correctness (migration 0300, NOT applied, NOT tested against a database)
+
+- File: `supabase/migrations/0300_video_hardening.sql`. It adds three columns to `issue_media` (`has_audio`, `container_brand`, `review_checklist`); redefines `issue_media_limit` (stale `awaiting_upload` rows no longer count), `review_issue_media` (refuses approve or public unless the file is ready and clean; new overload with the checklist), `erase_user_data_unchecked` and `run_retention` (both now cover video paths); adds `sweep_stale_video_uploads` (24 h); and inserts the `video_retention_days_after_close` setting and its retention register row. The shared objects it redefines are in the registry above.
+- Written but unrun tests: `tests/db/video.test.ts`, and the changed cases in `tests/api/phase5-admin-engagement.test.ts`. `tests/rls/coverage.test.ts` needed no new line (no new table or view).
+- Already run (no database needed): typecheck, lint, the unit tests listed in the phase report, `check:names`, the production build and `check:bundle`, `lint:migrations`.
+- Not verified: the server-side ranged reads against real Storage (a unit test feeds `inspectVideo` bytes; the real HTTP range request has not been made), the malware hook with a real scanner, the e2e test for the video flow (not extended, Playwright not run), and 375 px on a real phone.
+- Wording: the Bangla text in `officeMedia.ts` and `mediaGallery.ts` needs a native-speaker review before launch.
+- Left for NT-V2: 3GP is refused for now; the 20 MB cap is unchanged until NT-V2 changes it.
+
+### NT-A1: areas (migration 0301, NOT applied, NOT tested against a database)
+
+- File: `supabase/migrations/0301_areas.sql`. New objects: `unit_and_ancestors`, `unit_and_descendants`, `area_level_label`, `area_children`, `constituency_relevant_units`, `area_constituencies`, `import_constituency_units`, and the view `public_area_coverage`. No existing function is redefined. It relies on `admin_units` and `constituency_units` from 0033.
+- New routes: `GET /api/v1/areas`, `GET /api/v1/areas/{id}/constituencies` (both cached for a day), `POST /api/v1/admin/constituency-units/import`. Rows are in `docs/api-v1.md`.
+- Written but unrun tests: `tests/db/areas.test.ts`, `tests/api/areas.test.ts`, and the `public_area_coverage` line in `tests/rls/coverage.test.ts`.
+- Data: **none loaded and none in the repository.** `supabase/seed/data/admin-units-bd.json` and `supabase/seed/data/constituency-units-bd.json` do not exist. The scripts (`build-admin-units.mjs`, `import-admin-units.mjs`, `check-constituency-units.mjs`, `import-constituency-units.mjs`) are written and syntax-checked, and the pure helpers are unit-tested; they have not been run against real files. Steps, sources and the second-person check are in `docs/runbooks/area-data.md`.
+- Not verified: the e2e test of the `/areas` picker (Playwright not run), the picker against real data, and the unit-hierarchy recursion on a full country tree (performance).
+
+NT-G1 is next in this phase; NT-V2, NT-G2 and NT-W1 have not started.
