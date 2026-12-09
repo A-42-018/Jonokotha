@@ -34,7 +34,8 @@ const WP11_TABLES = ["voice_themes", "voice_theme_sources"];
 const WP11_VIEWS = ["public_themes", "public_theme_sources"];
 // Notices track (migrations 0300-0349); own lines so merges with other work stay trivial. NT-A1 (0301): the coverage view is anonymous-readable.
 // NT-G1 (0302): three private tables (admins and moderators read; no direct writes) and two public views (verified bodies, published or ended holders).
-const NT_TABLES: string[] = ["gov_bodies", "gov_office_holders", "category_gov_bodies"];
+// NT-G2 (0303): members (own row and administrators), invitations (administrators), permissions (a public reference table, like office_permissions).
+const NT_TABLES: string[] = ["gov_bodies", "gov_office_holders", "category_gov_bodies", "gov_invitations", "gov_members", "gov_permissions"];
 const NT_VIEWS = ["public_area_coverage", "public_gov_bodies", "public_gov_office_holders"];
 const PUBLIC_VIEWS = ["public_analytics_reports", "public_announcements", "public_case_events", "public_cases", "public_ideas", "public_project_milestones", "public_projects", "public_question_messages", "public_questions"];
 const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_transitions", "knowledge_sources", "office_permissions", "representative_constituencies", "representative_fields", "representatives"];
@@ -43,7 +44,7 @@ const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_
 COVERED.push("admin_units", "agency_integrations", "approval_requests", "background_jobs", "constituency_units", "country_adapters", "feature_flags", "idea_comments", "integration_settings", "location_change_requests",
   "office_inbox_counts", "office_tasks", "platform_invitations", "poll_options", "poll_votes", "polls", "product_events", "project_feedback", "security_events");
 PUBLIC_VIEWS.push("public_case_referrals", "public_idea_comments", "public_open311_requests", "public_open311_services", "public_poll_options", "public_polls", "public_project_feedback");
-ANON_READABLE.push("admin_units", "constituency_units", "country_adapters");
+ANON_READABLE.push("admin_units", "constituency_units", "country_adapters", "gov_permissions");
 
 describe("RLS coverage guard", () => {
   it("every public table has RLS enabled and RLS tests", () => withClient(async (c) => {
