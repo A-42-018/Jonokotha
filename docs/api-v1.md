@@ -115,8 +115,8 @@ Everything below needs an `Idempotency-Key` only where stated; POSTs accept one 
 | `POST /issues` | Now also takes `lat, lng` (inside Bangladesh), `locationSource (device\|map\|manual_area)`, `locationAccuracyM`; `constituencyId` is optional when coordinates are sent (derived from the boundary; 422 `constituencyId` if no area contains the point). The exact point is private; `GET /issues*` items carry `location: {lat, lng, approximate: true}` snapped to a grid cell (`app_settings.public_location_precision_m`, default 300 m). |
 | `GET /issues` | New filters: `area` (text), `from`, `to` (dates), `near=lat,lng` with `radius_km` (0.1-50, on the approximate points). |
 | `POST /issues/{ref}/media` (multipart `file`, `caption?`) | Reporter only. Type decided by content (JPEG, PNG, WebP), up to 8 MB; re-encoded as JPEG (longest edge 1600) so all EXIF/GPS is dropped; optional malware-scan hook (`MALWARE_SCAN_URL`, fails closed); max 5 per issue; stored in the private `issue-media` bucket, `private` and `pending` until the office reviews it. Needs `SUPABASE_SERVICE_ROLE_KEY`. |
-| `GET /issues/{ref}/media` | Signed URLs (5 min). Reporter and office: all photos; everyone else: only photos approved for public display. |
-| `POST /office/issues/{ref}/media/{id}` `{visibility, status}` | Office (`update` permission) approves or rejects a photo and sets `private\|office\|public`. Audited. |
+| `GET /issues/{ref}/media` | Photos and videos with signed URLs (photos 5 min, videos 1 hour). Each item has `type: image\|video`; a video adds `poster_url`, `duration_seconds`, `bytes`, `mime_type`, `has_audio`. Reporter and office: all finished, clean items; everyone else: only items approved for public display. Items that failed the safety check are never listed. |
+| `POST /office/issues/{ref}/media/{id}` `{visibility, status, checklist?}` | Office (`update` permission) approves or rejects a photo or video and sets `private\|office\|public`. Only a finished, clean upload can be approved. A public video needs `checklist` `{no_bystanders, no_children, no_plates, sound_ok}` all true (migration 0300). Audited. |
 
 ## Ideas and questions
 | Method and path | Notes |
@@ -268,7 +268,10 @@ An MP can neither alter audit history nor delete reports: no write grant on `aud
 1. `POST /issues/{ref}/video` `{mime_type: video/mp4|webm|quicktime, bytes ≤ 20 MB, duration_seconds ≤ 180, caption?}` → `{id, upload: {path, token, signed_url}}` (the reporter only; 409 when a video exists).
 2. The client uploads straight to storage on the signed URL (serverless request bodies are too small for video); originals are stored as sent, never transcoded.
 3. `POST /issues/{ref}/video/{id}/complete` → the server checks size and the real container type (not the declared one) and runs the malware hook if configured (fails closed); a bad file is deleted and the row `rejected` (422 `video`).
-4. Optional `POST /issues/{ref}/video/{id}/poster` (multipart `file` ≤ 1 MB): the poster frame captured on the device, re-encoded with metadata removed.
+4. Optional `POST /issues/{ref}/video/{id}/poster` (multipart `file` ≤ 1 MB): the poster frame captured on the device, re-encoded with metadata removed, stored in the photo bucket at `<issue>/posters/<media>.jpg`.
+5. `DELETE /issues/{ref}/video/{id}` (the reporter only): takes back an unfinished, failed or unwanted video (objects and row removed) unless the office already made it public, so a failed upload never blocks a new one. 404 for anyone else; 409 `video_public` when public.
+
+NT-V1 changes to step 3: the server reads only the start (and, when the index sits at the end, the end) of the stored file with ranged requests; checks the brand (HEIC, AVIF, M4A, M4B, M4P and 3GP are refused), a video track and the duration (above the cap plus 2 s, or more than 20% off the browser's figure, is refused); records `has_audio` and `container_brand`; field errors `size`, `type`, `no_video`, `long`, `duration`.
 `GET /issues/{ref}/media` lists photos and videos (`type`, signed `url`, `poster_url`); only office-approved public items are shown to the public.
 
 ## Hierarchy and location (B5.7)

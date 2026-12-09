@@ -29,10 +29,16 @@ export async function uploadPhotos(ref: string, photos: PhotoIn[], up = uploadPh
   return (await uploadPhotosTracked(ref, photos, up)).length;
 }
 
-export interface PublicPhoto { id: string; url: string | null; caption: string | null; width: number | null; height: number | null }
+export interface PublicPhoto { id: string; type?: "image"; url: string | null; caption: string | null; width: number | null; height: number | null }
+export interface PublicVideo { id: string; type: "video"; url: string | null; poster_url: string | null; duration_seconds: number | null; bytes: number | null; mime_type: string | null; has_audio: boolean | null; caption: string | null; width: number | null; height: number | null }
+/** What the media route returns: photos and videos (a video has `type: "video"`). */
+export type PublicMedia = PublicPhoto | PublicVideo;
+export const isVideo = (m: PublicMedia): m is PublicVideo => m.type === "video";
 
-/** Photos the office approved for public display (the reporter and the office also get their private ones from the same route). */
-export const fetchIssuePhotos = (ref: string) => api<PublicPhoto[]>(`/issues/${encodeURIComponent(ref)}/media`).then((r) => r.data);
+/** Photos and videos the office approved for public display (the reporter and the office also get their private ones from the same route). */
+export const fetchIssueMedia = (ref: string) => api<PublicMedia[]>(`/issues/${encodeURIComponent(ref)}/media`).then((r) => r.data);
+/** The old name for the same call. */
+export const fetchIssuePhotos = fetchIssueMedia;
 
 /** The reporter answers a request for more information (allowed only while the issue is waiting for it). */
 export const sendMoreInfo = (ref: string, message: string) => api<unknown>(`/issues/${encodeURIComponent(ref)}/additional-information`, { body: { message } });

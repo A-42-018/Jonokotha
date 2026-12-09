@@ -10,6 +10,7 @@ import { AGENCIES } from "@/lib/demo-data";
 import { dict, fmtDate, getLang } from "@/lib/i18n";
 import { auditFromTimeline } from "@/lib/office-actions";
 import ReferralStatus from "@/components/issue/ReferralStatus";
+import MediaReview from "@/components/office/MediaReview";
 import Outbox from "@/components/office/Outbox";
 import StepChecklist from "@/components/office/StepChecklist";
 import SamePhotoHint from "@/components/office/SamePhotoHint";
@@ -49,6 +50,7 @@ export default async function Case({ params }: PageProps<"/office/[ref]">) {
         <h2 id="rep-title" className="font-semibold text-slate-700">{t.ofReport}</h2>
         <p className="whitespace-pre-wrap break-words">{c.description}</p>
       </section>
+      <MediaReview cref={c.ref} />
       <ReferralStatus timeline={c.timeline} referral={referral} t={t} lang={lang} staff />
       <AuditList entries={auditFromTimeline(c.timeline)} t={t} lang={lang} />
       <NotesAndAssign cref={c.ref} />
