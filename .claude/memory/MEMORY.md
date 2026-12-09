@@ -2,3 +2,4 @@
 - [Project analysis 2026-12-06](project-analysis-2026-12-06.md) — what the project is, health-check results, strengths and problems found
 - [Project backlog](project-backlog.md) — proposed work items with status; update whenever a task changes state
 - [Research and plans live locally](research-and-plans.md) — where the competitor research, master roadmap and UI/UX plan are kept, and the standing rules about them
+- [No Claude co-author line](no-claude-coauthor.md) — commit messages carry no Claude co-author or attribution line (user rule, 2026-12-09)
