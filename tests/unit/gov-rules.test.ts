@@ -59,3 +59,11 @@ describe("holderProblems", () => {
     expect(holderProblems({ ...h, title: "king" }, TODAY)).toContain("title");
   });
 });
+
+describe("official domain: userinfo that imitates a port", () => {
+  test("is refused", () => {
+    expect(onOfficialDomain("https://a.example.test:pw@evil.test/", ["example.test"])).toBe(false);
+    expect(onOfficialDomain("https://a.example.test:443@evil.test/", ["example.test"])).toBe(false);
+    expect(onOfficialDomain("https://a.example.test:8443/x", ["example.test"])).toBe(true);
+  });
+});

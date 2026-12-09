@@ -43,7 +43,7 @@ export const parseDomains = (s: string): string[] => [...new Set(s.split(/[\s,]+
 /** True when the https link sits on (or under) one of the stated official domains. No domains stated = nothing to compare. */
 export function onOfficialDomain(url: string, domains: readonly string[]): boolean {
   if (!domains.length) return true;
-  const m = /^https:\/\/([^/:?#]+)/.exec(url);
+  const m = /^https:\/\/([a-z0-9.-]+)(?::[0-9]*)?(?:[/?#]|$)/i.exec(url);
   if (!m) return false;
   const host = m[1].toLowerCase();
   return domains.some((d) => host === d || host.endsWith(`.${d}`));

@@ -14,7 +14,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function onOfficialDomain(url, domains) {
   if (!domains?.length) return true;
-  const m = /^https:\/\/([^/:?#]+)/.exec(url);
+  const m = /^https:\/\/([a-z0-9.-]+)(?::[0-9]*)?(?:[/?#]|$)/i.exec(url);
   if (!m) return false;
   const host = m[1].toLowerCase();
   return domains.some((d) => host === d || host.endsWith(`.${d}`));
