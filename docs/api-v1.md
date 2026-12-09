@@ -636,3 +636,17 @@ Public routes read only verified data and sit behind the server flag `gov_direct
 | `POST /admin/gov/agency-link` | admin | `{agency: <agency key>, body_slug: <slug> \| null}` |
 
 The public MCP tool `agency_directory` also returns `gov_body` and `ministry` for an agency linked to a verified body (both null otherwise).
+
+## Verified publisher accounts (NT-G2, migration 0303)
+Invitation only; there is no self sign-up. Everything below is private (`Cache-Control: private, no-store` where a token or a membership is returned). Rules live in the database: single-use token, the invited and confirmed email, a different administrator to verify, a second signature for ministries, and a two-step (aal2) session for publish, withdraw and correct. Refusals use the stable codes: 409 `self_verification` / `self_countersign` / `self_reinstate` / `self_approval` / `already_invited` / `already_member` / `not_staff` / `body_not_verified`; 403 with `field_errors._ = mfa_required` when the second step is missing.
+
+| Method and path | Who | Effect |
+|---|---|---|
+| `GET /office/gov/me` | signed in | `{memberships[], mfa_ok, aal}`: the caller's own memberships (pending and suspended too) with `actions` and `mfa_actions`; reading never needs the second step |
+| `POST /gov-invitations/accept` | signed in | `{token}` (48 hex characters): the invited person, with the invited and confirmed email, becomes a **pending** member; nothing is allowed until verified |
+| `GET /admin/gov/members?body=<slug>` | admin | `{members[], invitations[]}` with the short form of the verification (method, when, who by "me"); no notes, no tokens |
+| `POST /admin/gov/members` | admin | `{body, email, role: editor \| approver \| viewer, exception_reason?}`: the address must be on one of the body's `official_domains`, otherwise a recorded reason of 10 characters or more; the body must be verified; the token (`invite_token`) is returned once and no email is sent |
+| `POST /admin/gov/members/invitations/{id}/revoke` | admin | revoke a pending invitation |
+| `POST /admin/gov/members/{id}/verify` | admin | `{method: official_letter \| callback \| in_person \| other_documented, note (10+)}`: records the out-of-band check; refused for the member and for the administrator who invited; the account must already be an active staff account; for a ministry or a division the member stays pending until a second administrator calls this again with `{note}` (countersign) |
+| `POST /admin/gov/members/{id}/status` | admin | `{status: active \| suspended \| removed, reason (5+)}`: reinstating (`active`) is refused for the administrator who suspended; a removed member must be invited again |
+| `POST /admin/gov/bodies/{slug}/self-publish` | admin | `{value, reason?}`: lets a body publish without a second approver; `true` needs a reason of 10+ characters, a verified body and an administrator other than the creator of the body entry |
