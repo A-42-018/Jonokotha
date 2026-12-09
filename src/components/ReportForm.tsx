@@ -132,6 +132,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   const photosRef = useRef<Photo[]>([]);
   const inset = useKeyboardInset();
 
+  // Fetch the code that keeps a video on the phone while there is still signal: after the connection drops its file could not be loaded, and the video could not be kept.
+  useEffect(() => { if (video) void import("@/lib/video-send").catch(() => undefined); }, [video]);
   useEffect(() => { photosRef.current = photos; }, [photos]);
   useEffect(() => () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
 
@@ -273,7 +275,9 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
     } catch { setVideoJob({ state: "failed", pct: null, message: t.vdFailed }); }
   }
 
+  // networkMode "always": offline, TanStack Query would pause the mutation and never reach the branch below that keeps the report on the phone.
   const send = useMutation({
+    networkMode: "always",
     mutationFn: async (data: ReportData) => {
       const body = {
         ...data, description: withExtras(data.description, { duration, who }, t), constituencyId,
