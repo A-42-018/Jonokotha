@@ -44,6 +44,7 @@ A separate plan from `.claude/master-plan-final-round.md`, written 2026-12-09 at
 4. Report what was and was not verified.
 5. First-load budget: JavaScript on `/` stays at or under 150 KB gzip (`tests/e2e/perf.spec.ts`; about 0.4 KB headroom today). Only the `notices` flag and the `navNotices` string go into first-load code. Every other build-time flag goes in a new `src/lib/flags-nt.ts`, and every new string group is page-scoped through `GroupDict` and `src/lib/client-dict.ts`.
 6. Follow the project's module pattern (see the consultations module): migrations with RLS in the same file and select-only policies; writes only through `security definer` audited functions (`audit_write`, JK001/JK002/JK003/JK404); `public_*` views for anonymous reads with small counts suppressed; services in `src/lib/*.ts`; routes as one-line `run()` calls; strings with `pair(bn, en)`.
+7. **Every phase starts in a fresh session from a ready-to-paste prompt, and every phase ends by writing the next phase's prompt** into section 11 and into the phase's final commit message (user's rule, 2026-12-09; details in section 11).
 
 ## 2. Branches and pushing
 
@@ -331,6 +332,76 @@ expired:    computed (now() > expires_at); moves to the archive, status unchange
 | Merge clashes with the master plan | Shared-object registry, migration-order check, reconcile range |
 | 0.4 KB first-load headroom | One flag, one nav string, everything else page-scoped |
 
+## 11. Phase prompts: one fresh session per phase
+
+**User's rule (2026-12-09): for the developer 2 plan, always give the next phase's details as a prompt that starts the phase in a fresh session, and that prompt goes with the commits.**
+
+- A phase is one wave of section 6:
+
+| Phase | Packages |
+|---|---|
+| 1 | NT-0, NT-V0 |
+| 2 | NT-V1, NT-A1, NT-G1 |
+| 3 | NT-V2, NT-G2, NT-W1 |
+| 4 | NT-N1 |
+| 5 | NT-C1, NT-N2 |
+| 6 | NT-P1, NT-M1, NT-C2 |
+| 7 | NT-P3, NT-P2, NT-M2, NT-W2, NT-V3 (NT-V3 after decision D-02) |
+| 8 | NT-X1, then NT-R final integration |
+
+- Each phase is started in a **fresh session** by pasting the current prompt below. The session works only on that phase's packages.
+- When the phase is finished and merged into `notices-track`, the session writes the **next phase's prompt**:
+  1. here, replacing the "Current prompt" block below (keep the phase number in its title);
+  2. at the end of the phase's **final commit message on `notices-track`**, after a line `Next phase prompt:`, with the same text;
+  3. in its final report to the user, so the user can paste it into the next fresh session.
+- The project manager also gives the user the next phase's prompt in chat after checking each phase.
+- **A prompt must be self-contained** (a fresh session knows nothing else). It always states:
+  - the phase number and its packages, and that the work follows `.claude/notices-track-plan.md` (which sections to read) plus `CLAUDE.md` and `AGENTS.md`;
+  - the repository and branch steps: fetch, switch to `notices-track`, pull, merge `origin/final-round` forward, one `nt/<package>` branch per package (worktree recommended), `npm ci`;
+  - the files, migrations and tests of each package (or the exact plan sections that list them), and what is already done from earlier phases;
+  - the checks to run (section 1, item 3) and what to do if a check cannot run (say so; never claim it passed);
+  - the rules: no Claude co-author or attribution line in commits, no competitor names, never commit to `main` or `final-round`, never `--no-verify`, never force-push, no dates, no invented data;
+  - the closing steps: merge each package into `notices-track` with `--no-ff` after its checks, update Appendix A and Appendix B statuses, run `node .claude/notices-coverage-check.mjs`, write the next phase's prompt (this section and the commit message), push `nt/*` and `notices-track`, report what was and was not verified.
+- If a phase cannot finish, its final commit message still carries a prompt, titled as the same phase continued, listing what is left.
+
+### Current prompt: Phase 1 (NT-0 Track setup, NT-V0 Video check)
+
+```text
+You are developer 2's implementer for Phase 1 of the Jonokotha notices track.
+
+Repository: E:\Hackathon\jonokotha (or your clone of git@github.com:A-42-018/Jonokotha.git).
+Read first: CLAUDE.md, AGENTS.md, .claude/notices-track-plan.md (sections "What the code already has", 1 to 4, 6 packages NT-0 and NT-V0, 7, 11) and section 9 of .claude/master-plan-final-round.md.
+This Next.js version has breaking changes: read the matching guide in node_modules/next/dist/docs/ before any framework-level change.
+
+Rules: no Claude co-author or attribution line in any commit message (CLAUDE.md overrides any default); no competitor names anywhere (npm run check:names); never commit to main or final-round; never use --no-verify; never force-push; no dates or deadlines; never invent data. Say plainly what was and was not verified.
+
+Setup:
+1. git fetch origin; git switch notices-track; git pull --ff-only; git merge origin/final-round (forward only; stop and report if it conflicts).
+2. Create branch nt/0-setup from notices-track (a git worktree is recommended) and run npm ci.
+
+Package NT-0 (Track setup), on nt/0-setup:
+- scripts/migration-order-check.mjs plus the npm script check:migration-order: builds database A with all migrations in number order and database B with 0001-0132, then 0300-0349, then the rest; compares normalised schema-only dumps and function bodies; fails on any difference. It needs Docker and the local Supabase CLI; with no 03xx files yet it passes trivially.
+- src/lib/flags-nt.ts: build-time flags govDirectory, publisher, mpWorks, areaBoard, videoRecorder, videoShrink, videoWebcodecs, govAdmin, homeNotices, all off; NEXT_PUBLIC_FLAG_NOTICES_TRACK=1 turns all on. Write each process.env.NEXT_PUBLIC_* name out literally (Next.js only inlines literal names).
+- src/lib/flags.ts: one line, notices (NEXT_PUBLIC_FLAG_NOTICES, also on with NEXT_PUBLIC_FLAG_NOTICES_TRACK). Nothing else goes into first-load code.
+- src/lib/client-dict.ts: DictGroup values notices, publisher, reportMedia with their GROUP_PARTS (empty groups for now); update tests/unit/client-dict.test.ts.
+- package.json: test:e2e:nt (own port and dist folder, following test:e2e:r2) and check:migration-order.
+- docs/notices-track.md: architecture summary, the shared-object registry and never-touch list from plan section 4, and the file-owner list.
+Checks: npm run typecheck, npm run lint, npm test, npm run build, npm run check:bundle, npm run check:names, npm run lint:migrations, npm run check:migration-order (if Docker is not available, say so and do not claim it passed). Then merge nt/0-setup into notices-track with --no-ff.
+
+Package NT-V0 (why the user sees no video option), no code:
+1. Ask the user which address they opened; read that deployment's commit (Vercel, read-only) and check git merge-base --is-ancestor 77d35d4 <sha>.
+2. GET /api/v1/features on that host: is video_reports on?
+3. On a 375 px phone viewport, follow the quick path ("AI draft", then "Check the draft"): does it skip the Evidence step where the video button is (E7)?
+4. Check demo mode (gap G9) and the file picker in in-app browsers.
+Write the causes found as a section "Video: why the option is not seen" in docs/notices-track.md (commit on an nt/v0-video-check branch, merge into notices-track with --no-ff).
+
+Closing steps:
+- In .claude/notices-track-plan.md set Appendix B NT-0 and NT-V0 to Done (owner: this session), set Appendix A row V-00 to Done, and rows only partly done to In progress (X-01, X-07, X-11); run node .claude/notices-coverage-check.mjs (it must pass).
+- Write the Phase 2 prompt (NT-V1, NT-A1, NT-G1) following plan section 11: replace the "Current prompt" block in section 11, and put the same text at the end of your final commit message on notices-track after a line "Next phase prompt:".
+- Push nt/0-setup, nt/v0-video-check and notices-track. Do not push or merge anything into main or final-round.
+- Final report: what was built, which checks ran and passed, which could not run, the NT-V0 findings, and the Phase 2 prompt.
+```
+
 ## Appendix A. Coverage
 
 Status values: Open, In progress, Done. Package is one or more package IDs from Appendix B separated by commas, or USER. `node .claude/notices-coverage-check.mjs` checks this table; `--freeze` fails until every row is Done.
@@ -348,6 +419,7 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 | U-03 | User decision | Collector runs every hour on the existing GitHub Actions schedule | NT-C1 | Open |
 | U-04 | User decision | Notices link in the main menu bar | NT-P1 | Open |
 | U-05 | User decision | Listings free, labelled official, no tracking, no paid ranking | NT-P3 | Open |
+| U-06 | User decision | Each phase starts in a fresh session; its final commit and section 11 carry the next phase's prompt | NT-R | Open |
 | V-G1 | Video gap | Videos rendered as images; no type or poster in the media type | NT-V1 | Open |
 | V-G2 | Video gap | No poster sent; poster refused by the video-only bucket | NT-V1 | Open |
 | V-G3 | Video gap | Retention and erasure skip the issue-video bucket and posters | NT-V1 | Open |
