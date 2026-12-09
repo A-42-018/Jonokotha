@@ -1,6 +1,7 @@
 import GroupDict from "@/components/ui/GroupDict";
 import PanelSidebar from "@/components/ui/PanelSidebar";
 import { FLAGS } from "@/lib/flags-more";
+import { FLAGS_NT } from "@/lib/flags-nt";
 import { R2 } from "@/lib/flags-r2";
 import { dict, getLang } from "@/lib/i18n";
 
@@ -17,6 +18,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/office">)
     { href: "/office/questions", label: t.owNavQuestions },
     { href: "/office/projects", label: t.owNavProjects },
     { href: "/office/polls", label: t.owNavPolls },
+    ...(FLAGS_NT.areaEvents ? [{ href: "/office/events", label: t.aeoNav }] : []),
     ...(FLAGS.consultations || FLAGS.officeRelease11 ? [{ href: "/office/consultations", label: t.ofcTitle }] : []),
     ...(FLAGS.commitments || FLAGS.officeRelease11 ? [{ href: "/office/commitments", label: t.tkoTitle }] : []),
     ...(FLAGS.priorities || FLAGS.officeRelease11 ? [{ href: "/office/priorities", label: t.prxoTitle }] : []),
