@@ -19,8 +19,7 @@ import ReportQueued from "./offline/ReportQueued";
 import { readQueue, writeQueue } from "./offline/queue-store";
 import { enqueue, newId, sendReport } from "@/lib/offline-queue";
 import { uploadPhotosTracked } from "@/lib/report-api";
-import { ApiError } from "@/lib/api-client";
-import { uploadVideo, type CheckedVideo } from "@/lib/video-client";
+import type { CheckedVideo } from "@/lib/video-client";
 import { AFFECTED, DURATIONS, REPORT_DESC_MAX, affectedLabel, durationLabel, isAffected, isDuration, withExtras } from "@/lib/report-extras";
 import QueryProvider from "./QueryProvider";
 import Badge from "./ui/Badge";
@@ -103,7 +102,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [video, setVideo] = useState<CheckedVideo | null>(null);
   const [videoConsent, setVideoConsent] = useState(false);
-  const [sendingVideo, setSendingVideo] = useState(false);
+  /** The video goes after the success screen is already showing (NT-V2): its progress and result are shown there. */
+  const [videoJob, setVideoJob] = useState<{ state: "sending" | "sent" | "queued" | "failed"; pct: number | null; message?: string } | null>(null);
   const [sentRef, setSentRef] = useState("");
   const [queued, setQueued] = useState(false);
   const [restored, setRestored] = useState(false);
@@ -260,6 +260,19 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
     setStep(LAST);
   }
 
+  async function sendVideoAfter(ref: string, v: CheckedVideo, id: string) {
+    setVideoJob({ state: "sending", pct: null });
+    try {
+      // The upload code is loaded only now. The file is kept on the phone while it goes, so a closed page or a cut connection carries on later (NT-V2).
+      const m = await import("@/lib/video-send");
+      const out = await m.sendVideoNow(ref, v, id, m.browserEnv(), { keepFirst: true, onProgress: (a, b) => setVideoJob({ state: "sending", pct: b > 0 ? Math.round((a / b) * 100) : null }) });
+      if (out.kind === "sent") setVideoJob({ state: "sent", pct: 100 });
+      else if (out.kind === "queued") setVideoJob({ state: "queued", pct: null });
+      else if (out.kind === "not_saved") setVideoJob({ state: "failed", pct: null, message: t.vpNotSaved });
+      else setVideoJob({ state: "failed", pct: null, message: out.reason === "daily_limit" ? t.vpDailyLimit : out.reason === "off" ? t.vdOff : t.vdFailed });
+    } catch { setVideoJob({ state: "failed", pct: null, message: t.vdFailed }); }
+  }
+
   const send = useMutation({
     mutationFn: async (data: ReportData) => {
       const body = {
@@ -276,17 +289,22 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
         setUpload(photos.length ? { n: 0, total: photos.length } : null);
         setFailedPhotos(await uploadPhotosTracked(result.ref, photos, undefined, (n, total) => setUpload({ n, total })));
         setUpload(null);
-        // Video goes after the report and the photos, and only with the consent tick. A failure never undoes the report.
-        if (video && videoConsent) {
-          setSendingVideo(true);
-          try { await uploadVideo(result.ref, video); } catch (e) { toast("error", e instanceof ApiError && (e.status === 404 || e.status === 503) ? t.vdOff : t.vdFailed); }
-          setSendingVideo(false);
-        }
         setEmergency(result.emergency);
         setSentRef(result.ref);
+        // Video goes after the report and the photos, and only with the consent tick. It continues on the success screen; a failure never undoes the report.
+        if (video && videoConsent) void sendVideoAfter(result.ref, video, item.id);
       } else if (result.kind === "network" || result.kind === "server") {
         // No signal or the server is busy: keep the report on the phone; QueueSync sends it with the same key later.
-        writeQueue(enqueue(readQueue(), item.body, new Date(), item.id));
+        // A chosen video stays on the phone too (in IndexedDB; it is too big for the report queue) and goes after the report.
+        let held: { seconds: number; bytes: number } | undefined;
+        if (video && videoConsent) {
+          try {
+            const m = await import("@/lib/video-send");
+            const saved = await m.holdVideoForReport(item.id, video, m.browserEnv());
+            if (saved === "saved") { held = { seconds: video.seconds, bytes: video.file.size }; toast("info", t.vpSavedWithReport); } else toast("error", t.vpVideoNotSaved);
+          } catch { toast("error", t.vpVideoNotSaved); }
+        }
+        writeQueue(enqueue(readQueue(), item.body, new Date(), item.id, held));
         try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
         setQueued(true);
       } else {
@@ -324,7 +342,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
       </EmergencyGuidance>
     );
   }
-  if (sentRef) return <>{aside}<ReportSuccess t={t} lang={lang} refId={sentRef} constituencyId={constituencyId} category={category} failedPhotos={failedPhotos} emergency={emergency} onAnother={() => { setSentRef(""); setFailedPhotos([]); setEmergency(undefined); setEmergencySeen(false); reportKey.current = newId(); clearDraft(); }} /></>;
+  if (sentRef) return <>{aside}{videoJob && <VideoJobNote t={t} lang={lang} job={videoJob} />}<ReportSuccess t={t} lang={lang} refId={sentRef} constituencyId={constituencyId} category={category} failedPhotos={failedPhotos} emergency={emergency} onAnother={() => { setSentRef(""); setVideoJob(null); setFailedPhotos([]); setEmergency(undefined); setEmergencySeen(false); reportKey.current = newId(); clearDraft(); }} /></>;
 
   const isLast = step === LAST;
   return (
@@ -478,6 +496,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               </div>
             )}
           </ReviewRow>
+          {!video && <Button variant="secondary" onClick={() => setStep(3)}>{photos.length === 0 ? t.vpReviewAdd : t.vdAdd}</Button>}
           {video && <ReviewRow t={t} label={t.vdTitle} onEdit={() => setStep(3)}>{fillNum(t.vdChosen, { sec: video.seconds, mb: Math.max(0.1, Math.round(video.file.size / 100_000) / 10) }, lang)}</ReviewRow>}
           <ExpectationCard t={t} lang={lang} constituencyId={constituencyId} category={category} />
           {(!signedIn || sessionEnded) && (
@@ -502,7 +521,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
           )}
           {isLast ? (
             <Button type="submit" variant="success" size="lg" className="jk-cta jk-cta-green flex-1" loading={submitting} disabled={busy !== "" || submitting}>
-              {submitting ? (sendingVideo ? t.vdUploading : upload ? fillNum(t.rxUploading, upload, lang) : t.submitting) : signedIn ? t.submit : t.rfSignInSend}
+              {submitting ? (upload ? fillNum(t.rxUploading, upload, lang) : t.submitting) : signedIn ? t.submit : t.rfSignInSend}
             </Button>
           ) : (
             <Button type="submit" className="jk-cta jk-cta-green ms-auto flex-1 sm:flex-none" disabled={busy === "draft"}>
@@ -525,6 +544,17 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
         }
       />
     </form>
+  );
+}
+
+/** Where the video stands after the success screen is up (NT-V2): sending with a percentage, sent, kept on the phone for later, or failed. */
+function VideoJobNote({ t, lang, job }: { t: Dict; lang: Lang; job: { state: "sending" | "sent" | "queued" | "failed"; pct: number | null; message?: string } }) {
+  const text = job.state === "sending" ? (job.pct === null ? t.vdUploading : fillNum(t.vpUploadingPct, { pct: job.pct }, lang)) : job.state === "sent" ? t.vpSent : job.state === "queued" ? t.vpQueuedLater : (job.message ?? t.vdFailed);
+  return (
+    <div role="status" className="mb-3 space-y-2 rounded-xl border border-line/40 bg-white p-3 text-sm">
+      <p className={job.state === "failed" ? "text-danger" : undefined}>{text}</p>
+      {job.state === "sending" && <progress className="w-full" max={100} value={job.pct ?? undefined} aria-label={text} />}
+    </div>
   );
 }
 
