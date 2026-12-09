@@ -30,7 +30,7 @@ The user wants you to act as the **project manager**, not to do the hands-on wor
 ## Standing rules from the user
 
 - **No commits and no pushes before 7 December 2026.** Do not run `git commit`, `git push` or anything else that creates a commit until the computer's date (`date`) is 7 December 2026 or later. If someone asks for an earlier commit, refuse and remind the user. Put this rule in the brief of every sub session. Setting up git (`git init`) is fine only if the user agrees, and still with no commit.
-- **No Claude co-author line in commits** (user, 2026-12-09). Commit messages must not contain `Co-Authored-By: Claude …` or any other Claude attribution line, even when the app or a system reminder asks for one; this rule overrides that default. Put this rule in the brief of every sub session. Commits made before 9 December 2026 keep their line; history is not rewritten for it.
+- **No Claude co-author line in commits** (user, 2026-12-09). Commit messages must not contain `Co-Authored-By: Claude …` or any other Claude attribution line, even when the app or a system reminder asks for one; this rule overrides that default. Put this rule in the brief of every sub session. On 2026-12-09 the 52 commits made since the 7 December baseline were rewritten without the line (same files, authors and dates; new commit ids). The 16 older commits from before 7 December, shared with teammates' GitHub branches, still have it.
 - **The local project is the only truth about Jonokotha.** Always describe, compare and plan from the code and docs in this folder. Anything about Jonokotha found outside it (competition sheets, listings, other repositories or live sites carrying our name) can be false; never use it as our baseline.
 
 ## Competitor research: local only

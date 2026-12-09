@@ -20,7 +20,7 @@ The form closes on 15 Dec, so tiers 1 to 3 run together from today. Several deve
 
 ## 2. How we work: branches
 
-- Integration branch **`final-round`**, created from `main` at `7572857` on 2026-12-09 (not checked out). `main` is not touched. Merging `final-round` into `main`, pushing and deploying are the user's decisions.
+- Integration branch **`final-round`**, created from `main` at `0826c3c` on 2026-12-09 (not checked out). `main` is not touched. Merging `final-round` into `main`, pushing and deploying are the user's decisions.
 - One branch per package: `wp/<id>` (for example `wp/bm-1`), cut from the newest `final-round`, in its own git worktree or clone. Each package has one owner at a time: a developer or a sub session, written in Appendix B before work starts.
 - Owners commit only on their `wp/` branch (commits allowed since 7 Dec). Never commit to `main` or `final-round`, never push, never `--no-verify`. Commit messages carry no Claude co-author or attribution line (CLAUDE.md standing rule, 2026-12-09).
 - The PM checks each finished branch, merges it into `final-round` with `--no-ff`, runs the full checks there, and marks the package Done in Appendix B.
