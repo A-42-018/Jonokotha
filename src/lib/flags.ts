@@ -12,4 +12,6 @@ export const FLAGS = {
   consultations: all || process.env.NEXT_PUBLIC_FLAG_CONSULTATIONS === "1",
   commitments: all || process.env.NEXT_PUBLIC_FLAG_COMMITMENTS === "1",
   priorities: all || process.env.NEXT_PUBLIC_FLAG_PRIORITIES === "1",
+  /** Notices track: the "Notices" link in the main menu. Every other notices-track flag is in `flags-nt.ts`. */
+  notices: process.env.NEXT_PUBLIC_FLAG_NOTICES === "1" || process.env.NEXT_PUBLIC_FLAG_NOTICES_TRACK === "1",
 } as const;

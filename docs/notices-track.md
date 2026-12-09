@@ -1,0 +1,107 @@
+# Notices track: architecture, shared objects and file owners
+
+Working document of the notices track (developer 2). The full plan is `.claude/notices-track-plan.md`; this file is the short version a package owner needs open while working. Branches: integration branch `notices-track`, package branches `nt/<package>`. Migration numbers 0300 to 0349 belong to this track.
+
+## Architecture in one page
+
+Six features: a public notice board (F1), video upload when reporting (F2), an area notice board (F3), ministry and minister pages (F4), MP works (F5) and free public-service listings (F6).
+
+- **Data.** A new `notices` table (not a generalised `announcements`), with satellite tables for areas, files, other sources and an allowlist of official domains. Government bodies and office holders live in `gov_bodies` and `gov_office_holders`. Publisher accounts are `gov_members`. All writes go through `security definer` functions that call `audit_write`; base tables are readable only through `gov_can(...)` or by admins and moderators; the public reads views only (`public_notices`, `public_board_items`, `public_gov_bodies` and so on).
+- **Two ways in.** An hourly collector reads official government sites (existing ingestion framework in `src/lib/ingest/`), stages items as `collected`, and an admin or moderator approves each one. Verified offices post directly, with a second approver unless the body is allowed to self-publish. Publishing needs MFA.
+- **AI.** Only summarises fetched official text; a person approves; never auto-published.
+- **Money and ads.** Government advertisements are free public-service listings: labelled official, no tracking, no ranking, no sponsor column.
+- **Flags.** Server flags (`feature_flags`): `gov_notices`, `gov_directory`, `gov_publishers`, `notice_collector`, `notice_ai_drafts`, `mp_works`, `area_events`, `video_resumable`. Build-time flags: `FLAGS.notices` in `src/lib/flags.ts` (the only one in first-load code) and `FLAGS_NT` in `src/lib/flags-nt.ts` (`govDirectory`, `publisher`, `mpWorks`, `areaBoard`, `videoRecorder`, `videoShrink`, `videoWebcodecs`, `govAdmin`, `homeNotices`). All default to off. `NEXT_PUBLIC_FLAG_NOTICES_TRACK=1` turns every one of them on; `NEXT_PUBLIC_FLAG_NOTICES=1` turns on only the menu link.
+- **First-load budget.** JavaScript on `/` stays at or under 150 KB gzip (`tests/e2e/perf.spec.ts`). Only the `notices` flag and the `navNotices` string go into first-load code. Strings for the track are page-scoped through `GroupDict` and the groups `notices`, `publisher` and `reportMedia` in `src/lib/client-dict.ts` (empty until their packages add string files).
+- **Order of work.** Phases (waves): 1 NT-0 and NT-V0; 2 NT-V1, NT-A1, NT-G1; 3 NT-V2, NT-G2, NT-W1; 4 NT-N1; 5 NT-C1, NT-N2; 6 NT-P1, NT-M1, NT-C2; 7 NT-P3, NT-P2, NT-M2, NT-W2, NT-V3; 8 NT-X1 and NT-R.
+
+### Migration numbers
+
+| No. | Package | Content |
+|---|---|---|
+| 0300 | NT-V1 | Video review hardening, stale uploads, purge, retention mechanism |
+| 0301 | NT-A1 | `/areas` functions, unit closure, constituency-unit import |
+| 0302 | NT-G1 | Government bodies, office holders, category map |
+| 0303 | NT-G2 | Publisher members, invitations, permissions, MFA |
+| 0304 | NT-N1 | Notices core, files bucket, state machine, domain allowlist |
+| 0305 | NT-C1 | Collector kinds, parsers, staging |
+| 0306 | NT-W1 | Project links, area events, event approvals |
+| 0307 | NT-N2 | Public views, board, search, follows, notifications, open data |
+| 0308 | NT-M1 | Statistics for one body |
+| 0309 | NT-V2 | 50 MB cap, 3GP, daily limit, storage-policy fallback |
+| 0310 to 0339 | spare | Forward fixes |
+| 0340 to 0349 | reconcile | Fixes found by `check:migration-order` or when merging with master-plan packages |
+
+A migration depends only on lower numbers. Every file is re-runnable. Migrations reach staging or production only from `notices-track`, in number order. `npm run check:migration-order` (needs Docker, resets the local Supabase database, asks for `--yes`) compares a database built in number order with one built 0001-0132, then 03xx, then the rest.
+
+## Shared-object registry (database objects this track redefines)
+
+If you change one of these, say so in the package's commit message and keep this table current. The master-plan owners are told when a row first changes.
+
+| Object | Changed in | Why | Other owner to tell |
+|---|---|---|---|
+| `erase_user_data_unchecked` | 0300 | returns `storage_paths` and `video_paths` | privacy owner |
+| `run_retention` | 0300 | removes private videos of closed issues when `video_retention_days_after_close` is set | privacy owner |
+| `review_issue_media` | 0300 | refuses approve or public unless ready and clean; checklist overload | none |
+| `issue_media_limit` | 0300 | ignores stale `awaiting_upload` rows | none |
+| `issue-video` bucket limits | 0300, 0309 | 50 MB, `video/3gpp` | none |
+| `mfa_required` | 0303 | covers government publishers | SEC-2 |
+| `moderation_reports` target-type check | 0304 | adds `notice` | moderation owner |
+| `ingestion_sources` kind check, `register_ingestion_source`, `ingest_due_sources` | 0305 | `gov_*` kinds, parser, priority | ingestion owner |
+| `approval_requests` target-type check, `decide_approval`, `office_approval_queue` | 0306 | adds `event` | approvals owner |
+| `public_projects` | 0306 | columns appended only | P5-12 (budget lines); the second to merge rebuilds the view with both sets (0340 to 0349) |
+| `set_search_key`, `search_public` | 0307 | adds `notice` (same signature and columns) | search owner |
+| follows constraints and `add_follow` | 0307 | adds `gov_body` and `notice_kind` | notifications owner |
+
+## Never touched by this track
+
+- `notify_user`, `trg_notify_announcement`, `save_announcement`, `set_announcement_status` and the channel tables (BM-6). Notices notify through the existing `notify_user` with a new type `gov_notice`.
+- `src/lib/rate-limit.ts` (SEC-1).
+- `me_feed` (a new `me_notice_feed` is added instead).
+- `announcements` and `area_alerts` are only read through views.
+- `src/lib/flags-more.ts` is not edited.
+- Print route `print/[kind]/[ref]` is not edited; `print/notice/[ref]` and `print/board/[key]` are added beside it (static segments win).
+
+## File owners
+
+One owner per merge window for every shared file. A package edits a shared file with a small, additive change, merges into `notices-track` first, and the next package starts from there.
+
+| Shared file | Edited by (in phase order) |
+|---|---|
+| `src/lib/strings/index.ts` | NT-V1, NT-G1, NT-P1, NT-M2, NT-V2 (one added line each) |
+| `src/lib/client-dict.ts` | NT-0 (groups); then NT-P1, NT-M2, NT-V2 add their string files to their group |
+| `src/lib/flags.ts` | NT-0 only (the `notices` line) |
+| `src/lib/flags-nt.ts` | NT-0 creates; later packages only read it |
+| `src/lib/nav-items.ts`, `src/lib/strings/nav.ts` | NT-P1 |
+| `src/app/office/layout.tsx` | NT-W1 (events link) |
+| `src/lib/admin-sections.ts` | NT-G1, NT-C1 |
+| `tests/rls/coverage.test.ts` | NT-N2 (`NT_TABLES`, `NT_VIEWS`) and every package that adds a table |
+| `docs/api-v1.md` | every package that adds a route (a row each) |
+| `package.json` | NT-0 (scripts); NT-V3 (dependency, after decision D-02) |
+| `src/lib/demo-sim.ts` | NT-V1, NT-N2 |
+| `src/lib/auth.ts`, `src/lib/supabase/server.ts` | NT-G2 |
+| `src/lib/ai/run.ts` | NT-C2 (additive `documents` option; tell the owners of WP A and WP B1 first) |
+| `src/lib/ingest/run.ts` | NT-C1 |
+| `src/components/ReportForm.tsx` | NT-V2 |
+
+Files created by this track belong to the package that creates them (see the package list in the plan, section 6).
+
+## Handoff notes (keep this section current)
+
+Written for the teammate who finishes the database side. Update it at the end of every package.
+
+### Database migrations: not run by developer 2
+
+Developer 2 has **no access to Supabase** (local Docker is not available on this machine either). Therefore:
+
+- No migration has been applied, anywhere. Migration files may be written, but they have **not** been run, linted against a live database, or tested with `npm run test:db`.
+- `npm run check:migration-order` has **not** been run (no Docker). It passes trivially while there are no 0300-0349 files; the Docker part of the script is written but **unverified**.
+- Before any 03xx migration is applied, the teammate with access runs, from `notices-track`: `npm run lint:migrations`, `npm run test:db`, `npm run check:migration-order -- --yes`, then applies in number order with `scripts/migrate-env.sh staging` (dry run first; `--include-all` only when the dry-run list equals the expected files).
+
+### Status of the track
+
+| Package | State | Migration written | Migration applied |
+|---|---|---|---|
+| NT-0 | Done (checks listed in the phase report) | none (no SQL in this package) | not applicable |
+| NT-V0 | Done (findings below, section "Video: why the option is not seen") | none | not applicable |
+
+Nothing else has started.
