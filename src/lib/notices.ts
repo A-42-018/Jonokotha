@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { ApiError, fromDbError, parse, rpc, type Ctx, type Result } from "./api";
+import { KEY_RE } from "./constituency";
 import { country } from "./country";
 import { requireGovAction } from "./gov-members";
 import { SLUG_RE } from "./gov-rules";
@@ -257,7 +258,18 @@ const Issuer = z.object({ issuer: SLUG.optional() });
 const ReviewBody = z.strictObject({
   decision: z.enum(REVIEW_DECISIONS), note: z.string().trim().max(FIELD_MAX.note).optional(), duplicate_of: z.string().regex(REF_RE).optional(),
   changes: z.strictObject({ ...FieldShape, ...Issuer.shape, areas: Areas.optional() }).optional(),
+  /** Parliamentary seats by key (the screen knows seats by key, not id): approving with them makes a seat-scoped notice. */
+  constituencies: z.array(z.string().regex(KEY_RE, "invalid")).min(1).max(MAX_AREAS).optional(),
 });
+
+async function seatAreas(c: Ctx, keys: string[]): Promise<{ constituency_id: string }[]> {
+  const wanted = [...new Set(keys)];
+  const { data, error } = await c.sb.from("constituencies").select("id,key").in("key", wanted);
+  if (error) throw fromDbError(error);
+  const rows = (data ?? []) as { id: string; key: string }[];
+  if (rows.length !== wanted.length) throw new ApiError("validation_failed", "A seat was not found.", { constituencies: "unknown" });
+  return rows.map((r) => ({ constituency_id: r.id }));
+}
 /** POST /admin/notices/{ref}/review: approve (with the reviewer's corrections), reject (a reason) or mark a duplicate. Nothing collected is public before this. */
 export async function adminReview(c: Ctx): Promise<Result> {
   const row = await loadReviewer(c);
@@ -265,7 +277,11 @@ export async function adminReview(c: Ctx): Promise<Result> {
   if (b.decision === "reject" && (!b.note || b.note.length < 5)) throw new ApiError("validation_failed", "A reason is needed.", { note: "required_or_invalid" });
   if (b.decision === "duplicate" && !b.duplicate_of) throw new ApiError("validation_failed", "Name the notice this duplicates.", { duplicate_of: "required_or_invalid" });
   if (b.decision === "approve") await requireReviewerMfa(c);
-  const [changes, areas] = splitAreas(b.changes ?? {});
+  let [changes, areas] = splitAreas(b.changes ?? {});
+  if (b.constituencies) {
+    areas = await seatAreas(c, b.constituencies);
+    changes = { ...changes, scope_level: "constituency" };
+  }
   const { issuer, ...fields } = changes as Omit<FieldsIn, "areas"> & { issuer?: string };
   return {
     data: await rpc(c.sb, "notice_review_collected", {
