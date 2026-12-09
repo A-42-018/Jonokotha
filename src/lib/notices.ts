@@ -6,7 +6,7 @@ import { requireGovAction } from "./gov-members";
 import { SLUG_RE } from "./gov-rules";
 import { prepareImage, scanForMalware } from "./media";
 import {
-  closingInstant, FIELD_MAX, isPdfBytes, MAX_AREAS, MAX_FILE_BYTES, MAX_TOPICS, NOTICE_KINDS, NOTICE_STATUSES, NOTICE_TOPICS, REVIEW_DECISIONS, SCOPE_LEVELS, SUFFIX_RE,
+  closingInstant, FIELD_MAX, isPdfBytes, MAX_AREAS, MAX_FILE_BYTES, MAX_TOPICS, NOTICE_KINDS, NOTICE_STATUSES, NOTICE_TOPICS, plainTextProblem, REVIEW_DECISIONS, SCOPE_LEVELS, SUFFIX_RE,
 } from "./notice-rules";
 import { serviceClient } from "./supabase/service";
 
@@ -35,7 +35,7 @@ const SLUG = z.string().regex(SLUG_RE, "invalid").max(80);
 const HTTPS = z.string().trim().max(FIELD_MAX.url).regex(/^https:\/\/\S+$/, "https only");
 const Day = z.iso.date();
 const When = z.union([z.iso.date(), z.iso.datetime({ offset: true })]);
-const text = (max: number) => z.string().trim().max(max);
+const text = (max: number) => z.string().trim().max(max).refine((v) => plainTextProblem(v, max) === null, "plain text only");
 const Area = z.strictObject({ admin_unit_id: z.uuid().optional(), constituency_id: z.uuid().optional() })
   .refine((a) => !!a.admin_unit_id !== !!a.constituency_id, "name a unit or a constituency");
 const Areas = z.array(Area).max(MAX_AREAS);
@@ -144,17 +144,17 @@ export async function officeListNotices(c: Ctx): Promise<Result> {
   const q = listParams(c);
   const mine = (c.actor?.gov ?? []).map((g) => g.bodyId);
   const admin = c.actor?.role === "admin";
-  let sel = pagedSelect(c, q).neq("status", "collected");
+  if (!q.body && !admin && !mine.length) return { data: { items: [], source_suffixes: [] }, page: { next_cursor: null, limit: q.limit }, headers: NO_STORE };
+  let bodyId: string | null = null;
   if (q.body) {
     const { data: b, error } = await c.sb.from("gov_bodies").select("id").eq("slug", q.body).maybeSingle();
     if (error) throw fromDbError(error);
-    const id = (b as { id: string } | null)?.id;
-    if (!id || (!admin && !mine.includes(id))) throw new ApiError("not_found", "Body not found.");
-    sel = sel.eq("issuer_body_id", id);
-  } else if (!admin) {
-    if (!mine.length) return { data: { items: [], source_suffixes: [] }, page: { next_cursor: null, limit: q.limit }, headers: NO_STORE };
-    sel = sel.in("issuer_body_id", mine);
+    bodyId = (b as { id: string } | null)?.id ?? null;
+    if (!bodyId || (!admin && !mine.includes(bodyId))) throw new ApiError("not_found", "Body not found.");
   }
+  let sel = pagedSelect(c, q).neq("status", "collected");
+  if (bodyId) sel = sel.eq("issuer_body_id", bodyId);
+  else if (!admin) sel = sel.in("issuer_body_id", mine);
   const [{ data, error }, suffixes] = await Promise.all([sel, rpc<string[]>(c.sb, "notice_source_suffixes")]);
   if (error) throw fromDbError(error);
   const rows = data ?? [];

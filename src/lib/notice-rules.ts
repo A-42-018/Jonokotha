@@ -67,7 +67,7 @@ export const normalizeMemoNo = (s: string | null | undefined): string | null => 
 export function plainTextProblem(s: string, max: number): "too_long" | "not_plain" | null {
   const v = s.trim();
   if (v.length > max) return "too_long";
-  if (/[\u0001-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v) || /<[A-Za-z/!?]/.test(v)) return "not_plain";
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v) || /<[A-Za-z/!?]/.test(v)) return "not_plain";
   return null;
 }
 
