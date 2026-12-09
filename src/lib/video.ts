@@ -5,6 +5,7 @@ import { checkRef } from "./ideas-questions";
 import { BUCKET as PHOTO_BUCKET, prepareImage, scanForMalwareUrl } from "./media";
 import { serviceClient } from "./supabase/service";
 import { parseMp4, parseWebm, type ContainerFacts } from "./video-container";
+import { flagState } from "./capabilities";
 import { sniffVideoFile, sniffVideoMime } from "./video-sniff";
 
 // Phase 5 / B5.6: video evidence on a report. Originals are kept exactly as sent (no transcoding: a private original is never rewritten),
@@ -12,10 +13,12 @@ import { sniffVideoFile, sniffVideoMime } from "./video-sniff";
 // Serverless functions cap request bodies at a few MB, so the video itself goes straight to storage on a signed upload URL;
 // the server checks the stored object afterwards ("complete") and only then marks it ready.
 export const VIDEO_BUCKET = "issue-video";
-export const MAX_VIDEO_BYTES = 20_000_000;
+export const MAX_VIDEO_BYTES = 50_000_000;
 export const MAX_VIDEO_SECONDS = 180;
-export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"] as const;
-const EXT: Record<string, string> = { "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
+export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime", "video/3gpp"] as const;
+const EXT: Record<string, string> = { "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov", "video/3gpp": "3gp" };
+/** Chunk size of a resumable upload (Storage asks for exactly 6 MB chunks except the last). */
+export const RESUMABLE_CHUNK = 6 * 1024 * 1024;
 
 /** Container type from the first bytes (the declared type follows the file name and can lie). The rules live in `video-sniff.ts`, shared with the phone. */
 export const sniffVideoType = (head: Uint8Array): (typeof VIDEO_TYPES)[number] | null => sniffVideoMime(head);
@@ -29,9 +32,9 @@ export type VideoCheck =
 
 /** The decision about a stored video, from what was read of it. Pure, so it is tested with tiny generated files. `claimed` is the browser's own duration figure. */
 export function inspectVideo(head: Uint8Array, tail: Uint8Array | undefined, total: number, claimed: number | null): VideoCheck {
-  if (total > MAX_VIDEO_BYTES || total < 1000) return { ok: false, field: "size", message: "The video must be between 1 KB and 20 MB." };
+  if (total > MAX_VIDEO_BYTES || total < 1000) return { ok: false, field: "size", message: "The video must be between 1 KB and 50 MB." };
   const sniffed = sniffVideoFile(head.subarray(0, 64));
-  if (!sniffed) return { ok: false, field: "type", message: "Only MP4, WebM or QuickTime videos are accepted." };
+  if (!sniffed) return { ok: false, field: "type", message: "Only MP4, WebM, QuickTime or 3GP videos are accepted." };
   const facts: ContainerFacts | null = sniffed.mime === "video/webm" ? parseWebm(head) : parseMp4(head, tail, total);
   if (!facts || !facts.hasVideo) return { ok: false, field: "no_video", message: "The file has no readable video track." };
   const d = facts.durationSeconds;
@@ -72,6 +75,10 @@ export async function startVideo(c: Ctx): Promise<Result> {
   if (!svc) throw new ApiError("unavailable", "Video storage is not configured on this server.");
   const { data: issue } = await c.sb.from("issues").select("id").eq("ref", checkRef(c.params.ref)).eq("reporter_id", c.user!.id).maybeSingle();
   if (!issue) throw new ApiError("not_found", "Issue not found.");
+  // The daily limit (migration 0309). Before the migration is applied the function does not exist (42883) and the code carries on without it.
+  const lim = await c.sb.rpc("video_start_allowed");
+  if (lim.error && lim.error.code !== "42883" && lim.error.code !== "PGRST202") throw fromDbError(lim.error);
+  if (!lim.error && lim.data === false) throw new ApiError("rate_limited", "You have started the most videos allowed for one day. Try again tomorrow.", { video: "daily_limit" }, { "Retry-After": "3600" });
   const path = `${issue.id}/${randomUUID()}.${EXT[b.mime_type]}`;
   const { data, error } = await c.sb.from("issue_media").insert({ issue_id: issue.id, uploader_id: c.user!.id, storage_path: path, media_type: "video", caption: b.caption || null,
     mime_type: b.mime_type, bytes: b.bytes, duration_seconds: b.duration_seconds, upload_status: "awaiting_upload" }).select("id").single();
@@ -81,7 +88,18 @@ export async function startVideo(c: Ctx): Promise<Result> {
   }
   const up = await svc.storage.from(VIDEO_BUCKET).createSignedUploadUrl(path);
   if (up.error || !up.data) { await svc.from("issue_media").update({ upload_status: "rejected" }).eq("id", data.id); throw new ApiError("internal_error", "The upload could not be prepared."); }
-  return { status: 201, data: { id: data.id, upload: { path, token: up.data.token, signed_url: up.data.signedUrl, method: "PUT", max_bytes: MAX_VIDEO_BYTES }, next: "POST .../video/{id}/complete after uploading" } };
+  return { status: 201, data: { id: data.id, upload: { path, token: up.data.token, signed_url: up.data.signedUrl, method: "PUT", max_bytes: MAX_VIDEO_BYTES, ...(await resumableSlot(c, path)) }, next: "POST .../video/{id}/complete after uploading" } };
+}
+
+/**
+ * Where a resumable upload goes, only while the server flag `video_resumable` is on (it starts off: the hosted-Storage test in docs/video.md has not been run).
+ * The browser sends its own session token to this address; the insert-only storage policy of migration 0309 limits it to this one object.
+ */
+export async function resumableSlot(c: Ctx, path: string): Promise<{ resumable?: { endpoint: string; bucket: string; object_name: string; chunk_bytes: number } }> {
+  const flag = await flagState(c.sb, "video_resumable").catch(() => null);
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!flag?.enabled || !base) return {};
+  return { resumable: { endpoint: `${base.replace(/\/$/, "")}/storage/v1/upload/resumable`, bucket: VIDEO_BUCKET, object_name: path, chunk_bytes: RESUMABLE_CHUNK } };
 }
 
 /** The reporter's own video row on their own issue (RLS decides what the user may see; the service client does the storage work). */
