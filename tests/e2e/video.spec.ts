@@ -11,6 +11,7 @@ test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-
 test.setTimeout(120_000);
 
 const DRAFT = (step: number) => ({ quick: "", values: { title: "রাস্তায় বড় গর্ত", description: "বাজারের সামনে রাস্তায় বড় গর্ত, রিকশা উল্টে যায়।", area: "ওয়ার্ড ৩", category: "roads" }, ai: [], edited: [], step });
+// "START" is matched exactly: the restored-draft banner has a button whose name ends in the same words ("clear and start fresh").
 const RECORD = "এখনই ভিডিও করুন", START = "শুরু করুন", STOP = "থামান", CONSENT = /আমি জানি, ভিডিওতে অন্য কারও মুখ/;
 
 async function open(page: Page, step: number) {
@@ -39,10 +40,10 @@ async function mockApi(page: Page, seen: string[], opts: { slotStatus?: number }
 /** Record about three seconds with the fake camera and keep it. */
 async function recordThreeSeconds(page: Page) {
   await page.getByRole("button", { name: RECORD }).click();
-  await page.getByRole("button", { name: START }).click();
+  await page.getByRole("button", { name: START, exact: true }).click();
   await expect(page.getByRole("timer")).toBeVisible();
   await page.waitForTimeout(3000);
-  await page.getByRole("button", { name: STOP }).click();
+  await page.getByRole("button", { name: STOP, exact: true }).click();
   await expect(page.getByText(/বেছে নেওয়া ভিডিও/)).toBeVisible({ timeout: 20_000 });
 }
 
@@ -103,7 +104,7 @@ for (const [name, size] of [["375", { width: 375, height: 812 }], ["1280", { wid
     await page.setViewportSize(size);
     await open(page, 3);
     await page.getByRole("button", { name: RECORD }).click();
-    await expect(page.getByRole("button", { name: START })).toBeVisible();
+    await expect(page.getByRole("button", { name: START, exact: true })).toBeVisible();
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
   });
