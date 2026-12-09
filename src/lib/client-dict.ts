@@ -15,6 +15,7 @@ import { officeOps } from "./strings/officeOps";
 import { officeWs } from "./strings/officeWs";
 import { referral } from "./strings/referral";
 import { triageStrings } from "./strings/triage";
+import { videoPlus } from "./strings/videoPlus";
 
 /**
  * Which strings the browser receives. Server components read the whole dictionary; only client components need strings
@@ -30,7 +31,7 @@ export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
   // Notices track (page-scoped): the string files are added by NT-P1 (notices), NT-M2 (publisher) and NT-V1/NT-V2 (reportMedia: the media gallery now, the recorder later).
   notices: [],
   publisher: [],
-  reportMedia: [mediaGallery],
+  reportMedia: [mediaGallery, videoPlus],
 };
 
 /** Group keys that a client component outside the workspaces still reads (ui/ConfirmAction). They stay in the root. */
