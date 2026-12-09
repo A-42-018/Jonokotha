@@ -18,18 +18,28 @@ import { triageStrings } from "./strings/triage";
  * and admin groups out, and `app/office/layout.tsx` / `app/admin/layout.tsx` add their own group back (nested providers
  * merge). tests/unit/client-dict.test.ts guards the split: no client file outside the workspaces may use a group key.
  */
-export type DictGroup = "office" | "admin";
+export type DictGroup = "office" | "admin" | "notices" | "publisher" | "reportMedia";
 
 export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
   office: [office, office11, office15, officeOps, officeWs, liaison, referral, triageStrings],
   admin: [admin, adminConsole, adminPilot, adminRest, triageStrings],
+  // Notices track (page-scoped): the string files are added by NT-P1 (notices), NT-M2 (publisher) and NT-V2 (reportMedia).
+  notices: [],
+  publisher: [],
+  reportMedia: [],
 };
 
 /** Group keys that a client component outside the workspaces still reads (ui/ConfirmAction). They stay in the root. */
 const ALWAYS = new Set(["cpCancel"]);
 
 const keysOf = (g: DictGroup) => new Set(GROUP_PARTS[g].flatMap((p) => Object.keys(p.bn)).filter((k) => !ALWAYS.has(k)));
-const KEYS: Record<DictGroup, Set<string>> = { office: keysOf("office"), admin: keysOf("admin") };
+const KEYS: Record<DictGroup, Set<string>> = {
+  office: keysOf("office"),
+  admin: keysOf("admin"),
+  notices: keysOf("notices"),
+  publisher: keysOf("publisher"),
+  reportMedia: keysOf("reportMedia"),
+};
 const ROOT_LEFT_OUT = new Set([...KEYS.office, ...KEYS.admin]);
 
 function pick(lang: Lang, keep: (k: string) => boolean): Dict {

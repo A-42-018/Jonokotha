@@ -50,6 +50,7 @@ next-env.d.ts
 /tests/ai/real/
 *.eval-real.json
 .next-r11/
+.next-nt/
 .next-off/
 .next-build/
 
