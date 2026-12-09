@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { can, OFFICE_PERMISSIONS, type Actor, type OfficeAction, type OfficeRole } from "../../src/lib/auth";
+import { can, GOV_PERMISSIONS, GOV_ROLES, OFFICE_PERMISSIONS, type Actor, type OfficeAction, type OfficeRole } from "../../src/lib/auth";
 import { actAs, actAsOwner, addMember, attempt, createConstituency, createIssue, createUser, scalar, tx } from "./fixtures";
 import { withClient } from "./helpers";
 
@@ -11,6 +11,14 @@ describe("roles and scopes (migration 0006)", () => {
     const { rows } = await c.query("select office_role, action, assigned_only from office_permissions");
     const db = rows.map((r) => `${r.office_role}:${r.action}:${r.assigned_only}`).sort();
     const ts = ROLES.flatMap((r) => Object.entries(OFFICE_PERMISSIONS[r]).map(([a, v]) => `${r}:${a}:${v!.assignedOnly}`)).sort();
+    expect(db).toEqual(ts);
+  }));
+
+  // NT-G2 (migration 0303, written without database access, not run): the publisher matrix is data too.
+  it("DB publisher permission matrix (gov_permissions) equals GOV_PERMISSIONS in the TypeScript code", () => withClient(async (c) => {
+    const { rows } = await c.query("select gov_role, action, needs_mfa from gov_permissions");
+    const db = rows.map((r) => `${r.gov_role}:${r.action}:${r.needs_mfa}`).sort();
+    const ts = GOV_ROLES.flatMap((r) => Object.entries(GOV_PERMISSIONS[r]).map(([a, v]) => `${r}:${a}:${v!.needsMfa}`)).sort();
     expect(db).toEqual(ts);
   }));
 

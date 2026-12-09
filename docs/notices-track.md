@@ -44,7 +44,8 @@ If you change one of these, say so in the package's commit message and keep this
 | `review_issue_media` | 0300 | refuses approve or public unless ready and clean; checklist overload | none |
 | `issue_media_limit` | 0300 | ignores stale `awaiting_upload` rows | none |
 | `issue-video` bucket limits | 0309 (NT-V2; 0300 does not touch the bucket) | 50 MB, `video/3gpp` | none |
-| `mfa_required` | 0303 | covers government publishers | SEC-2 |
+| `mfa_required` | 0303 | an active publisher (`gov_members`) counts, so `enforce_mfa` covers them; publishing needs the second step regardless, through `gov_can()` and `gov_mfa_ok()` | SEC-2 |
+| `gov_bodies_select` policy, columns `gov_bodies.self_publish_reason`, `self_publish_by` | 0303 | an active member reads their own body; self-publish is set only through `gov_body_set_self_publish` | none (0302 is this track's) |
 | `moderation_reports` target-type check | 0304 | adds `notice` | moderation owner |
 | `ingestion_sources` kind check, `register_ingestion_source`, `ingest_due_sources` | 0305 | `gov_*` kinds, parser, priority | ingestion owner |
 | `approval_requests` target-type check, `decide_approval`, `office_approval_queue` | 0306 | adds `event` | approvals owner |
@@ -131,6 +132,7 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 | NT-V1 | Code done, merged into `notices-track` | `0300_video_hardening.sql` | **NO** | **NO** (db and api tests written, not run) |
 | NT-A1 | Code done, merged into `notices-track` | `0301_areas.sql` | **NO** | **NO** (db and api tests written, not run) |
 | NT-G1 | Code done, merged into `notices-track` | `0302_gov_structure.sql` | **NO** | **NO** (db, api and rls tests written, not run) |
+| NT-G2 | Code done, merged into `notices-track` | `0303_gov_publishers.sql` | **NO** | **NO** (db, api and rls tests written, not run) |
 
 ### What the Supabase teammate runs, per migration
 
@@ -169,4 +171,16 @@ For each of 0300, 0301 and 0302 (and every later 03xx file), from `notices-track
 - Data: **`supabase/seed/data/gov-bodies-bd.json` does not exist.** No list of ministries was fetched or checked, so none was written; the scripts `scripts/check-gov-bodies.mjs` and `scripts/import-gov-bodies.mjs` are ready (syntax-checked, their helpers unit-tested, never run against a real file). Steps and sources: `docs/runbooks/office-holder-update.md`.
 - Not verified: the migration itself (no database), the hierarchy guard against a full tree, the admin screen in a browser (unit-tested with a fake server only; Playwright not run), the Bangla wording in `govAdmin.ts` (native review needed), and the moderator path through the API (a moderator can verify and publish but cannot open the admin screen).
 
-NT-V2, NT-G2 and NT-W1 have not started.
+### NT-G2: verified publisher accounts (migration 0303, NOT applied, NOT tested against a database)
+
+- File: `supabase/migrations/0303_gov_publishers.sql`. New tables `gov_permissions` (seeded, readable by everyone like `office_permissions`), `gov_members`, `gov_invitations`; functions `gov_scope`, `gov_mfa_ok`, `gov_can`, `gov_can_explain`, `gov_invite`, `gov_invitation_revoke`, `gov_accept_invitation`, `gov_member_verify` (records method and note; second signature for ministries and divisions), `gov_member_set_status`, `gov_body_set_self_publish`, `gov_my_memberships`, `gov_team`, `gov_admin_members`; setting `gov_publish_requires_mfa` = true. Redefines `mfa_required()`, replaces the policy `gov_bodies_select`, adds two columns to `gov_bodies` (see the registry).
+- Two-person rules in the database (check constraint plus JK003): the verifier is not the member and not the inviter (`self_verification`); the countersigner is not the first signer (`self_countersign`); a suspended member is reinstated by someone else (`self_reinstate`); self-publish is not switched on by the creator of the body entry (`self_approval`). Members must be staff: trigger `gov_members_guard` (23514) and the `not_staff` check in `gov_member_verify`.
+- Decisions to confirm: accepting makes a **pending** member (the account stays a citizen until an administrator makes it staff, because `profiles_guard` stops a non-administrator from changing a role); no inheritance down the body tree; an administrator may only view (`view`, `view_stats`) and never posts as a body; the invitation token is returned once and **no email is sent** (the runbook has a person hand it over through the checked channel).
+- New code: `src/lib/gov-members.ts` (services and `requireGovAction`, for the notice routes of NT-N1), `src/lib/gov-page.tsx` (`guardGovMember`, `govBodyFor`, `govPage`), `guardGov` in `src/lib/guard.ts` (sends a publisher without a two-step session to `/mfa`), `GovRole`, `GovAction`, `GOV_PERMISSIONS`, `GovMembership`, `govCheck`, `govCan` and the extended `mfaRequired` in `src/lib/auth.ts`. `src/lib/supabase/server.ts` needed no edit: it already passes the rows of `fetchActorRows`, which now include the active publisher memberships (an extra parallel read of `gov_members`).
+- New routes (rows in `docs/api-v1.md`): `GET /office/gov/me`, `POST /gov-invitations/accept`, `GET` and `POST /admin/gov/members`, `.../members/{id}/verify`, `.../members/{id}/status`, `.../members/invitations/{id}/revoke`, `POST /admin/gov/bodies/{slug}/self-publish`. Runbook: `docs/runbooks/gov-publisher-onboarding.md`.
+- Written but unrun tests: `tests/db/gov-publishers.test.ts`, the matrix case in `tests/db/roles.test.ts`, `tests/rls/gov-members.test.ts`, `tests/api/gov-members.test.ts`, and the lines for `gov_members`, `gov_invitations` and `gov_permissions` in `tests/rls/coverage.test.ts` (`NT_TABLES`, and `gov_permissions` in `ANON_READABLE`). Unit tests that pass: `gov-auth`, `gov-members`, `gov-page`.
+- "Publish is refused without aal2": the publish routes belong to NT-N1. Here it is tested at the database (`gov_can_explain` answers `mfa_required` at aal1) and in the service helper `requireGovAction`. The first route that uses the helper must call it before any write.
+- Not verified: the migration itself (no database); the real TOTP step-up (a test session cannot reach aal2); the screen for accepting an invitation and the publisher workspace (NT-M2 builds them; until then accepting is an API call); the `/mfa` redirect of `guardGov` in a browser.
+- Extra cost: every signed-in request now reads `gov_members` once more (in parallel with the profile and office reads).
+
+NT-V2 and NT-W1 have not started.
