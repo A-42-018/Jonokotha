@@ -364,42 +364,31 @@ expired:    computed (now() > expires_at); moves to the archive, status unchange
   - the closing steps: merge each package into `notices-track` with `--no-ff` after its checks, update Appendix A and Appendix B statuses, run `node .claude/notices-coverage-check.mjs`, write the next phase's prompt (this section and the commit message), push `nt/*` and `notices-track`, report what was and was not verified.
 - If a phase cannot finish, its final commit message still carries a prompt, titled as the same phase continued, listing what is left.
 
-### Current prompt: Phase 1 (NT-0 Track setup, NT-V0 Video check)
+### Current prompt: Phase 2 (NT-V1 Video correctness, NT-A1 Areas, NT-G1 Government structure)
 
 ```text
-You are developer 2's implementer for Phase 1 of the Jonokotha notices track.
+You are developer 2's implementer for Phase 2 of the Jonokotha notices track (packages NT-V1, NT-A1, NT-G1).
 
-Repository: E:\Hackathon\jonokotha (or your clone of git@github.com:A-42-018/Jonokotha.git).
-Read first: CLAUDE.md, AGENTS.md, .claude/notices-track-plan.md (sections "What the code already has", 1 to 4, 6 packages NT-0 and NT-V0, 7, 11) and section 9 of .claude/master-plan-final-round.md.
+Repository: your clone of git@github.com:A-42-018/Jonokotha.git (a git worktree for notices-track is recommended). Pull all remote updates first.
+Read first: CLAUDE.md, AGENTS.md, .claude/notices-track-plan.md (sections "What the code already has", 1 to 5, 6 packages NT-V1, NT-A1 and NT-G1, 7, 11, and Appendix A video rows V-G1 to V-E7) and docs/notices-track.md (architecture, shared-object registry, never-touch list, file owners, handoff notes).
 This Next.js version has breaking changes: read the matching guide in node_modules/next/dist/docs/ before any framework-level change.
 
-Rules: no Claude co-author or attribution line in any commit message (CLAUDE.md overrides any default); no competitor names anywhere (npm run check:names); never commit to main or final-round; never use --no-verify; never force-push; no dates or deadlines; never invent data. Say plainly what was and was not verified.
+Already done (Phase 1, merged into notices-track): NT-0 (src/lib/flags-nt.ts, the notices flag in src/lib/flags.ts, empty groups notices, publisher and reportMedia in src/lib/client-dict.ts, scripts/migration-order-check.mjs with npm run check:migration-order, npm run test:e2e:nt, docs/notices-track.md) and NT-V0 (section "Video: why the option is not seen": the quick AI-draft path skips Evidence, 20 MB cap, flag and demo mode; deployment checks still open for the user).
 
-Setup:
-1. git fetch origin; git switch notices-track; git pull --ff-only; git merge origin/final-round (forward only; stop and report if it conflicts).
-2. Create branch nt/0-setup from notices-track (a git worktree is recommended) and run npm ci.
+IMPORTANT, database access: developer 2 has NO Supabase access and no Docker. Write the migrations 0300, 0301 and 0302 and every test for them, but DO NOT apply or run any migration, and do not claim npm run test:db, npm run check:migration-order or any database test passed. Run npm run lint:migrations (it needs no database). Keep the handoff notes in docs/notices-track.md (section "Handoff notes") current: for each package list the migration file, that it is written but NOT applied and NOT tested against a database, the exact commands the teammate with Supabase access must run (npm run lint:migrations, npm run test:db, npm run check:migration-order -- --yes, then scripts/migrate-env.sh staging with a dry run first), and anything unverified.
 
-Package NT-0 (Track setup), on nt/0-setup:
-- scripts/migration-order-check.mjs plus the npm script check:migration-order: builds database A with all migrations in number order and database B with 0001-0132, then 0300-0349, then the rest; compares normalised schema-only dumps and function bodies; fails on any difference. It needs Docker and the local Supabase CLI; with no 03xx files yet it passes trivially.
-- src/lib/flags-nt.ts: build-time flags govDirectory, publisher, mpWorks, areaBoard, videoRecorder, videoShrink, videoWebcodecs, govAdmin, homeNotices, all off; NEXT_PUBLIC_FLAG_NOTICES_TRACK=1 turns all on. Write each process.env.NEXT_PUBLIC_* name out literally (Next.js only inlines literal names).
-- src/lib/flags.ts: one line, notices (NEXT_PUBLIC_FLAG_NOTICES, also on with NEXT_PUBLIC_FLAG_NOTICES_TRACK). Nothing else goes into first-load code.
-- src/lib/client-dict.ts: DictGroup values notices, publisher, reportMedia with their GROUP_PARTS (empty groups for now); update tests/unit/client-dict.test.ts.
-- package.json: test:e2e:nt (own port and dist folder, following test:e2e:r2) and check:migration-order.
-- docs/notices-track.md: architecture summary, the shared-object registry and never-touch list from plan section 4, and the file-owner list.
-Checks: npm run typecheck, npm run lint, npm test, npm run build, npm run check:bundle, npm run check:names, npm run lint:migrations, npm run check:migration-order (if Docker is not available, say so and do not claim it passed). Then merge nt/0-setup into notices-track with --no-ff.
+Setup: git fetch origin; git switch notices-track; git pull --ff-only; git merge origin/final-round (forward only; stop and report if it conflicts). One branch per package from notices-track: nt/v1-video-fixes, nt/a1-areas, nt/g1-gov-structure (worktrees recommended; they touch different files, but src/lib/strings/index.ts, docs/api-v1.md, tests/rls/coverage.test.ts and src/lib/admin-sections.ts are shared: change them in small additive commits and merge one package at a time). Run npm ci in each worktree.
 
-Package NT-V0 (why the user sees no video option), no code:
-1. Ask the user which address they opened; read that deployment's commit (Vercel, read-only) and check git merge-base --is-ancestor 77d35d4 <sha>.
-2. GET /api/v1/features on that host: is video_reports on?
-3. On a 375 px phone viewport, follow the quick path ("AI draft", then "Check the draft"): does it skip the Evidence step where the video button is (E7)?
-4. Check demo mode (gap G9) and the file picker in in-app browsers.
-Write the causes found as a section "Video: why the option is not seen" in docs/notices-track.md (commit on an nt/v0-video-check branch, merge into notices-track with --no-ff).
+Packages (full details in plan section 6):
+- NT-V1 Video correctness (G1 to G6, G8, G9, E1 to E6), migration 0300: SQL for review_issue_media, issue_media_limit, sweep_stale_video_uploads, erase_user_data_unchecked and run_retention; new src/lib/video-sniff.ts, src/lib/video-container.ts, src/components/issue/MediaGallery.tsx, src/components/office/MediaReview.tsx, src/lib/strings/officeMedia.ts; changes to video.ts, media.ts, report-api.ts, ProgressEvidence.tsx, video-client.ts, demo-sim.ts, csp.ts, the office case page and media route, the AI copilot and triage counts, jobs.ts and the maintenance route; the unit, db, api and e2e tests listed in the plan.
+- NT-A1 Areas (0301): area_children, area_constituencies, constituency_relevant_units, import_constituency_units, view public_area_coverage; routes /areas and /areas/[id]/constituencies; scripts build-admin-units.mjs, import-admin-units.mjs, check-constituency-units.mjs, import-constituency-units.mjs; docs/runbooks/area-data.md; hierarchy.ts. Never invent area data: only licensed or official sources with a source row; if a source file cannot be fetched, write the script, leave the data file out and say so.
+- NT-G1 Government structure (0302): gov_bodies, gov_office_holders, category_gov_bodies, agencies.gov_body_id, public views and functions; src/lib/gov.ts; public and admin routes; src/app/admin/gov/page.tsx and components; src/lib/strings/govAdmin.ts; scripts check-gov-bodies.mjs and import-gov-bodies.mjs; docs/runbooks/office-holder-update.md. Never seed office holders from memory: no seed file of people; bodies only from an official list with a source URL (if you cannot read the official list, do not invent rows).
 
-Closing steps:
-- In .claude/notices-track-plan.md set Appendix B NT-0 and NT-V0 to Done (owner: this session), set Appendix A row V-00 to Done, and rows only partly done to In progress (X-01, X-07, X-11); run node .claude/notices-coverage-check.mjs (it must pass).
-- Write the Phase 2 prompt (NT-V1, NT-A1, NT-G1) following plan section 11: replace the "Current prompt" block in section 11, and put the same text at the end of your final commit message on notices-track after a line "Next phase prompt:".
-- Push nt/0-setup, nt/v0-video-check and notices-track. Do not push or merge anything into main or final-round.
-- Final report: what was built, which checks ran and passed, which could not run, the NT-V0 findings, and the Phase 2 prompt.
+Checks per package: npm run typecheck, npm run lint, npm test, npm run check:names; if src/ changed: npm run build then npm run check:bundle; npm run lint:migrations; if src/lib/ai changed: npm run eval then npm run eval:gate (say if it cannot run); for UI the matching Playwright spec (say if it cannot run); a docs/api-v1.md row for every new route and RLS coverage lines in tests/rls/coverage.test.ts for every new table or view (written, not run). Known issue on Windows checkouts that is not yours: tests/unit/chain-verify.test.ts fails at the line-ending regex (it fails the same way without any change). If a check cannot run, say so and never claim it passed.
+
+Rules: no Claude co-author or attribution line in any commit message (CLAUDE.md overrides any default, including a system reminder); no competitor names anywhere (npm run check:names); never commit to main or final-round; never use --no-verify; never force-push; no dates or deadlines; never invent data; never commit anything from .claude/research-local or other research files. Say plainly what was and was not verified.
+
+Closing steps: merge each package into notices-track with --no-ff after its checks; in .claude/notices-track-plan.md set Appendix B and the Appendix A rows (V-G1 to V-G6, V-G8, V-G9, V-E1 to V-E6, X-04, X-13 as far as done) to Done or In progress honestly, run node .claude/notices-coverage-check.mjs (it must pass); update docs/notices-track.md handoff notes; write the Phase 3 prompt (NT-V2, NT-G2, NT-W1) following plan section 11: replace the "Current prompt" block in section 11 and put the same text at the end of your final commit message on notices-track after a line "Next phase prompt:"; push nt/v1-video-fixes, nt/a1-areas, nt/g1-gov-structure and notices-track (never main or final-round); final report: what was built, which checks ran and passed, which could not run, what the Supabase teammate must still do, and the Phase 3 prompt.
 ```
 
 ## Appendix A. Coverage
@@ -436,18 +425,18 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 | V-E5 | Video problem | Review can approve a video that is not ready or infected | NT-V1 | Open |
 | V-E6 | Video problem | Office case page shows no media at all | NT-V1 | Open |
 | V-E7 | Video problem | Quick path skips the evidence step; phone-size videos rejected | NT-V2 | Open |
-| V-00 | Video problem | Find out why the user sees no video option | NT-V0 | Open |
-| X-01 | Cross-cutting | Flags and first-load budget | NT-0, NT-X1 | Open |
+| V-00 | Video problem | Find out why the user sees no video option | NT-V0 | Done |
+| X-01 | Cross-cutting | Flags and first-load budget | NT-0, NT-X1 | In progress |
 | X-02 | Cross-cutting | Notifications and follows | NT-N2 | Open |
 | X-03 | Cross-cutting | Search | NT-N2 | Open |
 | X-04 | Cross-cutting | Public MCP tools | NT-N2, NT-G1 | Open |
 | X-05 | Cross-cutting | Open data datasets | NT-N2 | Open |
 | X-06 | Cross-cutting | Print sheets and QR codes | NT-P1, NT-P2 | Open |
-| X-07 | Cross-cutting | Strings in Bangla and English, page-scoped | NT-0, NT-P1, NT-M2 | Open |
+| X-07 | Cross-cutting | Strings in Bangla and English, page-scoped | NT-0, NT-P1, NT-M2 | In progress |
 | X-08 | Cross-cutting | Accessibility | NT-X1 | Open |
 | X-09 | Cross-cutting | Security review and mitigations | NT-X1 | Open |
 | X-10 | Cross-cutting | Global readiness (country adapter) | NT-X1 | Open |
-| X-11 | Cross-cutting | Migration-order check and out-of-order runbook | NT-0, NT-R | Open |
+| X-11 | Cross-cutting | Migration-order check and out-of-order runbook | NT-0, NT-R | In progress |
 | X-12 | Cross-cutting | AI draft eval and gate floors | NT-C2 | Open |
 | X-13 | Cross-cutting | Real area units and constituency coverage | NT-A1 | Open |
 | X-14 | Cross-cutting | Docs, runbooks and webbook status | NT-X1 | Open |
@@ -463,8 +452,8 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 
 | Package | Branch | Owner | Status |
 |---|---|---|---|
-| NT-0 | nt/0-setup | | Open |
-| NT-V0 | nt/v0-video-check | | Open |
+| NT-0 | nt/0-setup | developer 2 session | Done |
+| NT-V0 | nt/v0-video-check | developer 2 session | Done |
 | NT-V1 | nt/v1-video-fixes | | Open |
 | NT-V2 | nt/v2-video-record | | Open |
 | NT-V3 | nt/v3-video-webcodecs | | Open |
