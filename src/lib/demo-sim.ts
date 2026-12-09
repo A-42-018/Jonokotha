@@ -2,6 +2,7 @@
 // Every answer is built in code from src/lib/demo/*; writes change an in-memory copy that disappears when the page is reloaded.
 import { ApiError, type Page } from "@/lib/api-client";
 import { DEMO_CASES, findCase } from "./demo/cases";
+import { DEMO_GOV_NOTICES, demoBoard, demoNoticeDetail, findDemoNotice } from "./demo/notices";
 import { commitFull, commitRow, DEMO_ANNOUNCEMENTS, DEMO_COMMENTS, DEMO_COMMITMENTS, DEMO_IDEAS, DEMO_IDEA_POINTS, DEMO_POLLS, DEMO_PROJECTS, findCommit, findIdea, findPoll, findProject, ideaRow, pollDetail, pollRow, projectDetail, projectRow } from "./demo/civic";
 import { consultFull, consultReport, consultRow, DEMO_CONSULTS, DEMO_PBS, DEMO_ROUNDS, findConsult, findPb, findRound, pbCycle, pbFull, roundFull, roundResults, roundRow } from "./demo/consult";
 import { DEMO_NOTICES, DEMO_QUESTIONS, demoAreas, demoLookup, demoRepDetail, demoResponsiveness, findQuestion, publicQuestion, questionThread, DEMO_REP_ID } from "./demo/people";
@@ -119,6 +120,12 @@ on("GET", "/me/feed", (_m, _q, _i, l) => ok(DEMO_CASES.slice(0, 8).map((c, i) =>
 on("GET", "/me/notifications", () => ok(DEMO_NOTICES.map((n) => ({ ...n, read_at: S.read.has(n.id) ? ago(0) : n.read_at })), page(20)));
 on("POST", "/me/notifications/read-all", () => { DEMO_NOTICES.forEach((n) => S.read.add(n.id)); return ok({ updated: DEMO_NOTICES.length }); });
 on("POST", "/me/notifications/{id}/read", (m) => { S.read.add(m[1]); return ok({ id: m[1] }); });
+
+// Government notices (NT-N2): invented samples from a "Sample Ministry".
+on("GET", "/notices", (_m, q) => { const kind = q.get("kind"); return ok(DEMO_GOV_NOTICES.filter((n) => !kind || n.kind === kind), page(20)); });
+on("GET", "/notices/{ref}", (m) => { const n = findDemoNotice(m[1]); if (!n) throw notFound(); return ok(demoNoticeDetail(n)); });
+on("GET", "/board/{key}", () => ok(demoBoard(), page(20)));
+on("GET", "/me/notice-feed", () => ok(DEMO_GOV_NOTICES, page(20)));
 
 // Helpers: AI assistants, feature flags -------------------------------------------------------------------------------------------------
 on("POST", "/ai/translate", (_m, _q, i, l) => { const to = String(bodyOf(i.body).to ?? (l === "bn" ? "en" : "bn")); return ok({ available: true, translation: `${tx(bi("[নমুনা অনুবাদ] ", "[Sample translation] "), to as Lang)}${String(bodyOf(i.body).text ?? "")}`, target: to, machine_translated: true }); });

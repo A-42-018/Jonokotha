@@ -41,6 +41,7 @@ const NT_VIEWS = ["public_area_coverage", "public_gov_bodies", "public_gov_offic
 NT_TABLES.push("area_events");
 NT_TABLES.push("notices", "notice_areas", "notice_files", "notice_sources", "gov_source_domains");   // NT-N1 (0304): no anonymous read; the public views come with 0307
 NT_VIEWS.push("public_area_events");
+NT_VIEWS.push("public_notices", "public_notice_files", "public_notice_areas", "public_board_items");   // NT-N2 (0307)
 const PUBLIC_VIEWS = ["public_analytics_reports", "public_announcements", "public_case_events", "public_cases", "public_ideas", "public_project_milestones", "public_projects", "public_question_messages", "public_questions"];
 const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_transitions", "knowledge_sources", "office_permissions", "representative_constituencies", "representative_fields", "representatives"];
 
