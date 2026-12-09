@@ -54,7 +54,10 @@ If you change one of these, say so in the package's commit message and keep this
 | `approval_requests` target-type check, `decide_approval`, `office_approval_queue` | 0306 | adds `event` | approvals owner |
 | `public_projects` | 0306 | columns appended only | P5-12 (budget lines); the second to merge rebuilds the view with both sets (0340 to 0349) |
 | `set_search_key`, `search_public` | 0307 | adds `notice` (same signature and columns) | search owner |
-| follows constraints and `add_follow` | 0307 | adds `gov_body` and `notice_kind` | notifications owner |
+| follows constraints, unique index and `add_follow` | 0307 | columns `gov_body_id`, `notice_kind`; adds `gov_body` and `notice_kind`. The target-type list is written out, so a type added by another track must be added here too | notifications owner |
+| `report_content`, `moderation_queue`, `moderate_item` | 0307 | the 0071 bodies with a `notice` branch (hide and restore call `notice_hide` and `notice_unhide`) | moderation owner |
+| trigger `notify_notice_trg` on `notices` | 0307 | type `gov_notice` through `notify_user` (unchanged); setting `notice_notify_daily_cap` | notifications owner |
+| `open_datasets` rows | 0307 | `gov-notices`, `gov-bodies`, `gov-office-holders`, `area-events` | open-data owner |
 
 ## Never touched by this track
 
@@ -82,6 +85,7 @@ One owner per merge window for every shared file. A package edits a shared file 
 | `docs/api-v1.md` | every package that adds a route (a row each) |
 | `package.json` | NT-0 (scripts); NT-V3 (dependency, after decision D-02) |
 | `src/lib/demo-sim.ts` | NT-V1, NT-N2 |
+| `src/lib/engagement.ts`, `profile-data.ts`, `notifications.ts`, `notifications-api.ts`, `search-api.ts`, `release2.ts`, `admin-service.ts`, `mcp-public.ts` | NT-N2 (small additive changes) |
 | `src/lib/auth.ts`, `src/lib/supabase/server.ts` | NT-G2 |
 | `src/lib/ai/run.ts` | NT-C2 (additive `documents` option; tell the owners of WP A and WP B1 first) |
 | `src/lib/ingest/run.ts`, `fetcher.ts`, `src/lib/pilot-service.ts` (source registration), `/api/internal/ingest` | NT-C1 |
@@ -140,10 +144,11 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 | NT-V2 | Code done, merged into `notices-track`; **no spike was run on a device or on hosted Storage** | `0309_video_record.sql` | **NO** | **NO** (db and api tests written, not run; see the browser spec note below) |
 | NT-N1 | Code done, merged into `notices-track` | `0304_notices_core.sql` | **NO** | **NO** (db, api and rls tests written, not run; the SQL has never been parsed or executed) |
 | NT-C1 | Code done, merged into `notices-track`; **no source registered, no government page read** | `0305_notice_collector.sql` | **NO** | **NO** (db and api tests written, not run; the SQL has never been parsed or executed) |
+| NT-N2 | Code done, merged into `notices-track`; API only, no public page yet (NT-P1) | `0307_notice_public.sql` | **NO** | **NO** (db, api and rls tests written, not run; the SQL has never been parsed or executed) |
 
 ### What the Supabase teammate runs, per migration
 
-For each of 0300, 0301, 0302, 0303, 0304, 0305, 0306 and 0309 (and every later 03xx file), from `notices-track`, in this order:
+For each of 0300, 0301, 0302, 0303, 0304, 0305, 0306, 0307 and 0309 (and every later 03xx file), from `notices-track`, in this order:
 
 1. `npm run lint:migrations` (developer 2 ran it on every file below: it passes; it is a text check only)
 2. `npm run test:db`, then `npm run test:api`, then `npm run test:rls` (the unrun files are named per package)
@@ -242,3 +247,15 @@ NT-V2 is the last package of Phase 3.
 - Decisions to confirm: both screens sit behind the government-admin build flag; `fetch_detail` and `notice_known_urls` go beyond the plan; the flag is enforced in the due list and in staging (preview works while it is off); a same-host `http` link is read as `https`; a rejected item is never collected again; the review screen offers national or parliamentary-seat scope only (no area data is loaded for districts and upazilas); detail pages and PDF files are opened only on the source's own host.
 
 - Checks on developer 2's machine: typegen, typecheck, lint, `npm run lint:migrations`, `npm test` (only the known `chain-verify` Windows line-ending case fails), `npm run build`, `npm run check:bundle`. `npm run check:names` was skipped (no local list). No browser test: the two screens need a signed-in administrator and a database.
+
+### NT-N2: public read model (migration 0307, NOT applied, NOT tested against a database)
+
+- File: `supabase/migrations/0307_notice_public.sql` (`npm run lint:migrations` passes: a text check only; the SQL has never been parsed or executed, so expect to fix errors on the first run and record them). Views `public_notices`, `public_notice_files`, `public_notice_areas`, `public_board_items` (anonymous select); functions `public_area_board`, `public_area_notices`, `public_body_feed`, `me_notice_feed`, internal `notice_in_constituency`, `notice_root_ref`; the notice search key and its backfill; follows, notifications, reports and open-data changes listed in the registry. Needs 0301 to 0306 first (0307 reads `public_area_events` from 0306).
+- Teammate commands, from `notices-track`: `npm run lint:migrations`, `npm run test:db`, `npm run test:api`, `npm run test:rls`, `npm run check:migration-order -- --yes`, then `scripts/migrate-env.sh staging` with a dry run first. After applying: the public routes answer only when the flag `gov_notices` is on.
+- New code: `src/lib/notices-public.ts`, `feed-xml.ts`, `mcp-notices.ts`, `notice-datasets.ts`, `followed-bodies.ts`, `demo/notices.ts` (samples from a "Sample Ministry"), seven routes (rows in `docs/api-v1.md`). Follow lists read the old columns when Postgres answers 42703, so the code can ship before the migration; the notice routes themselves need it.
+- Written but unrun tests: `tests/db/notice-public.test.ts`, `tests/api/notice-public.test.ts`, and the four view names added to `NT_VIEWS` in `tests/rls/coverage.test.ts`. Unit tests that pass: `notices-public` (feeds parsed as XML, the services with a fake database, the file redirect, datasets, MCP tools, demo samples), `mcp-public` (the tool list).
+- Decisions to confirm: a stored PDF that no scanner cleared is **not** public (links to the official site and re-written images are); without a configured scanner an office's uploaded PDF therefore never shows. A national notice does not go to every area follower unless it is urgent (the plan's words could be read to mean all of them). One message per chain of corrections (`notice:<first ref>`), so a correction does not tell the same person again. Notifications are sent only while `gov_notices` is on. Search leaves out withdrawn and corrected notices; the list keeps them. An area alert counts as closed after 30 days. The daily cap of 5 is a starting figure. `public_area_notices`, the `national` filter and `starts_at` on the board go beyond the plan.
+- Left for later packages: the pages `/notices` and `/notices/{ref}` do not exist yet, so a notification or search hit opens a 404 until NT-P1 (keep `gov_notices` off until then); the settings switch for muting `gov_notice` and the type labels of followed bodies and kinds in "my profile" (NT-P1 or NT-M1).
+- Not verified: the migration; every view, function and trigger against real rows; signed links against real Storage; the feeds in a feed reader; the MCP tools against a database; the board's speed with many notices (`notice_in_constituency` walks the unit tree per row).
+
+- Checks on developer 2's machine: typecheck, lint, `npm run lint:migrations`, `npm test` (only the known `chain-verify` Windows line-ending case fails), `npm run build`, `npm run check:bundle`. `npm run check:names` was skipped (no local list). `perf.spec.ts` on a production build: the picture budget passes; **first-load JavaScript on `/` is 152.0 KB gzip, over the 150 KB budget**, with the notices flags off and on. The build from before this phase measures the same 152.0 KB, so this phase did not add it; it must be fixed before NT-P1 adds the menu entry. No browser test of notice screens: there are none yet.

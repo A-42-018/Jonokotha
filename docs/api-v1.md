@@ -699,3 +699,19 @@ The office routes sit behind the server flag `gov_publishers` (404 `feature_disa
 | `POST /admin/notices/{ref}/files`, `DELETE /admin/notices/{ref}/files/{id}` | administrator, moderator | the same as the office file routes, for a collected item or a typed notice |
 | `GET /admin/notice-domains` | administrator, moderator | the allowlist of official domain suffixes |
 | `POST /admin/notice-domains` | administrator | `{suffix, reason (10+), active?}`: add an exception or switch one off; the default suffix cannot be switched off (409 `default_domain`). Audited |
+
+### Government notices: public read side (NT-N2, migration 0307, not applied yet)
+
+All routes read only the public views, so a draft, submitted, collected, rejected or hidden notice never appears. All are behind the server flag `gov_notices` (404 `feature_disabled` while off). Public answers carry `Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=600`.
+
+| Method and path | Who | Notes |
+|---|---|---|
+| `GET /notices?kind=&body=<slug>&constituency=<seat key>&national=0&q=&open=1&scope=&limit=&cursor=` | public | published notices and withdrawn tombstones, newest first; `state_label` is `active`, `closed`, `corrected` or `withdrawn`; `constituency` includes national ones unless `national=0`; `open=1` keeps only `active` |
+| `GET /notices/{ref}` | public | `{notice, areas[], files[]}`; a withdrawn notice has no text, link or files, only `withdraw_reason` |
+| `GET /notices/{ref}/files/{id}` | public | 302 to the official link, or to a 10-minute signed link for a stored file; `private, no-store`. A stored PDF that no scanner cleared is not listed and answers 404 |
+| `GET /notices/feed?format=atom\|rss&lang=bn\|en&kind=&body=` | public | the latest 50 notices, withdrawn ones left out; `max-age=900` |
+| `GET /board/{constituency}?kinds=a,b&national=0&limit=&cursor=` | public | one list of `item_type` `notice`, `announcement`, `alert`, `event` for the seat; `kinds` takes item types or kinds |
+| `GET /gov/bodies/{slug}/feed?format=json\|atom\|rss&descendants=1&lang=&limit=&cursor=` | public | the notices of one verified body, with the bodies under it when asked |
+| `GET /me/notice-feed?limit=&cursor=` | signed in | notices from followed bodies (and those under them), followed kinds and followed areas; `private, no-store` |
+
+Changes to existing routes: `POST /me/follows` also takes `type: gov_body` (slug of a verified body) and `type: notice_kind` (a notice kind); `GET /search` also returns `kind: notice` (current published notices only); `POST /reports` and the moderation routes accept `type: notice` (hide needs a reason of 10+ characters and the second sign-in step; only an administrator restores); `muted_types` accepts `gov_notice`; `GET /open-data/{slug}` also serves `gov-notices`, `gov-bodies`, `gov-office-holders`, `area-events` (still behind `open_data`). The public MCP server also has `government_notices`, `area_notice_board` and `government_directory`.

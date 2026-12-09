@@ -5,6 +5,7 @@ import { runAgent } from "./ai/run";
 import { narrativeIsGrounded } from "./analytics";
 import { CATEGORIES } from "./categories";
 import { toCsv } from "./csv";
+import { isNoticeDataset, noticeDatasetRows } from "./notice-datasets";
 import { detectEmergency, flagEmergency } from "./emergency";
 import { checkRef } from "./ideas-questions";
 import { redactPii } from "./pii";
@@ -185,6 +186,8 @@ export async function openDataset(c: Ctx): Promise<Result> {
     let s = c.sb.from("public_budget_entries").select("source_ref,constituency_key,fiscal_year,kind,label,amount,currency,source_page,source_url").order("source_ref").limit(5000);
     if (f.constituency) s = s.eq("constituency_key", f.constituency);
     const { data, error } = await s; if (error) throw fromDbError(error); rows = data ?? [];
+  } else if (isNoticeDataset(slug.data)) {
+    rows = await noticeDatasetRows(c.sb, slug.data, f.constituency);
   } else throw new ApiError("not_found", "Dataset not found.");
   const licence = await rpc<{ code: string; url: string; reviewed: boolean }>(c.sb, "open_data_licence");
   const cols = (meta.columns as { name: string }[]).map((x) => x.name);
