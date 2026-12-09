@@ -3,3 +3,4 @@
 - [Project backlog](project-backlog.md) — proposed work items with status; update whenever a task changes state
 - [Research and plans live locally](research-and-plans.md) — where the competitor research, master roadmap and UI/UX plan are kept, and the standing rules about them
 - [No Claude co-author line](no-claude-coauthor.md) — commit messages carry no Claude co-author or attribution line (user rule, 2026-12-09)
+- [Developer 2 phase prompts](dev2-phase-prompts.md) — always give the next notices-track phase as a ready-to-paste prompt for a fresh session; it also goes in the phase's commit message
