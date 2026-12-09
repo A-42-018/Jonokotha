@@ -130,6 +130,7 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 | NT-V0 | Done (findings below, section "Video: why the option is not seen") | none | not applicable | not applicable |
 | NT-V1 | Code done, merged into `notices-track` | `0300_video_hardening.sql` | **NO** | **NO** (db and api tests written, not run) |
 | NT-A1 | Code done, merged into `notices-track` | `0301_areas.sql` | **NO** | **NO** (db and api tests written, not run) |
+| NT-G1 | Code done on `nt/g1-gov-structure` | `0302_gov_structure.sql` | **NO** | **NO** (db, api and rls tests written, not run) |
 
 ### What the Supabase teammate runs, per migration
 
@@ -157,4 +158,15 @@ For each of 0300 and 0301 (and every later 03xx file), from `notices-track`, in 
 - Data: **none loaded and none in the repository.** `supabase/seed/data/admin-units-bd.json` and `supabase/seed/data/constituency-units-bd.json` do not exist. The scripts (`build-admin-units.mjs`, `import-admin-units.mjs`, `check-constituency-units.mjs`, `import-constituency-units.mjs`) are written and syntax-checked, and the pure helpers are unit-tested; they have not been run against real files. Steps, sources and the second-person check are in `docs/runbooks/area-data.md`.
 - Not verified: the e2e test of the `/areas` picker (Playwright not run), the picker against real data, and the unit-hierarchy recursion on a full country tree (performance).
 
-NT-G1 is next in this phase; NT-V2, NT-G2 and NT-W1 have not started.
+### NT-G1: government structure (migration 0302, NOT applied, NOT tested against a database)
+
+- File: `supabase/migrations/0302_gov_structure.sql`. New tables `gov_bodies`, `gov_office_holders`, `category_gov_bodies`; new column `agencies.gov_body_id`; views `public_gov_bodies` (verified bodies) and `public_gov_office_holders` (published or ended holders of verified bodies); the hierarchy guard trigger (cycles, level order, country, local bodies need a unit at the matching level); functions `gov_body_save` (internal), `gov_body_upsert`, `gov_body_verify`, `gov_bodies_import`, `office_holder_save`, `office_holder_publish`, `office_holder_end_term`, `office_holder_withdraw`, `link_agency_body`, `set_category_body`; server flag `gov_directory` (off, planned). No existing function is redefined.
+- The two-person rule is in the database (JK003 `self_verification`, `self_review`) and in a check constraint, not only in the screen. One current `minister` and one `head_of_government` per body (partial unique index). There is **no seed of people** and no photo column.
+- New routes: public `GET /api/v1/gov/bodies`, `.../bodies/{slug}`, `.../office-holders`, `.../office-holders/{id}` (behind `gov_directory`, cached for minutes); admin routes under `/api/v1/admin/gov/` (bodies, verify, import, office-holders and its publish, end, withdraw, category-map, agency-link). Rows are in `docs/api-v1.md`.
+- New screen `/admin/gov` (`src/components/gov-admin/`), built only when `NEXT_PUBLIC_FLAG_GOV_ADMIN=1` (or `NEXT_PUBLIC_FLAG_NOTICES_TRACK=1`). Strings in `src/lib/strings/govAdmin.ts` (admin group, page-scoped). `src/lib/admin-sections.ts` lists it only when the flag is on.
+- The public MCP tool `agency_directory` now adds `gov_body` and `ministry`. It falls back to the old answer when the `gov_body_id` column does not exist yet, so the code can be deployed before the migration without breaking the tool.
+- Written but unrun tests: `tests/db/gov.test.ts`, `tests/api/gov.test.ts`, `tests/rls/gov.test.ts`, and the table and view lists in `tests/rls/coverage.test.ts` (`NT_TABLES`, `NT_VIEWS`). Run unit tests (they pass): `gov-rules`, `gov-data`, `gov-service`, `gov-admin`, `mcp-agency-ministry`.
+- Data: **`supabase/seed/data/gov-bodies-bd.json` does not exist.** No list of ministries was fetched or checked, so none was written; the scripts `scripts/check-gov-bodies.mjs` and `scripts/import-gov-bodies.mjs` are ready (syntax-checked, their helpers unit-tested, never run against a real file). Steps and sources: `docs/runbooks/office-holder-update.md`.
+- Not verified: the migration itself (no database), the hierarchy guard against a full tree, the admin screen in a browser (unit-tested with a fake server only; Playwright not run), the Bangla wording in `govAdmin.ts` (native review needed), and the moderator path through the API (a moderator can verify and publish but cannot open the admin screen).
+
+NT-V2, NT-G2 and NT-W1 have not started.
