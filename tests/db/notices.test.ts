@@ -281,7 +281,8 @@ describe("links and text", () => {
   })));
   it("only allowlisted https hosts pass: look-alikes, user info and backslashes are refused", () => withClient((c) => tx(c, async () => {
     for (const [u, want] of [["https://www.dof.gov.bd/x", true], ["https://gov.bd/x", false], ["https://evil.test/.gov.bd", false], ["https://evil.test@www.dof.gov.bd/", false],
-      ["https://www.dof.gov.bd.evil.test/", false], ["https://www.dof.gov.bd\\.evil.test/", false], ["http://www.dof.gov.bd/", false]] as const) {
+      ["https://www.dof.gov.bd.evil.test/", false], ["https://www.dof.gov.bd\\.evil.test/", false], ["http://www.dof.gov.bd/", false],
+      ["https://www.dof.gov.bd:pw@evil.test/", false], ["https://www.dof.gov.bd:443@evil.test/", false], ["https://www.dof.gov.bd:8443/x", true]] as const) {
       expect(await scalar(c, "select notice_domain_ok($1)", [u]), u).toBe(want);
     }
   })));

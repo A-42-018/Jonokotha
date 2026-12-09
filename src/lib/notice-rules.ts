@@ -73,7 +73,7 @@ export function plainTextProblem(s: string, max: number): "too_long" | "not_plai
 
 // ---- links --------------------------------------------------------------------------------------------------------------------------------------------------
 
-const HOST_RE = /^https:\/\/([^/\\:?#@\s]+)(?:[:/?#]|$)/;
+const HOST_RE = /^https:\/\/([a-z0-9.-]+)(?::[0-9]*)?(?:[/?#]|$)/;
 /** The host of an https link, read the strict way (no user info, no backslash); null when the link is not a plain https link. */
 export function hostOf(url: string): string | null {
   const m = HOST_RE.exec(url.trim().toLowerCase());
