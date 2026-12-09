@@ -134,6 +134,12 @@ describe("send now, or keep on the phone", () => {
     expect(await sendVideoNow("JK-1", video(1000), "q1", e)).toEqual({ kind: "refused", reason: "daily_limit" });
     expect(e.store.map.size).toBe(0);
   });
+  test("the daily limit with the file saved first: the saved copy is removed too", async () => {
+    const e = env(); e.fetch = world({ slotStatus: 429 }).fetch;
+    expect(await sendVideoNow("JK-1", video(1000), "q1", e, { keepFirst: true })).toEqual({ kind: "refused", reason: "daily_limit" });
+    expect(e.store.map.size).toBe(0);
+    expect(localStorage.getItem("jonokotha:media-waiting")).toBeNull();
+  });
   test("a video held for an offline report goes after the report is sent, then nothing is left", async () => {
     const e = env(); e.fetch = world().fetch;
     expect(await holdVideoForReport("q9", video(1000), e)).toBe("saved");
