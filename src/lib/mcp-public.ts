@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { handleRpcWith, type RpcReq, type ServerConfig, type Tool } from "./mcp";
+import { noticeTools } from "./mcp-notices";
 
 /**
  * Second MCP server: PUBLIC civic data for any AI assistant, no sign-in (src/app/api/mcp/public/route.ts).
@@ -81,7 +82,7 @@ const tools: Tool[] = [
 ];
 
 export const PUBLIC_SERVER: ServerConfig = {
-  name: "jonokotha-public", tools, audit: false,
+  name: "jonokotha-public", tools: [...tools, ...noticeTools], audit: false,
   instructions: "Public civic data from Jonokotha: categories, the sourced agency directory, verified helplines and publicly visible reports. Read-only. No personal data. Not an emergency service: in danger call 999.",
 };
 
