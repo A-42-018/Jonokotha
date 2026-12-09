@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { healthAlerts, sendAlert, type Health } from "@/lib/monitor";
 import { runDueSources } from "@/lib/ingest/run";
+import { purgeStorage } from "@/lib/storage-purge";
 import { serviceClient } from "@/lib/supabase/service";
 
 // Scheduled job (daily is enough; Vercel Cron sends the CRON_SECRET header): retention sweep, account erasure after the
@@ -11,9 +12,10 @@ export async function POST(req: Request) {
   const sb = serviceClient();
   if (!sb) return NextResponse.json({ data: { note: "service role not configured" } });
   const { data: ret, error } = await sb.rpc("run_retention");
-  const paths: string[] = ((ret as { storage_paths?: string[] } | null)?.storage_paths) ?? [];
-  let removed = 0;
-  if (paths.length) { const r = await sb.storage.from("issue-media").remove(paths); removed = r.data?.length ?? 0; }
+  const gone = await purgeStorage(sb, ret as { storage_paths?: string[]; video_paths?: string[] } | null);
+  // Video slots that were never finished (migration 0300). Until that migration is applied the call fails and is skipped.
+  const stale = await sb.rpc("sweep_stale_video_uploads");
+  const staleGone = stale.error ? { videos_removed: 0 } : await purgeStorage(sb, stale.data as { video_paths?: string[] });
   const { data: health } = await sb.rpc("ops_health");
   const alerts = health ? healthAlerts(health as Health) : [];
   if (error) alerts.push("retention sweep failed");
@@ -21,8 +23,8 @@ export async function POST(req: Request) {
   const ingestion = await runDueSources(sb).catch(() => [{ key: "*", status: "error" }]);
   const { data: pilot } = await sb.rpc("ops_pilot_maintenance");
   const alerted = await sendAlert(alerts);
-  const { storage_paths: _omit, ...summary } = (ret ?? {}) as Record<string, unknown>;
-  void _omit;
-  return NextResponse.json({ data: { retention: summary, photos_removed: removed, health, alerts, alerted, ingestion, pilot } }, { status: error ? 500 : 200 });
+  const { storage_paths: _p, video_paths: _v, ...summary } = (ret ?? {}) as Record<string, unknown>;
+  void _p; void _v;
+  return NextResponse.json({ data: { retention: summary, photos_removed: gone.photos_removed, videos_removed: gone.videos_removed, stale_videos_removed: staleGone.videos_removed, health, alerts, alerted, ingestion, pilot } }, { status: error ? 500 : 200 });
 }
 export const GET = POST;

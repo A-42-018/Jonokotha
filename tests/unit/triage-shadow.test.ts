@@ -8,7 +8,7 @@ function fakeCtx(role: "admin" | "staff") {
   const issue = { id: "i1", ref: "JK-1", title: "Water pipe broken", description: "The main water pipe on our lane is broken and no water has come for ten days.", area: "Lane 2", category: "water", constituency_id: "c1", assigned_to: null, lat: 1, duration_text: "10 days", affected_who: "40 families" };
   const q = (table: string, data: unknown) => {
     const b: Record<string, unknown> = {};
-    for (const m of ["select", "in", "eq", "order", "limit"]) b[m] = () => { calls.push(`${table}.${m}`); return b; };
+    for (const m of ["select", "in", "eq", "neq", "order", "limit"]) b[m] = () => { calls.push(`${table}.${m}`); return b; };
     for (const m of ["insert", "update", "delete", "upsert"]) b[m] = () => { calls.push(`WRITE ${table}.${m}`); return b; };
     b.then = (ok: (v: unknown) => void) => ok({ data, error: null });
     return b;

@@ -4,9 +4,11 @@ import { adminConsole } from "./strings/adminConsole";
 import { adminPilot } from "./strings/adminPilot";
 import { adminRest } from "./strings/adminRest";
 import { liaison } from "./strings/liaison";
+import { mediaGallery } from "./strings/mediaGallery";
 import { office } from "./strings/office";
 import { office11 } from "./strings/office11";
 import { office15 } from "./strings/office15";
+import { officeMedia } from "./strings/officeMedia";
 import { officeOps } from "./strings/officeOps";
 import { officeWs } from "./strings/officeWs";
 import { referral } from "./strings/referral";
@@ -21,12 +23,12 @@ import { triageStrings } from "./strings/triage";
 export type DictGroup = "office" | "admin" | "notices" | "publisher" | "reportMedia";
 
 export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
-  office: [office, office11, office15, officeOps, officeWs, liaison, referral, triageStrings],
+  office: [office, office11, office15, officeOps, officeWs, officeMedia, liaison, referral, triageStrings],
   admin: [admin, adminConsole, adminPilot, adminRest, triageStrings],
-  // Notices track (page-scoped): the string files are added by NT-P1 (notices), NT-M2 (publisher) and NT-V2 (reportMedia).
+  // Notices track (page-scoped): the string files are added by NT-P1 (notices), NT-M2 (publisher) and NT-V1/NT-V2 (reportMedia: the media gallery now, the recorder later).
   notices: [],
   publisher: [],
-  reportMedia: [],
+  reportMedia: [mediaGallery],
 };
 
 /** Group keys that a client component outside the workspaces still reads (ui/ConfirmAction). They stay in the root. */
@@ -40,7 +42,7 @@ const KEYS: Record<DictGroup, Set<string>> = {
   publisher: keysOf("publisher"),
   reportMedia: keysOf("reportMedia"),
 };
-const ROOT_LEFT_OUT = new Set([...KEYS.office, ...KEYS.admin]);
+const ROOT_LEFT_OUT = new Set((Object.keys(KEYS) as DictGroup[]).flatMap((g) => [...KEYS[g]]));
 
 function pick(lang: Lang, keep: (k: string) => boolean): Dict {
   return Object.fromEntries(Object.entries(dict[lang]).filter(([k]) => keep(k))) as unknown as Dict;
