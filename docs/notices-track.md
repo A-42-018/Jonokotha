@@ -130,11 +130,11 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 | NT-V0 | Done (findings below, section "Video: why the option is not seen") | none | not applicable | not applicable |
 | NT-V1 | Code done, merged into `notices-track` | `0300_video_hardening.sql` | **NO** | **NO** (db and api tests written, not run) |
 | NT-A1 | Code done, merged into `notices-track` | `0301_areas.sql` | **NO** | **NO** (db and api tests written, not run) |
-| NT-G1 | Code done on `nt/g1-gov-structure` | `0302_gov_structure.sql` | **NO** | **NO** (db, api and rls tests written, not run) |
+| NT-G1 | Code done, merged into `notices-track` | `0302_gov_structure.sql` | **NO** | **NO** (db, api and rls tests written, not run) |
 
 ### What the Supabase teammate runs, per migration
 
-For each of 0300 and 0301 (and every later 03xx file), from `notices-track`, in this order:
+For each of 0300, 0301 and 0302 (and every later 03xx file), from `notices-track`, in this order:
 
 1. `npm run lint:migrations` (developer 2 ran it on every file below: it passes; it is a text check only)
 2. `npm run test:db`, then `npm run test:api`, then `npm run test:rls` (the unrun files are named per package)

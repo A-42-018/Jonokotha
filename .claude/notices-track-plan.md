@@ -364,31 +364,34 @@ expired:    computed (now() > expires_at); moves to the archive, status unchange
   - the closing steps: merge each package into `notices-track` with `--no-ff` after its checks, update Appendix A and Appendix B statuses, run `node .claude/notices-coverage-check.mjs`, write the next phase's prompt (this section and the commit message), push `nt/*` and `notices-track`, report what was and was not verified.
 - If a phase cannot finish, its final commit message still carries a prompt, titled as the same phase continued, listing what is left.
 
-### Current prompt: Phase 2 (NT-V1 Video correctness, NT-A1 Areas, NT-G1 Government structure)
+### Current prompt: Phase 3 (NT-G2 Verified publisher accounts, NT-W1 MP works data, NT-V2 Data-friendly recording and resumable upload)
 
 ```text
-You are developer 2's implementer for Phase 2 of the Jonokotha notices track (packages NT-V1, NT-A1, NT-G1).
+You are developer 2's implementer for Phase 3 of the Jonokotha notices track (packages NT-G2, NT-W1, NT-V2).
 
 Repository: your clone of git@github.com:A-42-018/Jonokotha.git (a git worktree for notices-track is recommended). Pull all remote updates first.
-Read first: CLAUDE.md, AGENTS.md, .claude/notices-track-plan.md (sections "What the code already has", 1 to 5, 6 packages NT-V1, NT-A1 and NT-G1, 7, 11, and Appendix A video rows V-G1 to V-E7) and docs/notices-track.md (architecture, shared-object registry, never-touch list, file owners, handoff notes).
-This Next.js version has breaking changes: read the matching guide in node_modules/next/dist/docs/ before any framework-level change.
+Read first: CLAUDE.md, AGENTS.md, .claude/notices-track-plan.md (sections "What the code already has", 1 to 5, 6 packages NT-G2, NT-W1 and NT-V2, 7, 11, and Appendix A and B) and docs/notices-track.md (architecture, shared-object registry, never-touch list, file owners, handoff notes).
+This Next.js version has breaking changes: read the matching guide in node_modules/next/dist/docs/ before any framework-level change. After adding a route run npx next typegen, otherwise RouteContext types are stale.
 
-Already done (Phase 1, merged into notices-track): NT-0 (src/lib/flags-nt.ts, the notices flag in src/lib/flags.ts, empty groups notices, publisher and reportMedia in src/lib/client-dict.ts, scripts/migration-order-check.mjs with npm run check:migration-order, npm run test:e2e:nt, docs/notices-track.md) and NT-V0 (section "Video: why the option is not seen": the quick AI-draft path skips Evidence, 20 MB cap, flag and demo mode; deployment checks still open for the user).
+Already done (merged into notices-track, none of the migrations applied anywhere):
+- Phase 1: NT-0 (src/lib/flags-nt.ts, the notices flag, empty string groups notices, publisher and reportMedia in src/lib/client-dict.ts, npm run check:migration-order, npm run test:e2e:nt, docs/notices-track.md) and NT-V0 (why the video option is not seen).
+- Phase 2: NT-V1 (migration 0300: video review hardening, stale uploads, retention; video-sniff, video-container, MediaGallery, office MediaReview; group reportMedia is mounted in the page src/app/issue/[ref]/page.tsx and in src/app/dev/layout.tsx), NT-A1 (0301: /areas and /areas/{id}/constituencies, public_area_coverage, import scripts; the data files admin-units-bd.json and constituency-units-bd.json do NOT exist) and NT-G1 (0302: gov_bodies, gov_office_holders, category_gov_bodies, agencies.gov_body_id, public views, audited functions, server flag gov_directory; src/lib/gov.ts, src/lib/gov-rules.ts, src/lib/gov-api.ts, routes under /api/v1/gov and /api/v1/admin/gov, the screen /admin/gov in src/components/gov-admin/ built only when FLAGS_NT.govAdmin is on, strings in src/lib/strings/govAdmin.ts inside the admin group; the data file gov-bodies-bd.json does NOT exist; no seed of people). Their handoff notes are in docs/notices-track.md.
+- NT-G2 builds on gov_bodies from 0302. NT-W1 builds on areas (0301) and gov_bodies (0302). NT-V2 builds on NT-V1 (0300).
 
-IMPORTANT, database access: developer 2 has NO Supabase access and no Docker. Write the migrations 0300, 0301 and 0302 and every test for them, but DO NOT apply or run any migration, and do not claim npm run test:db, npm run check:migration-order or any database test passed. Run npm run lint:migrations (it needs no database). Keep the handoff notes in docs/notices-track.md (section "Handoff notes") current: for each package list the migration file, that it is written but NOT applied and NOT tested against a database, the exact commands the teammate with Supabase access must run (npm run lint:migrations, npm run test:db, npm run check:migration-order -- --yes, then scripts/migrate-env.sh staging with a dry run first), and anything unverified.
+IMPORTANT, database access: developer 2 has NO Supabase access and no Docker. Write the migrations 0303, 0306 and 0309 and every test for them, but DO NOT apply or run any migration, and do not claim npm run test:db, npm run test:api (database part), npm run test:rls, npm run check:migration-order or any database or Playwright test passed if you could not run it. Run npm run lint:migrations (it needs no database). Keep the handoff notes in docs/notices-track.md current: for each package list the migration file, that it is written but NOT applied and NOT tested against a database, the exact commands the teammate with Supabase access must run (npm run lint:migrations, npm run test:db, npm run test:api, npm run test:rls, npm run check:migration-order -- --yes, then scripts/migrate-env.sh staging with a dry run first), and anything unverified. Also update the status table and the shared-object registry there (NT-G2 redefines mfa_required).
 
-Setup: git fetch origin; git switch notices-track; git pull --ff-only; git merge origin/final-round (forward only; stop and report if it conflicts). One branch per package from notices-track: nt/v1-video-fixes, nt/a1-areas, nt/g1-gov-structure (worktrees recommended; they touch different files, but src/lib/strings/index.ts, docs/api-v1.md, tests/rls/coverage.test.ts and src/lib/admin-sections.ts are shared: change them in small additive commits and merge one package at a time). Run npm ci in each worktree.
+Setup: git fetch origin; git switch notices-track; git pull --ff-only; git merge origin/final-round (forward only; stop and report if it conflicts). One branch per package from notices-track: nt/g2-publishers, nt/w1-mp-works-data, nt/v2-video-record (worktrees recommended). Merge them into notices-track one at a time in migration order: NT-G2 (0303), NT-W1 (0306), NT-V2 (0309). src/lib/strings/index.ts, src/lib/client-dict.ts, docs/api-v1.md, tests/rls/coverage.test.ts, src/lib/admin-sections.ts and src/lib/auth.ts are shared: change them in small additive commits. Run npm ci in each worktree.
 
 Packages (full details in plan section 6):
-- NT-V1 Video correctness (G1 to G6, G8, G9, E1 to E6), migration 0300: SQL for review_issue_media, issue_media_limit, sweep_stale_video_uploads, erase_user_data_unchecked and run_retention; new src/lib/video-sniff.ts, src/lib/video-container.ts, src/components/issue/MediaGallery.tsx, src/components/office/MediaReview.tsx, src/lib/strings/officeMedia.ts; changes to video.ts, media.ts, report-api.ts, ProgressEvidence.tsx, video-client.ts, demo-sim.ts, csp.ts, the office case page and media route, the AI copilot and triage counts, jobs.ts and the maintenance route; the unit, db, api and e2e tests listed in the plan.
-- NT-A1 Areas (0301): area_children, area_constituencies, constituency_relevant_units, import_constituency_units, view public_area_coverage; routes /areas and /areas/[id]/constituencies; scripts build-admin-units.mjs, import-admin-units.mjs, check-constituency-units.mjs, import-constituency-units.mjs; docs/runbooks/area-data.md; hierarchy.ts. Never invent area data: only licensed or official sources with a source row; if a source file cannot be fetched, write the script, leave the data file out and say so.
-- NT-G1 Government structure (0302): gov_bodies, gov_office_holders, category_gov_bodies, agencies.gov_body_id, public views and functions; src/lib/gov.ts; public and admin routes; src/app/admin/gov/page.tsx and components; src/lib/strings/govAdmin.ts; scripts check-gov-bodies.mjs and import-gov-bodies.mjs; docs/runbooks/office-holder-update.md. Never seed office holders from memory: no seed file of people; bodies only from an official list with a source URL (if you cannot read the official list, do not invent rows).
+- NT-G2 Verified publisher accounts (0303): gov_members, gov_invitations, gov_permissions (seeded), gov_can(), gov_scope(), gov_invite, gov_accept_invitation, gov_member_set_status, gov_member_verify (method and note recorded), gov_body_set_self_publish; members must be staff; mfa_required() extended; setting gov_publish_requires_mfa = true. Create src/lib/gov-page.tsx (guardGovMember and a frame like src/lib/office-page.tsx), the routes office/gov/me, gov-invitations/accept and admin/gov/members, docs/runbooks/gov-publisher-onboarding.md; change src/lib/auth.ts (GovRole, GovAction, GOV_PERMISSIONS, memberships on the actor, MFA rule), src/lib/supabase/server.ts and src/lib/guard.ts. Tests: db roles matrix, RLS (members see only their own body), api (publish refused without aal2). Administrators invite only; there is no self sign-up. Use the two-person pattern of NT-G1 (check constraint plus JK003 function) wherever one person must not approve their own work.
+- NT-W1 MP works data (0306): projects gain representative_id, implementing_body_id, agency_id, work_kind, location_text, approximate lat and lng, source_kind, import_record_id; public_projects rebuilt with columns appended only (existing columns unchanged); area_events and public_area_events; save_area_event, set_area_event_status; approval_requests target type adds event with branches in decide_approval and office_approval_queue; update_project_links; public_mp_works(p_rep); event notifications to area followers, deduplicated. Create src/lib/mp-works.ts, the routes representatives/{id}/works, area-events (plus .ics), office/area-events and its [id], src/app/office/events/page.tsx and src/components/office/ws/EventsOffice.tsx; modify src/lib/reps-projects.ts, ProjectsManager.tsx, ApprovalsPanel.tsx and src/app/office/layout.tsx. Never invent works or events: no seed of projects.
+- NT-V2 Data-friendly recording and resumable upload (0309): do the spikes in plan section 6 first. The spikes need real phones and hosted Storage: write the spike notes and test pages, say plainly that they were not run on a device, and choose the safe path (the fallback storage policy and the plain upload) rather than assume a result. Then src/lib/video-record.ts, VideoRecorder.tsx, video-shrink.ts, tus-lite.ts, media-queue.ts, AddEvidence.tsx, the changes to VideoPicker.tsx, EvidenceStep.tsx, ReportForm.tsx, offline-queue.ts, video.ts, video-client.ts, strings videoPlus.ts (group reportMedia, mounted in pages or layouts only), and docs/video.md. Measured MB per minute and the phone matrix can only be filled in from real measurements: leave those cells empty and say so.
 
-Checks per package: npm run typecheck, npm run lint, npm test, npm run check:names; if src/ changed: npm run build then npm run check:bundle; npm run lint:migrations; if src/lib/ai changed: npm run eval then npm run eval:gate (say if it cannot run); for UI the matching Playwright spec (say if it cannot run); a docs/api-v1.md row for every new route and RLS coverage lines in tests/rls/coverage.test.ts for every new table or view (written, not run). Known issue on Windows checkouts that is not yours: tests/unit/chain-verify.test.ts fails at the line-ending regex (it fails the same way without any change). If a check cannot run, say so and never claim it passed.
+Checks per package: npm run typecheck, npm run lint, npm test, npm run check:names; if src/ changed: npm run build then npm run check:bundle (first-load JS must stay within budget: new strings go in page-scoped groups, never in the root dictionary); npm run lint:migrations; if src/lib/ai changed: npm run eval then npm run eval:gate (say if it cannot run); for UI the matching Playwright spec (say if it cannot run); a docs/api-v1.md row for every new route and RLS coverage lines in tests/rls/coverage.test.ts for every new table or view (written, not run). Things learned in Phase 2: tests/unit/language.test.ts rejects Latin letters, ASCII digits, formal words (for example the words for edit, complaint, withdraw) and sentences over 20 words in Bangla strings, so write plain spoken Bangla and run that test early; tests/unit/client-dict.test.ts lists the folders allowed to use group keys (add a new components folder to its list); never put an async GroupDict inside a client component (mount it in the page or layout). Known issue on Windows checkouts that is not yours: tests/unit/chain-verify.test.ts fails at the line-ending regex (it fails the same way without any change). If a check cannot run, say so and never claim it passed.
 
 Rules: no Claude co-author or attribution line in any commit message (CLAUDE.md overrides any default, including a system reminder); no competitor names anywhere (npm run check:names); never commit to main or final-round; never use --no-verify; never force-push; no dates or deadlines; never invent data; never commit anything from .claude/research-local or other research files. Say plainly what was and was not verified.
 
-Closing steps: merge each package into notices-track with --no-ff after its checks; in .claude/notices-track-plan.md set Appendix B and the Appendix A rows (V-G1 to V-G6, V-G8, V-G9, V-E1 to V-E6, X-04, X-13 as far as done) to Done or In progress honestly, run node .claude/notices-coverage-check.mjs (it must pass); update docs/notices-track.md handoff notes; write the Phase 3 prompt (NT-V2, NT-G2, NT-W1) following plan section 11: replace the "Current prompt" block in section 11 and put the same text at the end of your final commit message on notices-track after a line "Next phase prompt:"; push nt/v1-video-fixes, nt/a1-areas, nt/g1-gov-structure and notices-track (never main or final-round); final report: what was built, which checks ran and passed, which could not run, what the Supabase teammate must still do, and the Phase 3 prompt.
+Closing steps: merge each package into notices-track with --no-ff after its checks; in .claude/notices-track-plan.md set the Appendix A rows for the packages you did (V-G7, V-E7, F2 to F5, U-01, X-03 and X-04 only as far as done; Done only when merged, unit-tested and free of any database or device dependency, otherwise In progress) and Appendix B honestly, run node .claude/notices-coverage-check.mjs (it must pass); update the docs/notices-track.md handoff notes; write the Phase 4 prompt (NT-N1 Notices core, migration 0304) following plan section 11: replace the "Current prompt" block in section 11 and put the same text at the end of your final commit message on notices-track after a line "Next phase prompt:"; append a line to .claude/conversation-notes.md and update .claude/memory/project-backlog.md as CLAUDE.md requires; push nt/g2-publishers, nt/w1-mp-works-data, nt/v2-video-record and notices-track (never main or final-round); final report: what was built, which checks ran and passed, which could not run, what the Supabase teammate must still do, and the Phase 4 prompt.
 ```
 
 ## Appendix A. Coverage
@@ -398,9 +401,9 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 | ID | Source | Item | Package | Status |
 |---|---|---|---|---|
 | F1 | User feature | Public notice board of recent government announcements (sucker-fish example) | NT-N1, NT-C1, NT-C2, NT-N2, NT-P1 | Open |
-| F2 | User feature | Video upload when reporting a problem | NT-V0, NT-V1, NT-V2, NT-V3 | Open |
-| F3 | User feature | Area-wise MP and government notice board | NT-A1, NT-N2, NT-P2, NT-W1 | Open |
-| F4 | User feature | Minister and state-minister dashboards, ministry-wise feed | NT-G1, NT-G2, NT-M1, NT-M2, NT-N2 | Open |
+| F2 | User feature | Video upload when reporting a problem | NT-V0, NT-V1, NT-V2, NT-V3 | In progress |
+| F3 | User feature | Area-wise MP and government notice board | NT-A1, NT-N2, NT-P2, NT-W1 | In progress |
+| F4 | User feature | Minister and state-minister dashboards, ministry-wise feed | NT-G1, NT-G2, NT-M1, NT-M2, NT-N2 | In progress |
 | F5 | User feature | MP's ongoing and upcoming works | NT-W1, NT-W2, NT-C1 | Open |
 | F6 | User feature | Government public advertisements as free public-service listings | NT-N1, NT-P3, NT-C1 | Open |
 | U-01 | User decision | Notices from an official-site collector plus verified office posts | NT-C1, NT-G2, NT-M2 | Open |
@@ -409,27 +412,27 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 | U-04 | User decision | Notices link in the main menu bar | NT-P1 | Open |
 | U-05 | User decision | Listings free, labelled official, no tracking, no paid ranking | NT-P3 | Open |
 | U-06 | User decision | Each phase starts in a fresh session; its final commit and section 11 carry the next phase's prompt | NT-R | Open |
-| V-G1 | Video gap | Videos rendered as images; no type or poster in the media type | NT-V1 | Open |
-| V-G2 | Video gap | No poster sent; poster refused by the video-only bucket | NT-V1 | Open |
-| V-G3 | Video gap | Retention and erasure skip the issue-video bucket and posters | NT-V1 | Open |
-| V-G4 | Video gap | CSP media-src blocks Supabase video URLs | NT-V1 | Open |
-| V-G5 | Video gap | No office screen to approve or reject media | NT-V1 | Open |
-| V-G6 | Video gap | Any ftyp box accepted as MP4 (HEIC, M4A, 3GP) | NT-V1 | Open |
+| V-G1 | Video gap | Videos rendered as images; no type or poster in the media type | NT-V1 | Done |
+| V-G2 | Video gap | No poster sent; poster refused by the video-only bucket | NT-V1 | In progress |
+| V-G3 | Video gap | Retention and erasure skip the issue-video bucket and posters | NT-V1 | In progress |
+| V-G4 | Video gap | CSP media-src blocks Supabase video URLs | NT-V1 | Done |
+| V-G5 | Video gap | No office screen to approve or reject media | NT-V1 | In progress |
+| V-G6 | Video gap | Any ftyp box accepted as MP4 (HEIC, M4A, 3GP) | NT-V1 | Done |
 | V-G7 | Video gap | Offline queue drops photos and video; no progress, retry or cancel | NT-V2 | Open |
-| V-G8 | Video gap | AI and triage counts include videos that are not ready | NT-V1 | Open |
-| V-G9 | Video gap | Demo mode video always fails | NT-V1 | Open |
-| V-E1 | Video problem | Upload sends the raw file type, often empty on Android | NT-V1 | Open |
-| V-E2 | Video problem | Failed upload leaves a row that blocks any retry | NT-V1 | Open |
-| V-E3 | Video problem | Completion downloads the whole video into memory | NT-V1 | Open |
-| V-E4 | Video problem | Video links expire after 300 s; paused clips cannot resume | NT-V1 | Open |
-| V-E5 | Video problem | Review can approve a video that is not ready or infected | NT-V1 | Open |
-| V-E6 | Video problem | Office case page shows no media at all | NT-V1 | Open |
+| V-G8 | Video gap | AI and triage counts include videos that are not ready | NT-V1 | Done |
+| V-G9 | Video gap | Demo mode video always fails | NT-V1 | Done |
+| V-E1 | Video problem | Upload sends the raw file type, often empty on Android | NT-V1 | Done |
+| V-E2 | Video problem | Failed upload leaves a row that blocks any retry | NT-V1 | In progress |
+| V-E3 | Video problem | Completion downloads the whole video into memory | NT-V1 | In progress |
+| V-E4 | Video problem | Video links expire after 300 s; paused clips cannot resume | NT-V1 | In progress |
+| V-E5 | Video problem | Review can approve a video that is not ready or infected | NT-V1 | In progress |
+| V-E6 | Video problem | Office case page shows no media at all | NT-V1 | In progress |
 | V-E7 | Video problem | Quick path skips the evidence step; phone-size videos rejected | NT-V2 | Open |
 | V-00 | Video problem | Find out why the user sees no video option | NT-V0 | Done |
 | X-01 | Cross-cutting | Flags and first-load budget | NT-0, NT-X1 | In progress |
 | X-02 | Cross-cutting | Notifications and follows | NT-N2 | Open |
 | X-03 | Cross-cutting | Search | NT-N2 | Open |
-| X-04 | Cross-cutting | Public MCP tools | NT-N2, NT-G1 | Open |
+| X-04 | Cross-cutting | Public MCP tools | NT-N2, NT-G1 | In progress |
 | X-05 | Cross-cutting | Open data datasets | NT-N2 | Open |
 | X-06 | Cross-cutting | Print sheets and QR codes | NT-P1, NT-P2 | Open |
 | X-07 | Cross-cutting | Strings in Bangla and English, page-scoped | NT-0, NT-P1, NT-M2 | In progress |
@@ -438,7 +441,7 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 | X-10 | Cross-cutting | Global readiness (country adapter) | NT-X1 | Open |
 | X-11 | Cross-cutting | Migration-order check and out-of-order runbook | NT-0, NT-R | In progress |
 | X-12 | Cross-cutting | AI draft eval and gate floors | NT-C2 | Open |
-| X-13 | Cross-cutting | Real area units and constituency coverage | NT-A1 | Open |
+| X-13 | Cross-cutting | Real area units and constituency coverage | NT-A1 | In progress |
 | X-14 | Cross-cutting | Docs, runbooks and webbook status | NT-X1 | Open |
 | X-15 | Cross-cutting | Integration, staging smoke test | NT-R | Open |
 | D-01 | Open decision | Video defaults (50 MB, 180 s, sound off by default) | USER | Open |
@@ -448,17 +451,19 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 | D-05 | Open decision | Domain exceptions beyond .gov.bd | USER | Open |
 | D-06 | Open decision | Production flags and merging the track | USER | Open |
 
+Reading the statuses (Phase 2): **Done** means the code is merged into `notices-track`, its unit tests pass and nothing in it needs a database or real device. **In progress** means the code is merged but a database migration (0300, 0301 or 0302, all written and NOT applied), a real-Storage check, a data file that does not exist yet, or a later package is still needed. Details per package are in `docs/notices-track.md`, section "Handoff notes".
+
 ## Appendix B. Package status
 
 | Package | Branch | Owner | Status |
 |---|---|---|---|
 | NT-0 | nt/0-setup | developer 2 session | Done |
 | NT-V0 | nt/v0-video-check | developer 2 session | Done |
-| NT-V1 | nt/v1-video-fixes | | Open |
+| NT-V1 | nt/v1-video-fixes | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
 | NT-V2 | nt/v2-video-record | | Open |
 | NT-V3 | nt/v3-video-webcodecs | | Open |
-| NT-A1 | nt/a1-areas | | Open |
-| NT-G1 | nt/g1-gov-structure | | Open |
+| NT-A1 | nt/a1-areas | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-G1 | nt/g1-gov-structure | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
 | NT-G2 | nt/g2-publishers | | Open |
 | NT-N1 | nt/n1-notices-core | | Open |
 | NT-C1 | nt/c1-collector | | Open |
