@@ -12,6 +12,7 @@ import { useT } from "@/components/ui/useT";
 import { fetchProject, fetchProjects, MILESTONE_STATUSES, PROJECT_STATUSES, type ProjectItem } from "@/lib/projects-api";
 import { addMilestone, createProject, milestoneNeedsNote, projectBody, setMilestone, sourceNeedsDate } from "@/lib/office-workspace-api";
 import Boundary, { label, saveError } from "./Boundary";
+import ProjectLinksForm from "./ProjectLinksForm";
 import { EvidencePanel, ProjectApproval } from "./ProjectEvidence";
 
 export default function ProjectsManager({ constituency }: { constituency: string }) {
@@ -81,7 +82,7 @@ function ProjectCard({ p, constituency }: { p: ProjectItem; constituency: string
       </div>
       <h2 className="jk-h2">{p.title}</h2>
       <Button variant="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{t.owMilestones}<span className="sr-only">: {p.title}</span></Button>
-      {open && <><Milestones refId={p.ref} /><EvidencePanel projectRef={p.ref} /><ProjectApproval constituency={constituency} projectRef={p.ref} /></>}
+      {open && <><Milestones refId={p.ref} /><ProjectLinksForm p={p} constituency={constituency} /><EvidencePanel projectRef={p.ref} /><ProjectApproval constituency={constituency} projectRef={p.ref} /></>}
     </article>
   );
 }

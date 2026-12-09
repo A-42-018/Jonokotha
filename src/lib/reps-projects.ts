@@ -3,6 +3,7 @@ import { ApiError, fromDbError, parse, rpc, type Ctx, type Result } from "./api"
 import { decodeCursor, PageQuery, toPage } from "./pagination";
 import { redactPii } from "./pii";
 import { checkRef } from "./ideas-questions";
+import { WORK_KINDS } from "./mp-works";
 
 const KEY = z.string().max(60).regex(/^[a-z0-9-]+$/, "invalid");
 const text = (min: number, max: number) => z.string().trim().min(min, `at least ${min} characters`).max(max, `at most ${max} characters`);
@@ -76,22 +77,47 @@ export async function publishAnnouncement(c: Ctx): Promise<Result> { return { da
 
 // Projects ------------------------------------------------------------------------------------------------------------------
 const PStatus = z.enum(["planned", "in_progress", "completed", "paused", "cancelled"]);
+const PROJECT_COLS = "ref,constituency_key,title,description,status,budget_text,start_date,expected_end_date,source_url,source_checked_at,is_demo,updated_at,budget_source,budget_verified_at,procurement_ref,contractor_name,delay_explanation";
+/** Added by migration 0306 (NT-W1): the MP, the implementing body and agency, the kind and an approximate place. Optional in every answer. */
+const LINK_COLS = "representative_id,implementing_body_slug,implementing_body_name_bn,implementing_body_name_en,agency_key,work_kind,location_text,lat,lng,source_kind";
+/** The phase a citizen asks for: ongoing = in progress, upcoming = planned. */
+const PHASE_STATUS = { ongoing: "in_progress", upcoming: "planned", completed: "completed" } as const;
+/** PostgREST answers 42703 when a column does not exist yet (the code is deployed before migration 0306): the list then falls back to the old columns. */
+const noColumn = (e: { code?: string } | null) => e?.code === "42703";
 export async function listProjects(c: Ctx): Promise<Result> {
   const q = Object.fromEntries(c.url.searchParams);
-  const f = parse(z.object({ constituency: KEY.optional(), status: PStatus.optional(), limit: z.coerce.number().int().min(1).max(50).default(20) }), q);
-  let sel = c.sb.from("public_projects").select("ref,constituency_key,title,description,status,budget_text,start_date,expected_end_date,source_url,source_checked_at,is_demo,updated_at,budget_source,budget_verified_at,procurement_ref,contractor_name,delay_explanation").order("updated_at", { ascending: false }).limit(f.limit);
-  if (f.constituency) sel = sel.eq("constituency_key", f.constituency);
-  if (f.status) sel = sel.eq("status", f.status);
-  const { data, error } = await sel;
+  const f = parse(z.object({
+    constituency: KEY.optional(), status: PStatus.optional(), limit: z.coerce.number().int().min(1).max(50).default(20),
+    representative: z.uuid().optional(), body: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(80).optional(), kind: z.enum(WORK_KINDS).optional(), phase: z.enum(["ongoing", "upcoming", "completed"]).optional(),
+  }), q);
+  const run = (cols: string, links: boolean) => {
+    let sel = c.sb.from("public_projects").select(cols).order("updated_at", { ascending: false }).limit(f.limit);
+    if (f.constituency) sel = sel.eq("constituency_key", f.constituency);
+    if (f.status) sel = sel.eq("status", f.status);
+    if (f.phase) sel = sel.eq("status", PHASE_STATUS[f.phase]);
+    if (links) {
+      if (f.representative) sel = sel.eq("representative_id", f.representative);
+      if (f.body) sel = sel.eq("implementing_body_slug", f.body);
+      if (f.kind) sel = sel.eq("work_kind", f.kind);
+    }
+    return sel;
+  };
+  let { data, error } = await run(`${PROJECT_COLS},${LINK_COLS}`, true);
+  if (noColumn(error)) {
+    if (f.representative || f.body || f.kind) return { data: [], page: { next_cursor: null, limit: f.limit } };   // nothing can be linked before the migration
+    ({ data, error } = await run(PROJECT_COLS, false));
+  }
   if (error) throw fromDbError(error);
-  return { data: (data ?? []).map(({ is_demo, ...r }) => ({ ...r, is_sample: is_demo })), page: { next_cursor: null, limit: f.limit } };
+  return { data: ((data ?? []) as unknown as Array<{ is_demo: boolean }>).map(({ is_demo, ...r }) => ({ ...r, is_sample: is_demo })), page: { next_cursor: null, limit: f.limit } };
 }
 export async function getProject(c: Ctx): Promise<Result> {
   const ref = checkRef(c.params.ref);
-  const { data } = await c.sb.from("public_projects").select("ref,constituency_key,title,description,status,budget_text,start_date,expected_end_date,source_url,source_checked_at,is_demo,updated_at,budget_source,budget_verified_at,procurement_ref,contractor_name,delay_explanation").eq("ref", ref).maybeSingle();
+  let { data, error } = await c.sb.from("public_projects").select(`${PROJECT_COLS},${LINK_COLS}`).eq("ref", ref).maybeSingle();
+  if (noColumn(error)) ({ data, error } = await c.sb.from("public_projects").select(PROJECT_COLS).eq("ref", ref).maybeSingle());
+  if (error) throw fromDbError(error);
   if (!data) throw new ApiError("not_found", "Project not found.");
   const { data: ms } = await c.sb.from("public_project_milestones").select("id,title,due_date,status,note,completed_at").eq("project_ref", ref).order("due_date", { ascending: true, nullsFirst: false });
-  const { is_demo, ...rest } = data;
+  const { is_demo, ...rest } = data as unknown as { is_demo: boolean };
   return { data: { ...rest, is_sample: is_demo, milestones: ms ?? [] } };
 }
 const NewProject = z.strictObject({ constituency: KEY, title: text(5, 150), description: z.string().trim().max(3000).optional(), status: PStatus.default("planned"),
