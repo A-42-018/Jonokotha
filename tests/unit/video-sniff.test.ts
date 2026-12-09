@@ -14,9 +14,11 @@ describe("video sniffing (G6): the brand decides, not just the ftyp box", () => 
     for (const b of ["heic", "heix", "mif1", "msf1", "avif", "M4A ", "M4B ", "M4P "]) expect(sniffVideoMime(head(ftyp(b, []))), b).toBeNull();
     expect(sniffVideoMime(head(ftyp("mif1", ["heic"])))).toBeNull();
   });
-  test("refuses 3GP for now (it needs a confirmed video track and bucket support)", () => {
-    expect(sniffVideoMime(head(ftyp("3gp4", ["3gp4"])))).toBeNull();
-    expect(sniffVideoMime(head(ftyp("3g2a", [])))).toBeNull();
+  test("accepts 3GP (NT-V2) as video/3gpp; the server still confirms a video track in the file", () => {
+    expect(sniffVideoMime(head(ftyp("3gp4", ["3gp4"])))).toBe("video/3gpp");
+    expect(sniffVideoMime(head(ftyp("3gp6", [])))).toBe("video/3gpp");
+    expect(sniffVideoMime(head(ftyp("3g2a", [])))).toBe("video/3gpp");
+    expect(sniffVideoFile(head(ftyp("3gp4", [])))?.brand).toBe("3gp4");
   });
   test("an unknown major brand is accepted only when a video brand is listed as compatible", () => {
     expect(sniffVideoMime(head(ftyp("zzzz", ["isom"])))).toBe("video/mp4");

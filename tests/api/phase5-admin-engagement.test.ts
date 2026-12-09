@@ -386,7 +386,7 @@ describe("report fields and video evidence (B5.6)", () => {
     const good = { mime_type: "video/mp4", bytes: 5000, duration_seconds: 12 };
     expect((await start(citizen2, good)).status).toBe(404);                                            // not the reporter
     expect((await start(citizen, { ...good, mime_type: "video/x-msvideo" })).status).toBe(422);
-    expect((await start(citizen, { ...good, bytes: 21_000_000 })).status).toBe(422);
+    expect((await start(citizen, { ...good, bytes: 51_000_000 })).status).toBe(422);
     expect((await start(citizen, { ...good, duration_seconds: 600 })).status).toBe(422);
     const s = await start(citizen, good); expect(s.status).toBe(201);
     expect((await start(citizen, good)).status).toBe(409);                                              // one video per issue
