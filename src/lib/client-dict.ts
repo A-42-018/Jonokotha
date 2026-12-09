@@ -9,6 +9,7 @@ import { office } from "./strings/office";
 import { office11 } from "./strings/office11";
 import { office15 } from "./strings/office15";
 import { govAdmin } from "./strings/govAdmin";
+import { officeEvents } from "./strings/officeEvents";
 import { officeMedia } from "./strings/officeMedia";
 import { officeOps } from "./strings/officeOps";
 import { officeWs } from "./strings/officeWs";
@@ -24,7 +25,7 @@ import { triageStrings } from "./strings/triage";
 export type DictGroup = "office" | "admin" | "notices" | "publisher" | "reportMedia";
 
 export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
-  office: [office, office11, office15, officeOps, officeWs, officeMedia, liaison, referral, triageStrings],
+  office: [office, office11, office15, officeOps, officeWs, officeMedia, officeEvents, liaison, referral, triageStrings],
   admin: [admin, adminConsole, adminPilot, adminRest, triageStrings, govAdmin],
   // Notices track (page-scoped): the string files are added by NT-P1 (notices), NT-M2 (publisher) and NT-V1/NT-V2 (reportMedia: the media gallery now, the recorder later).
   notices: [],
