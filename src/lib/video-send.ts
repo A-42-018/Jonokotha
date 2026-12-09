@@ -54,7 +54,7 @@ export async function sendVideoNow(ref: string, video: CheckedVideo, id: string,
     return { kind: "sent" };
   } catch (e) {
     const c = classifyVideoError(e);
-    if (c.kind === "refused") return { kind: "refused", reason: c.reason };
+    if (c.kind === "refused") { await env.store?.del(id).catch(() => undefined); await refreshFlag(env.store); return { kind: "refused", reason: c.reason }; }   // the copy saved first must not stay: it would be sent again and refused again
     const saved = await saveVideo(env.store, { id, ref, blob: video.file, mime: video.mime, seconds: video.seconds, caption: o.caption ?? "" });
     if (saved !== "saved") return { kind: "not_saved", why: saved };
     setWaitingFlag(true);
