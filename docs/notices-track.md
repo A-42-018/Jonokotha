@@ -85,6 +85,31 @@ One owner per merge window for every shared file. A package edits a shared file 
 
 Files created by this track belong to the package that creates them (see the package list in the plan, section 6).
 
+## Video: why the option is not seen
+
+Package NT-V0 (investigation, no code change). Findings are from reading the code on `notices-track`; what could not be checked is listed at the end so nobody mistakes it for a pass.
+
+**What is certain from the code**
+
+1. **The video button exists, but only on step 4 of 5 ("Evidence").** `src/components/report/EvidenceStep.tsx` mounts `VideoPicker` (button "add video", gallery file picker). Commit `77d35d4` (the baseline that introduced `VideoPicker`) is an ancestor of `notices-track`, so any deployment built from `notices-track` or from `final-round` after the baseline contains the screen.
+2. **The quick "AI draft" path skips that step (cause E7, the most likely reason).** After "AI draft", `ReportForm.tsx` shows "Check the draft" (`rfToReview`, calls `toReview()`), which does `setStep(LAST)` and jumps from step 0 straight to the review step. Evidence (photos and video) is never shown. The review step has no "add a video" button; it only shows the video row, with an edit link, once a video already exists. A citizen who uses the AI draft and "Check the draft", which is the path the interface encourages, never sees a video option. Nothing in the quick path mentions video.
+3. **The server flag is seeded on.** Migration `0031_admin_config.sql` seeds `video_reports` as enabled and `live`; no later migration changes it. The three video routes use `feature: "video_reports"`: when an admin has switched the flag off, they answer 404 `feature_disabled`, and the report form only learns this **after** the citizen taps send (message `vdOff`), so a switched-off flag also looks like "video does not work". Whether the flag is on in the deployment the user opened is **not known** (see the open checks).
+4. **Demo mode cannot upload video (gap G9).** With the cookie `jk_demo=1` the browser answers from `src/lib/demo-sim.ts`, which has no video routes; `api()` then falls through to the real server, where the demo visitor is not signed in, so the upload fails and the form shows the "video failed" message.
+5. **The size limit rejects ordinary phone videos (part of E7).** `MAX_VIDEO_BYTES` is 20,000,000 in `src/lib/video-client.ts` (and `20000000` on the bucket `issue-video` in migration 0032). A normal phone recording of 180 seconds is much larger than 20 MB, so even a citizen who finds the button is told the file is too big. NT-V2 raises the cap to 50 MB and adds in-app recording and "make smaller".
+6. **File picker.** The picker uses `<input type="file" accept="video/mp4,video/webm,video/quicktime">` with no `capture` attribute and no "record now" button. In-app browsers (for example the browser inside a social app) often ignore or restrict file inputs; there is then no way to pick or record. This is a risk to confirm on real devices, not something the code proves.
+7. **Evidence step is easy to miss even on the long path.** The video block sits under the photo button on step 4 and is only reached by pressing "Next" three times (category, describe, location).
+
+**Causes that apply, in order of likelihood:** (2) the quick path skips Evidence, then (5) the 20 MB cap, then (3) the flag if an admin switched it off, then (4) demo mode, then (6) in-app browsers.
+
+**Fixes** belong to NT-V1 (G9 demo upload, office review) and NT-V2 (E7: "Add photo or video" on the quick path and an explicit "Add a video" on the review step; 50 MB cap; recorder; resumable upload).
+
+**Not verified (needs the user, or a runtime):**
+
+- Which address the user opened, and the commit that deployment was built from. Vercel could not be read from here, so `git merge-base --is-ancestor 77d35d4 <sha>` was run only against `notices-track` (it is an ancestor), not against the deployed commit. Ask the user for the address, read the deployment's commit in Vercel (read-only) and run the check.
+- `GET /api/v1/features` on that host (is `video_reports` on?). Not called.
+- The quick path on a real 375 px phone view. Verified by reading the code only, not by running it in a browser.
+- File picker behaviour in in-app browsers and on low-end Android. Not tested on devices.
+
 ## Handoff notes (keep this section current)
 
 Written for the teammate who finishes the database side. Update it at the end of every package.
