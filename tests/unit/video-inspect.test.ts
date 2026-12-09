@@ -20,6 +20,10 @@ describe("inspectVideo: what the server decides from the start and end of a stor
   test("an MP4 with only sound has no video track", () => {
     expect(inspectVideo(tinyMp4({ tracks: ["soun"] }), undefined, 5000, 5)).toMatchObject({ ok: false, field: "no_video" });
   });
+  test("3GP (NT-V2): accepted with a video track, refused when it carries only sound (the brand alone is not enough)", () => {
+    expect(inspectVideo(tinyMp4({ brand: "3gp4", compat: ["3gp4"], tracks: ["vide", "soun"], seconds: 12 }), undefined, 5000, 12)).toMatchObject({ ok: true, mime: "video/3gpp", brand: "3gp4", hasAudio: true });
+    expect(inspectVideo(tinyMp4({ brand: "3gp6", compat: [], tracks: ["soun"] }), undefined, 5000, 5)).toMatchObject({ ok: false, field: "no_video" });
+  });
   test("a duration above the cap plus two seconds is refused (E3)", () => {
     expect(inspectVideo(tinyMp4({ seconds: MAX_VIDEO_SECONDS + 3 }), undefined, 5000, MAX_VIDEO_SECONDS)).toMatchObject({ ok: false, field: "long" });
     expect(inspectVideo(tinyMp4({ seconds: MAX_VIDEO_SECONDS + 1 }), undefined, 5000, MAX_VIDEO_SECONDS)).toMatchObject({ ok: true });
