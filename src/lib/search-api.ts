@@ -1,7 +1,10 @@
 import { api } from "@/lib/api-client";
 
 /** One hit of `GET /api/v1/search` (public records only; the server returns reference, title, area key and date, nothing personal). */
-export interface SearchHit { kind: "issue" | "idea" | "question" | "announcement" | "project"; ref: string; title: string; constituency_key: string; created_at: string }
+export interface SearchHit { kind: "issue" | "idea" | "question" | "announcement" | "project" | "notice"; ref: string; title: string; constituency_key: string; created_at: string }
+
+/** Label of a notice hit. Kept here, not in the dictionary: notice strings never go into the first-load dictionary. */
+export const NOTICE_HIT_LABEL = { bn: "সরকারি নোটিশ", en: "Government notice" };
 
 /** Shortest query the server accepts (the same rule as the route). */
 export const SEARCH_MIN = 2;
@@ -21,5 +24,6 @@ export function hitHref(h: Pick<SearchHit, "kind" | "ref">): string {
     case "project": return `/projects/${encodeURIComponent(h.ref)}`;
     case "question": return "/ask";
     case "announcement": return "/area";
+    case "notice": return `/notices/${encodeURIComponent(h.ref)}`;
   }
 }

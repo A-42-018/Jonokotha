@@ -258,7 +258,7 @@ Jonokotha exposes its own tools to AI assistants over the Model Context Protocol
 | Endpoint | Who | Tools |
 |---|---|---|
 | `POST /api/mcp` | Staff, with a Bearer access token; row-level security applies as that person; every call is audited | `search_cases`, `agency_directory`, `case_timeline`, `area_statistics` (read-only), `propose_note` (creates a pending suggestion only) |
-| `POST /api/mcp/public` | Anyone, no sign-in; anonymous Supabase role, read-only, rate limited per IP, never uses the service-role key | `list_categories`, `agency_directory`, `helplines`, `search_public_cases`, `public_case_status` |
+| `POST /api/mcp/public` | Anyone, no sign-in; anonymous Supabase role, read-only, rate limited per IP, never uses the service-role key | `list_categories`, `agency_directory`, `helplines`, `search_public_cases`, `public_case_status`, `government_notices`, `area_notice_board`, `government_directory` (the last three answer only while their feature flags are on) |
 
 The public server can only return what a visitor to the website can already read: no reporter, no staff, no AI fields, no private case text.
 
