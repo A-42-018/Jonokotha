@@ -47,7 +47,7 @@ describe("official domains", () => {
     for (const u of [
       "https://evil.test/https://fish.example.test/", "https://fish.example.test.evil.test/", "https://evil.test@fish.example.test/", "https://fish.example.test@evil.test/",
       "https://evil.test\\@fish.example.test/", "https://fish.example.test\\.evil.test/", "https://fish.example.test./", "http://fish.example.test/", "ftp://fish.example.test/",
-      "//fish.example.test/", "https://notexample.test/", "https:// fish.example.test/", "javascript:alert(1)", "",
+      "https://fish.example.test:pw@evil.test/", "https://fish.example.test:443@evil.test/", "//fish.example.test/", "https://notexample.test/", "https:// fish.example.test/", "javascript:alert(1)", "",
     ]) expect(domainAllowed(u, S), u).toBe(false);
   });
   test("the host is case-insensitive", () => { expect(domainAllowed("HTTPS://FISH.EXAMPLE.TEST/A", S)).toBe(true); expect(hostOf("https://Fish.Example.test:443/x")).toBe("fish.example.test"); });

@@ -45,10 +45,10 @@ insert into gov_source_domains (suffix, reason, is_default) values
   ('.gov.bd', 'Official government domains of the country (the default allowlist)', true)
 on conflict (suffix) do nothing;
 
--- Does the https link sit on an allowlisted host? No userinfo, no backslash, no trailing dot: the host is read the strict way.
+-- Does the https link sit on an allowlisted host? The host is read the strict way: ASCII letters, digits, dots and hyphens, then a numeric port or nothing (no userinfo, no backslash, no trailing dot).
 create or replace function notice_domain_ok(p_url text) returns boolean
 language sql stable security definer set search_path = public as $$
-  with h as (select (regexp_match(lower(btrim(coalesce(p_url, ''))), '^https://([^/\\:?#@[:space:]]+)(?:[:/?#]|$)'))[1] as host)
+  with h as (select (regexp_match(lower(btrim(coalesce(p_url, ''))), '^https://([a-z0-9.-]+)(?::[0-9]*)?(?:[/?#]|$)'))[1] as host)
   select coalesce((select host from h) is not null and exists (
     select 1 from gov_source_domains d, h
      where d.active and (case when left(d.suffix, 1) = '.' then h.host like '%' || d.suffix else (h.host = d.suffix or h.host like '%.' || d.suffix) end)), false) $$;
@@ -104,7 +104,7 @@ begin
     select array_agg(m[1]) into v from regexp_matches(d, '''([a-z_]+)''', 'g') as m;
   end if;
   if v is null then v := array['issue','idea','question','media','idea_comment','idea_argument','project_checkin']; end if;
-  if not ('notice' = any (v)) then v := v || 'notice'; end if;
+  if not ('notice' = any (v)) then v := array_append(v, 'notice'); end if;
   alter table moderation_reports drop constraint if exists moderation_reports_target_type_check;
   execute format('alter table moderation_reports add constraint moderation_reports_target_type_check check (target_type in (%s))',
                  (select string_agg(quote_literal(x), ',') from unnest(v) as x));
@@ -174,7 +174,7 @@ create table if not exists notices (
   check (origin = 'office' or not self_published),
   check (origin <> 'collector' or source_url is not null),
   check (origin <> 'admin' or source_url is not null),
-  check (closes_at is null or issued_on is null or closes_at::date >= issued_on),
+  check (closes_at is null or issued_on is null or closes_at::date >= issued_on - 1),   -- one day of slack: the session's time zone is not the source's
   check (status <> 'withdrawn' or (withdraw_reason is not null and withdrawn_at is not null)),
   check (status <> 'hidden' or (hidden_reason is not null and hidden_from is not null)),
   check (status <> 'rejected' or review_note is not null or duplicate_of is not null),
@@ -406,7 +406,9 @@ begin
          expires_at = n.expires_at, scope_level = n.scope_level, source_url = n.source_url, source_hash = n.source_hash, source_checked_at = n.source_checked_at,
          is_urgent = n.is_urgent, issuer_body_id = n.issuer_body_id, last_edited_by = auth.uid(), updated_at = now()
    where id = n.id;
-exception when unique_violation then raise exception 'this official page is already a notice' using errcode = 'JK003', detail = 'duplicate_source';
+exception
+  when unique_violation then raise exception 'this official page is already a notice' using errcode = 'JK003', detail = 'duplicate_source';
+  when check_violation then raise exception 'invalid notice' using errcode = 'JK002', detail = 'notice';
 end $$;
 
 -- Replaces the places of a notice. A national notice has none; a constituency notice names constituencies; any other level names units of exactly that level.
@@ -476,7 +478,7 @@ end $$;
 -- The publishing step shared by an office publisher, a second administrator and a collected-item review. Checks everything the database owes the public.
 create or replace function notice_publish_core(n notices, p_note text default null) returns notices
 language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid(); b gov_bodies%rowtype; v_missing text; v_same boolean; v_self boolean := false; v_cap integer; v_now timestamptz := now(); old notices%rowtype; v_prior text := n.status;
+declare uid uuid := auth.uid(); b gov_bodies%rowtype; v_missing text; v_same boolean; v_self boolean := false; v_cap integer; v_now timestamptz := now(); v_old notices%rowtype; v_prior text := n.status;
 begin
   v_missing := notice_missing(n);
   if v_missing is not null then raise exception 'the notice is not complete: %', v_missing using errcode = 'JK002', detail = v_missing; end if;
@@ -502,8 +504,8 @@ begin
     raise exception 'a notice with this memo number is already published for this body' using errcode = 'JK003', detail = 'duplicate_memo';
   end if;
   if n.correction_of is not null then
-    select * into old from notices where id = n.correction_of for update;
-    if not found or old.status <> 'published' or old.superseded_by is not null then raise exception 'the notice that this corrects has changed' using errcode = 'JK003', detail = 'correction_target_changed'; end if;
+    select * into v_old from notices where id = n.correction_of for update;
+    if not found or v_old.status <> 'published' or v_old.superseded_by is not null then raise exception 'the notice that this corrects has changed' using errcode = 'JK003', detail = 'correction_target_changed'; end if;
   end if;
   n.expires_at := coalesce(n.expires_at, n.closes_at, v_now + make_interval(days => notice_expiry_days(n.kind)));
   update notices set status = 'published', published_at = v_now, approved_by = uid, self_published = v_self, expires_at = n.expires_at, hidden_from = null,
@@ -679,7 +681,7 @@ begin
   return notice_brief(n);
 end $$;
 
--- Unhiding is for administrators only. The notice goes back to what it was; a different administrator than the one who hid it must do it when more than one exists.
+-- Unhiding is for administrators only. The notice goes back to what it was before it was hidden.
 create or replace function notice_unhide(p_ref text, p_reason text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare n notices%rowtype; v_reason text; v_back text;
