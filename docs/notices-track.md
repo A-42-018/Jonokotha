@@ -348,6 +348,24 @@ NT-V2 is the last package of Phase 3.
   - `audit.spec.ts`, `/login` at 375 px (2): the first heading is hidden.
   - `perf.spec.ts` (1): the first-load budget above.
 
+### First database run: CI on pull request 32 (2026-12-10 run, read 2026-12-11)
+
+Migrations 0300 to 0311 applied cleanly to CI's local database, their first run anywhere. This replaces "never applied" above for that point only: no hosted or staging database has them.
+
+| Check | Result on pull request 32 | Ours | Also on `main` |
+|---|---|---|---|
+| database (`test:db`) | 50 tests failed | 29, fixed in the commit "Fix the notices track failures found by the first database run" | 21 |
+| checks (stops at `test:e2e`) | 16 failed, 1 flaky | the flaky one | all 16 |
+| security | secret scan stops with "Resource not accessible by integration" | no | fails on pull requests only |
+| Vercel | "Deployment was blocked" | no | yes |
+| eval-gate | passed | | |
+
+- The 29 fixes have NOT run against a database yet: there is none on the machine used. The next CI run is the check, and later steps of the fixed tests have never run before.
+- Real faults fixed: 0309 now lets `issue_media` hold a 50 MB video (an old check stopped at 20 MB); 0305's `register_ingestion_source` needs `p_issuer` (null is allowed), which ends an ambiguity with the function of 0060.
+- Open, flaky: `tests/e2e/video.spec.ts` "with no signal ... both go when the connection returns" once saw two "slot" requests before "complete". Check that coming back online cannot start the same upload twice.
+- Not ours, for whoever owns `main`: database tests in `api/v1`, `api/ai-office`, `api/helper`, `db/audit`, `db/event-chain`, `db/triage-shadow` and `rls/coverage`; browser tests in `audit`, `emergency`, `golden`, `offline`, `perf`, `release-gates` and `security`.
+- Not ours, needs a decision: the security job likely needs `permissions: { contents: read, pull-requests: read }` in `.github/workflows/ci.yml`. Not changed.
+
 ### NT-R: release checklist for the Supabase teammate (NOTHING here has been run)
 
 **1. On a machine with Docker, from `notices-track`**
