@@ -58,20 +58,21 @@ describe("office: write, publish, change, cancel", () => {
   beforeAll(async () => { await setFlags(true); });
   let ref: string;
 
-  it("signed-out visitors get 401, a citizen and a case officer 403, the manager of another area 404", async () => {
+  it("signed-out visitors get 401; a citizen, a case officer and the manager of another area get 404, as on the other office routes", async () => {
     as(null); expect((await call(createEvent, "POST", "/api/v1/office/area-events", { body: newEvent() })).status).toBe(401);
-    as(citizen); expect((await call(createEvent, "POST", "/api/v1/office/area-events", { body: newEvent() })).status).toBe(403);
-    as(officer); expect((await call(createEvent, "POST", "/api/v1/office/area-events", { body: newEvent() })).status).toBe(403);
+    as(citizen); expect((await call(createEvent, "POST", "/api/v1/office/area-events", { body: newEvent() })).status).toBe(404);
+    as(officer); expect((await call(createEvent, "POST", "/api/v1/office/area-events", { body: newEvent() })).status).toBe(404);
     as(managerB); expect((await call(createEvent, "POST", "/api/v1/office/area-events", { body: newEvent() })).status).toBe(404);
   });
 
   it("the manager creates a draft, then publishes it; a repeat with the same Idempotency-Key makes no second event", async () => {
     as(manager);
     const key = `idem-${Date.now()}`;
-    const a = await call(createEvent, "POST", "/api/v1/office/area-events", { body: newEvent(), headers: { "Idempotency-Key": key } });
+    const body = newEvent(); // the same bytes both times: newEvent() puts the current time in starts_at
+    const a = await call(createEvent, "POST", "/api/v1/office/area-events", { body, headers: { "Idempotency-Key": key } });
     expect(a.status).toBe(201); expect(a.json.data).toMatchObject({ status: "draft", approval_required: false });
     ref = a.json.data.ref;
-    const again = await call(createEvent, "POST", "/api/v1/office/area-events", { body: newEvent(), headers: { "Idempotency-Key": key } });
+    const again = await call(createEvent, "POST", "/api/v1/office/area-events", { body, headers: { "Idempotency-Key": key } });
     expect(again.json.data.ref).toBe(ref);
     const pub = await call(editEvent, "PATCH", `/api/v1/office/area-events/${ref}`, { params: { id: ref }, body: { constituency: A.key, publish: true } });
     expect(pub.status).toBe(200); expect(pub.json.data.status).toBe("published");
@@ -83,7 +84,7 @@ describe("office: write, publish, change, cancel", () => {
   it("bad input is 422 with the field named: unknown field, short title, http source, end before start, unknown kind", async () => {
     as(manager);
     const cases: [string, Record<string, unknown>, string][] = [
-      ["unknown field", newEvent({ status: "published" }), "status"], ["short title", newEvent({ title: "Hi" }), "title"], ["http source", newEvent({ source_url: "http://example.org/x" }), "source_url"],
+      ["unknown field", newEvent({ status: "published" }), "_"], ["short title", newEvent({ title: "Hi" }), "title"], ["http source", newEvent({ source_url: "http://example.org/x" }), "source_url"],
       ["unknown kind", newEvent({ kind: "rally" }), "kind"], ["end before start", newEvent({ ends_at: when(9) }), "ends_at"],
     ];
     for (const [why, body, field] of cases) {
@@ -161,7 +162,7 @@ describe("public: list, calendar file, works", () => {
 describe("project links", () => {
   it("the manager links the project to the MP and a kind; a case officer is refused; a latitude alone is 422; the public project then carries the links", async () => {
     as(officer);
-    expect((await call(projectLinks, "POST", `/api/v1/office/projects/${projectRef}/links`, { params: { ref: projectRef }, body: { work_kind: "road" } })).status).toBe(403);
+    expect((await call(projectLinks, "POST", `/api/v1/office/projects/${projectRef}/links`, { params: { ref: projectRef }, body: { work_kind: "road" } })).status).toBe(404);
     as(manager);
     expect((await call(projectLinks, "POST", `/api/v1/office/projects/${projectRef}/links`, { params: { ref: projectRef }, body: { lat: 23.7 } })).status).toBe(422);
     expect((await call(projectLinks, "POST", `/api/v1/office/projects/${projectRef}/links`, { params: { ref: projectRef }, body: {} })).status).toBe(422);

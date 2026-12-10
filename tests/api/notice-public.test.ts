@@ -7,7 +7,7 @@ import { GET as feed } from "../../src/app/api/v1/notices/feed/route";
 import { GET as board } from "../../src/app/api/v1/board/[constituency]/route";
 import { GET as bodyFeed } from "../../src/app/api/v1/gov/bodies/[slug]/feed/route";
 import { GET as mine } from "../../src/app/api/v1/me/notice-feed/route";
-import { admin, as, call, cleanup, env, makeConstituency, makeUser, type TestUser } from "./harness";
+import { admin, as, call, cleanup, env, makeUser, type TestUser } from "./harness";
 
 let admin1: TestUser, citizen: TestUser, bodyId: string, wasOn: boolean, seat: { id: string; key: string };
 const stamp = Date.now().toString(36);
@@ -16,7 +16,10 @@ const refs: string[] = [];
 
 beforeAll(async () => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = env.url; process.env.SUPABASE_SERVICE_ROLE_KEY = env.service; process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = env.anon;
-  admin1 = await makeUser("admin"); citizen = await makeUser("citizen"); seat = await makeConstituency();
+  admin1 = await makeUser("admin"); citizen = await makeUser("citizen");
+  // The board route accepts only real-shaped area keys (bd-001, demo-1), so the test area needs one.
+  const area = await admin.from("constituencies").insert({ key: `demo-${900 + Math.floor(Math.random() * 100)}`, name_bn: "পরীক্ষা এলাকা", name_en: "Test area", is_demo: true }).select("id,key").single().throwOnError();
+  seat = area.data!;
   const { data } = await admin.from("gov_bodies").insert({
     slug, kind: "department", level: "national", name_bn: "বিভাগ", name_en: `Department ${stamp}`, status: "verified",
     verified_by: admin1.id, verified_at: new Date().toISOString(), source_url: "https://example.test/list", source_checked_at: "2026-12-01",

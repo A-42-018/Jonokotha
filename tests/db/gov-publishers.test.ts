@@ -51,6 +51,7 @@ describe("gov_can() for every role and action", () => {
   it("agrees with the TypeScript matrix with an aal2 session, and denies every other body", () => withClient((c) => tx(c, async () => {
     const A = await body(c), B = await body(c);
     for (const role of GOV_ROLES) {
+      await actAsOwner(c); // a user can only be made by the table owner
       const uid = await createUser(c, "staff");
       await member(c, uid, A.id, role);
       for (const action of ACTIONS) {
@@ -80,16 +81,17 @@ describe("gov_can() for every role and action", () => {
   it("gives nothing to pending, suspended and removed members, to a citizen account, to a suspended account or to a body that is not verified", () => withClient((c) => tx(c, async () => {
     const A = await body(c);
     for (const st of ["pending", "suspended", "removed"]) {
+      await actAsOwner(c);
       const uid = await createUser(c, "staff"); await member(c, uid, A.id, "approver", st);
       expect(await can(c, uid, A.id, "view"), st).toBe(false);
     }
-    const cit = await createUser(c, "staff"); await member(c, cit, A.id, "approver");
+    await actAsOwner(c); const cit = await createUser(c, "staff"); await member(c, cit, A.id, "approver");
     await actAsOwner(c); await c.query("update profiles set role='citizen' where id=$1", [cit]);
     expect(await can(c, cit, A.id, "view")).toBe(false);
-    const sus = await createUser(c, "staff"); await member(c, sus, A.id, "approver");
+    await actAsOwner(c); const sus = await createUser(c, "staff"); await member(c, sus, A.id, "approver");
     await actAsOwner(c); await c.query("update profiles set account_status='suspended' where id=$1", [sus]);
     expect(await can(c, sus, A.id, "view")).toBe(false);
-    const ok = await createUser(c, "staff"); await member(c, ok, A.id, "approver");
+    await actAsOwner(c); const ok = await createUser(c, "staff"); await member(c, ok, A.id, "approver");
     expect(await can(c, ok, A.id, "view")).toBe(true);
     await actAsOwner(c); await c.query("update gov_bodies set status='inactive', verified_by=null, verified_at=null where id=$1", [A.id]);
     expect(await can(c, ok, A.id, "view")).toBe(false);
@@ -182,7 +184,7 @@ describe("accepting an invitation", () => {
   })));
   it("refuses a different signed-in account, an unconfirmed address, a signed-out visitor, an expired token", () => withClient((c) => tx(c, async () => {
     const { user, token, email } = await invited(c);
-    const other = await createUser(c, "citizen"); await actAsOwner(c); await c.query("update auth.users set email_confirmed_at = now() where id = $1", [other]);
+    await actAsOwner(c); const other = await createUser(c, "citizen"); await c.query("update auth.users set email_confirmed_at = now() where id = $1", [other]);
     await actAs(c, other); expect(await accept(c, token)).toMatchObject({ ok: false, code: "42501" });
     await actAs(c, null); expect(await accept(c, token)).toMatchObject({ ok: false });
     await actAsOwner(c); await c.query("update auth.users set email_confirmed_at = null where id=$1", [user]);

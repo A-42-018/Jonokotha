@@ -62,8 +62,8 @@ insert into feature_flags (key, enabled, data_status, description) values
   ('notice_collector', false, 'planned', 'Hourly collection of official notice pages into the review queue (switch on after the first source is checked)')
 on conflict (key) do nothing;
 
--- 3. Registering a collector source (an overload: p_parser has no default, so a call without it still means the function of 0060) -----------------------------
-create or replace function register_ingestion_source(p_key text, p_name text, p_kind text, p_url text, p_license text, p_parser text, p_issuer text default null,
+-- 3. Registering a collector source (an overload: p_parser and p_issuer have no default, so a call with six arguments or fewer still means 0060's) -----------------------------
+create or replace function register_ingestion_source(p_key text, p_name text, p_kind text, p_url text, p_license text, p_parser text, p_issuer text,
   p_attribution text default null, p_refresh_hours integer default 24, p_min_interval_ms integer default 5000, p_max_bytes integer default 5242880,
   p_is_demo boolean default false, p_default_kind text default null, p_priority integer default 5, p_max_new integer default 20, p_fetch_detail boolean default false) returns uuid
 language plpgsql security definer set search_path = public as $$

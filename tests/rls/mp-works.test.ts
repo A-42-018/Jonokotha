@@ -16,12 +16,12 @@ async function setup(c: Client) {
 }
 
 describe("area_events (table)", () => {
-  it("a signed-out visitor and a citizen read nothing; an office member reads only their own area; an administrator reads all", () => withClient((c) => tx(c, async () => {
+  it("a signed-out visitor and a citizen read nothing; a manager reads only their own area and a case officer none (their view covers assigned cases only); an administrator reads all", () => withClient((c) => tx(c, async () => {
     const { mgrA, mgrB, officerA, cit, adm, A, B } = await setup(c);
     await actAs(c, null); expect(await attempt(c, "select * from area_events")).toMatchObject({ ok: false });
     await actAsOwner(c); await actAs(c, cit);
     const r = await attempt(c, "select * from area_events"); expect(!r.ok || r.rowCount === 0).toBe(true);
-    for (const [who, area, n] of [[mgrA, A, 2], [officerA, A, 2], [mgrB, B, 1]] as const) {
+    for (const [who, area, n] of [[mgrA, A, 2], [officerA, A, 0], [mgrB, B, 1]] as const) {
       await actAsOwner(c); await actAs(c, who);
       const rows = await attempt(c, "select constituency_id from area_events");
       expect(rows.ok && rows.rowCount, `${who}`).toBe(n);
