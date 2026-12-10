@@ -1,91 +1,74 @@
 "use client";
-import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
-import Badge, { type BadgeTone } from "@/components/ui/Badge";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
-import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
-import IdeaDiscussion from "@/components/ideas/IdeaDiscussion";
-import IdeaThreshold from "@/components/ideas/IdeaThreshold";
-import ReportContent from "@/components/ReportContent";
-import ReadAloud from "@/components/ui/ReadAloud";
-import TranslatedText from "@/components/ui/TranslatedText";
-import { useLocalValue } from "@/components/ui/useLocalValue";
 import { useLang } from "@/components/ui/useLang";
-import { useShare } from "@/components/ui/useShare";
 import { useT } from "@/components/ui/useT";
-import { useToast } from "@/components/ui/Toast";
-import { ApiError } from "@/lib/api-client";
-import { fillNum, fmtDate } from "@/lib/format";
-import { setSupport } from "@/lib/ideas-api";
+import { fillNum, fmtDay } from "@/lib/format";
 import type { Dict } from "@/lib/i18n";
-import { type Idea, type IdeaStatus } from "@/lib/ideas";
+import { ideaParts } from "@/lib/idea-parts";
+import { progress } from "@/lib/ideas-r11-api";
+import type { Idea } from "@/lib/ideas";
+import IdeaStatusChip from "./IdeaStatusChip";
+import { ShareIdeaButton, SupportButton, useIdeaSupport } from "./IdeaSupport";
 
-const NONE: string[] = [];
-export const SUPPORT_KEY = "jonokotha:idea-support:v1";
-
-const TONE: Record<IdeaStatus, BadgeTone> = {
-  submitted: "neutral", moderation: "neutral", office_review: "info", needs_info: "warning", under_consideration: "info",
-  planned: "teal", not_planned: "neutral", in_progress: "teal", implemented: "success",
-};
-const ICON: Record<IdeaStatus, string> = {
-  submitted: "•", moderation: "⏳", office_review: "👁", needs_info: "❓", under_consideration: "💭", planned: "🗓", not_planned: "✕", in_progress: "🔧", implemented: "✓",
-};
-export const ideaStatusLabel = (t: Dict, s: IdeaStatus) => t[`idSub_${s}` as keyof Dict] as string;
-
-/** One idea. Support goes to the server (one per verified account, not your own) and the count shown is the server's. This device only remembers which ideas you supported, to label the button. */
-/** `heading` is the level of the card title: h2 under the page title, h3 when the list sits inside an h2 section. */
+/**
+ * One idea in the list: status, title and short text, one summary band (support, progress, what the office said) and two actions.
+ * Translation, read aloud, reporting and discussion are on the idea's own page.
+ */
 export default function IdeaCard({ idea, signedIn, heading: H = "h2" }: { idea: Idea; signedIn: boolean; heading?: "h2" | "h3" }) {
   const t = useT();
   const lang = useLang();
-  const toast = useToast();
-  const [mine, setMine] = useLocalValue<string[]>(SUPPORT_KEY, NONE);
-  const [count, setCount] = useState(idea.supports);
-  const supported = mine.includes(idea.id);
-  const { share } = useShare(t, `/ideas/${encodeURIComponent(idea.id)}`, idea.title);
-
-  const support = useMutation({
-    mutationFn: (on: boolean) => setSupport(idea.id, on),
-    onSuccess: (n, on) => {
-      if (typeof n === "number") setCount(n);
-      setMine((m) => (on ? (m.includes(idea.id) ? m : [...m, idea.id]) : m.filter((x) => x !== idea.id)));
-      toast("success", on ? t.idSupportThanks : t.idSupportRemoved);
-    },
-    onError: (e) => toast("error", e instanceof ApiError && e.status === 403 ? t.idSupportOwn : e instanceof ApiError && e.status === 401 ? t.idSupportNeedsSignIn : t.idSupportFail),
-  });
-  const toggle = () => support.mutate(!supported);
+  const support = useIdeaSupport(idea);
+  const parts = ideaParts(idea.summary);
+  const href = `/ideas/${encodeURIComponent(idea.id)}`;
 
   return (
-    <Card as="article" padded={false} className="space-y-3 p-4">
-      <div id={idea.id} className="flex items-start gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img loading="lazy" decoding="async" src={`/illustrations/home/cat-${idea.category}.webp`} alt="" className="size-12 shrink-0" />
-        <div className="min-w-0 flex-1 space-y-1">
-          <H className="text-lg font-semibold text-foreground">{idea.title}</H>
-          <p className="text-sm text-muted">{t.cats[idea.category]}{idea.area && ` · ${idea.area}`} · {fmtDate(idea.createdAt, lang)}</p>
+    <article id={idea.id} className="jk-card flex h-full flex-col gap-3 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <IdeaStatusChip status={idea.status} />
+          {idea.sample && <CapabilityLabel status="sample" />}
         </div>
+        <p className="text-sm text-muted">{t.cats[idea.category]}{idea.area && ` · ${idea.area}`} · {fmtDay(idea.createdAt, lang)}</p>
       </div>
-      <TranslatedText text={idea.summary} signedIn={signedIn} next={`/ideas/${encodeURIComponent(idea.id)}`} />
-      <ReadAloud text={idea.summary} what={t.raWhatIdea} />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={TONE[idea.status]} icon={ICON[idea.status]}>{ideaStatusLabel(t, idea.status)}</Badge>
-        {idea.sample && <CapabilityLabel status="sample" />}
-        <span className="text-sm text-muted">{fillNum(t.idSupportCount, { n: count }, lang)}</span>
+      <H className="text-xl font-bold leading-snug text-foreground">
+        <Link href={href} className="inline-block py-1 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{idea.title}</Link>
+      </H>
+      <p className="line-clamp-3 break-words text-base text-ink-2">{parts ? `${parts.problem} ${parts.solution}` : idea.summary}</p>
+      <Band idea={idea} count={support.count} />
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
+        <SupportButton support={support} signedIn={signedIn} next="/ideas" />
+        <ShareIdeaButton idea={idea} />
       </div>
-      <p className="text-sm text-muted">{t[`idHelp_${idea.status}` as keyof Dict] as string}</p>
-      {idea.threshold && <IdeaThreshold threshold={idea.threshold} supports={count} />}
-      {idea.reason && <p className="rounded-xl bg-slate-100 p-3 text-sm"><span className="font-medium">{t.idReason}: </span>{idea.reason}</p>}
-      <div className="flex flex-wrap items-center gap-2">
-        {signedIn ? (
-          <Button variant={supported ? "success" : "secondary"} aria-pressed={supported} loading={support.isPending} onClick={toggle}>{supported ? t.idSupported : t.idSupport}</Button>
-        ) : (
-          <Link href={`/login?need=1&next=${encodeURIComponent("/ideas")}`} className="inline-flex min-h-11 items-center text-civic underline">{t.idSupportNeedsSignIn}</Link>
-        )}
-        <Button variant="ghost" onClick={() => void share()}>{t.shareLink}</Button>
-        {!idea.sample && <ReportContent type="idea" refId={idea.id} signedIn={signedIn} next="/ideas" />}
-      </div>
-      {!idea.sample && idea.status !== "moderation" && <IdeaDiscussion refId={idea.id} signedIn={signedIn} />}
-    </Card>
+    </article>
+  );
+}
+
+function Band({ idea, count }: { idea: Idea; count: number }) {
+  const t = useT();
+  const lang = useLang();
+  const th = idea.threshold;
+  const pc = th ? (th.reachedAt ? 100 : progress(count, th.target)) : 0;
+  // What the right side says: the office's answer state once the target is reached, the target itself before that.
+  const state = !th ? null
+    : th.state === "overdue" ? { text: t.ixOverdue, tone: "text-danger" }
+    : th.state === "answered" || th.state === "answered_late" ? { text: th.state === "answered" ? t.ixAnswered : t.ixAnsweredLate, tone: "text-leaf-strong" }
+    : th.reachedAt ? { text: th.dueAt ? fillNum(t.ixDue, { date: fmtDay(th.dueAt, lang) }, lang) : t.ixReached, tone: "text-st-progress" }
+    : { text: fillNum(t.irThreshShort, { t: th.target }, lang), tone: "text-muted" };
+  return (
+    <div className="jk-sand space-y-2 rounded-xl p-3">
+      <p className="flex flex-wrap items-center justify-between gap-x-3 text-sm">
+        <span className="font-semibold">{fillNum(t.idSupportCount, { n: count }, lang)}</span>
+        {state && <span className={`font-semibold ${state.tone}`}>{state.text}</span>}
+      </p>
+      {th && (
+        <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc} aria-label={fillNum(t.ixThreshBar, { pc }, lang)} className="jk-track h-2 overflow-hidden rounded-full">
+          <div className="h-full rounded-full bg-civic" style={{ width: `${pc}%` }} />
+        </div>
+      )}
+      {idea.reason
+        ? <p className="text-sm"><span className="font-semibold">{t.idReason}: </span>{idea.reason}</p>
+        : <p className="text-sm text-muted">{t[`idHelp_${idea.status}` as keyof Dict] as string}</p>}
+    </div>
   );
 }
