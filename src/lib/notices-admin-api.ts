@@ -15,7 +15,9 @@ export interface RunResult { status: string; staged?: number; merged?: number; d
 export interface QueueNotice {
   ref: string; kind: string; origin: string; status: string; title_bn: string | null; title_en: string | null; summary_bn: string | null; summary_en: string | null; memo_no: string | null;
   issued_on: string | null; closes_at: string | null; source_url: string | null; issuer_body_id: string | null; scope_level: string; created_at: string;
+  ai_flags?: { code: string; field?: string; value?: string }[];
 }
+export interface AiDraft { ref: string; used_model: boolean; original_text: string; quotes: string[]; action_needed: string }
 export interface QueueDetail {
   notice: QueueNotice;
   files: { id: string; url: string | null; title: string | null; mime_type: string | null }[];
@@ -32,4 +34,5 @@ export const fetchSourceNow = (key: string) => api<RunResult>(`/admin/ingestion/
 
 export const fetchQueue = (after?: string) => api<QueueNotice[]>(`/admin/notices?status=collected&limit=20${after ? `&after=${q(after)}` : ""}`);
 export const fetchQueueDetail = (ref: string) => api<QueueDetail>(`/admin/notices/${q(ref)}`).then((r) => r.data);
+export const makeAiDraft = (ref: string) => api<AiDraft>(`/admin/notices/${q(ref)}/ai-draft`, { body: {} }).then((r) => r.data);
 export const reviewNotice = (ref: string, body: ReviewInput) => api<{ ref: string; status: string }>(`/admin/notices/${q(ref)}/review`, { body }).then((r) => r.data);

@@ -19,3 +19,5 @@ jobs:
         run: |
           test -n "$CRON_SECRET" || { echo "::error::CRON_SECRET is not set"; exit 1; }
           curl -fsS --max-time 90 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP/api/internal/ingest" >/dev/null || { echo "::error::ingest failed"; exit 1; }
+          # NT-C2: one AI draft within the daily cap; does nothing while the flag notice_ai_drafts is off or no model key is set
+          curl -fsS --max-time 90 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP/api/internal/notice-drafts" >/dev/null || { echo "::error::notice drafts failed"; exit 1; }
