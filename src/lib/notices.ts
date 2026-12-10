@@ -6,6 +6,7 @@ import { country } from "./country";
 import { requireGovAction } from "./gov-members";
 import { SLUG_RE } from "./gov-rules";
 import { prepareImage, scanForMalware } from "./media";
+import { draftAndSave } from "./notice-ai";
 import {
   closingInstant, FIELD_MAX, isPdfBytes, MAX_AREAS, MAX_FILE_BYTES, MAX_TOPICS, NOTICE_KINDS, NOTICE_STATUSES, NOTICE_TOPICS, plainTextProblem, REVIEW_DECISIONS, SCOPE_LEVELS, SUFFIX_RE,
 } from "./notice-rules";
@@ -338,6 +339,21 @@ export async function adminUnhide(c: Ctx): Promise<Result> {
   await requireReviewerMfa(c);
   const b = parse(ReasonBody, c.body);
   return { data: await rpc(c.sb, "notice_unhide", { p_ref: row.ref, p_reason: b.reason }), headers: NO_STORE };
+}
+
+const DRAFT_REFUSAL: Record<string, string> = {
+  no_key: "No model provider is configured.", nothing_to_read: "The official page could not be read.", timeout: "The model took too long.", refused: "The model refused.",
+  invalid_output: "The model's answer could not be used.", error: "The model could not be reached.", not_logged: "The run could not be recorded, so nothing was stored.", not_saved: "The draft could not be stored.",
+};
+/** POST /admin/notices/{ref}/ai-draft: an AI draft of a collected item, for the reviewer to check. Publishes nothing. */
+export async function adminAiDraft(c: Ctx): Promise<Result> {
+  const row = await loadReviewer(c);
+  if (row.status !== "collected") throw new ApiError("invalid_transition", "Only a collected notice gets an AI draft.");
+  const service = serviceClient();
+  if (!service) throw new ApiError("unavailable", "AI drafts are not set up on this server.", { _: "not_configured" });
+  const out = await draftAndSave(service, row, { actorId: c.actor?.id ?? null, requestId: c.rid });
+  if (!out.ok) throw new ApiError("unavailable", DRAFT_REFUSAL[out.reason], { _: out.reason });
+  return { data: { ref: out.ref, fields: out.fields, flags: out.flags, used_model: out.used_model, original_text: out.original_text, quotes: out.quotes, action_needed: out.action_needed }, headers: NO_STORE };
 }
 
 // ---- files --------------------------------------------------------------------------------------------------------------------------------------------------

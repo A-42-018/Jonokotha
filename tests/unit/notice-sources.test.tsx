@@ -120,6 +120,23 @@ describe("screens", () => {
     await waitFor(() => expect(calls.some((c) => c.method === "POST")).toBe(true));
     expect(calls.find((c) => c.method === "POST")!.body).toEqual({ decision: "approve", changes: { summary_bn: "এটি কেবল পরীক্ষার জন্য লেখা।" } });
   });
+  it("shows an AI draft beside the original with its warnings, and asks for a new one only when pressed", async () => {
+    const drafted = { ...NOTICE, summary_bn: "খসড়া সারাংশ", ai_flags: [{ code: "number_unsupported", field: "summary_bn", value: "৪০" }] };
+    answers = {
+      "/admin/notices": [drafted], "/admin/gov/bodies": [BODY],
+      "/admin/notices/NT-2026-1": { notice: drafted, files: [], possible_duplicates: [] },
+      "/admin/notices/NT-2026-1/ai-draft": { ref: "NT-2026-1", used_model: true, original_text: "মূল পাতার নমুনা লেখা", quotes: [], action_needed: "" },
+    };
+    mount(<ReviewQueue />);
+    fireEvent.click(await screen.findByRole("button", { name: t.ncaReview }));
+    expect(await screen.findByText(t.ncaDraftChip)).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("৪০");
+    expect(screen.getByText(t.ncaOriginalNone)).toBeTruthy();
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: t.ncaDraftMake }));
+    expect(await screen.findByText("মূল পাতার নমুনা লেখা")).toBeTruthy();
+    expect(calls.filter((c) => c.method === "POST").map((c) => c.url)).toEqual(["/api/v1/admin/notices/NT-2026-1/ai-draft"]);
+  });
   it("the sources screen lists only collector sources and offers the licence check before switching on", async () => {
     answers = { "/admin/ingestion/sources": [
       { key: "sample", name: "Sample source", kind: "gov_notices", url: "https://sample.example.test/n", license: "invented", license_ok: false, enabled: false },
