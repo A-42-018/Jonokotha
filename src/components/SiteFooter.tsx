@@ -34,6 +34,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
       head: t.footColTrust,
       links: [
         { href: "/about", label: t.footAbout },
+        { href: "/funding", label: t.footFunding },
         { href: "/help", label: t.footHelp },
         { href: "/privacy", label: t.footPrivacy },
         { href: "/terms", label: t.navTerms },
