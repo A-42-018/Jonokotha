@@ -151,3 +151,18 @@ Who may do what with a notice. A body's role comes from `gov_members` (0303); th
 **Table access (RLS).** `notices`, `notice_areas`, `notice_files`, `notice_sources`: a select policy only, for administrators, moderators and active members of the issuing body (`gov_can(issuer_body_id, 'view')`); a draft or a collected item is invisible to the public and to every other body; no grant of any write to anyone. `gov_source_domains`: administrators and moderators read; writes only through `notice_domain_set`. The public reads views only (0307). The bucket `notice-files` has no storage policy: only the server (service role) writes, and a download is a short-lived signed link.
 
 **Routes.** `/api/v1/office/gov/notices/**` (members; the existing two-step gate applies; each write calls `requireGovAction` before it writes; server flag `gov_publishers`) and `/api/v1/admin/notices/**`, `/api/v1/admin/notice-domains` (administrators and moderators). Rows are in `docs/api-v1.md`.
+
+## Government structure, publishers and area events (migrations 0302, 0303, 0306, 0311)
+
+Written without database access: not run.
+
+| Action | Who | Second person |
+|---|---|---|
+| Add or change a government body, import a sourced list, link agencies and categories | administrator | verification is by someone else (administrator or moderator) |
+| Add an office holder | administrator | publishing is by someone else |
+| Invite a publisher, set their status | administrator | the verifier is not the member or the inviter; ministries and divisions need a second signature; reinstating is by someone else |
+| Allow a body to publish alone | administrator | not the person who created the body entry |
+| Create, change, publish or cancel an area event | the MP office's members with `publish` for that seat | the MP, where approval is required |
+| Apply or reject a staged project record | administrator | the budget text is confirmed by another administrator |
+
+`gov_members` and `gov_invitations` are readable by administrators and by members for their own body; `gov_permissions` is readable by everyone; none is writable directly.

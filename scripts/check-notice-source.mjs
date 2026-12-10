@@ -20,11 +20,13 @@ if (res.outcome !== "ok" || res.body === undefined) {
   if (res.error) console.log(`reason: ${res.error}`);
   process.exit(1);
 }
-const host = new URL(url).hostname;
-if (!host.endsWith(".gov.bd")) console.log(`note: ${host} is not under .gov.bd; an administrator must add it to the official domains first.`);
+const { BANGLADESH } = await load("../src/lib/country/bd.ts");
+const { domainAllowed } = await load("../src/lib/notice-rules.ts");
+const suffixes = BANGLADESH.gov.domainSuffixes;
+if (!domainAllowed(url, suffixes)) console.log(`note: ${new URL(url).hostname} is not under ${suffixes.join(", ")}; an administrator must add it to the official domains first.`);
 let items;
 try {
-  items = parseNotices(parser, res.body, { baseUrl: url, timeZone: "Asia/Dhaka" });
+  items = parseNotices(parser, res.body, { baseUrl: url, timeZone: (await load("../src/lib/country/bd.ts")).BANGLADESH.timezone });
 } catch (e) {
   console.log(`parse failed: ${e instanceof Error ? e.message : String(e)}`);
   process.exit(1);

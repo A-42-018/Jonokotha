@@ -37,7 +37,7 @@ export const HTTPS_RE = /^https:\/\/\S+$/;
 const RANK: Record<GovLevel, number> = { national: 0, division: 1, district: 2, upazila: 3, city: 3, union: 4 };
 export const levelRank = (l: GovLevel) => RANK[l];
 
-/** Splits "a.gov.bd, b.gov.bd" into trimmed, lower-case, de-duplicated domains. */
+/** Splits "a.example, b.example" into trimmed, lower-case, de-duplicated domains. */
 export const parseDomains = (s: string): string[] => [...new Set(s.split(/[\s,]+/).map((x) => x.trim().toLowerCase()).filter(Boolean))].sort();
 
 /** True when the https link sits on (or under) one of the stated official domains. No domains stated = nothing to compare. */

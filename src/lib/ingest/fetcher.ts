@@ -4,7 +4,7 @@ import { parseRobots, robotsAllows, robotsCrawlDelayMs, type RobotsRules } from 
 
 /**
  * The only way the ingestion framework touches the network (masterplan §17.6). Rules it enforces on every call:
- * https only; robots.txt of the host is read first and obeyed (an unreachable or erroring robots.txt means no fetch);
+ * https only, and only a public host name (never an address in numbers, `localhost` or an internal name); robots.txt of the host is read first and obeyed (an unreachable or erroring robots.txt means no fetch);
  * at least `minIntervalMs` (or the site's Crawl-delay, if longer) between requests to one host; a response size cap;
  * a timeout; no cookies or credentials; an honest User-Agent with a contact. Fetching is injectable so tests never use the network.
  */
@@ -20,6 +20,17 @@ export const resetFetcherState = () => { lastHit.clear(); robotsCache.clear(); }
 
 export const sha256 = (s: string | Uint8Array) => createHash("sha256").update(s).digest("hex");
 
+/**
+ * Is this the name of a host on the public internet? An address written as numbers, `localhost`, a name without a dot and the reserved internal endings are
+ * refused, so a wrong or hostile link cannot make the server call its own network. It does not resolve names: an allowlisted domain whose DNS points inside
+ * is not caught here (docs/aibc/security-review-notices.md).
+ */
+export function publicHostName(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/\.$/, "");
+  if (!h.includes(".") || h.startsWith("[") || /^[\d.]+$/.test(h)) return false;
+  return !/\.(localhost|local|internal|home\.arpa)$/.test(h);
+}
+
 type PoliteOptions = { minIntervalMs: number; maxBytes: number; timeoutMs?: number };
 type Response_ = Awaited<ReturnType<FetchLike>>;
 type Opened = { res: Response_; done: () => void } | { refused: PoliteResult };
@@ -31,6 +42,7 @@ async function open(url: string, o: PoliteOptions, deps: FetchDeps): Promise<Ope
   let u: URL;
   try { u = new URL(url); } catch { return { refused: { outcome: "error", robotsAllowed: null, error: "invalid url" } }; }
   if (u.protocol !== "https:") return { refused: { outcome: "error", robotsAllowed: null, error: "https only" } };
+  if (!publicHostName(u.hostname)) return { refused: { outcome: "error", robotsAllowed: null, error: "not a public host" } };
 
   // the timer stays on until the caller has read the body (`done`), so a page that stops half way cannot hang a run
   const call = async (target: string) => {
