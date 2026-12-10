@@ -1,0 +1,17 @@
+{
+  "name": "jonokotha-vision-swap",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "swap": "node swap.mjs",
+    "verify": "node verify.mjs",
+    "optimize": "node optimize.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.1.1",
+    "@gltf-transform/extensions": "4.1.1",
+    "@gltf-transform/functions": "4.1.1",
+    "meshoptimizer": "0.22.0",
+    "sharp": "0.33.5"
+  }
+}
