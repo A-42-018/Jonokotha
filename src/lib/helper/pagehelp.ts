@@ -33,6 +33,8 @@ export const GUIDES: Record<string, Guide> = {
     [b("ভাগ ধরে নিচে নামুন।", "Scroll through the sections."), b("দেয়ালে লাগাতে ছাপানোর পাতা খুলুন।", "Open the print page to pin it on a wall.")]),
   "/print/board": g(b("বোর্ড ছাপানো", "Print the board"), b("এলাকার সাম্প্রতিক খবর কাগজে ছাপানো যায়।", "Print the latest news of the area on paper."),
     [b("ছাপার বোতামে চাপুন।", "Press the print button.")]),
+  "/publish": g(b("দপ্তরের নোটিশ লেখা", "Writing office notices"), b("যাচাই করা দপ্তরের মানুষ এখানে নোটিশ লেখেন।", "People of a verified office write notices here."),
+    [b("নতুন নোটিশ লিখে খসড়া রাখুন।", "Write a new notice and save the draft."), b("অনুমোদনের জন্য পাঠান। অন্য একজন প্রকাশ করবেন।", "Send it for approval. A second person publishes it.")]),
   "/print/notice": g(b("নোটিশ ছাপানো", "Print a notice"), b("এখান থেকে একটি নোটিশ কাগজে ছাপানো যায়।", "Print one notice on paper from here."),
     [b("ছাপার বোতামে চাপুন।", "Press the print button.")]),
   "/projects": g(b("প্রকল্প", "Projects"), b("এলাকার সরকারি প্রকল্প আর তাদের ধাপ এখানে দেখা যায়।", "Government projects in your area and their milestones are listed here."),
