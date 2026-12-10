@@ -390,3 +390,10 @@ Build with `NEXT_PUBLIC_FLAG_NOTICES_TRACK=1` (or the single build flags in `src
 - Video: the phone matrix with measured MB per minute; a 60 s clip survives a forced cut on slow 3G and resumes; the poster shows; the office approves it as public with the checklist; erasing an account leaves no object in either video bucket (check the storage listing).
 
 **6. Production** is the user's decision (D-06): the flags, and merging `notices-track` into `final-round` or `main`.
+
+### After Phase 8: material for people (documents only)
+
+- `docs/notices-bangla-review.md`: the Bangla text the track added under `src/`, listed by script with the English beside it where the code has it. **Not reviewed yet.** It is a copy, so corrections go into the source files.
+- `docs/notices-track-messages.md`: draft messages for the other owners (**none sent**) and the facts for D-01 to D-06.
+- Branches: pull request 31 put only the plan of this track on `main`; the packages and migrations 0300 to 0311 are not on `main` or `final-round`. `origin/final-round` had nothing that `notices-track` lacked.
+- Checks: typecheck, lint (0 errors), coverage check, `npm test` (`chain-verify` fails as before on Windows; a few other tests failed in the full runs, a different set each time, and all of those files passed when run alone). `check:names` was skipped (no local list). No build: nothing under `src/` changed.
