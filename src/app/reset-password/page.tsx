@@ -1,5 +1,9 @@
 import Link from "next/link";
+import { HelpIcon } from "@/components/help/HelpParts";
 import ResetPasswordForm from "@/components/ResetPasswordForm";
+import { buttonClass } from "@/components/ui/Button";
+import CentreCard from "@/components/ui/CentreCard";
+import { cx } from "@/components/ui/cx";
 import { dict, getLang } from "@/lib/i18n";
 import { currentUser } from "@/lib/supabase/server";
 
@@ -8,14 +12,13 @@ export default async function ResetPassword() {
   const t = dict[await getLang()];
   const { user } = await currentUser();
   return (
-    <div className="space-y-4">
-      <h1 className="jk-h1">{t.paResetTitle}</h1>
+    <CentreCard icon="key" title={t.paResetTitle} lead={user ? t.auResetLead : undefined}>
       {user ? <ResetPasswordForm /> : (
-        <div role="status" className="space-y-2 rounded-xl border border-amber/50 bg-amber/10 p-4">
-          <p>{t.paResetNoSession}</p>
-          <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-civic underline underline-offset-2">{t.paResetAgain}</Link>
+        <div role="status" className="jk-amber-soft flex flex-col items-center gap-3 rounded-xl p-4 text-center">
+          <p className="flex items-start gap-2"><HelpIcon name="clock" className="mt-0.5 size-5" />{t.paResetNoSession}</p>
+          <Link href="/login" className={cx(buttonClass({ variant: "secondary" }), "!rounded-full")}>{t.paResetAgain}</Link>
         </div>
       )}
-    </div>
+    </CentreCard>
   );
 }
