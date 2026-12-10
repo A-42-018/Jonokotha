@@ -61,7 +61,9 @@ describe("the composer", () => {
     const save = screen.getByRole("button", { name: t.gpbSave }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(t.gpbTitleBn), { target: { value: "নমুনা শিরোনাম" } });
-    expect(screen.getByRole("link", { name: "নমুনা শিরোনাম" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "নমুনা শিরোনাম" })).toBeInTheDocument();
+    // a preview is not a link: there is no page for a notice that is still being written
+    expect(screen.queryByRole("link", { name: "নমুনা শিরোনাম" })).not.toBeInTheDocument();
     await waitFor(() => expect(save.disabled).toBe(false));
     fireEvent.click(save);
     await waitFor(() => expect(saved).toHaveBeenCalledWith("NT-2027-9"));
