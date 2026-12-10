@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import QueryProvider from "@/components/QueryProvider";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { Checkbox } from "@/components/ui/Choice";
+import SwitchRow from "@/components/ui/SwitchRow";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/components/ui/useT";
 import { currentSubscription, disablePush, enablePush, fetchPrefs, pushSupport, quietError, savePrefs } from "@/lib/push";
@@ -82,10 +82,11 @@ function PushInner({ signedIn }: { signedIn: boolean }) {
             : <Button loading={on.isPending} disabled={busy || denied} onClick={() => { setUnavailable(false); on.mutate(); }}>{t.pushEnable}</Button>}
         </div>
       )}
-      <fieldset className="mt-5 space-y-2 border-t border-line pt-4">
+      <div className="mt-5 border-t border-line/40 pt-4">
+      <fieldset className="space-y-2">
         <legend className="font-semibold">{t.pushQuietTitle}</legend>
         <p className="text-sm text-muted">{t.pushQuietLead}</p>
-        <Checkbox label={t.pushQuietOn} checked={quiet} onChange={(e) => { setEdit({ ...edit, on: e.target.checked }); setQuietErr(false); }} />
+        <SwitchRow label={t.pushQuietOn} checked={quiet} onChange={(e) => { setEdit({ ...edit, on: e.target.checked }); setQuietErr(false); }} />
         {quiet && (
           <div className="flex flex-wrap items-end gap-3">
             <label className="block text-sm">{t.pushQuietFrom}<input type="time" value={from} onChange={(e) => { setEdit({ ...edit, from: e.target.value }); setQuietErr(false); }} className="mt-1 block min-h-11 rounded-lg border border-line bg-white px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-civic" /></label>
@@ -95,6 +96,7 @@ function PushInner({ signedIn }: { signedIn: boolean }) {
         {quietErr && <p role="alert" className="text-sm text-danger">{t.pushQuietBad}</p>}
         <Button variant="secondary" loading={saveQuiet.isPending} onClick={() => { if (quiet && quietError(from, to)) { setQuietErr(true); return; } saveQuiet.mutate(); }}>{t.pushQuietSave}</Button>
       </fieldset>
+      </div>
     </Card>
   );
 }

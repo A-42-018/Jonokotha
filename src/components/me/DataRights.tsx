@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { HelpIcon } from "@/components/help/HelpParts";
 import QueryProvider from "@/components/QueryProvider";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -13,7 +14,28 @@ import { ApiError } from "@/lib/api-client";
 import { cancelDeletion, consentOpen, currentConsent, downloadExport, fetchConsents, fetchProfile, POLICY_VERSION, requestDeletion, setConsent } from "@/lib/legal";
 import { fillNum, fmtDate } from "@/lib/format";
 
-/** Settings: download my data, request or cancel account deletion, privacy-notice consent. Signed-in only; acts on the person's own data. */
+/** Settings: the "download my data" button. Signed-in only. */
+export function ExportMyData() {
+  return <QueryProvider><ExportInner /></QueryProvider>;
+}
+
+function ExportInner() {
+  const t = useT();
+  const toast = useToast();
+  const exp = useMutation({
+    mutationFn: () => downloadExport(),
+    onSuccess: () => toast("success", t.dtExported),
+    onError: (e) => toast("error", e instanceof ApiError && e.status === 429 ? t.dtTooMany : t.dtExportFail),
+  });
+  return (
+    <div className="space-y-2">
+      <p className="text-sm text-muted">{t.dtExportBody}</p>
+      <Button variant="secondary" full className="rounded-full!" icon={<HelpIcon name="download" />} loading={exp.isPending} onClick={() => exp.mutate()}>{exp.isPending ? t.dtExporting : t.seExport}</Button>
+    </div>
+  );
+}
+
+/** Settings: request or cancel account deletion, and privacy-notice consent. Signed-in only; acts on the person's own data. */
 export default function DataRights({ signedIn }: { signedIn: boolean }) {
   return <QueryProvider><DataInner signedIn={signedIn} /></QueryProvider>;
 }
@@ -27,11 +49,6 @@ function DataInner({ signedIn }: { signedIn: boolean }) {
   const profile = useQuery({ queryKey: ["me-profile"], queryFn: fetchProfile, enabled: signedIn });
   const consents = useQuery({ queryKey: ["me-consents"], queryFn: fetchConsents, enabled: signedIn });
 
-  const exp = useMutation({
-    mutationFn: () => downloadExport(),
-    onSuccess: () => toast("success", t.dtExported),
-    onError: (e) => toast("error", e instanceof ApiError && e.status === 429 ? t.dtTooMany : t.dtExportFail),
-  });
   const del = useMutation({
     mutationFn: requestDeletion,
     onSuccess: () => { setConfirm(false); toast("success", t.dtDeleteDone); void qc.invalidateQueries({ queryKey: ["me-profile"] }); },
@@ -71,10 +88,6 @@ function DataInner({ signedIn }: { signedIn: boolean }) {
   const current = open && row?.policy_version === POLICY_VERSION;
   return (
     <>
-      <Card title={t.dtExportTitle}>
-        <p className="mb-3 text-muted">{t.dtExportBody}</p>
-        <Button variant="secondary" loading={exp.isPending} onClick={() => exp.mutate()}>{exp.isPending ? t.dtExporting : t.dtExport}</Button>
-      </Card>
       <Card title={t.dtConsentTitle}>
         <p className="mb-2 text-muted">{fillNum(t.dtConsentBody, { v: POLICY_VERSION }, lang)}</p>
         <p className="mb-3 font-medium">{current && row ? fillNum(t.dtConsentGiven, { date: fmtDate(row.granted_at, lang) }, lang) : t.dtConsentNone}</p>

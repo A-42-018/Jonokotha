@@ -361,6 +361,33 @@ html[data-theme="dark"] .jk-chip-off { background-color: var(--dk-s200); color: 
 html[data-contrast="high"] .jk-chip, html[data-contrast="high"] .jk-sand, html[data-contrast="high"] .jk-mint, html[data-contrast="high"] .jk-amber-soft { box-shadow: inset 0 0 0 2px currentColor; }
 html[data-contrast="high"] .jk-seg-on { outline: 3px solid currentColor; outline-offset: -3px; }
 
+/* Settings: pill choices (native radios, or links for the language) and switches (native checkboxes). */
+.jk-seg { background-color: #f4efe3; color: #1b2a22; border: 2px solid transparent; }
+.jk-seg:hover { border-color: #006a4e; }
+.jk-seg:has(:checked), .jk-seg[aria-current="true"] { background-color: #006a4e; border-color: #006a4e; color: #fff; }
+.jk-seg:has(:focus-visible), a.jk-seg:focus-visible { outline: 3px solid #006a4e; outline-offset: 2px; }
+html[data-theme="dark"] .jk-seg { background-color: var(--dk-s200); color: var(--dk-fg); }
+html[data-theme="dark"] .jk-seg:has(:checked), html[data-theme="dark"] .jk-seg[aria-current="true"] { background-color: #00785a; border-color: #5fd3ab; color: #fff; }
+html[data-theme="dark"] .jk-seg:has(:focus-visible), html[data-theme="dark"] a.jk-seg:focus-visible { outline-color: #5fd3ab; }
+html[data-contrast="high"] .jk-seg { border-color: #000; }
+html[data-contrast="high"] .jk-seg:has(:checked), html[data-contrast="high"] .jk-seg[aria-current="true"] { background-color: #000; border-color: #000; color: #fff; }
+html[data-theme="dark"][data-contrast="high"] .jk-seg { border-color: #fff; }
+html[data-theme="dark"][data-contrast="high"] .jk-seg:has(:checked), html[data-theme="dark"][data-contrast="high"] .jk-seg[aria-current="true"] { background-color: #fff; border-color: #fff; color: #000; }
+
+/* The knob is a background picture; the see-through top and bottom borders make the touch target 44px tall. */
+.jk-switch {
+  appearance: none; box-sizing: border-box; width: 3.25rem; height: 2.75rem; margin: 0; border: 0 solid transparent; border-block-width: 0.375rem; border-radius: 999px;
+  background-color: #6b7a71; background-clip: padding-box; background-image: radial-gradient(circle closest-side, #fff 72%, transparent 76%);
+  background-repeat: no-repeat; background-size: 2rem 2rem; background-position: left center; transition: background-position 0.15s, background-color 0.15s;
+}
+.jk-switch:checked { background-color: #006a4e; background-position: right center; }
+html[data-theme="dark"] .jk-switch { background-color: #5d6f66; }
+html[data-theme="dark"] .jk-switch:checked { background-color: #1f9e75; }
+html[data-contrast="high"] .jk-switch { background-color: #fff; background-image: radial-gradient(circle closest-side, #000 72%, transparent 76%); box-shadow: inset 0 0 0 2px #000; }
+html[data-contrast="high"] .jk-switch:checked { background-color: #000; background-image: radial-gradient(circle closest-side, #fff 72%, transparent 76%); }
+@media (prefers-reduced-motion: reduce) { .jk-switch { transition: none; } }
+@media (forced-colors: active) { .jk-switch { appearance: auto; width: 1.5rem; height: 1.5rem; border: 0; background-image: none; } .jk-seg:has(:checked), .jk-seg[aria-current="true"] { outline: 3px solid Highlight; outline-offset: -3px; } }
+
 /* Help page contents list: a row of pills on phones, a card at the side on wide screens. */
 .jk-toc a { background-color: #f1eadb; }
 html[data-theme="dark"] .jk-toc a { background-color: var(--dk-s200); }
