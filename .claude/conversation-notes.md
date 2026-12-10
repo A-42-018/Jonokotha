@@ -154,3 +154,7 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - User: Phase 7 of developer 2 was to start by itself after Phase 6; it ran in the same session. Outcome: NT-P3, NT-P2, NT-M2 and NT-W2 written, unit-tested and merged into notices-track; migration 0311 written, not applied; NT-V3 left out (D-02 undecided); Phase 8 not started.
 
 - User: said "start phase 8" (through a coordinating session) for developer 2. Outcome: NT-X1 (country adapter, security review, accessibility and performance pass, documents) merged into notices-track; the NT-R release checklist written for the Supabase teammate; no migration applied or database test run; first-load JS on / is 152.0 KB against 150 KB (151.9 KB on final-round alone).
+
+- User: "Work in the git worktree (notices-track). Open .claude/notices-track-plan.md, section 11, and carry out the block under "Current prompt". Never add a Claude co-author line and never push main or final-round." Outcome: no build work was possible without a database; added docs/notices-bangla-review.md and docs/notices-track-messages.md (drafts not sent), merged into notices-track and pushed.
+
+- User: "did you updated the handoff notes and all phase reports? i wanna push all the changes to remote that my other developer finish the left works". Outcome: checked that every branch with track work is on GitHub; added the missing notes and backlog entries and the open NT-V0 deployment check to the next prompt; pushed.
