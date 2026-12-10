@@ -55,9 +55,11 @@ const FieldShape = {
   source_url: HTTPS.nullable().optional(), source_checked_at: Day.nullable().optional(),
   is_urgent: z.boolean().optional(),
 };
-const Fields = z.strictObject({ ...FieldShape, areas: Areas.optional() });
+/** Seats may be named by key (the screens know keys, not ids); they replace `areas` and make the notice seat-scoped. */
+const Seats = z.array(z.string().regex(KEY_RE, "invalid")).min(1).max(MAX_AREAS);
+const Fields = z.strictObject({ ...FieldShape, areas: Areas.optional(), constituencies: Seats.optional() });
 type FieldsIn = z.infer<typeof Fields>;
-const Create = z.strictObject({ ...FieldShape, body: SLUG, areas: Areas.optional() });
+const Create = z.strictObject({ ...FieldShape, body: SLUG, areas: Areas.optional(), constituencies: Seats.optional() });
 
 /** The jsonb the database function reads: only the keys the caller sent; a plain closing day becomes the end of that day in the country's time zone. */
 function dbFields(f: Omit<FieldsIn, "areas">): Record<string, unknown> {
@@ -205,15 +207,18 @@ export async function officeCreateDraft(c: Ctx): Promise<Result> {
   if (error) throw fromDbError(error);
   if (!body) throw new ApiError("not_found", "Body not found.");
   await requireGovAction(c, (body as { id: string }).id, "draft");
-  const { body: slug, ...rest } = b;
-  const [fields, areas] = splitAreas(rest);
+  const { body: slug, constituencies, ...rest } = b;
+  let [fields, areas] = splitAreas(rest);
+  if (constituencies) { areas = await seatAreas(c, constituencies); fields = { ...fields, scope_level: "constituency" }; }
   return { status: 201, data: await rpc(c.sb, "notice_save_draft", { p_ref: null, p_body: slug, p_fields: dbFields(fields), p_areas: areas }), headers: NO_STORE };
 }
 
 /** PATCH /office/gov/notices/{ref}: change a draft (only the keys sent). */
 export async function officeUpdateDraft(c: Ctx): Promise<Result> {
   const row = await loadOffice(c, "draft");
-  const [fields, areas] = splitAreas(parse(Fields, c.body));
+  const { constituencies, ...rest } = parse(Fields, c.body);
+  let [fields, areas] = splitAreas(rest);
+  if (constituencies) { areas = await seatAreas(c, constituencies); fields = { ...fields, scope_level: "constituency" }; }
   return { data: await rpc(c.sb, "notice_save_draft", { p_ref: row.ref, p_body: null, p_fields: dbFields(fields), p_areas: areas }), headers: NO_STORE };
 }
 

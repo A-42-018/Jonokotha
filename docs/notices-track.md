@@ -310,3 +310,9 @@ NT-V2 is the last package of Phase 3.
 - `/notices/area/{key}` (MP office announcements, alerts of the last 3 days, local notices, district, division and national notices with a switch for national ones, coming events, a link to projects) and `/print/board/{key}` (8 latest current items and a QR code). `/area` and the "my area" tab link to it. Reads `public_area_board` (0307) and `public_area_coverage` (0301).
 - The board reads at most 51 items, so in a very busy area older sections can be short. The works teaser links to `/projects` until NT-W2's page exists.
 - Not verified: against a database; demo samples and unit tests only.
+
+### NT-M2: publisher workspace (no migration)
+
+- `/publish` (drafts, waiting, published), `/publish/new`, `/publish/{ref}` (edit, files, submit, return, publish, withdraw, correct), `/publish/stats` (links to the office's public figures) and `/publish/team` (the person's own roles, read-only). Behind `FLAGS_NT.publisher`; sign-in required. The office create and change routes now also take seat keys (`constituencies`).
+- **Not built:** referrals by agency and district on the stats page (needs a new database function); a list of an office's other members (no route a member may call); an audit trail on the notice page (no route); scopes below seat level (the area data files do not exist). No browser spec: the pages need a signed-in publisher and a database.
+- Not verified: against a database or with a real publisher account; unit tests only (rules, composer, steps by role).
