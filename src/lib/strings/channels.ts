@@ -60,7 +60,7 @@ export const channels = pair(
     chpUpdatesOn: "খবর পাঠানো চালু হয়েছে।",
     chpUpdatesOff: "খবর পাঠানো বন্ধ হয়েছে।",
     chpAlertTitle: "এলাকার সতর্কবার্তা",
-    chpAlertLead: "যে এলাকার খবর রাখেন, সেখানে অফিস সতর্কবার্তা দিলে আপনি পাবেন। বন্ধ করতে খবরের ধরনে “এলাকার সতর্কবার্তা” থেকে টিক তুলুন।",
+    chpAlertLead: "যে এলাকার খবর রাখেন, সেখানে অফিস সতর্কবার্তা দিলে আপনি পাবেন। বন্ধ করতে খবরের ধরনের তালিকায় “এলাকার সতর্কবার্তা” বন্ধ করুন।",
     chpAlertEmpty: "এখন কোনো সতর্কবার্তা নেই।",
     // office area alerts
     aaTitle: "এলাকার সতর্কবার্তা পাঠান",
@@ -131,7 +131,7 @@ export const channels = pair(
     chpUpdatesOn: "Updates are on.",
     chpUpdatesOff: "Updates are off.",
     chpAlertTitle: "Area alerts",
-    chpAlertLead: "When an office sends an alert to an area you follow, you get it. To stop, untick “Area alerts” in the news types.",
+    chpAlertLead: "When an office sends an alert to an area you follow, you get it. To stop, switch off “Area alerts” in the news types.",
     chpAlertEmpty: "There are no alerts now.",
     aaTitle: "Send an area alert",
     aaLead: "People who follow your area get this in the app and on the channels they chose. No more than two a day per area.",
