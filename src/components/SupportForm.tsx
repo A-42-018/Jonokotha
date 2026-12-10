@@ -17,11 +17,11 @@ import { looksPersonal, supportText, validateSupport, type SupportInput, type Su
  * Contact and pilot feedback (F6.2). There is no endpoint for it yet (docs/frontend.md Phase 6), so the form prepares the text and hands it
  * over by email (when the operator set a support address) or by copy. It never asks for a password or code and warns when the text looks personal.
  */
-export default function SupportForm({ supportEmail }: { supportEmail: string }) {
+export default function SupportForm({ supportEmail, initialKind = "question" }: { supportEmail: string; initialKind?: SupportKind }) {
   const t = useT();
   const lang = useLang();
   const toast = useToast();
-  const [v, setV] = useState<SupportInput>({ kind: "question", where: "", clarity: "", what: "" });
+  const [v, setV] = useState<SupportInput>({ kind: initialKind, where: "", clarity: "", what: "" });
   const [errs, setErrs] = useState<ReturnType<typeof validateSupport>>({});
   const [ready, setReady] = useState(false);
   const kinds: { value: SupportKind; label: string }[] = [

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-// 2px line icons for the help, sign-in and settings pages. Decoration only: the words beside them carry the meaning.
+// 2px line icons for the help, sign-in, settings and reading pages. Decoration only: the words beside them carry the meaning.
 const PATH = {
   question: "M12 21a9 9 0 100-18 9 9 0 000 18zM9.6 9.4a2.5 2.5 0 114 2c-1 .7-1.6 1.1-1.6 2.2M12 16.8v.1",
   shield: "M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6zM9 12l2 2 4-4.5",
@@ -26,6 +26,7 @@ const PATH = {
   download: "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14",
   trash: "M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13",
   reset: "M5 12a7 7 0 107-7H7M9.5 2.5L7 5l2.5 2.5",
+  spark: "M12 3.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z",
 } as const;
 
 export type HelpIconName = keyof typeof PATH;
