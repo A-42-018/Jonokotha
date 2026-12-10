@@ -37,6 +37,7 @@ export default async function About() {
         {Object.values(R2).some(Boolean) && <Link href="/transparency" className={link}>{t.r2Hub}</Link>}
       </Card>
       <nav aria-label={t.abLinks} className="flex flex-wrap gap-x-4">
+        <Link href="/funding" className={link}>{t.footFunding}</Link>
         <Link href="/terms" className={link}>{t.navTerms}</Link>
         <Link href="/privacy" className={link}>{t.footPrivacy}</Link>
         <Link href="/accessibility" className={link}>{t.hvFootA11y}</Link>

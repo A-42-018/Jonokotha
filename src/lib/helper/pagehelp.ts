@@ -52,6 +52,7 @@ export const GUIDES: Record<string, Guide> = {
   "/metrics": g(b("সংখ্যার মানে", "What the numbers mean"), b("এই পাতায় জনকথার সংখ্যাগুলোর মানে আর হিসাবের নিয়ম লেখা আছে।", "This page explains what the numbers mean and how they are counted."), []),
   "/results": g(b("ফলাফল", "Results"), b("যে সমস্যাগুলোর সমাধান হয়েছে, তা এখানে কাজের আগে ও পরের ছবিসহ দেখা যায়।", "Problems that were solved, with photos from before and after the work."),
     [b("একটি ফলাফলে আগে ও পরের ছবি মিলিয়ে দেখুন।", "Compare the before and after photos of a result."), b("পুরো বিবরণ দেখতে নিচের লিংকে চাপুন।", "Press the link below a result to see all the details.")]),
+  "/funding": g(b("কারা অর্থ দেয়", "Who funds us"), b("জনকথা কীভাবে চলে, কারা টাকা দেয় আর কোন নিয়ম মানা হয়, তা এখানে লেখা আছে।", "How Jonokotha is paid for, who gives money and the rules we keep."), []),
   "/challenge": g(b("লুকানো লেখা নিয়ে আপত্তি", "Challenge a hidden post"), b("কোনো লেখা লুকানো হয়েছে মনে হলে এখানে আপত্তি জানানো যায়।", "If a post was hidden and you disagree, say so here."), [b("লেখার কারণ জানান।", "Give your reason."), b("পাঠানোর পর একজন মানুষ বিষয়টি দেখেন।", "A person then looks at it.")]),
   "/login": g(b("সাইন ইন", "Sign in"), b("এখানে আপনার অ্যাকাউন্টে ঢোকা যায়।", "Sign in to your account here."), [b("আপনার ইমেইল দিন।", "Enter your email."), b("যে কোড বা লিংক আসবে তা দিয়ে ঢুকুন।", "Use the code or link you receive.")]),
   "/welcome": g(b("স্বাগতম", "Welcome"), b("জনকথা ব্যবহারের শুরুতে কয়েকটি ধাপ এখানে দেখানো হয়।", "A few first steps are shown here."), []),
