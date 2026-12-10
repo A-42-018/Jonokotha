@@ -304,3 +304,9 @@ NT-V2 is the last package of Phase 3.
 - The listings tab of `/notices` now has an order choice (newest, or closing soonest), a district choice, follow and Atom feed per kind; every listing card, detail and print sheet says it is free and not an advertisement, and a job warns about requests for money. Policy: `docs/notices-public-service-listings.md`.
 - Limits: the district filter finds notices addressed to the district itself only (not places inside it), reads at most 300 of them, and appears only when a notice is addressed to a district (the area data files do not exist yet, so on a real database it stays hidden for now). A tender ID is shown as text: no link to a procurement portal is built, because a person has not confirmed its address or format.
 - Not verified: the new queries against a database (unit tests and demo samples only).
+
+### NT-P2: area notice board (no migration)
+
+- `/notices/area/{key}` (MP office announcements, alerts of the last 3 days, local notices, district, division and national notices with a switch for national ones, coming events, a link to projects) and `/print/board/{key}` (8 latest current items and a QR code). `/area` and the "my area" tab link to it. Reads `public_area_board` (0307) and `public_area_coverage` (0301).
+- The board reads at most 51 items, so in a very busy area older sections can be short. The works teaser links to `/projects` until NT-W2's page exists.
+- Not verified: against a database; demo samples and unit tests only.
