@@ -338,3 +338,25 @@ html[data-theme="dark"][data-contrast="high"] .jk-glow { background: #000; borde
   .jk-glow { animation: none; box-shadow: var(--jk-sh-1), 0 0 22px 3px rgb(242 163 58 / 0.32), 0 0 44px 8px rgb(0 106 78 / 0.12); }
 }
 
+/*
+ * Soft tints used by the redesigned pages (tiles, bands, chips). Each has its own dark and high-contrast form;
+ * text on them keeps at least 4.5:1.
+ */
+.jk-sand { background-color: #f4efe3; }
+.jk-mint { background-color: #d7efe2; color: #14251c; }
+.jk-amber-soft { background-color: #ffefd2; color: #5c3a02; }
+.jk-track { background-color: #e2dccc; }
+.jk-chip-done { background-color: #d7efe2; color: #14532d; }
+.jk-chip-progress { background-color: #dcedf4; color: #14536b; }
+.jk-chip-new { background-color: #ffefd2; color: #7a4a00; }
+.jk-chip-off { background-color: #f1eadb; color: #3b4a41; }
+html[data-theme="dark"] .jk-sand { background-color: var(--dk-s100); }
+html[data-theme="dark"] .jk-mint { background-color: rgb(46 160 120 / 0.2); color: var(--dk-fg); }
+html[data-theme="dark"] .jk-amber-soft { background-color: rgb(246 199 107 / 0.14); color: var(--dk-amber-text); }
+html[data-theme="dark"] .jk-track { background-color: var(--dk-s300); }
+html[data-theme="dark"] .jk-chip-done { background-color: rgb(46 160 120 / 0.22); color: var(--dk-leaf); }
+html[data-theme="dark"] .jk-chip-progress { background-color: rgb(124 196 224 / 0.18); color: var(--dk-st-progress); }
+html[data-theme="dark"] .jk-chip-new { background-color: rgb(246 199 107 / 0.16); color: var(--dk-amber-text); }
+html[data-theme="dark"] .jk-chip-off { background-color: var(--dk-s200); color: var(--dk-fg); }
+html[data-contrast="high"] .jk-chip, html[data-contrast="high"] .jk-sand, html[data-contrast="high"] .jk-mint, html[data-contrast="high"] .jk-amber-soft { box-shadow: inset 0 0 0 2px currentColor; }
+html[data-contrast="high"] .jk-seg-on { outline: 3px solid currentColor; outline-offset: -3px; }
