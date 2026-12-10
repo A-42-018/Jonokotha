@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { ApiError, fromDbError, parse, rpc, type Ctx, type Result } from "./api";
 import { BODY_STATUSES, CATEGORY_BASES, DOMAIN_RE, GOV_KINDS, GOV_LEVELS, HOLDER_STATUSES, HOLDER_TITLES, SLUG_RE } from "./gov-rules";
@@ -48,21 +49,65 @@ export async function listBodies(c: Ctx): Promise<Result> {
   return { data: items, page: { next_cursor: rows.length > q.limit ? (items[items.length - 1] as { slug: string }).slug : null, limit: q.limit }, headers: PUBLIC_CACHE };
 }
 
-/** GET /gov/bodies/{slug}: one verified body with its verified children, its office holders (current first, past after) and the agencies that name it. */
+/** One verified body with its verified children, its office holders (current first, past after) and the agencies that name it; null when there is none. */
+export async function queryBody(sb: SupabaseClient, slug: string) {
+  const { data: body, error } = await sb.from("public_gov_bodies").select(BODY_COLS).eq("slug", slug).maybeSingle();
+  if (error || !body) return { data: null, error };
+  const [children, holders, agencies] = await Promise.all([
+    sb.from("public_gov_bodies").select("slug,kind,level,name_bn,name_en,short_name").eq("parent_slug", slug).order("name_en").limit(500),
+    sb.from("public_gov_office_holders").select(HOLDER_COLS).eq("body_slug", slug).order("term_start", { ascending: false }).limit(100),
+    sb.from("agencies").select("key,name_bn,name_en,url").eq("gov_body_id", (body as unknown as { id: string }).id).order("name_en").limit(100),
+  ]);
+  const hs = (holders.data ?? []) as unknown as { status: string }[];
+  return {
+    data: { body, children: children.data ?? [], office_holders: { current: hs.filter((h) => h.status === "published"), past: hs.filter((h) => h.status === "ended") }, agencies: agencies.data ?? [] },
+    error: children.error ?? holders.error ?? agencies.error,
+  };
+}
+
+/** GET /gov/bodies/{slug}: one verified body with its children, office holders and agencies. */
 export async function getBody(c: Ctx): Promise<Result> {
   const slug = SLUG.safeParse(c.params.slug);
   if (!slug.success) throw new ApiError("not_found", "Body not found.");
-  const { data: body, error } = await c.sb.from("public_gov_bodies").select(BODY_COLS).eq("slug", slug.data).maybeSingle();
+  const { data, error } = await queryBody(c.sb, slug.data);
   if (error) throw fromDbError(error);
-  if (!body) throw new ApiError("not_found", "Body not found.");
-  const [children, holders, agencies] = await Promise.all([
-    c.sb.from("public_gov_bodies").select("slug,kind,level,name_bn,name_en,short_name").eq("parent_slug", slug.data).order("name_en").limit(500),
-    c.sb.from("public_gov_office_holders").select(HOLDER_COLS).eq("body_slug", slug.data).order("term_start", { ascending: false }).limit(100),
-    c.sb.from("agencies").select("key,name_bn,name_en,url").eq("gov_body_id", (body as { id: string }).id).order("name_en").limit(100),
+  if (!data) throw new ApiError("not_found", "Body not found.");
+  return { data, headers: PUBLIC_CACHE };
+}
+
+/** The directory page: verified bodies by English name, optionally filtered by a typed name. */
+export async function queryBodyList(sb: SupabaseClient, q?: string) {
+  let sel = sb.from("public_gov_bodies").select(BODY_COLS).order("name_en").limit(500);
+  const text = q ? cleanQuery(q) : "";
+  if (text) sel = sel.or(`name_en.ilike.%${text}%,name_bn.ilike.%${text}%,short_name.ilike.%${text}%`);
+  const { data, error } = await sel;
+  return { data: data ?? [], error };
+}
+
+export async function queryHolder(sb: SupabaseClient, id: string) {
+  const { data, error } = await sb.from("public_gov_office_holders").select(HOLDER_COLS).eq("id", id).maybeSingle();
+  return { data, error };
+}
+
+/** The figures of one body (0308). The database hides small counts and returns null for a body that is not verified. */
+export async function queryStats(sb: SupabaseClient, slug: string, months = 12) {
+  const [stats, divisions] = await Promise.all([
+    sb.rpc("public_gov_body_stats", { p_slug: slug, p_months: months }),
+    sb.rpc("public_gov_body_division_stats", { p_slug: slug, p_months: months }),
   ]);
-  for (const r of [children, holders, agencies]) if (r.error) throw fromDbError(r.error);
-  const hs = holders.data ?? [];
-  return { data: { body, children: children.data ?? [], office_holders: { current: hs.filter((h) => h.status === "published"), past: hs.filter((h) => h.status === "ended") }, agencies: agencies.data ?? [] }, headers: PUBLIC_CACHE };
+  return { data: { stats: stats.data ?? null, divisions: divisions.data ?? null }, error: stats.error ?? divisions.error };
+}
+
+const StatsQuery = z.object({ months: z.coerce.number().int().min(1).max(24).default(12) });
+/** GET /gov/bodies/{slug}/stats */
+export async function getBodyStats(c: Ctx): Promise<Result> {
+  const slug = SLUG.safeParse(c.params.slug);
+  if (!slug.success) throw new ApiError("not_found", "Body not found.");
+  const q = parse(StatsQuery, { months: c.url.searchParams.get("months") ?? undefined });
+  const { data, error } = await queryStats(c.sb, slug.data, q.months);
+  if (error) throw fromDbError(error);
+  if (!data.stats) throw new ApiError("not_found", "Body not found.");
+  return { data, headers: PUBLIC_CACHE };
 }
 
 const HoldersQuery = z.object({ body: SLUG.optional(), title: Title.optional(), current: z.enum(["1", "0"]).optional(), limit: z.coerce.number().int().min(1).max(200).default(100) });
