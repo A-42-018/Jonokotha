@@ -388,6 +388,14 @@ html[data-contrast="high"] .jk-switch:checked { background-color: #000; backgrou
 @media (prefers-reduced-motion: reduce) { .jk-switch { transition: none; } }
 @media (forced-colors: active) { .jk-switch { appearance: auto; width: 1.5rem; height: 1.5rem; border: 0; background-image: none; } .jk-seg:has(:checked), .jk-seg[aria-current="true"] { outline: 3px solid Highlight; outline-offset: -3px; } }
 
+/* The short simple-language card at the top of a reading page, in mint, and the "what it is not" card, in rose. Both are solid, so the page pattern stays behind them. */
+.jk-summary > * { background-color: #d7efe2; border-color: transparent; color: #14251c; }
+.jk-rose { background-color: #fae6e2; border: 1px solid #eec3bb; }
+html[data-theme="dark"] .jk-summary > * { background: linear-gradient(rgb(46 160 120 / 0.2), rgb(46 160 120 / 0.2)), var(--dk-surface); color: var(--dk-fg); }
+html[data-theme="dark"] .jk-rose { background: linear-gradient(rgb(244 110 90 / 0.16), rgb(244 110 90 / 0.16)), var(--dk-surface); border-color: rgb(244 110 90 / 0.45); }
+html[data-contrast="high"] .jk-summary > *, html[data-contrast="high"] .jk-rose { border: 2px solid currentColor; }
+html[data-theme="dark"] .jk-amber-soft.jk-solid { background: linear-gradient(rgb(246 199 107 / 0.14), rgb(246 199 107 / 0.14)), var(--dk-surface); }
+
 /* Help page contents list: a row of pills on phones, a card at the side on wide screens. */
 .jk-toc a { background-color: #f1eadb; }
 html[data-theme="dark"] .jk-toc a { background-color: var(--dk-s200); }

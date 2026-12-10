@@ -7,8 +7,10 @@ import { FLAGS } from "@/lib/flags-more";
 import { dict, getLang } from "@/lib/i18n";
 import { SUPPORT_EMAIL } from "@/lib/legal";
 
-export default async function Contact() {
+export default async function Contact(props?: { searchParams?: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const t = dict[await getLang()];
+  // The accessibility page links here with ?kind=access, so that topic is already chosen.
+  const access = (await props?.searchParams)?.kind === "access";
   const links = [
     { href: "/help", label: t.hpTitle },
     ...(FLAGS.channels ? [{ href: "/help/channels", label: t.chnTitle }] : []),
@@ -21,7 +23,7 @@ export default async function Contact() {
         <p className="text-muted">{t.spLead}</p>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-        <SupportForm supportEmail={SUPPORT_EMAIL} />
+        <SupportForm supportEmail={SUPPORT_EMAIL} initialKind={access ? "access" : undefined} />
         <aside className="space-y-4">
           <section aria-labelledby="side-report" className="jk-card space-y-3 p-4">
             <h2 id="side-report" className="text-lg font-bold">{t.hrSideTitle}</h2>
