@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AskInbox from "@/components/ask/AskInbox";
 import { buttonClass } from "@/components/ui/Button";
+import { cx } from "@/components/ui/cx";
 import { dict, getLang } from "@/lib/i18n";
 import { loginUrl } from "@/lib/guard";
 import { currentUser } from "@/lib/supabase/server";
@@ -23,10 +24,14 @@ export default async function Inbox() {
   }
   return (
     <div className="space-y-4">
-      <h1 className="jk-h1">{t.askInboxTitle}</h1>
-      <p className="text-muted">{t.askInboxLead}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <h1 className="jk-h1">{t.askInboxTitle}</h1>
+          <p className="text-muted">{t.askInboxLead}</p>
+        </div>
+        <Link href="/ask" className={cx(buttonClass(), "!rounded-full")}><span aria-hidden>+</span> {t.askBackAsk}</Link>
+      </div>
       <AskInbox />
-      <Link href="/ask" className={buttonClass({ variant: "secondary" })}>{t.askBackAsk}</Link>
     </div>
   );
 }
