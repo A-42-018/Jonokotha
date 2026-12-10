@@ -14,7 +14,8 @@ import { AREA_SEARCH_MIN, searchAreaRecords, type AreaRow } from "@/lib/admin-re
 import { fillNum } from "@/lib/format";
 import { fetchAdminBodies, type AdminBody } from "@/lib/gov-api";
 import { FIELD_MAX, KIND_LABELS, NOTICE_KINDS } from "@/lib/notice-rules";
-import { fetchQueueDetail, reviewNotice, type QueueDetail, type ReviewInput } from "@/lib/notices-admin-api";
+import { fetchQueueDetail, makeAiDraft, reviewNotice, type AiDraft, type QueueDetail, type ReviewInput } from "@/lib/notices-admin-api";
+import { isOff } from "@/lib/r11";
 import { settled, useNcaFail } from "./bits";
 import DuplicateHints from "./DuplicateHints";
 
@@ -25,8 +26,63 @@ export default function ReviewForm({ noticeRef, onDone }: { noticeRef: string; o
   const bodies = useQuery({ queryKey: ["gov-bodies", "verified"], queryFn: () => fetchAdminBodies({ status: "verified" }) });
   return (
     <AsyncBlock pending={detail.isPending || bodies.isPending} error={detail.error ?? bodies.error} onRetry={() => { void detail.refetch(); void bodies.refetch(); }} errorText={t.ncaError}>
-      {detail.data && bodies.data && <Fields d={detail.data} bodies={bodies.data} onDone={onDone} />}
+      {detail.data && bodies.data && <Draftable d={detail.data} bodies={bodies.data} onDone={onDone} refresh={async () => { await detail.refetch(); }} />}
     </AsyncBlock>
+  );
+}
+
+const FLAG_CODES = ["personal_list", "number_unsupported", "date_unsupported", "closes_differs", "issued_differs", "claim_unsupported", "instruction_in_source", "source_not_read", "pdf_not_read"] as const;
+
+/** The AI draft beside the original. A new draft restarts the form, so what the model proposed is what the reviewer sees and changes. */
+function Draftable({ d, bodies, onDone, refresh }: { d: QueueDetail; bodies: AdminBody[]; onDone: () => void; refresh: () => Promise<void> }) {
+  const t = useT();
+  const lang = useLang();
+  const toast = useToast();
+  const [made, setMade] = useState<{ draft: AiDraft; n: number } | null>(null);
+  const n = d.notice;
+  // a collected item has no summary until somebody drafted one, and only the model drafts before review
+  const drafted = Boolean(n.summary_bn || n.summary_en);
+  const make = useMutation({
+    mutationFn: () => makeAiDraft(n.ref),
+    onSuccess: async (draft) => { await refresh(); setMade((m) => ({ draft, n: (m?.n ?? 0) + 1 })); toast("success", t.ncaDraftDone); },
+    onError: (e) => toast("error", isOff(e) ? t.ncaDraftOff : t.ncaDraftFailed),
+  });
+  const flags = (n.ai_flags ?? []).filter((x): x is { code: (typeof FLAG_CODES)[number]; value?: string } => (FLAG_CODES as readonly string[]).includes(x.code));
+  const form = <Fields key={made?.n ?? 0} d={d} bodies={bodies} onDone={onDone} />;
+  return (
+    <div className="space-y-3 border-t border-line pt-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="secondary" loading={make.isPending} onClick={() => make.mutate()}>{t.ncaDraftMake}</Button>
+        {drafted && <span className="rounded-full border border-line px-3 py-1 text-sm font-medium">{t.ncaDraftChip}</span>}
+      </div>
+      {drafted && <p className="text-sm text-muted">{t.ncaDraftCheck}</p>}
+      {flags.length > 0 && (
+        <div role="alert" className="rounded-lg border border-amber/60 bg-amber/10 p-3">
+          <h3 className="font-medium">{t.ncaFlags}</h3>
+          <ul className="list-disc ps-5">{flags.map((x, i) => <li key={`${x.code}-${i}`}>{fillNum(t[`ncaFlag_${x.code}`], { value: x.value ?? "" }, lang)}</li>)}</ul>
+        </div>
+      )}
+      {drafted ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section aria-label={t.ncaOriginal} className="space-y-2">
+            <h3 className="font-medium">{t.ncaOriginal}</h3>
+            <p>{n.title_bn ?? n.title_en}</p>
+            {made?.draft.original_text
+              ? <p className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded-lg border border-line p-3 text-sm">{made.draft.original_text}</p>
+              : <p className="text-sm text-muted">{t.ncaOriginalNone}</p>}
+            {made && made.draft.quotes.length > 0 && (
+              <>
+                <h4 className="text-sm font-medium">{t.ncaQuotes}</h4>
+                <ul className="list-disc ps-5 text-sm">{made.draft.quotes.map((x) => <li key={x}>{x}</li>)}</ul>
+              </>
+            )}
+            {made?.draft.action_needed && <p className="text-sm">{fillNum(t.ncaAction, { text: made.draft.action_needed }, lang)}</p>}
+            {n.source_url && <a href={n.source_url} target="_blank" rel="noopener noreferrer" className="block break-all text-civic underline">{t.ncaOpenSource}</a>}
+          </section>
+          {form}
+        </div>
+      ) : form}
+    </div>
   );
 }
 
@@ -68,7 +124,7 @@ function Fields({ d, bodies, onDone }: { d: QueueDetail; bodies: AdminBody[]; on
   const approve = () => settled(review.mutateAsync({ decision: "approve", changes: changes(), ...(seatKeys.length ? { constituencies: seatKeys } : {}) }));
 
   return (
-    <div className="space-y-3 border-t border-line pt-3">
+    <div className="space-y-3">
       {n.source_url && <a href={n.source_url} target="_blank" rel="noopener noreferrer" className="block break-all text-civic underline">{t.ncaOpenSource}: {n.source_url}</a>}
       {d.files.length > 0 && (
         <div>

@@ -28,7 +28,8 @@ Six features: a public notice board (F1), video upload when reporting (F2), an a
 | 0307 | NT-N2 | Public views, board, search, follows, notifications, open data |
 | 0308 | NT-M1 | Statistics for one body |
 | 0309 | NT-V2 | 50 MB cap, 3GP, daily limit, storage-policy fallback |
-| 0310 to 0339 | spare | Forward fixes |
+| 0310 | NT-C2 | AI draft switch, daily cap and claim function |
+| 0311 to 0339 | spare | Forward fixes |
 | 0340 to 0349 | reconcile | Fixes found by `check:migration-order` or when merging with master-plan packages |
 
 A migration depends only on lower numbers. Every file is re-runnable. Migrations reach staging or production only from `notices-track`, in number order. `npm run check:migration-order` (needs Docker, resets the local Supabase database, asks for `--yes`) compares a database built in number order with one built 0001-0132, then 03xx, then the rest.
@@ -74,7 +75,7 @@ One owner per merge window for every shared file. A package edits a shared file 
 
 | Shared file | Edited by (in phase order) |
 |---|---|
-| `src/lib/strings/index.ts` | NT-V1, NT-G1, NT-P1, NT-M2, NT-V2 (one added line each) |
+| `src/lib/strings/index.ts` | NT-V1, NT-G1, NT-P1, NT-M1, NT-M2, NT-V2 (one added line each) |
 | `src/lib/client-dict.ts` | NT-0 (groups); then NT-P1, NT-M2, NT-V2 add their string files to their group |
 | `src/lib/flags.ts` | NT-0 only (the `notices` line) |
 | `src/lib/flags-nt.ts` | NT-0 creates; later packages only read it |
@@ -87,9 +88,10 @@ One owner per merge window for every shared file. A package edits a shared file 
 | `src/lib/demo-sim.ts` | NT-V1, NT-N2 |
 | `src/lib/engagement.ts`, `profile-data.ts`, `notifications.ts`, `notifications-api.ts`, `search-api.ts`, `release2.ts`, `admin-service.ts`, `mcp-public.ts` | NT-N2 (small additive changes) |
 | `src/lib/auth.ts`, `src/lib/supabase/server.ts` | NT-G2 |
-| `src/lib/ai/run.ts` | NT-C2 (additive `documents` option; tell the owners of WP A and WP B1 first) |
+| `src/lib/ai/run.ts` | NT-C2 (additive `documents` option, done; the owners of WP A and WP B1 still have to be told) |
 | `src/lib/ingest/run.ts`, `fetcher.ts`, `src/lib/pilot-service.ts` (source registration), `/api/internal/ingest` | NT-C1 |
 | `src/components/ReportForm.tsx` | NT-V2 |
+| `src/lib/helper/pagehelp.ts` | NT-P1, NT-M1 pages (guides added with NT-C2) |
 
 Files created by this track belong to the package that creates them (see the package list in the plan, section 6).
 
@@ -146,9 +148,13 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 | NT-C1 | Code done, merged into `notices-track`; **no source registered, no government page read** | `0305_notice_collector.sql` | **NO** | **NO** (db and api tests written, not run; the SQL has never been parsed or executed) |
 | NT-N2 | Code done, merged into `notices-track`; API only, no public page yet (NT-P1) | `0307_notice_public.sql` | **NO** | **NO** (db, api and rls tests written, not run; the SQL has never been parsed or executed) |
 
+| NT-P1 | Code done, merged into `notices-track`; the Home strip (HomeNotices) is NOT built (the performance work is not in `final-round`) | none | not applicable | **NO** (pages checked with demo samples only) |
+| NT-M1 | Code done, merged into `notices-track` | `0308_gov_body_stats.sql` | **NO** | **NO** (db and api tests written, not run) |
+| NT-C2 | Code done, merged into `notices-track`; **the live model was not run** | `0310_notice_ai_drafts.sql` | **NO** | **NO** (db test written, not run) |
+
 ### What the Supabase teammate runs, per migration
 
-For each of 0300, 0301, 0302, 0303, 0304, 0305, 0306, 0307 and 0309 (and every later 03xx file), from `notices-track`, in this order:
+For each of 0300, 0301, 0302, 0303, 0304, 0305, 0306, 0307, 0308, 0309 and 0310 (and every later 03xx file), from `notices-track`, in this order:
 
 1. `npm run lint:migrations` (developer 2 ran it on every file below: it passes; it is a text check only)
 2. `npm run test:db`, then `npm run test:api`, then `npm run test:rls` (the unrun files are named per package)
@@ -276,3 +282,13 @@ NT-V2 is the last package of Phase 3.
 - Written but unrun tests: `tests/db/gov-stats.test.ts`, `tests/api/gov-stats.test.ts`. Verified: `tests/unit/gov-pages.test.tsx`, and `tests/e2e/gov.spec.ts` (4 passed at 375 and 1280 px, Bangla and English, axe) **in demo mode only**.
 - Decisions to confirm: reports are matched only through category links with basis `primary`; a body below national level gets no report figures (a report cannot yet be placed inside its area); a true zero is shown, only 1 to 4 is hidden; notice and project counts are not suppressed because each item is public; division names are shown as stored on the parliamentary seat (one language); the structure tab shows the parent by its address name.
 - Not verified: the migration; the figures against real rows; speed with many reports; the Bangla wording (native review needed). Seeing real offices also needs the body list data file, which does not exist yet.
+
+### NT-C2: AI drafts for collected notices (migration 0310, NOT applied, NOT tested against a database; the live model NOT measured)
+
+- File: `supabase/migrations/0310_notice_ai_drafts.sql` (a spare number; `npm run lint:migrations` passes: a text check only). Flag `notice_ai_drafts` (off), setting `notice_ai_daily_cap` (20, a starting figure), column `notices.ai_tried_at`, function `notice_ai_claim` (service role only). No new table or view, so no new line in `tests/rls/coverage.test.ts`.
+- Code: prompt `notice_summary` v1; `src/lib/ai/notice-draft.ts` (the rules around the model); `src/lib/notice-ai.ts` (reads the official page, stores the draft through `notice_set_ai_draft`); `POST /admin/notices/{ref}/ai-draft`; `POST /api/internal/notice-drafts`, called hourly by `.github/workflows/collector.yml`; the review screen shows the draft beside the original with its warnings.
+- **Change in a shared file:** `src/lib/ai/run.ts` gained an optional, additive `documents` option (PDF blocks). The owners of WP A and WP B1 have **not** been told yet: tell them before merging further.
+- **For the privacy owner:** page text is redacted before it is sent to the model provider; an attached PDF **cannot** be redacted. It is sent only when the notice is a PDF or the page says almost nothing, and never when the title says it is a list of people. A list the title does not name can still be sent once; the model is asked to mark it and its summary is then replaced.
+- The original page text is shown only right after a draft is made on screen; nothing of the page is stored. Drafts made by the hourly job show the flags and the link to the official page.
+- Not verified: no real official page was fetched, no real model was called (no key on this machine), no database run. `tests/db/notice-ai.test.ts` is written and **not run**. Floors in `scripts/eval-gate.mjs` cover the plain-code checks only (`docs/aibc/eval-results.md`).
+- To switch on after 0310 is applied: set `ANTHROPIC_API_KEY`, run `EVAL_AI=1 npm run eval` and record it, then turn `notice_ai_drafts` on.
