@@ -100,3 +100,18 @@ Everything else is refused: `JK001` (not allowed from this status), `JK003` (a r
 - **Complete before it leaves draft.** An issuer, `title_bn`, `summary_bn` (10 to 1000 characters), a source link for `collector` and `admin` notices, and areas that match the scope (a national notice has none; any other scope names units of exactly that level, or constituencies for `constituency`).
 - **Expiry.** `expires_at` is the closing date if the source states one, otherwise the publishing time plus `notice_default_expiry_days` for the kind (a setting; starting figures).
 - **Files.** At most 10 per notice, only while the notice is a draft (or collected, for reviewers); an uploaded file is a PDF, JPEG or PNG of 10 MB at most in the private bucket `notice-files`, checked and scanned by the server before the row is added (`scan_status` `clean` or `not_scanned`).
+
+## Government structure, area events and project imports (migrations 0302, 0306, 0311)
+
+Written without database access: not applied, not run.
+
+| Record | Moves | Who | Rule |
+|---|---|---|---|
+| Government body | draft → verified (`gov_body_verify`) | administrator or moderator | never the creator; source link and checked date needed |
+| | draft → draft (rejected, with a reason); verified or draft → inactive (reason); inactive → draft | administrator or moderator | a reason of 5+ characters |
+| Office holder | draft → published (`office_holder_publish`) | administrator or moderator | never the creator; the body is verified; one current minister and one head of government per body |
+| | published → ended (`office_holder_end_term`) | administrator or moderator | end date between the start and today |
+| | any → withdrawn (final) | administrator or moderator | a reason; enter a new record instead of reopening |
+| Area event | draft → published (`save_area_event`) | office members who may publish | where the MP must approve: draft → pending_approval → published, or back to draft on rejection |
+| | any but cancelled → cancelled (final), or → draft (`set_area_event_status`) | same | cancelling needs a reason shown to the public |
+| Staged project record | staged → applied or rejected (0311) | administrator | the budget text is confirmed by a second person, with a verified date |

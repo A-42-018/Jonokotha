@@ -28,3 +28,17 @@ For each flow write what was announced and anything confusing or missing.
 ## Also
 - [ ] Rotor or headings list on `/`, `/area`, `/ideas` is meaningful.
 - [ ] The language switch announces the new language.
+
+## 4. Government notices (notices track; build with `NEXT_PUBLIC_FLAG_NOTICES_TRACK=1`, or use demo mode)
+
+Machine checks (axe, 375 and 1280 px, Bangla and English) are in `tests/e2e/notices.spec.ts`, `gov.spec.ts`, `publisher.spec.ts` and `video.spec.ts`. The listening pass below has **not** been done.
+
+- [ ] `/notices`: the tabs say which one is current; each notice reads title, kind in words, issuer, and the closing date with the days left as words and Bangla numbers.
+- [ ] A Bangla page with an English-only title (and the reverse) is read in the right voice.
+- [ ] `/notices/{ref}`: a withdrawn or corrected notice says so before the text; the official-site button says it opens a new tab and the site's name follows.
+- [ ] Public-service listings: the "free, not an advertisement" line and the job fraud warning are read.
+- [ ] `/notices/area/{key}`: the section headings give a usable outline; partial coverage is announced.
+- [ ] `/gov/{slug}`: figures read with their labels; a hidden small number is explained, not read as zero.
+- [ ] `/mp/{id}/works`: the steps of a project read as a list with delayed ones named in words; the map tab has a text alternative.
+- [ ] `/publish`: the composer's fields have names, errors are announced, the preview is a separate region, and publishing asks for confirmation.
+- [ ] `/report` and `/issue/{ref}`: the recorder says when it is recording and how long is left; upload progress and "saved on this phone" are announced.

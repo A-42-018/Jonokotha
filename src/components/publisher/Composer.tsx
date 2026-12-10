@@ -78,7 +78,7 @@ export default function Composer({ memberships, draft, onSaved }: { memberships:
       </form>
       <section aria-label={t.gpbPreview} className="space-y-2">
         <h2 className="jk-h3">{t.gpbPreview}</h2>
-        <ul><NoticeCard n={preview} now={new Date()} t={t} lang={lang === "bn" ? "bn" : "en"} heading="h3" /></ul>
+        <ul><NoticeCard n={preview} now={new Date()} t={t} lang={lang === "bn" ? "bn" : "en"} heading="h3" untitled={t.gpbNoTitle} /></ul>
       </section>
     </div>
   );

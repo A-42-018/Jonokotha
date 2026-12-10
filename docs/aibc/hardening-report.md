@@ -73,6 +73,26 @@ What changed:
 
 What remains: every page still carries about 370 KB (uncompressed) of strings in its page data, now about 150 KB of text for the root; the next step is more groups (feature areas such as the open-data and budget pages, legal text) or per-page strings. First-load JavaScript is 153 KB gzip, 3 KB over the 150 KB budget in `tests/e2e/perf.spec.ts` (React DOM 70 KB and Next 44 KB are the base; the old state was 304 KB, so that test was failing before). The Bangla heading font file (156 KB) and the 71 KB stylesheet are still loaded; the stylesheet blocks first paint. Playwright (budget test, axe) was not run in this pass (needs a browser); the accessibility markup was not changed.
 
+### Notices track (developer 2): weight of `/` and Lighthouse, measured against `final-round`
+
+Method: `next build` then `next start` on developer 2's Windows laptop, no database. Lighthouse **12.8.2** (not the 13.7.0 of the tables above, so do not compare across tables), mobile, simulated throttling. `final-round` was built from a separate copy on the same machine. Lab numbers, not a real phone.
+
+| `/` | `final-round` | track, flags off | track, flags on |
+|---|---|---|---|
+| First-load JavaScript, gzip | 151.9 KB | 152.0 KB | 152.0 KB |
+| HTML document, raw | 554,765 B | 554,920 B | 556,633 B |
+| HTML document, gzip | 105,677 B | 105,701 B | 105,791 B |
+
+**The 150 KB budget of `tests/e2e/perf.spec.ts` is broken (152.0 KB, the test fails with `CI=1`), with the notices flags off and on.** `final-round` alone is already over it (151.9 KB), so the track adds about 0.1 KB and is not the cause. The budget was not changed. The owner of the home page has to decide.
+
+| Page | Build | Performance (runs) | Accessibility | Best practices | SEO | LCP | FCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|---|
+| `/report` | `final-round` | 65, 58 | 100 | 96 | 100 | 6.9 to 7.0 s | 3.3 to 3.5 s | 220 to 450 ms | up to 0.006 |
+| `/report` | track, flags on | 68, 67, 66 | 100 | 96 | 100 | 6.2 to 6.9 s | 3.3 to 3.5 s | 160 to 190 ms | 0 |
+| `/notices` (demo samples) | track, flags on | 69, 70, 70 | 100 | 100 | 100 | 6.1 s | 3.5 s | 100 to 150 ms | 0.006 |
+
+Read with care: one extra `final-round` run of `/report` gave no result at all and was dropped, the runs spread widely, and `/notices` was measured with the demo cookie because no database holds a notice. The numbers show no slowdown of `/report` from the track; they do not show an improvement either.
+
 ### Security refresh
 
 See `docs/aibc/security-review-refresh.md`. Headline: 308 of 320 route files use `run()`, the other 12 have their own gate; all 132 public tables have RLS on the live project; `anon` has no write grant; the bundle check is clean (186 files); open findings are listed with severity.
