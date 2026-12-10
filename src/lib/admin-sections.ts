@@ -28,6 +28,7 @@ export function adminSections(t: Dict) {
     ...(FLAGS_NT.govAdmin ? [
       { href: "/admin/notices", nav: t.ncaQueueNav, title: t.ncaQueueTitle, lead: t.ncaQueueLead, live: true },
       { href: "/admin/notice-sources", nav: t.ncaSourcesNav, title: t.ncaSourcesTitle, lead: t.ncaSourcesLead, live: true },
+      { href: "/admin/project-imports", nav: t.wimNav, title: t.wimTitle, lead: t.wimLead, live: true },
     ] : []),
     ...(R2.admin ? [
       { href: "/admin/budget", nav: t.r2BgAdminTitle, title: t.r2BgAdminTitle, lead: t.r2BgAdminLead, live: true },
