@@ -697,6 +697,8 @@ The office routes sit behind the server flag `gov_publishers` (404 `feature_disa
 | `POST /admin/notices/{ref}/hide` | administrator, moderator, two-step | `{reason (10+)}`: published or withdrawn to hidden (not public at all) |
 | `POST /admin/notices/{ref}/unhide` | administrator, two-step | `{reason (10+)}`: back to what it was |
 | `POST /admin/notices/{ref}/files`, `DELETE /admin/notices/{ref}/files/{id}` | administrator, moderator | the same as the office file routes, for a collected item or a typed notice |
+| `POST /admin/notices/{ref}/ai-draft` | administrator, moderator | behind `notice_ai_drafts` (404 `feature_disabled`): reads the official page (robots.txt obeyed) and stores an AI draft on a collected item; answers `{ref, fields, flags[], used_model, original_text, quotes[], action_needed}`. Publishes nothing; 409 `invalid_transition` unless collected; 503 with `_` = `no_key`, `nothing_to_read`, `timeout`, `refused`, `invalid_output`, `error`, `not_logged`, `not_saved` or `not_configured`; 10 a minute |
+| `POST /api/internal/notice-drafts` | internal | `Authorization: Bearer $CRON_SECRET`. Hourly after the collector: one AI draft within `notice_ai_daily_cap` a day; nothing without the flag, the cap or a model provider |
 | `GET /admin/notice-domains` | administrator, moderator | the allowlist of official domain suffixes |
 | `POST /admin/notice-domains` | administrator | `{suffix, reason (10+), active?}`: add an exception or switch one off; the default suffix cannot be switched off (409 `default_domain`). Audited |
 
