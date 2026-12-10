@@ -292,3 +292,9 @@ NT-V2 is the last package of Phase 3.
 - The original page text is shown only right after a draft is made on screen; nothing of the page is stored. Drafts made by the hourly job show the flags and the link to the official page.
 - Not verified: no real official page was fetched, no real model was called (no key on this machine), no database run. `tests/db/notice-ai.test.ts` is written and **not run**. Floors in `scripts/eval-gate.mjs` cover the plain-code checks only (`docs/aibc/eval-results.md`).
 - To switch on after 0310 is applied: set `ANTHROPIC_API_KEY`, run `EVAL_AI=1 npm run eval` and record it, then turn `notice_ai_drafts` on.
+
+### Phase 6 closing checks
+
+- On developer 2's machine, after NT-C2: typecheck, lint (0 errors), `npm test` (1,718 pass, 1 skipped; only the known `chain-verify` Windows line-ending case fails), `npm run lint:migrations`, `npm run build`, `npm run check:bundle`, `npm run eval` and `npm run eval:gate`. `npm run check:names` was skipped (no local list).
+- Browser specs `notices.spec.ts` and `gov.spec.ts` ran with demo samples and mocked routes only (14 passed, 2 skipped). No database test ran.
+- **First-load size:** `/` is 152.0 KB gzip of JavaScript with the flags off and on; `origin/final-round` alone measures 151.9 KB on the same machine. The 150 KB budget is therefore already broken outside this track, which adds about 0.1 KB. The budget was not changed; the owner of the home page decides.
