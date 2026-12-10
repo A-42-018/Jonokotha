@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { ApiError, fromDbError, parse, type Ctx, type Result } from "./api";
 import { KEY_RE } from "./constituency";
@@ -44,41 +45,61 @@ const ListQuery = PageQuery.extend({
   kind: z.enum(NOTICE_KINDS).optional(), body: SLUG.optional(), constituency: SEAT.optional(), q: z.string().max(100).optional(),
   open: flag.optional(), scope: z.enum(SCOPE_LEVELS).optional(), national: flag.optional(),
 });
+export interface NoticeFilter {
+  kind?: string; kinds?: readonly string[]; body?: string; constituency?: string; national?: boolean; scope?: string; open?: boolean; q?: string; cursor?: string; limit: number;
+  /** "current" leaves out expired notices, "archive" lists only them. Without it both are listed. */
+  period?: "current" | "archive";
+}
+/** The public list: published and withdrawn notices, newest first, with `limit` + 1 rows so the caller can tell whether there is another page. */
+export async function queryNotices(sb: SupabaseClient, f: NoticeFilter, now: Date = new Date()) {
+  const from = f.constituency
+    ? sb.rpc("public_area_notices", { p_constituency: f.constituency, p_include_national: f.national !== false }).select(NOTICE_LIST_COLS)
+    : sb.from("public_notices").select(NOTICE_LIST_COLS);
+  let sel = from.order("published_at", { ascending: false }).order("ref", { ascending: false }).limit(f.limit + 1);
+  if (f.kind) sel = sel.eq("kind", f.kind);
+  if (f.kinds) sel = sel.in("kind", [...f.kinds]);
+  if (f.body) sel = sel.eq("issuer_slug", f.body);
+  if (f.scope) sel = sel.eq("scope_level", f.scope);
+  if (f.open) sel = sel.eq("state_label", "active");
+  if (f.period === "current") sel = sel.or(`expires_at.is.null,expires_at.gte.${now.toISOString()}`);
+  if (f.period === "archive") sel = sel.lt("expires_at", now.toISOString());
+  const text = f.q ? cleanQuery(f.q) : "";
+  if (text) sel = sel.or(`title_bn.ilike."%${text}%",title_en.ilike."%${text}%",memo_no.ilike."%${text}%"`);
+  const k = after(f.cursor);
+  if (k) sel = sel.or(`published_at.lt.${k.createdAt},and(published_at.eq.${k.createdAt},ref.lt.${k.ref})`);
+  const { data, error } = await sel;
+  return { data: (data ?? []) as unknown as Row[], error };
+}
+
 /** GET /notices: published and withdrawn notices, newest first. */
 export async function listPublicNotices(c: Ctx): Promise<Result> {
   const q = parse(ListQuery, params(c, ["kind", "body", "constituency", "q", "open", "scope", "national", "limit", "cursor"]));
-  const from = q.constituency
-    ? c.sb.rpc("public_area_notices", { p_constituency: q.constituency, p_include_national: q.national !== "0" }).select(NOTICE_LIST_COLS)
-    : c.sb.from("public_notices").select(NOTICE_LIST_COLS);
-  let sel = from.order("published_at", { ascending: false }).order("ref", { ascending: false }).limit(q.limit + 1);
-  if (q.kind) sel = sel.eq("kind", q.kind);
-  if (q.body) sel = sel.eq("issuer_slug", q.body);
-  if (q.scope) sel = sel.eq("scope_level", q.scope);
-  if (q.open === "1") sel = sel.eq("state_label", "active");
-  const text = q.q ? cleanQuery(q.q) : "";
-  if (text) sel = sel.or(`title_bn.ilike."%${text}%",title_en.ilike."%${text}%",memo_no.ilike."%${text}%"`);
-  const k = after(q.cursor);
-  if (k) sel = sel.or(`published_at.lt.${k.createdAt},and(published_at.eq.${k.createdAt},ref.lt.${k.ref})`);
-  const { data, error } = await sel;
+  const { data, error } = await queryNotices(c.sb, { kind: q.kind, body: q.body, constituency: q.constituency, national: q.national !== "0", scope: q.scope, open: q.open === "1", q: q.q, cursor: q.cursor, limit: q.limit });
   if (error) throw fromDbError(error);
-  const { items, page } = noticePage((data ?? []) as unknown as Row[], q.limit);
+  const { items, page } = noticePage(data, q.limit);
   return { data: items, page, headers: PUBLIC_CACHE };
+}
+
+/** One notice with its areas and public files, or null when the public view has no such notice. */
+export async function queryNotice(sb: SupabaseClient, ref: string) {
+  if (!REF.test(ref)) return { data: null, error: null };
+  const { data: notice, error } = await sb.from("public_notices").select(DETAIL_COLS).eq("ref", ref).maybeSingle();
+  if (error || !notice) return { data: null, error };
+  const [areas, files] = await Promise.all([
+    sb.from("public_notice_areas").select(AREA_COLS).eq("ref", ref).limit(100),
+    sb.from("public_notice_files").select(FILE_COLS).eq("ref", ref).order("created_at").limit(10),
+  ]);
+  return { data: { notice: notice as unknown as Record<string, unknown>, areas: areas.data ?? [], files: files.data ?? [] }, error: areas.error ?? files.error };
 }
 
 const refParam = (c: Ctx) => { if (!REF.test(c.params.ref ?? "")) throw new ApiError("not_found", "Notice not found."); return c.params.ref; };
 
 /** GET /notices/{ref}: one notice with its areas and public files. A withdrawn one is a tombstone. */
 export async function getPublicNotice(c: Ctx): Promise<Result> {
-  const ref = refParam(c);
-  const { data: notice, error } = await c.sb.from("public_notices").select(DETAIL_COLS).eq("ref", ref).maybeSingle();
+  const { data, error } = await queryNotice(c.sb, refParam(c));
   if (error) throw fromDbError(error);
-  if (!notice) throw new ApiError("not_found", "Notice not found.");
-  const [areas, files] = await Promise.all([
-    c.sb.from("public_notice_areas").select(AREA_COLS).eq("ref", ref).limit(100),
-    c.sb.from("public_notice_files").select(FILE_COLS).eq("ref", ref).order("created_at").limit(10),
-  ]);
-  for (const r of [areas, files]) if (r.error) throw fromDbError(r.error);
-  return { data: { notice, areas: areas.data ?? [], files: files.data ?? [] }, headers: PUBLIC_CACHE };
+  if (!data) throw new ApiError("not_found", "Notice not found.");
+  return { data, headers: PUBLIC_CACHE };
 }
 
 const redirect = (location: string): Result => ({ status: 302, raw: { body: "", contentType: "text/plain; charset=utf-8" }, headers: { location, "cache-control": "private, no-store" } });

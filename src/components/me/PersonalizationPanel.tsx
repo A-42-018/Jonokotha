@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useLocalValue } from "@/components/ui/useLocalValue";
 import { useNumerals, usePersonalModes } from "@/components/ui/usePersonalization";
 import { useT } from "@/components/ui/useT";
+import { useLang } from "@/components/ui/useLang";
 import { CATEGORIES } from "@/lib/categories";
 import { fetchFollows, removeFollow, type FollowRow } from "@/lib/engagement-api";
 import { cleanNumerals } from "@/lib/numerals";
@@ -24,6 +25,7 @@ export default function PersonalizationPanel({ signedIn }: { signedIn: boolean }
 
 function Inner({ signedIn }: { signedIn: boolean }) {
   const t = useT();
+  const lang = useLang();
   const toast = useToast();
   const qc = useQueryClient();
   const [modes, setModes] = usePersonalModes();
@@ -65,7 +67,11 @@ function Inner({ signedIn }: { signedIn: boolean }) {
     onError: () => { setConfirm(false); toast("error", t.pzResetPartial); },
   });
 
-  const label = (f: FollowRow) => (f.type === "category" && (CATEGORIES as readonly string[]).includes(f.target) ? t.cats[f.target as (typeof CATEGORIES)[number]] : (f.label ?? f.target));
+  // An area, a government body and a notice kind are named in both languages ({bn, en}); everything else is one string.
+  const label = (f: FollowRow) => (f.type === "category" && (CATEGORIES as readonly string[]).includes(f.target) ? t.cats[f.target as (typeof CATEGORIES)[number]]
+    : typeof f.label === "object" && f.label ? (f.label[lang] ?? f.label.bn ?? f.target) : (f.label ?? f.target));
+  // Government bodies and notice kinds have no prefix here: their own names say what they are, and it keeps their words out of the root dictionary.
+  const prefix = (f: FollowRow) => (t as unknown as Record<string, string | undefined>)[`pzType_${f.type}`];
 
   return (
     <Card title={t.pzTitle}>
@@ -103,7 +109,7 @@ function Inner({ signedIn }: { signedIn: boolean }) {
             : (
               <ul className="flex flex-wrap gap-2">
                 {follows.data.map((f) => (
-                  <li key={f.id} className="rounded-full border border-line bg-white px-3 py-1 text-sm"><span className="text-muted">{t[`pzType_${f.type}` as const]}: </span>{label(f)}</li>
+                  <li key={f.id} className="rounded-full border border-line bg-white px-3 py-1 text-sm">{prefix(f) && <span className="text-muted">{prefix(f)}: </span>}{label(f)}</li>
                 ))}
               </ul>
             )}
