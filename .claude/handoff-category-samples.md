@@ -1,6 +1,6 @@
 # Hand-off: sample problems in every category
 
-Branch `feature/category-samples`, cut from `main` at `376a0b8`. Last updated 2026-12-11.
+Branch `feature/category-samples`, cut from `main` at `376a0b8`. Pull request 33 into `main`: https://github.com/A-42-018/Jonokotha/pull/33 (open, not merged). Last updated 2026-12-11.
 
 ## What the user said (word for word)
 
