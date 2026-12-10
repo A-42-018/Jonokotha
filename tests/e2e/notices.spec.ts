@@ -15,8 +15,8 @@ const violations = async (page: Page) => (await new AxeBuilder({ page }).withTag
 
 for (const lang of ["bn", "en"] as const) {
   const T = lang === "bn"
-    ? { title: "সরকারি নোটিশ", job: "নমুনা: স্বেচ্ছাসেবক নেওয়া হবে", water: "নমুনা: বর্ষায় পানি ফুটিয়ে পান করুন", listings: "চাকরি, দরপত্র ও সচেতনতা", archive: "পুরোনো", empty: "এখানে এখনও কোনো নোটিশ নেই", apply: "দেখান", search: "শিরোনাম বা স্মারক নম্বর দিয়ে খুঁজুন", none: "এই বাছাইয়ে কিছু পাওয়া যায়নি", follow: "খবর রাখতে সাইন ইন করুন", print: "ছাপানোর পাতা", menu: "নোটিশ", warn: "শুধু সরকারি ওয়েবসাইটে আবেদন করুন। কেউ টাকা চাইলে তা প্রতারণা।", free: "সরকারি নোটিশ, বিনা খরচে ছাপা, এটি বিজ্ঞাপন নয়।", sort: "সাজানোর ধরন" }
-    : { title: "Government notices", job: "Sample: volunteers wanted", water: "Sample: boil drinking water in the rains", listings: "Jobs, tenders and campaigns", archive: "Archive", empty: "No notice here yet", apply: "Show", search: "Search by title or memo number", none: "Nothing matches these filters", follow: "Sign in to follow", print: "Page for printing", menu: "Notices", warn: "Apply only on the official website. Anyone asking for money is a scam.", free: "Official notice, published free, not an advertisement.", sort: "Order" };
+    ? { title: "সরকারি নোটিশ", job: "নমুনা: স্বেচ্ছাসেবক নেওয়া হবে", water: "নমুনা: বর্ষায় পানি ফুটিয়ে পান করুন", listings: "চাকরি, দরপত্র ও সচেতনতা", archive: "পুরোনো", empty: "এখানে এখনও কোনো নোটিশ নেই", apply: "দেখান", search: "শিরোনাম বা স্মারক নম্বর দিয়ে খুঁজুন", none: "এই বাছাইয়ে কিছু পাওয়া যায়নি", follow: "খবর রাখতে সাইন ইন করুন", print: "ছাপানোর পাতা", menu: "নোটিশ", warn: "শুধু সরকারি ওয়েবসাইটে আবেদন করুন। কেউ টাকা চাইলে তা প্রতারণা।", free: "সরকারি নোটিশ, বিনা খরচে ছাপা, এটি বিজ্ঞাপন নয়।", sort: "সাজানোর ধরন", alert: "জরুরি সতর্কবার্তা", partialText: "এই আসনের সব জায়গার তথ্য এখনও যোগ হয়নি। কিছু নোটিশ বাদ পড়তে পারে।" }
+    : { title: "Government notices", job: "Sample: volunteers wanted", water: "Sample: boil drinking water in the rains", listings: "Jobs, tenders and campaigns", archive: "Archive", empty: "No notice here yet", apply: "Show", search: "Search by title or memo number", none: "Nothing matches these filters", follow: "Sign in to follow", print: "Page for printing", menu: "Notices", warn: "Apply only on the official website. Anyone asking for money is a scam.", free: "Official notice, published free, not an advertisement.", sort: "Order", alert: "Urgent alerts", partialText: "Area data for this seat is partial. Some notices may be missing." };
 
   test(`board, tabs and filters (${lang})`, async ({ page, baseURL }) => {
     await demo(page, baseURL!, lang);
@@ -49,6 +49,19 @@ for (const lang of ["bn", "en"] as const) {
     await expect(page.getByRole("link", { name: T.water })).toHaveCount(0);
     expect(await violations(page)).toEqual([]);
     expect(await noSideScroll(page)).toBeLessThanOrEqual(0);
+  });
+
+  test(`area board and its print sheet (${lang})`, async ({ page, baseURL }) => {
+    await demo(page, baseURL!, lang);
+    await page.goto("/notices/area/demo-1");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: T.alert })).toBeVisible();
+    await expect(page.getByText(T.partialText)).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+    expect(await noSideScroll(page)).toBeLessThanOrEqual(0);
+    await page.getByRole("link", { name: T.print }).click();
+    await expect(page).toHaveURL(/\/print\/board\/demo-1/);
+    await expect(page.locator("article svg[role=img]")).toHaveCount(1);
   });
 
   test(`one notice and its print sheet (${lang})`, async ({ page, baseURL }) => {

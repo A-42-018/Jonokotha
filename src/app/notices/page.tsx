@@ -43,6 +43,7 @@ export default async function Notices({ searchParams }: PageProps<"/notices">) {
           {kind && <FollowButtons signedIn={!!user} kind={kind} next={boardHref(q)} />}
           {q.body && <p className="text-sm text-muted">{t.ntcBodyOnly}</p>}
           {noArea && <EmptyState title={t.ntcNoAreaTitle} body={t.ntcNoAreaBody} />}
+          {q.tab === "mine" && area && <p><Link href={`/notices/area/${area}`} className="inline-flex min-h-11 items-center text-civic underline">{t.ntcAreaOpen}</Link></p>}
           {read?.kind === "error" && (
             <div role="alert" className="space-y-2">
               <p>{t.ntcError}</p>
