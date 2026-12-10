@@ -25,7 +25,7 @@ const T = {
   how3: bi("উদাহরণের রেফারেন্স JKD- দিয়ে শুরু, তাই বাস্তব অভিযোগের (JK-…) সঙ্গে গুলিয়ে যায় না। ওপরের হলুদ ব্যানার সবসময় মনে করিয়ে দেয়।", "Example references start with JKD-, so they never look like real reports (JK-…). The yellow banner on top always reminds you."),
   tryTitle: bi("চেষ্টা করুন", "Try this"),
   photos: bi("নমুনা ছবি", "Sample photos"),
-  note: bi("সব ছবি আঁকা নমুনা, বাস্তব ঘটনার ছবি নয়। প্রতিটিতে “নমুনা ছবি” লেখা আছে।", "All pictures are drawn samples, not photos of real events. Each is marked “Sample image”."),
+  note: bi("এই পাতার ছবিগুলো আঁকা নমুনা। নমুনা সমস্যাগুলোর ফটো উইকিমিডিয়া কমন্সের মুক্ত ছবি। সেগুলো নাগরিকদের তোলা নয়, ওই জায়গারও নয়। প্রতিটিতে “নমুনা ছবি” আর আলোকচিত্রীর নাম লেখা আছে।", "The pictures on this page are drawn samples. The photos on the sample problems are free pictures from Wikimedia Commons. Citizens did not take them and they do not show those places. Each is marked “Sample photo” and names the photographer."),
 };
 
 export default async function Demo() {

@@ -5,6 +5,7 @@ import NotesAndAssign from "@/components/office/NotesAndAssign";
 import AuditList from "@/components/office/AuditList";
 import OfficeActions from "@/components/office/OfficeActions";
 import StatusChip from "@/components/ui/StatusChip";
+import SampleCasePhoto from "@/components/office/SampleCasePhoto";
 import NoAccess from "@/components/ui/NoAccess";
 import { AGENCIES } from "@/lib/demo-data";
 import { dict, fmtDate, getLang } from "@/lib/i18n";
@@ -47,6 +48,7 @@ export default async function Case({ params }: PageProps<"/office/[ref]">) {
       </header>
       <section aria-labelledby="rep-title" className="space-y-2 jk-card p-4">
         <h2 id="rep-title" className="font-semibold text-slate-700">{t.ofReport}</h2>
+        <SampleCasePhoto refId={c.ref} t={t} lang={lang} />
         <p className="whitespace-pre-wrap break-words">{c.description}</p>
       </section>
       <ReferralStatus timeline={c.timeline} referral={referral} t={t} lang={lang} staff />
