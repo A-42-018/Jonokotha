@@ -5,14 +5,17 @@ import type { Dict, Lang } from "@/lib/i18n";
 import { pickText, type NoticeRow } from "@/lib/notices-board";
 import { ClosingDate, IssuerLine, KindChip, ListingNote, originText, StateChips } from "./parts";
 
-export function NoticeCard({ n, now, t, lang, heading: H = "h2" }: { n: NoticeRow; now: Date; t: Dict; lang: Lang; heading?: "h2" | "h3" }) {
+/** `untitled` marks a preview of a notice being written: the title is not a link (there is no page yet), and this text stands in while it is empty. */
+export function NoticeCard({ n, now, t, lang, heading: H = "h2", untitled }: { n: NoticeRow; now: Date; t: Dict; lang: Lang; heading?: "h2" | "h3"; untitled?: string }) {
   const title = pickText(lang, n.title_bn, n.title_en);
   const summary = pickText(lang, n.summary_bn, n.summary_en);
   return (
     <li className="jk-card rounded-2xl p-4 sm:p-5">
       <article className="space-y-1">
         <p className="flex flex-wrap items-center gap-2"><KindChip kind={n.kind} lang={lang} /><StateChips n={n} t={t} /></p>
-        <H className="jk-h3"><Link href={`/notices/${n.ref}`} lang={title.lang} className={`inline-flex min-h-11 items-center hover:underline ${focusRing}`}>{title.text}</Link></H>
+        <H className="jk-h3">{untitled === undefined
+          ? <Link href={`/notices/${n.ref}`} lang={title.lang} className={`inline-flex min-h-11 items-center hover:underline ${focusRing}`}>{title.text}</Link>
+          : <span lang={title.text ? title.lang : undefined} className="inline-flex min-h-11 items-center">{title.text || untitled}</span>}</H>
         {summary.text && <p lang={summary.lang} className="line-clamp-3 text-ink-2">{summary.text}</p>}
         <p className="flex flex-wrap items-center gap-x-2 text-sm">
           <IssuerLine n={n} lang={lang} />

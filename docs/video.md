@@ -36,6 +36,26 @@ Owner: notices track, package NT-V2 (migration 0309). The earlier package NT-V1 
 
 Real encoders overshoot or undershoot their target, and a phone may ignore the bit rate. The measured column below stays empty until it is filled from real recordings.
 
+## Codecs
+
+The recorder takes the first type the browser says it can record, in this order: MP4 with H.264 (avc1), WebM VP9 with Opus, WebM VP8, plain WebM. Uploads accept MP4, WebM, QuickTime and 3GP by their first bytes. A phone that records HEVC inside MP4 or QuickTime is accepted by the container check, and the office's browser may not play it: the page offers a download then.
+
+## Storage and data cost (assumptions, not measurements)
+
+Every figure here is an **assumption** used to size the service; replace each with a measured or billed number.
+
+| Assumption | Figure |
+|---|---|
+| Typical clip: 60 seconds recorded in the page, with sound | about 4.7 MB |
+| Largest recorded clip: 180 seconds | about 14 MB |
+| Largest chosen file | 50 MB (the cap) |
+| 1,000 reports with a typical clip | about 4.7 GB stored |
+| 1,000 reports with a file at the cap | about 50 GB stored |
+| Data a citizen spends to send a typical clip | about 5 MB, more after a failed single upload (the resumable path, when on, resends only the unfinished part) |
+| Data an office or reader spends to watch it once | about the size of the file |
+
+Nothing is downloaded until a person taps play. The price per GB is not stated here: read it from the hosting plan on the day. Nothing is deleted by age until the retention period is decided (`docs/runbooks/video-operations.md`).
+
 ## The spikes
 
 Run them with the review page `/dev/video-spike` (`src/components/dev/VideoSpike.tsx`). It exists only in a development build, or in a preview deployment that sets `VIDEO_SPIKE=1` on purpose; **never set that on the live site**. Each button writes a block of JSON. Paste the result into the matrix.
@@ -81,7 +101,7 @@ Run them with the review page `/dev/video-spike` (`src/components/dev/VideoSpike
 
 ## What was not tried, so nothing here should be read as working on a device
 
-- No real phone, no hosted Storage, no database. The recorder, the re-encode and the IndexedDB queue were tested only with fake browser parts; `MediaRecorder`, `getUserMedia`, canvas capture, IndexedDB with a full disk and the wake lock were not exercised in a real browser.
+- No real phone, no hosted Storage, no database. Desktop Chrome with a fake camera ran `tests/e2e/video.spec.ts` (record, send, no signal then send, daily limit) against a mocked server. Canvas re-encode, IndexedDB with a full disk, the wake lock and the resumable path were tested only with fake browser parts.
 - Fragmented MP4 from some browsers' recorders may have no length in its header. The server then has no figure to compare with the one the phone reported; whether `inspectVideo` accepts that for real recordings is unconfirmed.
 - The poster frame of a recorded WebM, and playback of a recorded clip in the office, were not looked at.
 - Pause and resume of a single upload by the person is not built; cancel (stop shrinking), retry (the waiting list) and automatic resume are.

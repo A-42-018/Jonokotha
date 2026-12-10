@@ -62,6 +62,7 @@ for (const lang of ["bn", "en"] as const) {
     await page.getByRole("link", { name: T.print }).click();
     await expect(page).toHaveURL(/\/print\/board\/demo-1/);
     await expect(page.locator("article svg[role=img]")).toHaveCount(1);
+    expect(await violations(page)).toEqual([]);
   });
 
   test(`one notice and its print sheet (${lang})`, async ({ page, baseURL }) => {
@@ -75,6 +76,7 @@ for (const lang of ["bn", "en"] as const) {
     await page.getByRole("link", { name: T.print }).click();
     await expect(page).toHaveURL(/\/print\/notice\/NT-2026-9002/);
     await expect(page.locator("article svg[role=img]")).toHaveCount(2);
+    expect(await violations(page)).toEqual([]);
   });
 
   test(`the main menu has the notices link and still fits (${lang})`, async ({ page, baseURL, viewport }) => {
