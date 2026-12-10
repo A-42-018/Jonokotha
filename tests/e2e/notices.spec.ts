@@ -87,3 +87,14 @@ for (const lang of ["bn", "en"] as const) {
     expect(header).toBeLessThanOrEqual(0);
   });
 }
+
+test("MP works page: sample works in demo mode, tabs and no serious accessibility fault", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "jk_demo", value: "1", url: baseURL! }]);
+  await page.goto("/mp/sample/works");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "নমুনা রাস্তার কাজ" })).toBeVisible();
+  await page.getByRole("link", { name: "শেষ", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "নমুনা স্কুল মেরামত" })).toBeVisible();
+  const r = await new AxeBuilder({ page }).analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+});
