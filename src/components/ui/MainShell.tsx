@@ -20,7 +20,7 @@ export default function MainShell({ children, footer }: { children: ReactNode; f
         className={cx(
           // min-h: the footer starts below the first screen, so lists that load after hydration do not push it (layout shift) while it is in view.
           "mx-auto min-h-[calc(100svh-4rem)] w-full px-4 pt-6 sm:px-6",
-          wide ? "max-w-[90rem] 2xl:max-w-[120rem] lg:px-8" : path === "/ideas/new" || path === "/ask" || path === "/ask/inbox" ? "max-w-5xl" : ["/notifications", "/mp", "/mp/method"].includes(path) ? "max-w-4xl" : "max-w-3xl",
+          wide ? "max-w-[90rem] 2xl:max-w-[120rem] lg:px-8" : ["/ideas/new", "/ask", "/ask/inbox", "/help", "/help/contact", "/help/channels"].includes(path) ? "max-w-5xl" : ["/notifications", "/mp", "/mp/method"].includes(path) ? "max-w-4xl" : "max-w-3xl",
           footer || !bar ? "pb-6" : "pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-6",
         )}
       >

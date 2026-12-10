@@ -1,7 +1,7 @@
 import { redactPii } from "./pii";
 
 /** Support and tester-feedback message (F6.2). The API has no endpoint for it yet, so the text is prepared on the device and handed over by email or copy, like the content challenge. */
-export type SupportKind = "question" | "problem" | "tester";
+export type SupportKind = "question" | "problem" | "tester" | "access";
 export interface SupportInput { kind: SupportKind; where: string; clarity: string; what: string }
 
 export function validateSupport(v: SupportInput): { what?: "spWhatShort" | "spWhatLong"; clarity?: "spClarityMissing" } {
