@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import NoticeList from "@/components/notices/NoticeList";
-import { ClosingDate, CorrectionBanner, IssuerLine, KindChip, OfficialLink, originText, StateChips, WithdrawnBanner } from "@/components/notices/parts";
+import { ClosingDate, CorrectionBanner, IssuerLine, KindChip, ListingNote, OfficialLink, originText, StateChips, WithdrawnBanner } from "@/components/notices/parts";
 import FollowButtons from "@/components/notices/FollowButtons";
 import ReportContent from "@/components/ReportContent";
 import { buttonClass } from "@/components/ui/Button";
@@ -91,6 +91,7 @@ export default async function NoticePage({ params }: PageProps<"/notices/[ref]">
               </Card>
             )}
             {body.text && <Card title={t.ntcFullText}><p lang={body.lang} className="whitespace-pre-line leading-relaxed">{body.text}</p></Card>}
+            <ListingNote n={n} t={t} />
             <OfficialLink url={n.source_url} t={t} />
             {n.source_checked_at && <p className="text-sm text-muted">{t.ntcChecked} {fmtDay(n.source_checked_at, lang)}</p>}
             {files.length > 0 && (

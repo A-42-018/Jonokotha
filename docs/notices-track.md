@@ -298,3 +298,9 @@ NT-V2 is the last package of Phase 3.
 - On developer 2's machine, after NT-C2: typecheck, lint (0 errors), `npm test` (1,718 pass, 1 skipped; only the known `chain-verify` Windows line-ending case fails), `npm run lint:migrations`, `npm run build`, `npm run check:bundle`, `npm run eval` and `npm run eval:gate`. `npm run check:names` was skipped (no local list).
 - Browser specs `notices.spec.ts` and `gov.spec.ts` ran with demo samples and mocked routes only (14 passed, 2 skipped). No database test ran.
 - **First-load size:** `/` is 152.0 KB gzip of JavaScript with the flags off and on; `origin/final-round` alone measures 151.9 KB on the same machine. The 150 KB budget is therefore already broken outside this track, which adds about 0.1 KB. The budget was not changed; the owner of the home page decides.
+
+### NT-P3: public-service listings (no migration)
+
+- The listings tab of `/notices` now has an order choice (newest, or closing soonest), a district choice, follow and Atom feed per kind; every listing card, detail and print sheet says it is free and not an advertisement, and a job warns about requests for money. Policy: `docs/notices-public-service-listings.md`.
+- Limits: the district filter finds notices addressed to the district itself only (not places inside it), reads at most 300 of them, and appears only when a notice is addressed to a district (the area data files do not exist yet, so on a real database it stays hidden for now). A tender ID is shown as text: no link to a procurement portal is built, because a person has not confirmed its address or format.
+- Not verified: the new queries against a database (unit tests and demo samples only).

@@ -41,6 +41,8 @@ Required by the submission guide (masterplan §2.4, §2.8.5). Each safeguard say
 - A non-AI path exists for every AI step (manual typing, rule-based fallback).
 - Appeal and correction paths for rejected or closed reports are specified in the product plan; check each screen's actual state before quoting it.
 
+- Public-service listings are free and cannot be bought: no sponsor, priority or payment field exists, and the order is only by date (`docs/notices-public-service-listings.md`).
+
 ## 6. Not done (stated plainly)
 
 No independent security test, no counsel sign-off, no native-Bangla review of the interface and emergency text, no screen-reader test with real users, no real-user evaluation. These are tracked in `docs/aibc/signoffs.md` (when present) and `docs/aibc/pilot/open-items.md`. Until a row there is filled, none of these is claimed.
