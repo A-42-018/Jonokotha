@@ -255,3 +255,21 @@ export function twoPersonOk(approver: string, people: { createdBy?: string | nul
 export function isPdfBytes(b: Uint8Array): boolean {
   return b.length >= 5 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d;
 }
+
+/**
+ * The public-service listings (F6): official notices shown free. A listing is ordered by when it was published or by when it closes, and by nothing else:
+ * no table of this platform has a column for a sponsor, a priority or a payment.
+ */
+export const LISTING_KINDS: readonly NoticeKind[] = ["job_circular", "tender", "awareness", "admission_scholarship", "auction", "public_hearing"];
+export const LISTING_SORTS = ["newest", "closing"] as const;
+export type ListingSort = (typeof LISTING_SORTS)[number];
+
+const TENDER_ID = /(?:tender\s*id|টেন্ডার\s*আইডি|দরপত্র\s*আইডি)\s*(?:no\.?|নং)?\s*[:：ঃ#.-]*\s*([0-9০-৯]{4,12})(?![0-9০-৯])/i;
+/** A tender ID only when the text itself calls a number a tender ID. The number is shown as written; no address of a portal is built from it. */
+export function tenderId(...texts: (string | null | undefined)[]): string | null {
+  for (const t of texts) {
+    const m = TENDER_ID.exec((t ?? "").normalize("NFC"));
+    if (m) return normalizeDigits(m[1]);
+  }
+  return null;
+}

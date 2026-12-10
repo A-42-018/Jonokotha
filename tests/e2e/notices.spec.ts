@@ -15,8 +15,8 @@ const violations = async (page: Page) => (await new AxeBuilder({ page }).withTag
 
 for (const lang of ["bn", "en"] as const) {
   const T = lang === "bn"
-    ? { title: "সরকারি নোটিশ", job: "নমুনা: স্বেচ্ছাসেবক নেওয়া হবে", water: "নমুনা: বর্ষায় পানি ফুটিয়ে পান করুন", listings: "চাকরি, দরপত্র ও সচেতনতা", archive: "পুরোনো", empty: "এখানে এখনও কোনো নোটিশ নেই", apply: "দেখান", search: "শিরোনাম বা স্মারক নম্বর দিয়ে খুঁজুন", none: "এই বাছাইয়ে কিছু পাওয়া যায়নি", follow: "খবর রাখতে সাইন ইন করুন", print: "ছাপানোর পাতা", menu: "নোটিশ" }
-    : { title: "Government notices", job: "Sample: volunteers wanted", water: "Sample: boil drinking water in the rains", listings: "Jobs, tenders and campaigns", archive: "Archive", empty: "No notice here yet", apply: "Show", search: "Search by title or memo number", none: "Nothing matches these filters", follow: "Sign in to follow", print: "Page for printing", menu: "Notices" };
+    ? { title: "সরকারি নোটিশ", job: "নমুনা: স্বেচ্ছাসেবক নেওয়া হবে", water: "নমুনা: বর্ষায় পানি ফুটিয়ে পান করুন", listings: "চাকরি, দরপত্র ও সচেতনতা", archive: "পুরোনো", empty: "এখানে এখনও কোনো নোটিশ নেই", apply: "দেখান", search: "শিরোনাম বা স্মারক নম্বর দিয়ে খুঁজুন", none: "এই বাছাইয়ে কিছু পাওয়া যায়নি", follow: "খবর রাখতে সাইন ইন করুন", print: "ছাপানোর পাতা", menu: "নোটিশ", warn: "শুধু সরকারি ওয়েবসাইটে আবেদন করুন। কেউ টাকা চাইলে তা প্রতারণা।", free: "সরকারি নোটিশ, বিনা খরচে ছাপা, এটি বিজ্ঞাপন নয়।", sort: "সাজানোর ধরন" }
+    : { title: "Government notices", job: "Sample: volunteers wanted", water: "Sample: boil drinking water in the rains", listings: "Jobs, tenders and campaigns", archive: "Archive", empty: "No notice here yet", apply: "Show", search: "Search by title or memo number", none: "Nothing matches these filters", follow: "Sign in to follow", print: "Page for printing", menu: "Notices", warn: "Apply only on the official website. Anyone asking for money is a scam.", free: "Official notice, published free, not an advertisement.", sort: "Order" };
 
   test(`board, tabs and filters (${lang})`, async ({ page, baseURL }) => {
     await demo(page, baseURL!, lang);
@@ -34,6 +34,21 @@ for (const lang of ["bn", "en"] as const) {
     await page.getByLabel(T.search).fill("zzzz");
     await page.getByRole("button", { name: T.apply, exact: true }).click();
     await expect(page.getByText(T.none)).toBeVisible();
+  });
+
+  test(`public-service listings: labels, order and warning (${lang})`, async ({ page, baseURL }) => {
+    await demo(page, baseURL!, lang);
+    await page.goto("/notices?tab=listings");
+    await expect(page.getByRole("link", { name: T.job })).toBeVisible();
+    await expect(page.getByText(T.warn)).toHaveCount(1);
+    await expect(page.getByText(T.free)).toHaveCount(2);
+    await page.getByLabel(T.sort).selectOption("closing");
+    await page.getByRole("button", { name: T.apply, exact: true }).click();
+    await expect(page).toHaveURL(/sort=closing/);
+    await expect(page.getByRole("link", { name: T.job })).toBeVisible();
+    await expect(page.getByRole("link", { name: T.water })).toHaveCount(0);
+    expect(await violations(page)).toEqual([]);
+    expect(await noSideScroll(page)).toBeLessThanOrEqual(0);
   });
 
   test(`one notice and its print sheet (${lang})`, async ({ page, baseURL }) => {
