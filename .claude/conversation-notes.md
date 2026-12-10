@@ -159,4 +159,6 @@ WP 0.4 built in the working tree, no commit (see backlog).
 
 - User: "did you updated the handoff notes and all phase reports? i wanna push all the changes to remote that my other developer finish the left works". Outcome: checked that every branch with track work is on GitHub; added the missing notes and backlog entries and the open NT-V0 deployment check to the next prompt; pushed.
 
-- User: sent a screenshot of pull request 32 showing four failing checks (no words). Outcome: read the CI logs; 29 database test failures belong to the notices track and are fixed in a local commit, not pushed; the other failures also happen on main or are repository settings. Details: docs/notices-track.md, "First database run".
+- User: sent a screenshot of pull request 32 showing four failing checks (no words). Outcome: read the CI logs; 29 database test failures belong to the notices track and are fixed in a commit; the other failures also happen on main or are repository settings. Details: docs/notices-track.md, "First database run".
+
+- User: "Yes, push". Outcome: the fixes pushed to notices-track (pull request 32); the CI result was still to be read.

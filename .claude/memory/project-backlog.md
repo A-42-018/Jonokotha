@@ -126,4 +126,4 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 
 - Notices track handover to the other developer: start from branch notices-track, prompt in .claude/notices-track-plan.md section 11, work list in docs/notices-track.md ("NT-R: release checklist"). People material: docs/notices-bangla-review.md (not reviewed), docs/notices-track-messages.md (not sent). OPEN also: the NT-V0 deployment checks (needs the deployed address). The track code is not on main or final-round.
 
-- 2026-12-11: pull request 32's 29 own database test failures fixed locally (not pushed, not yet run against a database). main itself fails 21 database tests and its browser tests; its owner has to look. See docs/notices-track.md, "First database run".
+- 2026-12-11: pull request 32's 29 own database test failures fixed and pushed (user's go-ahead); not yet confirmed by a CI run against a database. main itself fails 21 database tests and its browser tests; its owner has to look. See docs/notices-track.md, "First database run".
