@@ -49,6 +49,8 @@ export const GUIDES: Record<string, Guide> = {
   "/about": g(b("জনকথা সম্পর্কে", "About Jonokotha"), b("জনকথা কী, কী করা যায় আর কী করা যায় না, এখানে লেখা আছে।", "What Jonokotha is, what it does and does not do."), []),
   "/privacy": g(b("গোপনীয়তা নীতি", "Privacy policy"), b("আপনার তথ্য কীভাবে রাখা হয়, তা এখানে লেখা আছে।", "How your information is kept is written here."), []),
   "/docs": g(b("কারিগরি তথ্য", "Technical docs"), b("এই পাতা ইংরেজিতে লেখা। এখানে এআই কীভাবে কাজ করে আর কী মাপা হয়েছে, তা আছে।", "How the AI works and what was measured, for reviewers. This page is in English."), []),
+  "/vision": g(b("যেমন পাড়া আমরা চাই", "The neighbourhood we want"), b("সমস্যা ঠিক হলে একটা পাড়া কেমন হতে পারে, তা এখানে থ্রিডিতে দেখা যায়। এটি কল্পিত নমুনা।", "An imagined neighbourhood in 3D, showing what it could be like once problems are fixed."),
+    [b("টেনে ঘুরিয়ে দেখুন।", "Drag to look around."), b("লাল চিহ্নে চাপ দিলে সেই বিষয়ের সমস্যা জানানো যায়।", "Tap a red marker to report a problem of that kind.")]),
   "/terms": g(b("শর্তাবলি", "Terms"), b("ব্যবহারের শর্ত এখানে লেখা আছে।", "The terms of use are written here."), []),
   "/accessibility": g(b("সবার ব্যবহারের সুবিধা", "Accessibility"), b("সবাই যেন সহজে ব্যবহার করতে পারে, সেজন্য কী করা হয়েছে আর কী বাকি, তা এখানে।", "What has been done so everyone can use the site, and what is left."), []),
   "/metrics": g(b("সংখ্যার মানে", "What the numbers mean"), b("এই পাতায় জনকথার সংখ্যাগুলোর মানে আর হিসাবের নিয়ম লেখা আছে।", "This page explains what the numbers mean and how they are counted."), []),

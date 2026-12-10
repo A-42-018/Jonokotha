@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>যেমন পাড়া আমরা চাই</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Hind Siliguri",sans-serif;background:#bfe5f3;color:#19352e}
+  canvas{display:block;touch-action:none}
+  .panel{position:fixed;background:rgba(250,255,250,.9);border:1px solid rgba(33,85,61,.18);border-radius:12px;padding:8px 12px}
+  #title{left:12px;top:12px;font-weight:700;color:#135b3c}
+  #controls{right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  button{font:600 14px "Hind Siliguri",sans-serif;color:#164d36;background:#fff;border:1px solid #a7c9b2;border-radius:9px;padding:6px 11px;cursor:pointer}
+  #status{left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;text-align:center}
+  #credits{left:8px;right:8px;bottom:8px;font-size:11px;line-height:1.5;text-align:center;width:fit-content;max-width:calc(100% - 16px);margin:0 auto}
+  #credits a{color:#135b3c}
+  .pin{position:fixed;transform:translate(-50%,-100%);border:0;border-radius:16px 16px 16px 3px;padding:1px 8px;background:#e94e3d;color:#fff;font-size:12px;white-space:nowrap;box-shadow:0 2px 7px #183d2d55}
+  @media(max-width:600px){#title{top:8px;left:8px;font-size:14px}#controls{top:50px;left:8px;right:8px;justify-content:flex-start;background:none;border:0;padding:0}button{font-size:13px;padding:4px 9px}.pin{font-size:11px;padding:0 6px}#credits{font-size:10px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="title" class="panel">যেমন পাড়া আমরা চাই</div>
+<div id="controls" class="panel">
+  <button id="play">⏸ থামান</button>
+  <button id="home">পুরো পাড়া</button>
+  <button id="top">উপর থেকে</button>
+  <button id="street">রাস্তার দৃশ্য</button>
+</div>
+<div id="status" class="panel">মডেল লোড হচ্ছে…</div>
+<!-- CC BY 4.0: this line must stay wherever the model is shown, including screenshots and video. -->
+<div id="credits" class="panel">
+  3D (CC BY 4.0, পরিবর্তিত):
+  <a href="https://sketchfab.com/3d-models/coconut-palm-26e787f2ff2e4c0fb004c3b0210805a3" target="_blank" rel="noopener">Coconut Palm</a> – evolveduk ·
+  <a href="https://sketchfab.com/3d-models/rickshaw-cf0ed3955bea45119ccacde916a6d54a" target="_blank" rel="noopener">Rickshaw</a> – Indian theft auto ·
+  <a href="https://sketchfab.com/3d-models/modern-led-solar-street-light-free-low-poly-1a7b3b671f1149268af9aab207e3fbee" target="_blank" rel="noopener">Solar Street Light</a> – LordSamueliSolo ·
+  <a href="CREDITS.md">সব কৃতিত্ব</a>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const LABELS = {roads:"রাস্তা",drainage:"নিকাশি",water:"নিরাপদ পানি",electricity:"বিদ্যুৎ",waste:"বর্জ্য",flooding:"জলাবদ্ধতা",health:"স্বাস্থ্য",education:"শিক্ষা",safety:"নিরাপত্তা",environment:"পরিবেশ",facilities:"নাগরিক সেবা"};
+const status = document.getElementById("status");
+const file = new URLSearchParams(location.search).get("src") || "jonokotha_para_swapped.glb";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbce4f3);
+// haze in the sky's own colour; its distance follows the camera (see the loop below)
+scene.fog = new THREE.Fog(0xbce4f3, 150, 400);
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 1, 900);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.minDistance = 8;
+controls.maxDistance = 200;
+controls.maxPolarAngle = Math.PI / 2 - 0.012;
+
+scene.add(new THREE.HemisphereLight(0xe4f6ff, 0x778b4b, 2.0));
+const sun = new THREE.DirectionalLight(0xffedcc, 3.0);
+sun.position.set(-38, 68, 42);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70 });
+sun.shadow.bias = -0.0002;
+sun.shadow.normalBias = 0.04;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xd4f1ff, 0.8);
+fill.position.set(40, 28, -45);
+scene.add(fill);
+
+// Sun and sky: one shader on a sphere round the camera. No pictures to download, one draw call.
+// The horizon is exactly the haze colour, so the far land melts into it.
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthTest: false, depthWrite: false,
+  uniforms: {
+    sun: { value: new THREE.Vector3(-0.839, 0.052, -0.545).normalize() }, // low, ahead of the opening view
+    time: { value: 0 },
+    horizon: { value: new THREE.Color(0xbce4f3) },
+    middle: { value: new THREE.Color(0x93ceef) },
+    top: { value: new THREE.Color(0x4d9ad8) },
+  },
+  vertexShader: `
+    varying vec3 direction;
+    void main() {
+      direction = position;
+      gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0)).xyww;
+    }`,
+  fragmentShader: `
+    uniform vec3 sun, horizon, middle, top;
+    uniform float time;
+    varying vec3 direction;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y);
+    }
+    void main() {
+      vec3 d = normalize(direction);
+      float height = max(d.y, 0.0);
+      vec3 colour = mix(horizon, middle, smoothstep(0.0, 0.14, height));
+      colour = mix(colour, top, smoothstep(0.1, 0.8, height));
+      // soft clouds that drift slowly
+      vec2 p = d.xz / (height + 0.14) * 1.5 + vec2(time * 0.008, 0.0);
+      float n = noise(p) * 0.55 + noise(p * 2.3) * 0.3 + noise(p * 5.1) * 0.15;
+      colour = mix(colour, vec3(0.95, 0.97, 1.0), smoothstep(0.52, 0.78, n) * smoothstep(0.012, 0.07, d.y) * 0.9);
+      // sun and its glow
+      float towards = max(dot(d, sun), 0.0);
+      float above = smoothstep(0.0, 0.025, d.y);
+      colour += vec3(1.0, 0.6, 0.2) * (pow(towards, 80.0) * 0.3 + pow(towards, 900.0) * 0.45) * above;
+      colour = mix(colour, vec3(1.0, 0.75, 0.22), smoothstep(0.99968, 0.99980, towards) * above);
+      gl_FragColor = vec4(colour, 1.0);
+      #include <colorspace_fragment>
+    }`,
+}));
+sky.frustumCulled = false;
+sky.renderOrder = -1;
+scene.add(sky);
+
+function look(position, target) {
+  camera.position.set(...position);
+  controls.target.set(...target);
+  controls.update();
+}
+// a tall phone screen is narrow, so the camera stands further back and looks a little more down
+function home() {
+  if (camera.aspect < 0.8) look([85, 105, 85], [0, 0, 0]);
+  else look([72, 34, 72], [0, 4, 0]); // low enough to show a strip of sky and the sun
+}
+home();
+
+const pins = [];
+let mixer, action;
+const loader = new GLTFLoader();
+loader.load(file, (gltf) => {
+  const model = gltf.scene;
+  model.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = o.receiveShadow = true;
+      if (o.material.map) o.material.map.anisotropy = 4;
+    }
+    // the countryside is far from the shadow map, so it casts none (much cheaper)
+    if (o.name === "OUTER__countryside") o.traverse((c) => { c.userData.outer = true; });
+    if (o.isMesh && o.userData.outer) o.castShadow = false;
+    if (o.name.startsWith("HOTSPOT_")) {
+      const category = o.userData.category || o.name.slice(8);
+      const el = document.createElement("button");
+      el.className = "pin";
+      el.textContent = LABELS[category] || category;
+      el.onclick = () => {
+        const p = o.getWorldPosition(new THREE.Vector3());
+        look([p.x + 18, p.y + 14, p.z + 18], [p.x, 1, p.z]);
+      };
+      document.body.appendChild(el);
+      pins.push({ node: o, el });
+    }
+  });
+  scene.add(model);
+  mixer = new THREE.AnimationMixer(model);
+  const clip = THREE.AnimationClip.findByName(gltf.animations, "scene_loop") || gltf.animations[0];
+  if (clip) { action = mixer.clipAction(clip); action.play(); }
+  status.style.display = "none";
+  // used by the checks
+  window.__viewer = { THREE, scene, camera, controls, renderer, model, mixer, action, gltf, look,
+    pause() { action.paused = true; }, seek(t) { action.paused = true; action.time = t; mixer.update(0); model.updateMatrixWorld(true); } };
+}, (e) => {
+  if (e.total) status.textContent = "মডেল লোড হচ্ছে… " + Math.round((e.loaded / e.total) * 100) + "%";
+}, (error) => {
+  status.textContent = "মডেল লোড হয়নি: " + (error.message || error);
+  console.error(error);
+});
+
+const play = document.getElementById("play");
+play.onclick = () => {
+  if (!action) return;
+  action.paused = !action.paused;
+  play.textContent = action.paused ? "▶ চালান" : "⏸ থামান";
+};
+document.getElementById("home").onclick = home;
+document.getElementById("top").onclick = () => look([0, camera.aspect < 0.8 ? 190 : 120, 0.01], [0, 0, 0]);
+document.getElementById("street").onclick = () => look([-48, 5, 0], [0, 2, 0]);
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const v = new THREE.Vector3();
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const delta = Math.min(clock.getDelta(), 0.05);
+  if (mixer) mixer.update(delta);
+  sky.material.uniforms.time.value += delta;
+  controls.update();
+  // the neighbourhood stays clear at any zoom; the land beyond it fades into the sky
+  const reach = camera.position.distanceTo(controls.target);
+  scene.fog.near = reach + 55;
+  scene.fog.far = reach + 270;
+  for (const { node, el } of pins) {
+    node.getWorldPosition(v).project(camera);
+    const visible = v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1;
+    el.style.display = visible ? "block" : "none";
+    el.style.left = (v.x * 0.5 + 0.5) * innerWidth + "px";
+    el.style.top = (-v.y * 0.5 + 0.5) * innerHeight + "px";
+  }
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
