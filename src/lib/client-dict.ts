@@ -6,7 +6,6 @@ import { adminRest } from "./strings/adminRest";
 import { liaison } from "./strings/liaison";
 import { mediaGallery } from "./strings/mediaGallery";
 import { notices } from "./strings/notices";
-import { notices } from "./strings/notices";
 import { noticesAdmin } from "./strings/noticesAdmin";
 import { office } from "./strings/office";
 import { office11 } from "./strings/office11";
