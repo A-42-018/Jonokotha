@@ -29,6 +29,7 @@ Six features: a public notice board (F1), video upload when reporting (F2), an a
 | 0308 | NT-M1 | Statistics for one body |
 | 0309 | NT-V2 | 50 MB cap, 3GP, daily limit, storage-policy fallback |
 | 0310 | NT-C2 | AI draft switch, daily cap and claim function |
+| 0311 | NT-W2 | Project import review functions; `ingestion_records.applied_by`, `applied_ref` |
 | 0311 to 0339 | spare | Forward fixes |
 | 0340 to 0349 | reconcile | Fixes found by `check:migration-order` or when merging with master-plan packages |
 
@@ -151,10 +152,14 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 | NT-P1 | Code done, merged into `notices-track`; the Home strip (HomeNotices) is NOT built (the performance work is not in `final-round`) | none | not applicable | **NO** (pages checked with demo samples only) |
 | NT-M1 | Code done, merged into `notices-track` | `0308_gov_body_stats.sql` | **NO** | **NO** (db and api tests written, not run) |
 | NT-C2 | Code done, merged into `notices-track`; **the live model was not run** | `0310_notice_ai_drafts.sql` | **NO** | **NO** (db test written, not run) |
+| NT-P3 | Code done, merged into `notices-track` | none | not applicable | **NO** (checked with demo samples only) |
+| NT-P2 | Code done, merged into `notices-track` | none | not applicable | **NO** (checked with demo samples only) |
+| NT-M2 | Code done, merged into `notices-track`; some plan items not built (see its note) | none | not applicable | **NO** (unit tests only; no publisher account) |
+| NT-W2 | Code done, merged into `notices-track` | `0311_project_import_review.sql` | **NO** | **NO** (db test written, not run; page checked with demo samples) |
 
 ### What the Supabase teammate runs, per migration
 
-For each of 0300, 0301, 0302, 0303, 0304, 0305, 0306, 0307, 0308, 0309 and 0310 (and every later 03xx file), from `notices-track`, in this order:
+For each of 0300, 0301, 0302, 0303, 0304, 0305, 0306, 0307, 0308, 0309, 0310 and 0311 (and every later 03xx file), from `notices-track`, in this order:
 
 1. `npm run lint:migrations` (developer 2 ran it on every file below: it passes; it is a text check only)
 2. `npm run test:db`, then `npm run test:api`, then `npm run test:rls` (the unrun files are named per package)
