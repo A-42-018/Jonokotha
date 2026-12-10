@@ -718,3 +718,12 @@ All routes read only the public views, so a draft, submitted, collected, rejecte
 | `GET /me/notice-feed?limit=&cursor=` | signed in | notices from followed bodies (and those under them), followed kinds and followed areas; `private, no-store` |
 
 Changes to existing routes: `POST /me/follows` also takes `type: gov_body` (slug of a verified body) and `type: notice_kind` (a notice kind); `GET /search` also returns `kind: notice` (current published notices only); `POST /reports` and the moderation routes accept `type: notice` (hide needs a reason of 10+ characters and the second sign-in step; only an administrator restores); `muted_types` accepts `gov_notice`; `GET /open-data/{slug}` also serves `gov-notices`, `gov-bodies`, `gov-office-holders`, `area-events` (still behind `open_data`). The public MCP server also has `government_notices`, `area_notice_board` and `government_directory`.
+
+## Project import review (NT-W2, migration 0311)
+
+| Route | Body / query | Notes |
+|---|---|---|
+| `GET /admin/project-imports` | `status=staged\|applied` | Administrators. Staged `gov_projects` records |
+| `POST /admin/project-imports/{id}/apply` | `{ref}` or `{constituency, title, status?}`, plus `source_url`, `checked_at` | Never writes a budget |
+| `POST /admin/project-imports/{id}/reject` | `{reason}` (5+) | |
+| `POST /admin/project-imports/{id}/budget` | `{budget, verified_at}` | A different administrator than the one who applied (409 `self_approval`) |

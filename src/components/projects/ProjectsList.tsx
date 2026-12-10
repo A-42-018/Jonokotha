@@ -5,6 +5,8 @@ import Badge, { type BadgeTone } from "@/components/ui/Badge";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
 import Button from "@/components/ui/Button";
 import Link from "next/link";
+import { useState } from "react";
+import Select from "@/components/ui/Select";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -23,13 +25,18 @@ export default function ProjectsList(props: { constituency: string }) {
 function Inner({ constituency }: { constituency: string }) {
   const t = useT();
   const lang = useLang();
+  const [only, setOnly] = useState("");
   const q = useQuery({ queryKey: ["projects", constituency], queryFn: () => fetchProjects(constituency) });
   if (q.isPending) return <div role="status" aria-label={t.pjLoading} className="space-y-3"><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>;
   if (q.isError) return <div role="alert" className="space-y-2"><p>{t.pjError}</p><Button variant="secondary" onClick={() => void q.refetch()}>{t.pjRetry}</Button></div>;
   if (q.data.length === 0) return <EmptyState variant="empty" title={t.pjEmptyTitle} body={t.pjEmptyBody} />;
+  const statuses = (Object.keys(TONE) as ProjectStatus[]).filter((s) => q.data.some((p) => p.status === s));
+  const shown = q.data.filter((p) => !only || p.status === only);
   return (
+    <div className="space-y-3">
+    {statuses.length > 1 && <Select label={t.pjFilter} value={only} onChange={(e) => setOnly(e.target.value)} options={[{ value: "", label: t.pjFilterAll }, ...statuses.map((s) => ({ value: s, label: t[`pjSt_${s}`] }))]} />}
     <ul className="space-y-3">
-      {q.data.map((p) => {
+      {shown.map((p) => {
         const src = safeHref(p.source_url);
         return (
           <li key={p.ref}>
@@ -55,5 +62,6 @@ function Inner({ constituency }: { constituency: string }) {
         );
       })}
     </ul>
+    </div>
   );
 }
