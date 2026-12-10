@@ -8,8 +8,8 @@ import { decodeFeedCursor, encodeFeedCursor } from "./feed-cursor";
 export const NOTIFICATION_TYPES = ["issue_status", "new_in_area", "question_reply", "question_message", "idea_decision", "announcement", "project_update",
   // Release 1.1 (B7.13): non-essential, so people can mute them
   "consultation_opened", "consultation_report", "idea_update", "idea_threshold", "idea_response_due", "area_alert", "checkin_response", "brief_ready",
-  // NT-N2: government notices (0307)
-  "gov_notice"] as const;
+  // NT-N2: government notices (0307); NT-W1: area events (0306)
+  "gov_notice", "area_event"] as const;
 const COLS = "id,type,title,body,data,ref,read_at,created_at";
 
 export async function listNotifications(c: Ctx): Promise<Result> {

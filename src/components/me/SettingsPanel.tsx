@@ -20,7 +20,7 @@ import { useT } from "@/components/ui/useT";
 import { clearDeviceData, NOTIF_PREFS, NOTIF_PREFS_KEY } from "@/lib/settings";
 
 /** Settings: language, in-app notification choices (device-local), account, clear device data. */
-export default function SettingsPanel({ email, role, statusUrl = null }: { email: string | null; role: string | null; statusUrl?: string | null }) {
+export default function SettingsPanel({ email, role, statusUrl = null, govNoticeLabel }: { email: string | null; role: string | null; statusUrl?: string | null; govNoticeLabel?: string }) {
   const t = useT();
   const lang = useLang();
   const toast = useToast();
@@ -33,7 +33,7 @@ export default function SettingsPanel({ email, role, statusUrl = null }: { email
         <a href="/lang" className="inline-flex min-h-11 items-center rounded-xl border border-civic px-4 font-medium text-civic focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.stLangSwitch}</a>
       </Card>
       <MyAreaCard />
-      {email ? <NoticeTypePrefs signedIn /> : (
+      {email ? <NoticeTypePrefs signedIn govNoticeLabel={govNoticeLabel} /> : (
       <Card title={t.stNotif}>
         <Checkbox label={t.stNotifStatus} checked={prefs.status} onChange={(e) => setPrefs({ ...prefs, status: e.target.checked })} />
         <Checkbox label={t.stNotifReply} checked={prefs.reply} onChange={(e) => setPrefs({ ...prefs, reply: e.target.checked })} />

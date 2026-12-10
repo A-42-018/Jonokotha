@@ -40,6 +40,7 @@ import { office } from "./office";
 import { office11 } from "./office11";
 import { mediaGallery } from "./mediaGallery";
 import { videoPlus } from "./videoPlus";
+import { notices } from "./notices";
 import { officeMedia } from "./officeMedia";
 import { govAdmin } from "./govAdmin";
 import { noticesAdmin } from "./noticesAdmin";
@@ -93,7 +94,7 @@ import { issuePage } from "./issuePage";
 import { accountMenu } from "./accountMenu";
 import { profilePage } from "./profilePage";
 
-export const parts = [explore, location, voice, ideas, mp, engage, ask, feed, share, pages, office, officeWs, officeMedia, govAdmin, noticesAdmin, mediaGallery, videoPlus, liaison, live, admin, adminConsole, adminSecurity, adminRest, adminPilot, offline, security, mfa, emergency, legal, metrics, push, community, capability, referral, reportExtras, reportFlow, refresh, nav, home, homeRedesign, locateSeat, projects, areas, aiHelpers, aiTrust, trustUi, personalize, about, seats, pilot, release11, consult, ideas11, checkins, channels, surveys, tracker, priorities, office11, readaloud, heatmap, theme, release2a, release2b, helper, journey, demoKit, receipt, triageStrings, officeOps, plainStrings, wp17, office15, officeEvents, readaloud17e, searchStrings, voiceThemes, tamperEvident, beforeAfter, heroScene, actionCards, areaScore, homeSections, quickSettings, reportPage, socialLogin, passwordAuth, loginPage, seatPicker, areaPage, sentPage, issuePage, accountMenu, profilePage];
+export const parts = [explore, location, voice, ideas, mp, engage, ask, feed, share, pages, office, officeWs, officeMedia, govAdmin, noticesAdmin, mediaGallery, videoPlus, liaison, live, admin, adminConsole, adminSecurity, adminRest, adminPilot, offline, security, mfa, emergency, legal, metrics, push, community, capability, referral, reportExtras, reportFlow, refresh, nav, home, homeRedesign, locateSeat, projects, areas, aiHelpers, aiTrust, trustUi, personalize, about, seats, pilot, release11, consult, ideas11, checkins, channels, surveys, tracker, priorities, office11, readaloud, heatmap, theme, release2a, release2b, helper, journey, demoKit, receipt, triageStrings, officeOps, plainStrings, wp17, office15, officeEvents, readaloud17e, searchStrings, voiceThemes, tamperEvident, beforeAfter, heroScene, actionCards, areaScore, homeSections, quickSettings, reportPage, socialLogin, passwordAuth, loginPage, seatPicker, areaPage, sentPage, issuePage, accountMenu, profilePage, notices];
 
 type UnionToIntersection<U> = (U extends unknown ? (x: U) => void : never) extends (x: infer I) => void ? I : never;
 type Bn = UnionToIntersection<(typeof parts)[number]["bn"]>;
