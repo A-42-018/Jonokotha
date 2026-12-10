@@ -116,3 +116,6 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 - 2026-12-11 item 22 (ui-redesign): step 3 (/notifications) DONE in the working tree, NOT committed (neither is step 2). Playwright and db suites not run. Waiting for the user's review before step 4 (/mp, /mp/method).
 - 2026-12-11 item 22 (ui-redesign): step 4 (/mp, /mp/method) DONE; all four approved steps are built. Steps 2 to 4 NOT committed. Playwright and db suites not run. Waiting for the user's review.
 - 2026-12-11 item 22 (ui-redesign): steps 2 to 4 committed on final-round (not pushed).
+- 2026-12-11 item 22 (ui-redesign): Batch 2 mockups received (8 screens). Proposed: (1) /help, /help/contact, /help/channels (stays behind its flag), (2) /welcome, /verify, /reset-password, /mfa, (3) /settings. Waiting for approval; no code changed.
+- 2026-12-11 item 22 update (ui-redesign): slice 1 (help, contact, channels) built and verified, not committed. Contact form: topic buttons plus a new "accessibility problem" topic; one unit test adjusted for the buttons. Next, on approval: slice 2 (/welcome, /verify, /reset-password, /mfa), then slice 3 (/settings).
+- 2026-12-11 item 22 (ui-redesign): slice 1 (help, contact, channels) committed on final-round (not pushed).
