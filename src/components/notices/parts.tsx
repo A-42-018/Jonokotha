@@ -5,7 +5,7 @@ import Card from "@/components/ui/Card";
 import { FLAGS_NT } from "@/lib/flags-nt";
 import { fillNum, fmtDay } from "@/lib/format";
 import type { Dict, Lang } from "@/lib/i18n";
-import { hostOf, KIND_LABELS, type NoticeKind } from "@/lib/notice-rules";
+import { hostOf, KIND_LABELS, LISTING_KINDS, tenderId, type NoticeKind } from "@/lib/notice-rules";
 import { closingDays, type NoticeFull, type NoticeRow } from "@/lib/notices-board";
 
 /** Small server-rendered pieces of the notice board (NT-P1). Meaning is always in words, never in colour alone. */
@@ -60,6 +60,19 @@ export function OfficialLink({ url, t }: { url: string | null; t: Dict }) {
       <a href={url} target="_blank" rel="noopener noreferrer" className={buttonClass()}>{t.ntcOfficial}<span className="sr-only"> ({t.ntcNewTab})</span></a>
       <span className="block break-all text-sm text-muted">{t.ntcOfficialAt} {host}</span>
     </p>
+  );
+}
+
+/** What every public-service listing says: it is free and not an advertisement; a job also warns about people asking for money. */
+export function ListingNote({ n, t }: { n: Pick<NoticeRow, "kind" | "title_bn" | "title_en" | "summary_bn" | "summary_en" | "memo_no">; t: Dict }) {
+  if (!LISTING_KINDS.includes(n.kind)) return null;
+  const tender = n.kind === "tender" ? tenderId(n.title_bn, n.title_en, n.summary_bn, n.summary_en) : null;
+  return (
+    <div className="space-y-1 text-sm">
+      {tender && <p><span className="font-medium">{t.ntcTenderId}</span> {tender}</p>}
+      {n.kind === "job_circular" && <p className="font-medium">{t.ntcJobWarn}</p>}
+      <p className="text-muted">{t.ntcFree}</p>
+    </div>
   );
 }
 

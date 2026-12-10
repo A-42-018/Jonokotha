@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BoardFilters, BoardTabs } from "@/components/notices/BoardControls";
@@ -6,6 +7,7 @@ import NoticeList from "@/components/notices/NoticeList";
 import { ClosingDate, CorrectionBanner, OfficialLink, WithdrawnBanner } from "@/components/notices/parts";
 import I18nProvider from "@/components/ui/I18nProvider";
 import { dict } from "@/lib/i18n";
+import { LISTING_SORTS, NOTICE_KINDS, tenderId } from "@/lib/notice-rules";
 import { boardFilter, boardHref, closingDays, LISTING_KINDS, parseBoardQuery, type NoticeRow } from "@/lib/notices-board";
 
 /** NT-P1: the public notice board, with a fixed clock. Sample rows are invented and carry the sample mark. */
@@ -84,10 +86,46 @@ describe("cards and banners", () => {
     render(<><BoardTabs q={q} t={bn} /><BoardFilters q={q} t={bn} lang="bn" /></>);
     expect(screen.getByRole("link", { name: bn.ntcTabListings })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("form", { name: bn.ntcFiltersAria })).toHaveAttribute("method", "get");
-    expect(screen.getAllByRole("option")).toHaveLength(LISTING_KINDS.length + 1);
+    expect(screen.getAllByRole("option")).toHaveLength(LISTING_KINDS.length + 1 + LISTING_SORTS.length);
   });
   it("asks a signed-out visitor to sign in before following", () => {
     render(<I18nProvider dicts={{ bn }}><FollowButtons signedIn={false} body="sample-ministry" kind="tender" next="/notices/NT-2027-1" /></I18nProvider>);
     expect(screen.getByRole("link", { name: bn.ntcFollowSignIn }).getAttribute("href")).toBe("/login?need=1&next=%2Fnotices%2FNT-2027-1");
+  });
+});
+
+describe("public-service listings (F6)", () => {
+  it("every listing card says it is free and not an advertisement; only a job card carries the fraud warning", () => {
+    for (const kind of NOTICE_KINDS) {
+      const { unmount } = render(<NoticeList items={[row({ kind })]} now={NOW} t={en} lang="en" label="list" />);
+      expect(!!screen.queryByText(en.ntcFree)).toBe(LISTING_KINDS.includes(kind));
+      expect(!!screen.queryByText(en.ntcJobWarn)).toBe(kind === "job_circular");
+      unmount();
+    }
+  });
+  it("is ordered by publication or closing date and by nothing else", () => {
+    expect(LISTING_SORTS).toEqual(["newest", "closing"]);
+    expect(parseBoardQuery({ tab: "listings", sort: "popular" }).sort).toBeUndefined();
+    expect(parseBoardQuery({ tab: "all", sort: "closing", district: "d1" })).toMatchObject({ tab: "all" });
+    expect(parseBoardQuery({ tab: "all", sort: "closing", district: "d1" }).sort).toBeUndefined();
+    const q = parseBoardQuery({ tab: "listings", sort: "closing", district: "d1", kind: "gazette" });
+    expect(boardHref(q)).toBe("/notices?tab=listings&kind=gazette&district=d1&sort=closing");
+    // a kind that is not a listing is not used on the listings tab
+    expect(boardFilter(q, null)).toMatchObject({ sort: "closing", district: "d1", kind: undefined, kinds: LISTING_KINDS });
+    const sql = readdirSync("supabase/migrations").filter((f) => /^03/.test(f)).map((f) => readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
+    expect(sql).not.toMatch(/\b(sponsor\w*|paid_\w+|payment\w*|boost\w*|promoted\w*)\s+(text|integer|boolean|numeric|uuid|timestamptz)/i);
+  });
+  it("shows a tender ID only when the notice calls it one", () => {
+    expect(tenderId("e-Tender ID: 1054321 for drains")).toBe("1054321");
+    expect(tenderId(null, "টেন্ডার আইডি ১০৫৪৩২১")).toBe("1054321");
+    expect(tenderId("Memo 1054321, tender for drains")).toBeNull();
+  });
+  it("offers the district filter only when there is a district to choose", () => {
+    const q = parseBoardQuery({ tab: "listings" });
+    const { rerender } = render(<BoardFilters q={q} t={en} lang="en" />);
+    expect(screen.queryByRole("combobox", { name: en.ntcDistrict })).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: en.ntcSort })).toBeInTheDocument();
+    rerender(<BoardFilters q={q} t={en} lang="en" districts={[{ code: "d1", name_bn: "নমুনা জেলা", name_en: "Sample District" }]} />);
+    expect(screen.getByRole("option", { name: "Sample District" })).toBeInTheDocument();
   });
 });

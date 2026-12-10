@@ -33,11 +33,11 @@ const params = (c: Ctx, keys: string[]) => Object.fromEntries(keys.map((k) => [k
 const cleanQuery = (s: string) => s.replace(/[^\p{L}\p{M}\p{N}\s./-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 
 type Row = { ref: string; published_at: string } & Record<string, unknown>;
-/** limit+1 rows ordered by (published_at desc, ref desc) become a page. */
-export function noticePage(rows: Row[], limit: number) {
+/** limit+1 rows ordered by (the sort column, ref) become a page; the cursor carries both. */
+export function noticePage(rows: Row[], limit: number, by: "published_at" | "closes_at" = "published_at") {
   const items = rows.slice(0, limit);
   const last = items[items.length - 1];
-  return { items, page: { next_cursor: rows.length > limit && last ? encodeCursor(last.published_at, last.ref) : null, limit } };
+  return { items, page: { next_cursor: rows.length > limit && last ? encodeCursor(String(last[by]), last.ref) : null, limit } };
 }
 const after = (cursor: string | undefined) => (cursor ? decodeCursor(cursor) : null);
 
@@ -49,13 +49,28 @@ export interface NoticeFilter {
   kind?: string; kinds?: readonly string[]; body?: string; constituency?: string; national?: boolean; scope?: string; open?: boolean; q?: string; cursor?: string; limit: number;
   /** "current" leaves out expired notices, "archive" lists only them. Without it both are listed. */
   period?: "current" | "archive";
+  /** "closing": only notices whose closing time is still ahead, the nearest first. Otherwise the newest first. */
+  sort?: "newest" | "closing";
+  /** Only notices addressed to this district itself (its code). Notices addressed to a place inside it are not found this way. */
+  district?: string;
 }
 /** The public list: published and withdrawn notices, newest first, with `limit` + 1 rows so the caller can tell whether there is another page. */
 export async function queryNotices(sb: SupabaseClient, f: NoticeFilter, now: Date = new Date()) {
+  let inDistrict: string[] | null = null;
+  if (f.district) {
+    const found = await sb.from("public_notice_areas").select("ref").eq("unit_level", "district").eq("unit_code", f.district).order("ref", { ascending: false }).limit(300);
+    if (found.error) return { data: [] as Row[], error: found.error };
+    inDistrict = [...new Set(((found.data ?? []) as { ref: string }[]).map((x) => x.ref))];
+    if (inDistrict.length === 0) return { data: [] as Row[], error: null };
+  }
   const from = f.constituency
     ? sb.rpc("public_area_notices", { p_constituency: f.constituency, p_include_national: f.national !== false }).select(NOTICE_LIST_COLS)
     : sb.from("public_notices").select(NOTICE_LIST_COLS);
-  let sel = from.order("published_at", { ascending: false }).order("ref", { ascending: false }).limit(f.limit + 1);
+  const closing = f.sort === "closing";
+  let sel = closing
+    ? from.order("closes_at", { ascending: true }).order("ref", { ascending: true }).limit(f.limit + 1).gte("closes_at", now.toISOString())
+    : from.order("published_at", { ascending: false }).order("ref", { ascending: false }).limit(f.limit + 1);
+  if (inDistrict) sel = sel.in("ref", inDistrict);
   if (f.kind) sel = sel.eq("kind", f.kind);
   if (f.kinds) sel = sel.in("kind", [...f.kinds]);
   if (f.body) sel = sel.eq("issuer_slug", f.body);
@@ -66,9 +81,22 @@ export async function queryNotices(sb: SupabaseClient, f: NoticeFilter, now: Dat
   const text = f.q ? cleanQuery(f.q) : "";
   if (text) sel = sel.or(`title_bn.ilike."%${text}%",title_en.ilike."%${text}%",memo_no.ilike."%${text}%"`);
   const k = after(f.cursor);
-  if (k) sel = sel.or(`published_at.lt.${k.createdAt},and(published_at.eq.${k.createdAt},ref.lt.${k.ref})`);
+  if (k) {
+    sel = sel.or(closing
+      ? `closes_at.gt.${k.createdAt},and(closes_at.eq.${k.createdAt},ref.gt.${k.ref})`
+      : `published_at.lt.${k.createdAt},and(published_at.eq.${k.createdAt},ref.lt.${k.ref})`);
+  }
   const { data, error } = await sel;
   return { data: (data ?? []) as unknown as Row[], error };
+}
+
+export interface District { code: string; name_bn: string; name_en: string }
+/** The districts that at least one public notice is addressed to, so the filter never offers an empty choice. */
+export async function queryDistricts(sb: SupabaseClient) {
+  const { data, error } = await sb.from("public_notice_areas").select("unit_code,unit_name_bn,unit_name_en").eq("unit_level", "district").limit(1000);
+  const seen = new Map<string, District>();
+  for (const r of (data ?? []) as { unit_code: string; unit_name_bn: string; unit_name_en: string }[]) seen.set(r.unit_code, { code: r.unit_code, name_bn: r.unit_name_bn, name_en: r.unit_name_en });
+  return { data: [...seen.values()].sort((a, b) => a.name_en.localeCompare(b.name_en)), error };
 }
 
 /** GET /notices: published and withdrawn notices, newest first. */

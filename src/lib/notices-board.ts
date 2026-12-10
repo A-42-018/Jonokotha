@@ -1,5 +1,5 @@
 import { country } from "./country";
-import { NOTICE_KINDS, type NoticeKind } from "./notice-rules";
+import { LISTING_KINDS, NOTICE_KINDS, type ListingSort, type NoticeKind } from "./notice-rules";
 import type { NoticeFilter } from "./notices-public";
 
 /** The shapes and plain rules of the notice pages (NT-P1). No server code, so components and tests can use it. */
@@ -14,18 +14,20 @@ export interface NoticeArea { unit_name_bn: string | null; unit_name_en: string 
 export interface NoticeFile { id: string; kind: string; mime_type: string | null; bytes: number | null; title: string | null }
 export interface NoticeDetail { notice: NoticeFull; areas: NoticeArea[]; files: NoticeFile[] }
 
-/** The kinds of the public-service listings tab (F6). NT-P3 adds their own rules. */
-export const LISTING_KINDS: readonly NoticeKind[] = ["job_circular", "tender", "awareness", "admission_scholarship", "auction", "public_hearing"];
+export { LISTING_KINDS };
 export const BOARD_TABS = ["all", "mine", "national", "listings", "archive"] as const;
 export type BoardTab = (typeof BOARD_TABS)[number];
 export const PAGE_SIZE = 20;
 
-export interface BoardQuery { tab: BoardTab; kind?: NoticeKind; q?: string; open: boolean; body?: string; cursor?: string }
+export interface BoardQuery { tab: BoardTab; kind?: NoticeKind; q?: string; open: boolean; body?: string; cursor?: string; /** listings tab only */ sort?: ListingSort; district?: string }
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
 /** The address bar, read strictly: anything unknown is dropped. */
 export function parseBoardQuery(sp: Record<string, string | string[] | undefined>): BoardQuery {
-  const tab = one(sp.tab), kind = one(sp.kind), body = one(sp.body), cursor = one(sp.cursor);
+  const tab = one(sp.tab), kind = one(sp.kind), body = one(sp.body), cursor = one(sp.cursor), district = one(sp.district);
+  const listing = tab === "listings";
   return {
+    ...(listing && one(sp.sort) === "closing" ? { sort: "closing" as const } : {}),
+    ...(listing && district && /^[A-Za-z0-9_.-]{1,40}$/.test(district) ? { district } : {}),
     tab: (BOARD_TABS as readonly string[]).includes(tab ?? "") ? (tab as BoardTab) : "all",
     kind: (NOTICE_KINDS as readonly string[]).includes(kind ?? "") ? (kind as NoticeKind) : undefined,
     q: one(sp.q)?.slice(0, 80),
@@ -43,6 +45,8 @@ export function boardHref(q: BoardQuery, change: Partial<BoardQuery> = {}): stri
   if (v.q) p.set("q", v.q);
   if (v.open) p.set("open", "1");
   if (v.body) p.set("body", v.body);
+  if (v.tab === "listings" && v.district) p.set("district", v.district);
+  if (v.tab === "listings" && v.sort === "closing") p.set("sort", v.sort);
   if (v.cursor) p.set("cursor", v.cursor);
   const s = p.toString();
   return s ? `/notices?${s}` : "/notices";
@@ -50,9 +54,11 @@ export function boardHref(q: BoardQuery, change: Partial<BoardQuery> = {}): stri
 
 export function boardFilter(q: BoardQuery, area: string | null): NoticeFilter {
   const listing = q.tab === "listings";
+  const kind = listing && q.kind && !LISTING_KINDS.includes(q.kind) ? undefined : q.kind;
   return {
     limit: PAGE_SIZE, cursor: q.cursor, q: q.q, open: q.open, body: q.body,
-    kind: q.kind, kinds: listing && !q.kind ? LISTING_KINDS : undefined,
+    ...(q.sort ? { sort: q.sort } : {}), ...(q.district ? { district: q.district } : {}),
+    kind, kinds: listing && !kind ? LISTING_KINDS : undefined,
     constituency: q.tab === "mine" ? area ?? undefined : undefined, national: q.tab === "mine" ? false : undefined,
     scope: q.tab === "national" ? "national" : undefined,
     period: q.tab === "archive" ? "archive" : "current",

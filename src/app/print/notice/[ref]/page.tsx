@@ -1,3 +1,4 @@
+import { ListingNote } from "@/components/notices/parts";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -44,6 +45,7 @@ export default async function PrintGovNotice({ params }: PageProps<"/print/notic
         {t.ntcRef} {n.ref} · {n.issued_on ? `${t.ntcIssuedOn} ${fmtDay(n.issued_on, lang)}` : `${t.ntcPublished} ${fmtDay(n.published_at, lang)}`}
         {n.closes_at ? ` · ${t.ntcCloses} ${fmtDay(n.closes_at, lang)}` : ""}{n.is_demo ? ` · ${t.ntcSample}` : ""}
       </p>
+      {!withdrawn && <ListingNote n={n} t={t} />}
       <div className="flex flex-wrap gap-8">
         {source && (
           <figure className="space-y-1">

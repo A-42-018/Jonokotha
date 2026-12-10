@@ -3,7 +3,7 @@ import { focusRing } from "@/components/ui/cx";
 import { fmtDay } from "@/lib/format";
 import type { Dict, Lang } from "@/lib/i18n";
 import { pickText, type NoticeRow } from "@/lib/notices-board";
-import { ClosingDate, IssuerLine, KindChip, originText, StateChips } from "./parts";
+import { ClosingDate, IssuerLine, KindChip, ListingNote, originText, StateChips } from "./parts";
 
 export function NoticeCard({ n, now, t, lang, heading: H = "h2" }: { n: NoticeRow; now: Date; t: Dict; lang: Lang; heading?: "h2" | "h3" }) {
   const title = pickText(lang, n.title_bn, n.title_en);
@@ -19,6 +19,7 @@ export function NoticeCard({ n, now, t, lang, heading: H = "h2" }: { n: NoticeRo
           <span className="text-muted">{n.issued_on ? `${t.ntcIssuedOn} ${fmtDay(n.issued_on, lang)}` : `${t.ntcPublished} ${fmtDay(n.published_at, lang)}`}</span>
         </p>
         <ClosingDate closesAt={n.closes_at} note={n.closing_note} now={now} t={t} lang={lang} />
+        {n.state_label !== "withdrawn" && <ListingNote n={n} t={t} />}
         <p className="text-xs text-muted">{originText(n.origin, t)}</p>
       </article>
     </li>
