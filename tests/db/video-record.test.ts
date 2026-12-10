@@ -41,7 +41,9 @@ describe("video_start_allowed (G7 daily limit)", () => {
   it("a person with no videos may start one; someone not signed in may not", () => withClient((c) => tx(c, async () => {
     const user = await createUser(c);
     expect(await allowed(c, user)).toBe(true);
-    expect(await allowed(c, null)).toBe(false);
+    await actAs(c, null); // signed-out visitors may not even call it
+    expect(await attempt(c, "select video_start_allowed()")).toMatchObject({ ok: false, code: "42501" });
+    await actAsOwner(c);
   })));
   it("after the limit is reached in 24 hours the answer is no; before it, yes", () => withClient((c) => tx(c, async () => {
     const { user } = await withVideos(c, 4);

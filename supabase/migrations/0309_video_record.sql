@@ -15,6 +15,11 @@ do $$ begin
   end if;
 end $$;
 
+-- The table's own size check (0015) stopped at 20 MB, so a video between 20 and 50 MB failed on insert. A photo stays at 20 MB.
+alter table issue_media drop constraint if exists issue_media_bytes_check;
+alter table issue_media add constraint issue_media_bytes_check
+  check (bytes is null or bytes between 1 and case when media_type = 'video' then 50000000 else 20000000 end);
+
 -- 2. A daily limit of video slots per person --------------------------------------------------------------------------------------------------------------------
 -- The photo limit counts per issue; a video is large, so a person gets a few slots a day however many issues they open. A slot that is cancelled is deleted and
 -- does not count; a rejected one does (so repeated bad uploads cannot be used to fill storage).

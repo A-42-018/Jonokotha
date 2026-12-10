@@ -13,6 +13,7 @@ import { admin, as, call, cleanup, env, makeUser, type TestUser } from "./harnes
 let admin1: TestUser, admin2: TestUser, citizen: TestUser, moderator: TestUser, staff: TestUser;
 const stamp = Date.now().toString(36);
 const dept = `t-pub-dept-${stamp}`;
+const invitee = `invitee-${stamp}@example.test`; // not yet the staff test user's address
 let bodyId: string;
 let token: string;
 let memberId: string;
@@ -51,7 +52,7 @@ describe("invite, accept, verify: the whole way in", () => {
     as(admin1);
     const off = await call(inviteMember, "POST", "/api/v1/admin/gov/members", { body: { body: dept, email: `p-${stamp}@elsewhere.test`, role: "editor" } });
     expect(off.status).toBe(422);
-    const ok = await call(inviteMember, "POST", "/api/v1/admin/gov/members", { body: { body: dept, email: staff.email.replace(/@.*/, "@example.test"), role: "editor" } });
+    const ok = await call(inviteMember, "POST", "/api/v1/admin/gov/members", { body: { body: dept, email: invitee, role: "editor" } });
     expect(ok.status).toBe(201);
     expect(ok.json.data.invite_token).toMatch(/^[0-9a-f]{48}$/);
     token = ok.json.data.invite_token;
@@ -64,7 +65,7 @@ describe("invite, accept, verify: the whole way in", () => {
     as(staff);
     expect((await call(acceptInvitation, "POST", "/api/v1/gov-invitations/accept", { body: { token } })).status).toBe(403);
     // Align the account with the invited address (service role), as a real invitee would already own it.
-    await admin.auth.admin.updateUserById(staff.id, { email: staff.email.replace(/@.*/, "@example.test"), email_confirm: true });
+    await admin.auth.admin.updateUserById(staff.id, { email: invitee, email_confirm: true });
     const r = await call(acceptInvitation, "POST", "/api/v1/gov-invitations/accept", { body: { token } });
     expect(r.status).toBe(200);
     expect(r.json.data).toMatchObject({ status: "pending", body: dept });

@@ -326,7 +326,8 @@ describe("scope and areas", () => {
   it("areas must match the scope; a national notice has none", () => withClient((c) => tx(c, async () => {
     const w = await world(c);
     await actAsOwner(c);
-    const district = await scalar<string>(c, "insert into admin_units (level, code, name_bn, name_en) values ('district', $1, 'পরীক্ষা জেলা', 'Test district') returning id", [uniq("d")]);
+    const division = await scalar<string>(c, "insert into admin_units (level, code, name_bn, name_en) values ('division', $1, 'পরীক্ষা বিভাগ', 'Test division') returning id", [uniq("v")]);
+    const district = await scalar<string>(c, "insert into admin_units (level, code, name_bn, name_en, parent_id) values ('district', $1, 'পরীক্ষা জেলা', 'Test district', $2) returning id", [uniq("d"), division]);
     await actAs(c, w.editor);
     const one = JSON.stringify([{ admin_unit_id: district }]);
     await refused(c, "JK002", "areas", "select notice_save_draft(null, $1, '{}'::jsonb, $2::jsonb)", [w.slug, one]);

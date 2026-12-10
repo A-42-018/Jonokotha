@@ -13,6 +13,12 @@ async function kit(c: import("pg").Client) {
   const issue = await createIssue(c, A, citizen);
   return { A, citizen, manager, issue };
 }
+/** Closes a report 40 days ago, past the status guard that otherwise only lets the workflow functions change a status. */
+async function closeLongAgo(c: import("pg").Client, issueId: string) {
+  await c.query("select set_config('app.in_transition','on',true)");
+  await c.query("update issues set status='closed', closed_at = now() - interval '40 days' where id=$1", [issueId]);
+  await c.query("select set_config('app.in_transition','',true)");
+}
 async function addVideo(c: import("pg").Client, k: Awaited<ReturnType<typeof kit>>, status = "ready", extra = "") {
   const { rows } = await c.query(
     `insert into issue_media (issue_id, uploader_id, storage_path, media_type, mime_type, bytes, duration_seconds, upload_status ${extra ? "," + extra.split("=")[0] : ""})
@@ -95,7 +101,7 @@ describe("erasure and retention reach both buckets (G3)", () => {
   })));
   it("run_retention keeps private videos of closed reports while no period is set, and removes them once it is", () => withClient((c) => tx(c, async () => {
     const k = await kit(c);
-    await c.query("update issues set status='closed', closed_at = now() - interval '40 days' where id=$1", [k.issue.id]);
+    await closeLongAgo(c, k.issue.id);
     const v = await addVideo(c, k);
     let r = (await c.query("select run_retention() as r")).rows[0].r;
     expect(r.videos_removed).toBe(0);
@@ -107,7 +113,7 @@ describe("erasure and retention reach both buckets (G3)", () => {
   })));
   it("a legal hold on the issue protects its video from retention", () => withClient((c) => tx(c, async () => {
     const k = await kit(c);
-    await c.query("update issues set status='closed', closed_at = now() - interval '40 days' where id=$1", [k.issue.id]);
+    await closeLongAgo(c, k.issue.id);
     await addVideo(c, k);
     await c.query("update app_settings set value='30'::jsonb where key='video_retention_days_after_close'");
     await c.query("insert into legal_holds (subject_type, subject_id, reason, authority_ref) values ('issue',$1,'test hold for retention','ref-1')", [k.issue.id]);

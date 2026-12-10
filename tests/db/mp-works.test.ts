@@ -188,7 +188,7 @@ describe("project links", () => {
     expect((await up({})).ok, "nothing to change").toBe(false);
     expect(row(await up({ representative_id: rep, implementing_body_slug: `${s}-ok`, work_kind: "road", location_text: "Near the market junction", lat: 23.72345, lng: 90.41234 }))).toMatchObject({ approval_required: false });
     await actAsOwner(c);
-    expect(await scalar<string>(c, "select lat::text || ',' || lng::text from projects where ref = $1", [pr])).toBe("23.723,90.412");   // about 100 m stored
+    expect(await scalar<string>(c, "select lat::text || ',' || lng::text from projects where ref = $1", [pr])).toBe("23.72300,90.41200");   // about 100 m stored (the column keeps five places)
     await actAs(c, null);
     expect(await c.query("select lat::text a, lng::text b, implementing_body_slug s, work_kind k from public_projects where ref = $1", [pr]).then((r) => r.rows[0])).toMatchObject({ a: "23.72", b: "90.41", s: `${s}-ok`, k: "road" });   // about 1 km public
   })));

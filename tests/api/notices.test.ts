@@ -12,6 +12,7 @@ import { POST as fromLink } from "../../src/app/api/v1/admin/notices/from-link/r
 import { POST as adminPublish } from "../../src/app/api/v1/admin/notices/[ref]/publish/route";
 import { POST as hide } from "../../src/app/api/v1/admin/notices/[ref]/hide/route";
 import { GET as domains, POST as setDomain } from "../../src/app/api/v1/admin/notice-domains/route";
+import { clearFlagCache } from "../../src/lib/capabilities";
 import { admin, as, call, cleanup, env, makeUser, type TestUser } from "./harness";
 
 let admin1: TestUser, citizen: TestUser, moderator: TestUser, editor: TestUser, approver: TestUser, outsider: TestUser;
@@ -143,10 +144,12 @@ describe("administrator routes", () => {
 describe("the flag", () => {
   it("the office routes answer 404 feature_disabled while gov_publishers is off", async () => {
     await admin.from("feature_flags").update({ enabled: false }).eq("key", "gov_publishers").throwOnError();
+    clearFlagCache(); // the server keeps flags for 15 seconds
     as(editor);
     const r = await call(list, "GET", path());
     expect(r.status).toBe(404);
     expect(r.json.code).toBe("feature_disabled");
     await admin.from("feature_flags").update({ enabled: true }).eq("key", "gov_publishers").throwOnError();
+    clearFlagCache();
   });
 });

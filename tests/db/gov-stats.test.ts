@@ -29,7 +29,11 @@ async function reports(c: Client, count: number, resolved = 0) {
   const id = typeof seat === "string" ? seat : (seat as { id: string }).id;
   for (let i = 0; i < count; i++) {
     const issue = await createIssue(c, id, who);
-    if (i < resolved) await c.query("update issues set status='resolved', resolved_at = created_at + interval '2 days' where id=$1", [issue.id]);
+    if (i < resolved) {
+      await c.query("select set_config('app.in_transition','on',true)"); // past the status guard, as the other database tests do
+      await c.query("update issues set status='resolved', resolved_at = created_at + interval '2 days' where id=$1", [issue.id]);
+      await c.query("select set_config('app.in_transition','',true)");
+    }
   }
 }
 const thisMonth = (s: Stats) => s.reports!.months[s.reports!.months.length - 1];

@@ -40,7 +40,8 @@ describe("hierarchy guard", () => {
   it("a local body needs a unit at the matching level; a national body has none", () => withClient((c) => tx(c, async () => {
     const div = await unit(c, "division", null, "Div");
     const dis = await unit(c, "district", div.id, "Dis");
-    const un = await unit(c, "union", dis.id, "Un");
+    const upz = await unit(c, "upazila", dis.id, "Upz");
+    const un = await unit(c, "union", upz.id, "Un");
     const ins = (kind: string, level: string, unitId: string | null) => attempt(c, "insert into gov_bodies (slug, kind, level, admin_unit_id, name_bn, name_en) values ($1,$2,$3,$4,'নাম','Name')", [slug(), kind, level, unitId]);
     expect(await ins("union_parishad", "union", null)).toMatchObject({ ok: false, code: "JK002" });
     expect(await ins("union_parishad", "union", dis.id)).toMatchObject({ ok: false, code: "JK002" });
@@ -50,7 +51,7 @@ describe("hierarchy guard", () => {
   })));
   it("blocks a cycle, a body under a lower-level body, and a parent in another country", () => withClient((c) => tx(c, async () => {
     const a = slug(), b = slug();
-    await c.query("insert into gov_bodies (slug, kind, level, name_bn, name_en) values ($1,'ministry','national','নাম','A'), ($2,'department','national','নাম','B')", [a, b]);
+    await c.query("insert into gov_bodies (slug, kind, level, name_bn, name_en) values ($1,'ministry','national','নাম','Body A'), ($2,'department','national','নাম','Body B')", [a, b]);
     await c.query("update gov_bodies set parent_id = (select id from gov_bodies where slug=$1) where slug=$2", [a, b]);
     expect(await attempt(c, "update gov_bodies set parent_id = (select id from gov_bodies where slug=$2) where slug=$1", [a, b])).toMatchObject({ ok: false, code: "JK002" });
     expect(await attempt(c, "update gov_bodies set parent_id = id where slug=$1", [a])).toMatchObject({ ok: false, code: "JK002" });
@@ -70,8 +71,8 @@ describe("hierarchy guard", () => {
 
 describe("two-person rule for bodies", () => {
   it("the creator cannot verify (JK003); a different administrator or a moderator can; a citizen cannot", () => withClient((c) => tx(c, async () => {
+    const mod = await createUser(c, "moderator"), cit = await createUser(c, "citizen"); // made before anyone is signed in
     const { a1, a2 } = await admins(c);
-    const mod = await createUser(c, "moderator"), cit = await createUser(c, "citizen");
     const b = body(); expect((await upsert(c, b)).ok).toBe(true);
     expect(await status(c, b.slug as string)).toBe("draft");
     expect(await verify(c, b.slug as string)).toMatchObject({ ok: false, code: "JK003" });
@@ -82,7 +83,7 @@ describe("two-person rule for bodies", () => {
   })));
   it("a table constraint backs it up: a body cannot be verified by its own creator even by direct SQL", () => withClient((c) => tx(c, async () => {
     const u = await createUser(c, "admin");
-    expect(await attempt(c, "insert into gov_bodies (slug, kind, level, name_bn, name_en, status, created_by, verified_by, verified_at, source_url, source_checked_at) values ($1,'ministry','national','নাম','X','verified',$2,$2,now(),'https://e.test','2026-12-01')", [slug(), u])).toMatchObject({ ok: false });
+    expect(await attempt(c, "insert into gov_bodies (slug, kind, level, name_bn, name_en, status, created_by, verified_by, verified_at, source_url, source_checked_at) values ($1,'ministry','national','নাম','Xx','verified',$2,$2,now(),'https://e.test','2026-12-01')", [slug(), u])).toMatchObject({ ok: false });
   })));
   it("verification needs the source link and the check date", () => withClient((c) => tx(c, async () => {
     const { a2 } = await admins(c);
@@ -224,7 +225,7 @@ describe("import, agency link and category map", () => {
   it("imports a sourced list as drafts, parent first, and a repeat changes nothing", () => withClient((c) => tx(c, async () => {
     await admins(c);
     const p = slug("p"), k = slug("k");
-    const items = JSON.stringify([{ slug: p, kind: "ministry", level: "national", name_bn: "ক", name_en: "Parent Ministry" }, { slug: k, kind: "department", level: "national", parent_slug: p, name_bn: "খ", name_en: "Kid Dept" }]);
+    const items = JSON.stringify([{ slug: p, kind: "ministry", level: "national", name_bn: "কখ", name_en: "Parent Ministry" }, { slug: k, kind: "department", level: "national", parent_slug: p, name_bn: "খগ", name_en: "Kid Dept" }]);
     const r1 = await scalar<{ created: number }>(c, "select gov_bodies_import($1::jsonb,$2::jsonb)", [JSON.stringify(src), items]);
     expect(r1.created).toBe(2);
     expect(await status(c, k)).toBe("draft");
@@ -233,7 +234,7 @@ describe("import, agency link and category map", () => {
     expect(r2).toMatchObject({ created: 0, unchanged: 2 });
   })));
   it("refuses a missing source, an unknown parent, too many items and a non-administrator", () => withClient((c) => tx(c, async () => {
-    const item = (extra: Record<string, unknown> = {}) => ({ slug: slug(), kind: "ministry", level: "national", name_bn: "ক", name_en: "Name", ...extra });
+    const item = (extra: Record<string, unknown> = {}) => ({ slug: slug(), kind: "ministry", level: "national", name_bn: "কখ", name_en: "Name", ...extra });
     const imp = (s: unknown, items: unknown) => attempt(c, "select gov_bodies_import($1::jsonb,$2::jsonb)", [JSON.stringify(s), JSON.stringify(items)]);
     const mod = await createUser(c, "moderator"); await actAs(c, mod);
     expect(await imp(src, [item()])).toMatchObject({ ok: false, code: "42501" });
@@ -246,13 +247,15 @@ describe("import, agency link and category map", () => {
   it("links an agency to a body and unlinks it; admin only; audited", () => withClient((c) => tx(c, async () => {
     const { a1, a2 } = await admins(c); const b = await verifiedBody(c, a1, a2);
     const key = slug("ag");
+    await actAsOwner(c);
     await c.query("insert into agencies (name_bn, name_en, categories, source, key) values ('এ','A','{}','t',$1)", [key]);
+    await actAs(c, a1);
     expect((await attempt(c, "select link_agency_body($1,$2)", [key, b])).ok).toBe(true);
     expect(await scalar<string>(c, "select gov_body_id from agencies where key=$1", [key])).toBe(await scalar<string>(c, "select id from gov_bodies where slug=$1", [b]));
     expect((await attempt(c, "select link_agency_body($1,null)", [key])).ok).toBe(true);
     expect(await scalar(c, "select gov_body_id from agencies where key=$1", [key])).toBeNull();
     expect(await attempt(c, "select link_agency_body('no-such-agency',$1)", [b])).toMatchObject({ ok: false, code: "JK404" });
-    const cit = await createUser(c, "citizen"); await actAs(c, cit);
+    await actAsOwner(c); const cit = await createUser(c, "citizen"); await actAs(c, cit);
     expect(await attempt(c, "select link_agency_body($1,$2)", [key, b])).toMatchObject({ ok: false, code: "42501" });
   })));
   it("sets, changes and removes a category-to-body entry; the basis is checked; admin only", () => withClient((c) => tx(c, async () => {
@@ -264,7 +267,7 @@ describe("import, agency link and category map", () => {
     expect(await attempt(c, "select set_category_body('no-such-category',$1,'primary')", [b])).toMatchObject({ ok: false, code: "JK002" });
     expect((await attempt(c, "select set_category_body('roads',$1,'primary',null,true)", [b])).ok).toBe(true);
     expect(await scalar<number>(c, "select count(*)::int from category_gov_bodies where gov_body_id=(select id from gov_bodies where slug=$1)", [b])).toBe(0);
-    await actAs(c, a2); // a different administrator is also fine; a moderator is not
+    await actAsOwner(c); // a moderator is not allowed
     const mod = await createUser(c, "moderator"); await actAs(c, mod);
     expect(await attempt(c, "select set_category_body('roads',$1,'primary')", [b])).toMatchObject({ ok: false, code: "42501" });
   })));
