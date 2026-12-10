@@ -111,7 +111,7 @@ describe("ProjectsList", () => {
     ] })));
     wrap();
     expect(await screen.findByText("সেতু")).toBeInTheDocument();
-    expect(screen.getByText(t.pjSt_in_progress)).toBeInTheDocument();
+    expect(screen.getByText(t.pjSt_in_progress, { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText(t.capSample)).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: t.pjSource })).toHaveLength(1);
   });

@@ -316,3 +316,9 @@ NT-V2 is the last package of Phase 3.
 - `/publish` (drafts, waiting, published), `/publish/new`, `/publish/{ref}` (edit, files, submit, return, publish, withdraw, correct), `/publish/stats` (links to the office's public figures) and `/publish/team` (the person's own roles, read-only). Behind `FLAGS_NT.publisher`; sign-in required. The office create and change routes now also take seat keys (`constituencies`).
 - **Not built:** referrals by agency and district on the stats page (needs a new database function); a list of an office's other members (no route a member may call); an audit trail on the notice page (no route); scopes below seat level (the area data files do not exist). No browser spec: the pages need a signed-in publisher and a database.
 - Not verified: against a database or with a real publisher account; unit tests only (rules, composer, steps by role).
+
+### NT-W2: MP works pages and project import review (migration 0311, NOT applied)
+
+- `/mp/{id}/works` (ongoing, upcoming, completed, map; step timeline; coming events and steps by month; calendar file). Behind `FLAGS_NT.mpWorks` and the server flag `mp_works`. Linked from the MP page; `/projects` has a status filter.
+- `/admin/project-imports` (behind `govAdmin`): create or link a project from a staged `gov_projects` record with a source and a checked date; a second person writes the budget text with its verified date.
+- Apply 0311 after 0306. Not verified: no migration applied, `tests/db/project-import.test.ts` not run (it only checks that citizens are refused; add apply/budget cases with a database), the map was not seen with real places.
