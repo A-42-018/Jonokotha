@@ -130,7 +130,7 @@ Written for the teammate who finishes the database side. Update it at the end of
 Developer 2 has **no access to Supabase** (local Docker is not available on this machine either). Therefore:
 
 - No migration has been applied, anywhere. Migration files may be written, but they have **not** been run, linted against a live database, or tested with `npm run test:db`.
-- `npm run check:migration-order` has **not** been run (no Docker). It passes trivially while there are no 0300-0349 files; the Docker part of the script is written but **unverified**.
+- `npm run check:migration-order` has **not** been run (no Docker). There are now twelve 03xx files (0300 to 0311), so it no longer passes trivially; its Docker part is written but **unverified**.
 - Before any 03xx migration is applied, the teammate with access runs, from `notices-track`: `npm run lint:migrations`, `npm run test:db`, `npm run check:migration-order -- --yes`, then applies in number order with `scripts/migrate-env.sh staging` (dry run first; `--include-all` only when the dry-run list equals the expected files).
 
 ### Status of the track
@@ -147,8 +147,7 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 | NT-V2 | Code done, merged into `notices-track`; **no spike was run on a device or on hosted Storage** | `0309_video_record.sql` | **NO** | **NO** (db and api tests written, not run; see the browser spec note below) |
 | NT-N1 | Code done, merged into `notices-track` | `0304_notices_core.sql` | **NO** | **NO** (db, api and rls tests written, not run; the SQL has never been parsed or executed) |
 | NT-C1 | Code done, merged into `notices-track`; **no source registered, no government page read** | `0305_notice_collector.sql` | **NO** | **NO** (db and api tests written, not run; the SQL has never been parsed or executed) |
-| NT-N2 | Code done, merged into `notices-track`; API only, no public page yet (NT-P1) | `0307_notice_public.sql` | **NO** | **NO** (db, api and rls tests written, not run; the SQL has never been parsed or executed) |
-
+| NT-N2 | Code done, merged into `notices-track` | `0307_notice_public.sql` | **NO** | **NO** (db, api and rls tests written, not run; the SQL has never been parsed or executed) |
 | NT-P1 | Code done, merged into `notices-track`; the Home strip (HomeNotices) is NOT built (the performance work is not in `final-round`) | none | not applicable | **NO** (pages checked with demo samples only) |
 | NT-M1 | Code done, merged into `notices-track` | `0308_gov_body_stats.sql` | **NO** | **NO** (db and api tests written, not run) |
 | NT-C2 | Code done, merged into `notices-track`; **the live model was not run** | `0310_notice_ai_drafts.sql` | **NO** | **NO** (db test written, not run) |
@@ -156,15 +155,12 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 | NT-P2 | Code done, merged into `notices-track` | none | not applicable | **NO** (checked with demo samples only) |
 | NT-M2 | Code done, merged into `notices-track`; some plan items not built (see its note) | none | not applicable | **NO** (unit tests only; no publisher account) |
 | NT-W2 | Code done, merged into `notices-track` | `0311_project_import_review.sql` | **NO** | **NO** (db test written, not run; page checked with demo samples) |
+| NT-X1 | Code and documents done, merged into `notices-track`; the screen-reader pass, real devices and the first-load budget are open | none | not applicable | **NO** |
+| NT-R | Only the merges and the checks that need no database; staging, flags and smoke test **not done** (checklist below) | none | **NO** | **NO** |
 
-### What the Supabase teammate runs, per migration
+### What the Supabase teammate runs
 
-For each of 0300, 0301, 0302, 0303, 0304, 0305, 0306, 0307, 0308, 0309, 0310 and 0311 (and every later 03xx file), from `notices-track`, in this order:
-
-1. `npm run lint:migrations` (developer 2 ran it on every file below: it passes; it is a text check only)
-2. `npm run test:db`, then `npm run test:api`, then `npm run test:rls` (the unrun files are named per package)
-3. `npm run check:migration-order -- --yes` (needs Docker; builds the database in two orders and compares)
-4. `scripts/migrate-env.sh staging` with a dry run first; production only after staging is checked
+One list for all of 0300 to 0311: see "NT-R: release checklist" at the end of this file. Each package note below says which tests are unrun.
 
 ### NT-V1: video correctness (migration 0300, NOT applied, NOT tested against a database)
 
@@ -319,7 +315,7 @@ NT-V2 is the last package of Phase 3.
 ### NT-M2: publisher workspace (no migration)
 
 - `/publish` (drafts, waiting, published), `/publish/new`, `/publish/{ref}` (edit, files, submit, return, publish, withdraw, correct), `/publish/stats` (links to the office's public figures) and `/publish/team` (the person's own roles, read-only). Behind `FLAGS_NT.publisher`; sign-in required. The office create and change routes now also take seat keys (`constituencies`).
-- **Not built:** referrals by agency and district on the stats page (needs a new database function); a list of an office's other members (no route a member may call); an audit trail on the notice page (no route); scopes below seat level (the area data files do not exist). No browser spec: the pages need a signed-in publisher and a database.
+- **Not built:** referrals by agency and district on the stats page (needs a new database function); a list of an office's other members (no route a member may call); an audit trail on the notice page (no route); scopes below seat level (the area data files do not exist). NT-X1 added `tests/e2e/publisher.spec.ts`, which drives audit copies of the screens with mocked answers; the real pages still need a signed-in publisher and a database.
 - Not verified: against a database or with a real publisher account; unit tests only (rules, composer, steps by role).
 
 ### NT-W2: MP works pages and project import review (migration 0311, NOT applied)
@@ -327,3 +323,70 @@ NT-V2 is the last package of Phase 3.
 - `/mp/{id}/works` (ongoing, upcoming, completed, map; step timeline; coming events and steps by month; calendar file). Behind `FLAGS_NT.mpWorks` and the server flag `mp_works`. Linked from the MP page; `/projects` has a status filter.
 - `/admin/project-imports` (behind `govAdmin`): create or link a project from a staged `gov_projects` record with a source and a checked date; a second person writes the budget text with its verified date.
 - Apply 0311 after 0306. Not verified: no migration applied, `tests/db/project-import.test.ts` not run (it only checks that citizens are refused; add apply/budget cases with a database), the map was not seen with real places.
+
+### NT-X1: cross-cutting completion (no migration)
+
+- Country adapter: `CountryAdapter.gov` (body kinds, office-holder titles, official domain suffixes, notice parsers) in `src/lib/country/`; `scripts/check-notice-source.mjs` reads it. `tests/unit/country-gov.test.ts` fails if `gov.bd` is written in `src/` or `scripts/` outside the Bangladesh adapter, the demo data and two MP data scripts, or in a 03xx migration other than 0304.
+- **Change in a shared file, tell the ingestion owner:** `src/lib/ingest/fetcher.ts` now refuses any address that is not a public host name (an IP address, a name without a dot, `.localhost`, `.local`, `.internal`, `.home.arpa`) with "not a public host". It applies to **all** ingestion, not only notices. It checks the name only, not the address it resolves to.
+- Security: `docs/aibc/security-review-notices.md` (seven threats, what stops each, the test for it, what is left over) and `tests/unit/notices-security.test.tsx`. The tests of database rules read the SQL text only.
+- Accessibility: `tests/e2e/publisher.spec.ts` (new) and the print pages in `notices.spec.ts` run axe in Bangla and English; the publisher, admin and office screens are checked as audit copies under `/dev/screens/` with mocked answers, for 44 px controls, no side scroll and one keyboard-only path. Fixed: the notice preview in the composer was an empty link when there was no title. Read in the code: kind and state chips carry words, days left are written out with local numerals, notice text carries `lang`.
+- Performance: numbers in `docs/aibc/hardening-report.md`. **First-load JavaScript on `/` is 152.0 KB against 150 KB**; `final-round` alone is 151.9 KB.
+- Documents: `docs/notices.md`, `docs/runbooks/video-operations.md`, `docs/video.md`, `docs/state-machine.md`, `docs/permission-matrix.md`, `docs/aibc/` (ethics, privacy notice draft, screen-reader checklist section 4, deploy runbook), webbook entries marked Partial. `scripts/migrate-env.sh` takes `--include-all` as an optional third argument (never run against a project).
+- **Not done:** the privacy text is a **draft in `docs/aibc/privacy-notice.md` only**: the `/privacy` page in the app and the policy version in `src/lib/legal.ts` were not changed. The screen-reader listening pass was not done. `npm run test:e2e:nt` does not include `tests/e2e/gov.spec.ts` (run it by name).
+- Still open from Phase 7: referrals by agency and district on the publisher stats page, the list of an office's members, the audit trail on the publisher notice page, scopes below seat level, apply and budget cases in `tests/db/project-import.test.ts`, the works map with real places.
+
+#### Checks on developer 2's machine
+
+- On the final code: `npm run typecheck`; `npm run lint` (0 errors, 11 warnings that were there before); `npm test` (1,759 pass, 1 skipped; only the known `chain-verify` Windows line-ending case fails); `npm run lint:migrations` (a text check); `npm run build` and `npm run check:bundle`; `npm run eval` and `npm run eval:gate`. `npm run check:names` was skipped (no local list).
+- Browser, the track's specs (`publisher`, `notices`, `gov`, `video`) with `PW_NT=1`, mocked or demo data: 75 passed, 3 skipped.
+- Browser, the whole suite with CI's settings (production build, placeholder Supabase values, installed Chrome rather than CI's Chromium): 233 passed, 216 skipped, 1 flaky (the no-signal case of `video.spec.ts`, passed on retry), **16 failed**. The same 16 tests fail on `final-round` (`56db858`) alone, for the same reasons, so the track did not cause them. None was fixed here:
+  - `emergency.spec.ts` (4): the page has two `tel:999` links and the spec expects one.
+  - `security.spec.ts`, upload limits (4): more than one file input (two on `final-round`, three with the track's camera input).
+  - `security.spec.ts`, content security policy (1): times out waiting for a map tab on `/area`, so the pages after it are not checked.
+  - `golden.spec.ts` (2): a signed-out visitor on `/report` is not sent to `/login`.
+  - `release-gates.spec.ts` (2): `/transparency` is shown although the spec expects "not found" while Release 2 is off.
+  - `audit.spec.ts`, `/login` at 375 px (2): the first heading is hidden.
+  - `perf.spec.ts` (1): the first-load budget above.
+
+### NT-R: release checklist for the Supabase teammate (NOTHING here has been run)
+
+**1. On a machine with Docker, from `notices-track`**
+
+- `npm ci`, then `npm run lint:migrations`, `npm run test:db`, `npm run test:api`, `npm run test:rls`, `npm run check:migration-order -- --yes`.
+- With the local database running (`npx supabase start`): `npm run test:e2e:real` (it includes the unrun `tests/e2e/real/events.spec.ts`).
+- Expect errors: no SQL of 0300 to 0311 has ever been parsed. A file that was never applied anywhere may be corrected in place; after the first apply, correct with a new number (next free: 0312). Record every fix here.
+
+**2. Data and keys, before the screens mean anything**
+
+- Three data files do not exist: `supabase/seed/data/admin-units-bd.json`, `constituency-units-bd.json`, `gov-bodies-bd.json`. Sources and the second-person check: `docs/runbooks/area-data.md`, `office-holder-update.md`. Office holders are entered by one person and published by another, never seeded.
+- Test accounts: an administrator with two-step sign-in, a moderator, an MP office member, a publisher invited and verified as in `docs/runbooks/gov-publisher-onboarding.md`.
+
+**3. Apply to staging**
+
+- `scripts/migrate-env.sh staging <project-ref>` (needs `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`). Read the dry run. If it refuses lower-numbered files, run it again with `--include-all` and go on only if the list is exactly the expected files ("Two tracks, numbers out of order" in `docs/aibc/runbooks/deploy-and-rollback.md`).
+
+**4. Switch on in staging, one at a time**
+
+Build with `NEXT_PUBLIC_FLAG_NOTICES_TRACK=1` (or the single build flags in `src/lib/flags-nt.ts` and `NEXT_PUBLIC_FLAG_NOTICES`). Server flags: `docs/runbooks/feature-flags.md`.
+
+| Server flag | Before switching it on |
+|---|---|
+| `gov_directory` | body list imported and verified |
+| `gov_publishers` | one publisher verified |
+| `gov_notices` | the build has the notices pages, or notification links answer 404 |
+| `mp_works`, `area_events` | the MP office account works |
+| `notice_collector` | one source whose licence and robots.txt a person checked (`docs/runbooks/notice-collector.md`) |
+| `notice_ai_drafts` | the privacy owner agreed that a PDF is sent unredacted; `ANTHROPIC_API_KEY` set; `EVAL_AI=1 npm run eval` recorded |
+| `video_resumable` | the spikes in `docs/video.md` passed on hosted Storage and real phones |
+
+**5. Smoke test in staging**
+
+- As the anonymous role, selecting from `notices`, `gov_members` and `area_events` returns nothing; `public_notices` shows only published notices and tombstones.
+- Publishing without two-step sign-in is refused. A link outside the allowed domains is refused. An HTML file renamed `.pdf` is refused.
+- A publisher drafts, submits, publishes, corrects and withdraws a notice; a follower gets one message per chain of corrections.
+- The audit log shows two different people for every published office holder.
+- Collector: `node scripts/check-notice-source.mjs <address> <parser>` on one checked source, a staging run, approval by a moderator; the public page shows the official link and the checked date; a duplicate is merged.
+- The area coverage report states how many seats have units.
+- Video: the phone matrix with measured MB per minute; a 60 s clip survives a forced cut on slow 3G and resumes; the poster shows; the office approves it as public with the checklist; erasing an account leaves no object in either video bucket (check the storage listing).
+
+**6. Production** is the user's decision (D-06): the flags, and merging `notices-track` into `final-round` or `main`.

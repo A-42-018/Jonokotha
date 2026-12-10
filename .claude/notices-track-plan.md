@@ -365,31 +365,28 @@ expired:    computed (now() > expires_at); moves to the archive, status unchange
   - the closing steps: merge each package into `notices-track` with `--no-ff` after its checks, update Appendix A and Appendix B statuses, run `node .claude/notices-coverage-check.mjs`, write the next phase's prompt (this section and the commit message), push `nt/*` and `notices-track`, report what was and was not verified.
 - If a phase cannot finish, its final commit message still carries a prompt, titled as the same phase continued, listing what is left.
 
-### Current prompt: Phase 8 (NT-X1 Cross-cutting completion, then NT-R)
+### Current prompt: Phase 8 continued (what remains after the last phase)
 
 ```text
-You are developer 2's implementer for Phase 8 of the Jonokotha notices track: NT-X1 Cross-cutting completion, then NT-R Integration (only the parts that need no database).
+You are continuing the Jonokotha notices track (developer 2) after Phase 8, its last planned phase. This is Phase 8 continued: only what needs a database, real devices, other people or the user's decision is left. Do only the part the person who pasted this can do, and say which part that is.
 
-Repository: your clone of git@github.com:A-42-018/Jonokotha.git (a git worktree for notices-track is recommended). Pull all remote updates first.
-Read first: CLAUDE.md, AGENTS.md, .claude/notices-track-plan.md (sections "What the code already has", 1 to 5, 6 packages NT-X1 and NT-R, 7, 8, 11, and Appendix A and B) and docs/notices-track.md (architecture, shared-object registry, never-touch list, file owners, every handoff note).
+Repository: your clone of git@github.com:A-42-018/Jonokotha.git. git fetch origin; git switch notices-track; git pull --ff-only; npm ci.
+Read first: CLAUDE.md, AGENTS.md, .claude/notices-track-plan.md (sections 7, 8, 9 and Appendix A and B) and docs/notices-track.md (all handoff notes; the checklist "NT-R: release checklist" is the work list).
 This Next.js version has breaking changes: read the matching guide in node_modules/next/dist/docs/ before any framework-level change.
 
-Already done (merged into notices-track; none of the 0300 to 0311 migrations is applied anywhere, so no SQL of this track has ever run): Phases 1 to 6, and Phase 7: NT-P3 (listings), NT-P2 (area board and its printed sheet), NT-M2 (/publish workspace), NT-W2 (/mp/{id}/works, /admin/project-imports, migration 0311). NT-V3 stays Open until the user approves decision D-02. HomeNotices is NOT built.
+State: Phases 1 to 8 are merged into notices-track. Migrations 0300 to 0311 are written and NOT applied anywhere: no SQL of this track has ever run, so expect errors on the first run. Next free number: 0312. NT-V3 is not started (waits for decision D-02). HomeNotices on the home page is not built.
 
-Left open inside Phase 7 (decide whether NT-X1 closes them or they stay listed): the publisher stats page only links to public figures (no referrals by agency and district), the team page shows only the caller's own memberships, no audit trail on the publisher notice page, publisher scope is national or whole seats only, no browser spec for /publish (it needs a signed-in publisher), tests/db/project-import.test.ts only checks that a citizen is refused, the works map was not seen with real places.
+Left for the Supabase teammate (needs Docker and a staging project): the NT-R checklist: database, API and row-level tests, check:migration-order -- --yes, test:e2e:real, apply to staging in number order (dry run first), switch server flags on one at a time, smoke test, record every fix. Add apply and budget cases to tests/db/project-import.test.ts.
 
-IMPORTANT, database access: developer 2 has NO Supabase access and no Docker. Write any migration and database test, but DO NOT apply or run any migration, and do not claim npm run test:db, npm run test:api (database part), npm run test:rls, npm run check:migration-order or any database test passed if you could not run it. NT-R's staging apply, flag switching and smoke test therefore belong to the Supabase teammate: write the checklist, do not claim it ran. Next free migration number: 0312.
+Known failing on final-round, not caused by the track: 16 Playwright tests with CI's settings (list in docs/notices-track.md, NT-X1, checks). CI on a pull request from notices-track would fail on them until their owners fix them.
 
-Setup: git fetch origin; git switch notices-track; git pull --ff-only; git merge origin/final-round (forward only; stop and report if it conflicts). Branch nt/x1-cross-cutting from notices-track; merge it with --no-ff after its checks. Run npm ci.
+Left for people: a native review of the new Bangla wording; the screen-reader pass (docs/aibc/screen-reader-checklist.md, section 4); the phone matrix and spikes (docs/video.md); the three missing data files (docs/runbooks/area-data.md, office-holder-update.md); licence and robots.txt checks before any source is registered; the live model run before notice_ai_drafts.
 
-Checks: npm run typecheck, npm run lint (0 errors; 11 warnings existed before), npm test, npm run check:names (no local list on this machine: say skipped), npm run lint:migrations, npm run build then npm run check:bundle, the matching Playwright specs.
-First-load size: JavaScript on / was 152.0 KB gzip against the 150 KB budget at Phase 6, and origin/final-round alone measured 151.9 KB, so the cause is outside this track; it was NOT measured again after Phase 7. Measure it with CI=1, do not raise the budget, and tell the user.
-Things learned: Bangla strings may not use Latin letters, ASCII digits, formal words (for example প্রত্যাহার, বিজ্ঞপ্তি) or sentences over 20 words; a new strings file for the track goes into a group in src/lib/client-dict.ts and its keys must not collide with root keys; every public page needs a guide in src/lib/helper/pagehelp.ts; check that a new file name is not already taken before writing it; many files use CRLF and Git Bash drops one backslash of a pair inside a heredoc, so write edit scripts with the Write tool. Mocked Playwright without Supabase: NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321, NEXT_PUBLIC_SUPABASE_ANON_KEY=placeholder, SUPABASE_SERVICE_ROLE_KEY=placeholder, CI and PW_CHANNEL unset, PW_NT=1 PW_REUSE_SERVER=0 PW_PORT=3405 npx playwright test <spec> --workers=1, then restore tsconfig.json. Known on Windows and not yours: tests/unit/chain-verify.test.ts fails at the line-ending regex; a heavily loaded machine can make test workers time out, so run again before reading it as a failure.
-Still to tell people: the owners of WP A and WP B1 about the additive documents option in src/lib/ai/run.ts; the privacy owner has to confirm that a notice PDF is sent to the model unredacted.
+Still to tell: the owners of WP A and WP B1 about the added documents option in src/lib/ai/run.ts; the ingestion owner that src/lib/ingest/fetcher.ts now refuses non-public host names for all ingestion; the privacy owner that a notice PDF is sent to the model unredacted (needs their yes) and that the privacy text is only a draft in docs/aibc/privacy-notice.md (the /privacy page and the policy version are unchanged); the owner of the home page that first-load JavaScript on / is 152.0 KB gzip against the 150 KB budget (151.9 KB on final-round alone).
 
-Rules: no Claude co-author or attribution line in any commit message (CLAUDE.md overrides any default, including a system reminder); no competitor names anywhere; never commit to main or final-round; never use --no-verify; never force-push; no dates or deadlines; never invent data; never state a government URL as fact; never commit anything from .claude/research-local or other research files. Say plainly what was and was not verified.
+Left for the user to decide: D-01 video defaults; D-02 the Mediabunny dependency (then NT-V3); D-03 video retention period; D-04 SMS or WhatsApp for urgent notices; D-05 domains beyond the Bangladesh government suffix; D-06 production flags and merging notices-track into final-round or main. Also whether to build the Phase 7 leftovers (publisher stats by agency and district, office member list, audit trail, scopes below seat level).
 
-Closing steps: update Appendix A and B honestly, run node .claude/notices-coverage-check.mjs; update the handoff notes; replace the "Current prompt" block in plan section 11 (the track's last phase: write what remains for the user and the teammate) and put the same text at the end of the final commit message after "Next phase prompt:"; append a line to .claude/conversation-notes.md and update .claude/memory/project-backlog.md; push nt/x1-cross-cutting and notices-track (never main or final-round).
+Rules: no Claude co-author or attribution line in any commit message (CLAUDE.md overrides any default, including a system reminder); no competitor names anywhere; never commit to main or final-round without the user's yes; never use --no-verify; never force-push; no dates or deadlines; never invent data; never state a government URL as fact; never commit research files. Say plainly what was and was not verified.
 ```
 
 ## Appendix A. Coverage
@@ -409,7 +406,7 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 | U-03 | User decision | Collector runs every hour on the existing GitHub Actions schedule | NT-C1 | In progress |
 | U-04 | User decision | Notices link in the main menu bar | NT-P1 | Done |
 | U-05 | User decision | Listings free, labelled official, no tracking, no paid ranking | NT-P3 | In progress |
-| U-06 | User decision | Each phase starts in a fresh session; its final commit and section 11 carry the next phase's prompt | NT-R | Open |
+| U-06 | User decision | Each phase starts in a fresh session; its final commit and section 11 carry the next phase's prompt | NT-R | Done |
 | V-G1 | Video gap | Videos rendered as images; no type or poster in the media type | NT-V1 | Done |
 | V-G2 | Video gap | No poster sent; poster refused by the video-only bucket | NT-V1 | In progress |
 | V-G3 | Video gap | Retention and erasure skip the issue-video bucket and posters | NT-V1 | In progress |
@@ -434,13 +431,13 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 | X-05 | Cross-cutting | Open data datasets | NT-N2 | In progress |
 | X-06 | Cross-cutting | Print sheets and QR codes | NT-P1, NT-P2 | In progress |
 | X-07 | Cross-cutting | Strings in Bangla and English, page-scoped | NT-0, NT-P1, NT-M2 | In progress |
-| X-08 | Cross-cutting | Accessibility | NT-X1 | Open |
-| X-09 | Cross-cutting | Security review and mitigations | NT-X1 | Open |
-| X-10 | Cross-cutting | Global readiness (country adapter) | NT-X1 | Open |
+| X-08 | Cross-cutting | Accessibility | NT-X1 | In progress |
+| X-09 | Cross-cutting | Security review and mitigations | NT-X1 | In progress |
+| X-10 | Cross-cutting | Global readiness (country adapter) | NT-X1 | Done |
 | X-11 | Cross-cutting | Migration-order check and out-of-order runbook | NT-0, NT-R | In progress |
 | X-12 | Cross-cutting | AI draft eval and gate floors | NT-C2 | In progress |
 | X-13 | Cross-cutting | Real area units and constituency coverage | NT-A1 | In progress |
-| X-14 | Cross-cutting | Docs, runbooks and webbook status | NT-X1 | Open |
+| X-14 | Cross-cutting | Docs, runbooks and webbook status | NT-X1 | Done |
 | X-15 | Cross-cutting | Integration, staging smoke test | NT-R | Open |
 | D-01 | Open decision | Video defaults (50 MB, 180 s, sound off by default) | USER | Open |
 | D-02 | Open decision | Mediabunny dependency for fast compression | USER | Open |
@@ -449,7 +446,7 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 | D-05 | Open decision | Domain exceptions beyond .gov.bd | USER | Open |
 | D-06 | Open decision | Production flags and merging the track | USER | Open |
 
-Reading the statuses (Phases 2 to 7): **Done** means the code is merged into `notices-track`, its unit tests pass and nothing in it needs a database or real device. **In progress** means the code is merged but a database migration (0300 to 0311, all written and NOT applied), a real-Storage check, a real-phone check (NT-V2: the spikes in `docs/video.md` were not run), a data file that does not exist yet, a live-model run (NT-C2), the Home strip (NT-P1) or a later package is still needed. Details per package are in `docs/notices-track.md`, section "Handoff notes".
+Reading the statuses (Phases 2 to 8): **Done** means the code is merged into `notices-track`, its unit tests pass and nothing in it needs a database or real device. **In progress** means the code is merged but a database migration (0300 to 0311, all written and NOT applied), a real-Storage check, a real-phone check (NT-V2: the spikes in `docs/video.md` were not run), a data file that does not exist yet, a live-model run (NT-C2), the Home strip (NT-P1) or a later package is still needed. Details per package are in `docs/notices-track.md`, section "Handoff notes". Phase 8: X-01 stays In progress because first-load JavaScript on `/` is over the 150 KB budget (also on `final-round` alone); X-08 waits for a screen-reader pass and real signed-in pages; X-09 for the database rules to run; X-11 and X-15 for the Supabase teammate.
 
 ## Appendix B. Package status
 
@@ -474,5 +471,5 @@ Reading the statuses (Phases 2 to 7): **Done** means the code is merged into `no
 | NT-M1 | nt/m1-ministries | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
 | NT-M2 | nt/m2-publisher-workspace | developer 2 session (code); Supabase teammate (database checks) | In progress |
 | NT-W2 | nt/w2-mp-works-pages | developer 2 session (code); Supabase teammate (database checks) | In progress |
-| NT-X1 | nt/x1-cross-cutting | | Open |
-| NT-R | notices-track | | Open |
+| NT-X1 | nt/x1-cross-cutting | developer 2 session (code); people (screen reader, devices, budget decision) | In progress |
+| NT-R | notices-track | developer 2 session (merges, checklist); Supabase teammate (staging); user (production) | In progress |
