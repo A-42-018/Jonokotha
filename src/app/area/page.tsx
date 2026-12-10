@@ -1,7 +1,10 @@
+import Link from "next/link";
 import AreaAlerts from "@/components/channels/AreaAlerts";
 import ExploreView from "@/components/explore/ExploreView";
+import Card from "@/components/ui/Card";
 import { getArea, getConstituencyId } from "@/lib/constituency-server";
-import { getLang } from "@/lib/i18n";
+import { dict, getLang } from "@/lib/i18n";
+import { FLAGS as NOTICE_FLAGS } from "@/lib/flags";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { FLAGS } from "@/lib/flags-more";
 import { currentUser } from "@/lib/supabase/server";
@@ -14,10 +17,17 @@ export default async function Area() {
   const constituency = (await getConstituencyId()) ?? DEMO_CONSTITUENCY.id;
   const [area, lang] = await Promise.all([getArea(), getLang()]);
   let signedIn = false;
-  try { signedIn = !!(await currentUser()).user || (await demoOn()); } catch { /* signed out */ }
+  const demo = await demoOn();
+  try { signedIn = !!(await currentUser()).user || demo; } catch { /* signed out */ }
   return (
     <div className="space-y-4">
       {FLAGS.channels && <AreaAlerts constituency={constituency} />}
+      {(NOTICE_FLAGS.notices || demo) && (
+        <Card title={dict[lang].ntcAreaTitle}>
+          <p>{dict[lang].ntcAreaIntro}</p>
+          <p><Link href={`/notices/area/${constituency}`} className="inline-flex min-h-11 items-center text-civic underline">{dict[lang].ntcAreaOpen}</Link></p>
+        </Card>
+      )}
       <ExploreView constituency={constituency} signedIn={signedIn} areaName={lang === "bn" ? area.nameBn : area.nameEn} />
     </div>
   );
