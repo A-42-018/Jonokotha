@@ -137,7 +137,7 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 
 | Package | State | Migration written | Migration applied | Tested against a database |
 |---|---|---|---|---|
-| NT-0 | Done (checks listed in the phase report) | none (no SQL in this package) | not applicable | not applicable |
+| NT-0 | Done (its check report was given in chat and is not in this repository) | none (no SQL in this package) | not applicable | not applicable |
 | NT-V0 | Done (findings below, section "Video: why the option is not seen") | none | not applicable | not applicable |
 | NT-V1 | Code done, merged into `notices-track` | `0300_video_hardening.sql` | **NO** | **NO** (db and api tests written, not run) |
 | NT-A1 | Code done, merged into `notices-track` | `0301_areas.sql` | **NO** | **NO** (db and api tests written, not run) |
@@ -166,7 +166,7 @@ One list for all of 0300 to 0311: see "NT-R: release checklist" at the end of th
 
 - File: `supabase/migrations/0300_video_hardening.sql`. It adds three columns to `issue_media` (`has_audio`, `container_brand`, `review_checklist`); redefines `issue_media_limit` (stale `awaiting_upload` rows no longer count), `review_issue_media` (refuses approve or public unless the file is ready and clean; new overload with the checklist), `erase_user_data_unchecked` and `run_retention` (both now cover video paths); adds `sweep_stale_video_uploads` (24 h); and inserts the `video_retention_days_after_close` setting and its retention register row. The shared objects it redefines are in the registry above.
 - Written but unrun tests: `tests/db/video.test.ts`, and the changed cases in `tests/api/phase5-admin-engagement.test.ts`. `tests/rls/coverage.test.ts` needed no new line (no new table or view).
-- Already run (no database needed): typecheck, lint, the unit tests listed in the phase report, `check:names`, the production build and `check:bundle`, `lint:migrations`.
+- Already run (no database needed): typecheck, lint, the unit tests of this package, `check:names`, the production build and `check:bundle`, `lint:migrations`.
 - Not verified: the server-side ranged reads against real Storage (a unit test feeds `inspectVideo` bytes; the real HTTP range request has not been made), the malware hook with a real scanner, the e2e test for the video flow (not extended, Playwright not run), and 375 px on a real phone.
 - Wording: the Bangla text in `officeMedia.ts` and `mediaGallery.ts` needs a native-speaker review before launch.
 - Left for NT-V2: 3GP is refused for now; the 20 MB cap is unchanged until NT-V2 changes it.
