@@ -92,7 +92,7 @@ on("GET", "/me/questions", (_m, _q, _i, l) => {
 on("GET", "/questions/{ref}", (m, _q, _i, l) => {
   const q = findQuestion(m[1]); if (q) return ok(questionThread(q, l));
   const a = S.asked.find((x) => x.ref === m[1]); if (!a) throw notFound();
-  return ok({ ref: a.ref, constituency_key: AREA_KEY, visibility: "private", title: a.title, body: a.body, status: "open", created_at: a.at, last_message_at: a.at, messages: [{ author_kind: "citizen", body: a.body, created_at: a.at }, ...a.replies] });
+  return ok({ ref: a.ref, constituency_key: AREA_KEY, visibility: "private", title: a.title, body: a.body, status: "open", created_at: a.at, last_message_at: a.at, messages: a.replies });
 });
 on("POST", "/questions/{ref}/messages", (m, _q, i) => { S.asked.find((x) => x.ref === m[1])?.replies.push({ author_kind: "citizen", body: String(bodyOf(i.body).body ?? ""), created_at: ago(0) }); return ok({ pii_removed: [] }); });
 on("GET", "/representatives/lookup", (_m, _q, _i, l) => ok(demoLookup(l)));
