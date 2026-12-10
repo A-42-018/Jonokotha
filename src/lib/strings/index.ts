@@ -41,7 +41,6 @@ import { office11 } from "./office11";
 import { mediaGallery } from "./mediaGallery";
 import { videoPlus } from "./videoPlus";
 import { notices } from "./notices";
-import { notices } from "./notices";
 import { officeMedia } from "./officeMedia";
 import { govAdmin } from "./govAdmin";
 import { noticesAdmin } from "./noticesAdmin";
