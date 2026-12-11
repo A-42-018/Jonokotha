@@ -11,12 +11,16 @@ import type { Dict } from "@/lib/i18n";
 /** Looks up a dictionary key built at run time (status names). Falls back to the raw value, never throws. */
 export const label = (t: Dict, prefix: string, v: string) => ((t as unknown as Record<string, string>)[`${prefix}${v}`] ?? v);
 
-/** One place for loading, error, offline, no-access and empty states of every office list (F5.4). */
+/** True when the server refused because the feature's switch is off. A retry cannot help, so it is not shown as a failure. */
+export const isSwitchedOff = (e: unknown) => e instanceof ApiError && e.code === "feature_disabled";
+
+/** One place for loading, error, offline, switched-off, no-access and empty states of every office list (F5.4). */
 export default function Boundary<T>({ q, isEmpty, emptyTitle, children }: { q: UseQueryResult<T>; isEmpty?: (d: T) => boolean; emptyTitle: string; children: (d: T) => ReactNode }) {
   const t = useT();
   if (q.isPending) return <div role="status" aria-label={t.owLoading} className="space-y-3"><Skeleton className="h-10 w-full" /><Skeleton className="h-24 w-full" /></div>;
   if (q.isError) {
     const e = q.error;
+    if (isSwitchedOff(e)) return <EmptyState title={t.capNotOn} />;
     if (e instanceof ApiError && (e.status === 403 || e.status === 401)) return <EmptyState title={t.owNoAccessTitle} body={t.owNoAccessBody} />;
     return (
       <div role="alert" className="space-y-2">

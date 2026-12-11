@@ -352,7 +352,7 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | BM-2 | plan-build | plan-build session | Done: migrations 0140 to 0142 (NOT applied: out-of-order procedure), /admin/plans, /office/plan; db tests written, not run (no Docker) |
 | J-4 | plan-build | plan-build session | Done: docs/aibc/impact.md, bias.md, safeguards.md; AI per-category numbers need one model run (cost) |
 | J-3 | plan-build | plan-build session | Done: West Bengal draft pack (not switchable on), docs/global-readiness.md with Open311 and the hardcoded-Bangladesh list; English public pages checked |
-| BM-8 | wp/bm-8 | | Open |
+| BM-8 | plan-build | plan-build session | Smoke test done (viewing only); one fault fixed (office Area events); switch list in docs/runbooks/feature-flags.md. Admin pages and saving not tested. The team sets the switches on the host |
 | J-5 | wp/j-5 | | Open |
 | BM-3 | plan-build | plan-build session | Done: statement page, admin cost and margin table, migrations 0143 and 0144 (not applied; database tests not run) |
 | WP E | wp/e | | Open |

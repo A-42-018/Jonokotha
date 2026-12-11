@@ -4,6 +4,7 @@ import { useState } from "react";
 import QueryProvider from "@/components/QueryProvider";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import EmptyState from "@/components/ui/EmptyState";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
@@ -15,7 +16,7 @@ import {
   cancelEvent, cancelNeedsReason, changeEvent, createEvent, emptyEventForm, EVENT_KINDS, eventBackToDraft, eventBody, eventFormErrors, eventToForm, fetchOfficeEvents,
   type EventForm, type OfficeEvent,
 } from "@/lib/mp-works-api";
-import Boundary, { label, saveError } from "./Boundary";
+import Boundary, { isSwitchedOff, label, saveError } from "./Boundary";
 
 /** Area events for the office: write, publish (or send to the MP where approval is on), change, cancel with a public reason. The database decides who may do what. */
 export default function EventsOffice({ constituency }: { constituency: string }) {
@@ -26,6 +27,8 @@ function Inner({ constituency }: { constituency: string }) {
   const t = useT();
   const q = useQuery({ queryKey: ["office-events", constituency], queryFn: () => fetchOfficeEvents(constituency), retry: false });
   const [editing, setEditing] = useState<OfficeEvent | null>(null);
+  // No form while the feature is off: nothing typed into it could be saved.
+  if (q.isError && isSwitchedOff(q.error)) return <EmptyState title={t.capNotOn} />;
   return (
     <div className="space-y-4">
       <EventForm key={editing?.ref ?? "new"} constituency={constituency} editing={editing} onDone={() => setEditing(null)} />
