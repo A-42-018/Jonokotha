@@ -22,7 +22,9 @@ export const HANDLERS: Record<JobKind, Handler> = {
     const rem = await sb.rpc("poll_closing_reminders"); if (rem.error) throw rem.error;
     const fix = await sb.rpc("send_fix_reminders");                  // P5-11, migration 0160
     if (fix.error && fix.error.code !== "PGRST202") throw fix.error;  // not applied yet: skip
-    return { closed: closed.data, reminders: rem.data, fix_reminders: fix.data ?? 0 };
+    const nudges = await sb.rpc("send_office_nudges");               // d-nudge, migration 0315: in-app reminders to office staff only
+    if (nudges.error && nudges.error.code !== "PGRST202") throw nudges.error;
+    return { closed: closed.data, reminders: rem.data, fix_reminders: fix.data ?? 0, office_nudges: nudges.data ?? 0 };
   },
   purge: async (sb) => {
     const ret = await sb.rpc("run_retention"); if (ret.error) throw ret.error;

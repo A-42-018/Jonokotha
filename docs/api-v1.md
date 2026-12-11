@@ -127,6 +127,11 @@ Everything below needs an `Idempotency-Key` only where stated; POSTs accept one 
 | `POST/DELETE /ideas/{ref}/support` | One per verified account, not your own; returns the count. |
 | `GET /ideas/{ref}/similar`, `GET /ideas/new/similar?constituency=&text=` | Similar ideas in the same area (trigram similarity); the second form checks a draft before posting. |
 | `POST /office/ideas/{ref}/decision` `{decision: under_consideration\|planned\|declined, note?}` | Office manager (`decide`); a decline needs a note. Audited. |
+| `GET /ideas/{ref}/links` | Public. The consultations, polls and budget options an office linked to this idea (only public ones in the idea's own area). `available: false` while migration 0313 is not applied. |
+| `GET /office/ideas/{ref}/links` | Office (`view`). What can be linked, and what is linked. |
+| `POST /office/ideas/{ref}/links` `{action: add\|remove, kind: consultation\|poll\|budget_option, target_ref, option_position?, note?}` | Office manager (`decide`). The target must be public and in the idea's area. Audited. |
+| `GET /office/area-events/{id}/outcome` | Office (`view`). The saved outcome of a meeting (draft or published), or null. Behind server flag `area_events`. |
+| `POST /office/area-events/{id}/outcome` `{decided, follow_up?, publish?}` or `{withdraw: true}` | Office (`publish`). Only for a published event that has started. Where the MP's approval is on, a person without approval rights saves a draft only. Audited. The public text is `public_event_outcomes`, shown on the event's own page. |
 | `GET /questions`, `GET /questions/{ref}` | Public questions (moderated) with their thread; the asker and the in-scope office also see private ones. |
 | `POST /questions` `{constituency, visibility: private\|public, title, body}` | Verified account; 3 per hour, 10 per day. Public ones wait for moderation. |
 | `POST /questions/{ref}/messages`, `POST /questions/{ref}/close` | Asker or office (`update`); 30 citizen messages per question, 5 per 10 minutes. |
@@ -585,8 +590,8 @@ Screens for each section; the labels "assisted report", "verified source", "advi
 | Route | Auth | Limit | Flag | Notes |
 |---|---|---|---|---|
 | `POST /helper/chat` | optional | 20/min per IP, 30/min per user | `helper` | body `{messages[1..10] {role: user\|bot, text ≤500}, lang: bn\|en, page: path, voice: boolean}`; answer `{blocks[], intent, confidence, source: rules\|kb\|emergency\|ai, lang, mood}`. Blocks: `text`, `chips`, `link`, `navigate` (only when `voice` is true), `handoff`, `emergency`. Every `href` comes from a fixed table. |
-| `GET /helper/speech` | optional | 120/min per IP | `helper_speech` | `{available, max_chars, voices}`; `available` is false without Azure keys |
-| `POST /helper/speech` | optional | 30/min | `helper_speech` | `{text ≤600, lang}` → `audio/mpeg`; 503 `unavailable` (`_: not_configured\|provider_error\|timeout`) or 429 `rate_limited` (`daily_cap`) |
+| `GET /helper/speech` | optional | 120/min per IP | `helper_speech` | `{available, provider: elevenlabs\|azure\|null, model, max_chars, voices}`; `available` is true only when ElevenLabs (`ELEVENLABS_API_KEY` and a valid `ELEVENLABS_VOICE_ID`) or Azure is set up; `voices` lists the Azure voices only when Azure is the provider; no key, voice id or region is ever returned |
+| `POST /helper/speech` | optional | 30/min | `helper_speech` | `{text ≤600, lang}` → `audio/mpeg` (ElevenLabs first, Azure if that is not set up); 503 `unavailable` (`_: not_configured\|provider_error\|timeout`) or 429 `rate_limited` (`daily_cap`) |
 
 ## Office operations (WP 9)
 

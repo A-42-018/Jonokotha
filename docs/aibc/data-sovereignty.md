@@ -21,6 +21,8 @@ service. We have not reviewed the provider's own data-handling terms: that revie
 counted per server instance); at the cap, or when the provider fails or is not configured, the app falls back to the phone's own voice (bn-BD), which sends nothing anywhere.
 How well the Bangla voice sounds on phones is not measured yet.
 
+**Dadu's spoken answers (`POST /api/v1/helper/speech`).** Dadu's server voice uses the same provider: ElevenLabs is the processor of the sentence Dadu reads aloud, with the model named in `ELEVENLABS_MODEL` (default `eleven_v3`). It receives only the text of the answer shown on screen, after phone numbers, emails and ID-length numbers are removed and numbers are written out in Bangla words; no account, name or contact detail goes with it, our server does not log or store the text (only a short-lived in-memory clip cache holds the audio), and the key stays on the server. Microsoft Azure Speech remains the fallback when ElevenLabs is not set up, and the browser's own voice (nothing leaves the phone) when neither is. A daily character cap per server instance limits spending (`DADU_SPEECH_DAILY_CHARS`; without it 1000 for ElevenLabs, because its plan is a small monthly allowance, and 15000 for Azure). **Open:** no native Bangla speaker has listened to the ElevenLabs voice yet, so its Bangla quality and pronunciation of numbers are unmeasured; the provider's own data-handling terms have not been reviewed by us.
+
 ## What reaches the model provider
 Before any call to the model, phone numbers, email addresses and ID-length
 numbers (Bangla and English digits) are replaced with placeholders (`src/lib/pii.ts`,

@@ -47,7 +47,14 @@ export default function ReceiptView({ data, panel = false }: { data: ReceiptData
                 </div>
               </div>
             </div>
-          ) : <p className="text-sm">{t.rcNotSigned}</p>}
+          ) : (
+            <div className="space-y-3">
+              <p className="text-sm">{t.rcNotSigned}</p>
+              <button type="button" className={act} onClick={() => window.print()}>
+                <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M7 9V3h10v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /></svg>{t.snPrint}
+              </button>
+            </div>
+          )}
           <p className="flex items-start justify-center gap-1.5 text-sm text-ink-2 sm:justify-start lg:justify-center">
             <svg aria-hidden viewBox="0 0 24 24" className="mt-1 size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
             <span>{t.snNoPersonal}</span>

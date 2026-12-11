@@ -17,7 +17,7 @@ describe("redesigned privacy page", () => {
   it("has a contents list whose every link leads to a part of the page", async () => {
     const { container } = render(await Privacy());
     const links = [...screen.getByRole("navigation", { name: t.b6Toc }).querySelectorAll("a")];
-    expect(links.length).toBe(8);
+    expect(links.length).toBe(9);   // plain version, summary and the seven parts
     for (const a of links) expect(container.querySelector(a.getAttribute("href")!), a.getAttribute("href")!).not.toBeNull();
   });
 });

@@ -25,6 +25,10 @@ import QueryProvider from "./QueryProvider";
 import Badge from "./ui/Badge";
 import AiSuggestionNote from "./ui/AiSuggestionNote";
 import PaperScan from "./report/PaperScan";
+import TryExample from "./report/TryExample";
+import FailureNote from "./ui/FailureNote";
+import { reviewState, sortReviewRows, type ReviewState, type ReviewWhy } from "@/lib/review-list";
+import { failureKind, type FailureKind } from "@/lib/failure";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
 import { fill } from "./ui/cx";
@@ -124,6 +128,11 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   // One Idempotency-Key per report: a second tap or a retry after a lost answer is replayed, not duplicated.
   const reportKey = useRef(newId());
   const [quickDone, setQuickDone] = useState(false);
+  /** The sample text from "Try an example" while the box still holds it exactly: nothing is saved and nothing can be sent. */
+  const [sample, setSample] = useState<string | null>(null);
+  /** A draft or send that failed, shown in plain words with one next step (f-failstates). */
+  const [failure, setFailure] = useState<{ where: "draft" | "send"; kind: FailureKind } | null>(null);
+  const sampleActive = sample !== null && quick === sample;
   const [draftNeedsSignIn, setDraftNeedsSignIn] = useState(false);
   const speech = useSpeech(country().speechLocale[lang], (text) => setQuick((q) => appendTranscript(q, text)));
   const [modes] = usePersonalModes();
@@ -171,13 +180,13 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   }, [reset, setValue, initialCategory]);
 
   useEffect(() => {
-    if (!loaded.current || sentRef || queued) return;
+    if (!loaded.current || sentRef || queued || sampleActive) return;
     try {
       const empty = !quick && !values.title && !values.description && !values.area && !values.category;
       if (empty) localStorage.removeItem(DRAFT_KEY);
       else localStorage.setItem(DRAFT_KEY, JSON.stringify({ quick, values, ai, basis, edited, step, pin, duration, who } satisfies Saved));
     } catch { /* ignore */ }
-  }, [quick, values, ai, basis, edited, step, pin, duration, who, sentRef, queued]);
+  }, [quick, values, ai, basis, edited, step, pin, duration, who, sentRef, queued, sampleActive]);
 
   // Move focus to the new step's heading (not on first load).
   useEffect(() => {
@@ -223,18 +232,19 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   function clearDraft() {
     photos.forEach((p) => URL.revokeObjectURL(p.url));
     reset({ title: "", description: "", area: "" });
-    setQuick(""); setAi([]); setEdited([]); setPhotos([]); setVideo(null); setVideoConsent(false); setPin(undefined); setDuration(""); setWho(""); setStep(0); setRestored(false); setQuickDone(false); setDraftNeedsSignIn(false);
+    setQuick(""); setSample(null); setAi([]); setEdited([]); setPhotos([]); setVideo(null); setVideoConsent(false); setPin(undefined); setDuration(""); setWho(""); setStep(0); setRestored(false); setQuickDone(false); setDraftNeedsSignIn(false);
   }
 
   async function makeDraft() {
     // The AI draft service needs a signed-in person (it is rate-limited per account). Signed out, say so plainly instead of calling it and failing.
     if (!signedIn && !demoOnBrowser()) { setDraftNeedsSignIn(true); return; }
     setBusy("draft");
+    setFailure(null);
     try {
       // Simulated demo mode: draft the form from the words typed, in code, without calling the AI service.
       const res = demoOnBrowser() ? new Response(JSON.stringify({ draft: demoDraft(quick) })) : await fetch("/api/v1/ai/intake", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: quick }) });
       if (res.status === 401) { setDraftNeedsSignIn(true); setBusy(""); return; }
-      if (!res.ok) throw new Error("draft failed");
+      if (!res.ok) throw Object.assign(new Error("draft failed"), { status: res.status });
       const body = (await res.json()) as { draft?: Partial<ReportValues>; data?: Partial<ReportValues> & { area_hint?: string; source?: string; how_sure?: string } };
       const from = body.data?.source;
       setBasis(!from ? "" : from !== "ai" ? "rules" : body.data?.how_sure === "likely" ? "likely" : "check");
@@ -245,8 +255,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
       setAi([...FIELDS]);
       setEdited([]);
       setQuickDone(true);
-    } catch {
-      toast("error", t.draftFail);
+    } catch (e) {
+      setFailure({ where: "draft", kind: failureKind(e) });
     }
     setBusy("");
   }
@@ -324,16 +334,20 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
         try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
         setQueued(true);
       } else {
+        // A session that ended has its own card below (with the sign-in link); any other refusal is shown as a plain failure.
         if (result.kind === "unauth") setSessionEnded(true);
-        toast("error", result.kind === "unauth" ? t.qSignInToSend : t.submitFail);
+        else setFailure({ where: "send", kind: "other" });
       }
     },
-    onError: () => toast("error", t.submitFail),
+    onError: (e) => setFailure({ where: "send", kind: failureKind(e) }),
   });
   const submit = (data: ReportData) => {
+    // A sample from "Try an example" is never sent as a report.
+    if (sampleActive) { toast("error", t.fpExSendBlocked); setStep(0); return Promise.resolve(); }
     if (video && !videoConsent) { toast("error", t.vdNeedConsent); setStep(3); return Promise.resolve(); }
     // Draft first, sign in at send: the draft is already saved on the phone, so the sign-in page can return here to step 5.
     if (!signedIn) { window.location.assign(REPORT_LOGIN); return Promise.resolve(); }
+    setFailure(null);
     return send.mutateAsync(data).then(() => undefined, () => undefined);
   };
   const submitting = send.isPending;
@@ -346,6 +360,35 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
 
   const warn = hasPersonalNumber([quick, values.title, values.description, values.area, ...photos.map((p) => p.caption)].filter(Boolean).join(" "));
   const category = values.category as Category | undefined;
+  // The review list: one row per part of the draft, the ones that need the person's check first (src/lib/review-list.ts).
+  const personalIn = (x: string) => hasPersonalNumber(x);
+  const rowState = (name: ReportField | null, text: string, optional = false) => reviewState({ aiFilled: !!name && ai.includes(name), edited: !!name && edited.includes(name), basis, empty: !text.trim(), optional, personal: personalIn(text) });
+  const reviewRows = sortReviewRows([
+    { key: "category", label: t.fCategory, step: 0, ...rowState("category", category ?? ""), node: category ? (
+      <span className="flex items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img loading="lazy" decoding="async" src={`/illustrations/home/cat-${category}.webp`} alt="" width={40} height={40} className="size-10" />
+        {t.cats[category]}
+      </span>
+    ) : "—" },
+    { key: "title", label: t.fTitle, step: 1, ...rowState("title", getValues("title") ?? ""), node: getValues("title") || "—" },
+    { key: "description", label: t.fDescription, step: 1, ...rowState("description", getValues("description") ?? ""), node: <span className="whitespace-pre-wrap break-words">{getValues("description") || "—"}</span> },
+    { key: "extra", label: t.rxReviewRow, step: 1, ...rowState(null, `${isDuration(duration) ? duration : ""}${isAffected(who) ? who : ""}`, true), node: isDuration(duration) || isAffected(who) ? [isDuration(duration) ? durationLabel(t, duration) : "", isAffected(who) ? affectedLabel(t, who) : ""].filter(Boolean).join(" · ") : <span className="text-muted">—</span> },
+    { key: "area", label: t.fArea, step: 2, ...rowState("area", getValues("area") ?? "", true), node: `${getValues("area") || "—"}${pin ? ` · ${t.lpPinPlaced}` : ""}` },
+    { key: "evidence", label: t.wizSteps.evidence, step: 3, ...rowState(null, photos.length ? "x" : "", true), node: photos.length === 0 ? <span className="text-muted">{t.evNone}</span> : (
+      <div className="space-y-2">
+        <ul className="flex flex-wrap gap-2">
+          {photos.map((p, i) => (
+            <li key={p.id}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.url} alt={fillNum(t.evAlt, { n: i + 1 }, lang)} className="size-20 rounded-lg object-cover" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) },
+  ]);
+
   const steps = [t.wizSteps.category, t.wizSteps.describe, t.wizSteps.location, t.wizSteps.evidence, t.wizSteps.review];
   const titles = [t.stCategory, t.stDescribe, t.stLocation, t.stEvidence, t.stReview];
 
@@ -404,8 +447,16 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               value={quick}
               onChange={(e) => setQuick(e.target.value)}
             />
+            <TryExample t={t} onPick={(text) => { setQuick(text); setSample(text); }} />
+            {sampleActive && (
+              <div role="status" className="jk-sample-note flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">
+                <p>{t.fpExActive}</p>
+                <Button variant="secondary" onClick={() => { setQuick(""); setSample(null); }}>{t.fpExClear}</Button>
+              </div>
+            )}
             {warn && hasPersonalNumber(quick) && <PrivacyWarning t={t} />}
             <PaperScan t={t} onSignIn={() => setDraftNeedsSignIn(true)} onText={(text) => setQuick((q) => appendTranscript(q, text).slice(0, 3000))} />
+            <p className="jk-ai-draft text-sm text-muted">{t.fpAiDraftNote} <a href="/privacy" className="font-medium text-civic underline">{t.fpAiPrivacyLink}</a></p>
             <div className="flex flex-wrap justify-end gap-3">
               {!modes.voiceFirst && micButton}
               <Button className="jk-cta jk-cta-green" loading={busy === "draft"} disabled={quick.trim().length < 3 || busy !== ""} onClick={() => void makeDraft()}>
@@ -431,6 +482,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               </p>
             )}
             {!speech.problem && <p className="jk-more text-sm text-muted">{t.vHint}</p>}
+            <p className="jk-ai-voice text-sm text-muted">{t.fpAiVoiceNote}</p>
+            {failure?.where === "draft" && <FailureNote t={t} kind={failure.kind} onRetry={() => void makeDraft()} busy={busy === "draft"} signInHref={REPORT_LOGIN} />}
             {quickDone && <p role="status" className="text-sm font-medium text-leaf-strong">✓ {t.quickDone}</p>}
             {quickDone && (
               <div className="space-y-1">
@@ -486,33 +539,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
           <p className="text-muted">{t.reviewHint}</p>
           {warn && <PrivacyWarning t={t} />}
           {ai.length > 0 && <>{draftNote}<AiSuggestionNote t={t} /></>}
-          <ReviewRow t={t} label={t.fCategory} badge={badge("category")} onEdit={() => setStep(0)}>
-            {category ? (
-              <span className="flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img loading="lazy" decoding="async" src={`/illustrations/home/cat-${category}.webp`} alt="" width={40} height={40} className="size-10" />
-                {t.cats[category]}
-              </span>
-            ) : "—"}
-          </ReviewRow>
-          <ReviewRow t={t} label={t.fTitle} badge={badge("title")} onEdit={() => setStep(1)}>{getValues("title") || "—"}</ReviewRow>
-          <ReviewRow t={t} label={t.fDescription} badge={badge("description")} onEdit={() => setStep(1)}><span className="whitespace-pre-wrap break-words">{getValues("description") || "—"}</span></ReviewRow>
-          <ReviewRow t={t} label={t.rxReviewRow} onEdit={() => setStep(1)}>{isDuration(duration) || isAffected(who) ? [isDuration(duration) ? durationLabel(t, duration) : "", isAffected(who) ? affectedLabel(t, who) : ""].filter(Boolean).join(" · ") : <span className="text-muted">—</span>}</ReviewRow>
-          <ReviewRow t={t} label={t.fArea} badge={badge("area")} onEdit={() => setStep(2)}>{getValues("area") || "—"}{pin ? ` · ${t.lpPinPlaced}` : ""}</ReviewRow>
-          <ReviewRow t={t} label={t.wizSteps.evidence} onEdit={() => setStep(3)}>
-            {photos.length === 0 ? <span className="text-muted">{t.evNone}</span> : (
-              <div className="space-y-2">
-                <ul className="flex flex-wrap gap-2">
-                  {photos.map((p, i) => (
-                    <li key={p.id}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.url} alt={fillNum(t.evAlt, { n: i + 1 }, lang)} className="size-20 rounded-lg object-cover" />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </ReviewRow>
+          <p className="text-sm text-muted">{t.fpRvLead}</p>
+          {reviewRows.map((r) => <ReviewRow key={r.key} t={t} label={r.label} badge={<ReviewPill t={t} state={r.state} />} why={r.why} onEdit={() => setStep(r.step)}>{r.node}</ReviewRow>)}
           {!video && <Button variant="secondary" onClick={() => setStep(3)}>{photos.length === 0 ? t.vpReviewAdd : t.vdAdd}</Button>}
           {video && <ReviewRow t={t} label={t.vdTitle} onEdit={() => setStep(3)}>{fillNum(t.vdChosen, { sec: video.seconds, mb: Math.max(0.1, Math.round(video.file.size / 100_000) / 10) }, lang)}</ReviewRow>}
           <ExpectationCard t={t} lang={lang} constituencyId={constituencyId} category={category} />
@@ -523,6 +551,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               {signedIn && <a href={REPORT_LOGIN} className="inline-flex min-h-11 items-center font-medium text-civic underline">{t.rfSignInSend}</a>}
             </Card>
           )}
+          {failure?.where === "send" && <FailureNote t={t} kind={failure.kind} onRetry={() => void handleSubmit(submit, jumpToError)()} busy={submitting} signInHref={REPORT_LOGIN} />}
           <p className="text-xs text-muted">{t.draftSaved}</p>
         </div>
       )}
@@ -575,7 +604,15 @@ function VideoJobNote({ t, lang, job }: { t: Dict; lang: Lang; job: { state: "se
   );
 }
 
-function ReviewRow({ t, label, badge, onEdit, children }: { t: Dict; label: string; badge?: React.ReactNode; onEdit: () => void; children: React.ReactNode }) {
+/** One pill per review row. Amber when it needs a check, blue for an AI suggestion, grey for edited and for not checked: never green, never "safe". */
+function ReviewPill({ t, state }: { t: Dict; state: ReviewState }) {
+  if (state === "check") return <Badge tone="warning" icon="!">{t.fpRvCheck}</Badge>;
+  if (state === "likely") return <Badge tone="info" icon="✨">{t.fpRvLikely}</Badge>;
+  if (state === "edited") return <Badge tone="neutral" icon="✎">{t.fpRvEdited}</Badge>;
+  return <Badge tone="neutral" icon="○">{t.fpRvUnchecked}</Badge>;
+}
+
+function ReviewRow({ t, label, badge, why, onEdit, children }: { t: Dict; label: string; badge?: React.ReactNode; why?: ReviewWhy; onEdit: () => void; children: React.ReactNode }) {
   return (
     <Card as="section" className="space-y-1">
       <div className="flex items-center justify-between gap-2">
@@ -583,6 +620,7 @@ function ReviewRow({ t, label, badge, onEdit, children }: { t: Dict; label: stri
         <Button variant="ghost" onClick={onEdit} aria-label={t.reviewEditFor.replace("{field}", label)}>{t.reviewEdit}</Button>
       </div>
       <div className="text-base">{children}</div>
+      {why && <p className="text-sm text-muted">{t[`fpRvWhy_${why}` as "fpRvWhy_empty"]}</p>}
     </Card>
   );
 }

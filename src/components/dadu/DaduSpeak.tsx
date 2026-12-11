@@ -8,7 +8,7 @@ import type { Lang } from "@/lib/helper/types";
 
 /**
  * "শুনুন" under an answer: reads the answer aloud in Dadu's male voice.
- *  1. the server voice (Azure, `POST /api/v1/helper/speech`) when `GET` says it is there; the text is cleaned of personal details on the server first;
+ *  1. the server voice (ElevenLabs, else Azure; `POST /api/v1/helper/speech`) when `GET` says it is there; the text is cleaned of personal details on the server first;
  *  2. otherwise the browser's own voice, but for Bangla ONLY a real bn-BD voice (an Indian-accented Bangla voice sounds wrong to a Bangladeshi listener);
  *  3. with neither, no button is drawn at all.
  * One voice at a time on the page. The button never reads link cards or chips (they are outside the text it is given).

@@ -12,6 +12,7 @@ import { featureStatus } from "@/lib/capability";
 import { fillNum, fmtDay } from "@/lib/format";
 import { fetchPublicThemes } from "@/lib/themes/api";
 import SourceList from "./SourceList";
+import AiSuggestionNote from "@/components/ui/AiSuggestionNote";
 
 /** Public page body (WP 11): approved themes of the area, each with its source texts. Every theme says it is AI-assisted (or baseline) and was approved by staff. */
 export default function ThemesPublic(props: { constituency: string }) {
@@ -25,6 +26,8 @@ function Inner({ constituency }: { constituency: string }) {
   const q = useQuery({ queryKey: ["themes", constituency], queryFn: () => fetchPublicThemes(constituency), enabled: live });
   if (!live) return <PlannedPanel title={t.vtPlannedTitle} body={t.vtPlannedBody} />;
   return (
+    <div className="space-y-3">
+    <AiSuggestionNote t={t} />
     <AsyncBlock pending={q.isPending} error={q.error} onRetry={() => void q.refetch()}>
       {q.data && q.data.themes.length === 0 ? <EmptyState title={t.vtEmptyTitle} body={t.vtEmptyBody} /> : q.data && (
         <ul className="grid items-start gap-4 sm:grid-cols-2">
@@ -50,5 +53,6 @@ function Inner({ constituency }: { constituency: string }) {
         </ul>
       )}
     </AsyncBlock>
+    </div>
   );
 }
