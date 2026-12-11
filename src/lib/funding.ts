@@ -18,8 +18,8 @@ export interface Bi { bn: string; en: string }
 export interface FundingSource {
   name: Bi;
   type: FundingType;
-  /** As written in the agreement, e.g. "BDT 15,00,000" or "USD 20,000". */
-  amount: string;
+  /** As written in the agreement, e.g. "BDT 15,00,000" or "USD 20,000". null is shown as "not published". */
+  amount: string | null;
   /** e.g. { bn: "২০২৭-২০২৮", en: "2027-2028" } */
   period: Bi;
   /** Strings attached, or "None". */
@@ -38,9 +38,16 @@ export interface Funding {
 
 export const FUNDING: Funding = {
   org: null,      // TEAM: e.g. { name: { bn: "…", en: "…" }, registration: { bn: "…", en: "RJSC C-12345" }, address: { bn: "…", en: "…" } }
-  sources: [],    // TEAM: add one entry per funder or income source
+  // The team's own answer, 11 December 2026: self-funded, no grants or sponsors. TEAM: add the amount if you want it shown.
+  sources: [{
+    name: { bn: "জনকথা দল", en: "The Jonokotha team" },
+    type: "own",
+    amount: null,
+    period: { bn: "এখন", en: "Today" },
+    conditions: { bn: "কোনো অনুদান বা স্পনসর নেই", en: "No grants, no sponsors" },
+  }],
   accountsUrl: null,
-  updated: null,
+  updated: "2026-12-11",
 };
 
 /** Only https links are printed (a typo must not become a javascript: or http link on a trust page). */

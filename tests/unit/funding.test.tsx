@@ -13,6 +13,8 @@ async function renderWith(data: Funding) {
   render(await Funding());
 }
 
+const empty: Funding = { org: null, sources: [], accountsUrl: null, updated: null };
+
 const filled: Funding = {
   org: { name: { bn: "জনকথা ফাউন্ডেশন", en: "Jonokotha Foundation" }, registration: { bn: "রেজিস্ট্রেশন ১", en: "Reg 1" }, address: { bn: "ঢাকা", en: "Dhaka" } },
   sources: [
@@ -26,14 +28,23 @@ const filled: Funding = {
 beforeEach(() => { lang = "en"; });
 
 describe("Who funds us page", () => {
-  it("ships with no invented facts: the real config is empty until the team fills it", () => {
-    expect(FUNDING).toEqual({ org: null, sources: [], accountsUrl: null, updated: null });
+  it("ships only what the team has said: self-funded, with no amount, organisation or accounts made up", () => {
+    expect(FUNDING.sources.map((s) => [s.type, s.amount])).toEqual([["own", null]]);
+    expect(FUNDING.org).toBeNull();
+    expect(FUNDING.accountsUrl).toBeNull();
+  });
+
+  it("says the amount is not published rather than leaving a blank", async () => {
+    await renderWith(FUNDING);
+    expect(screen.getByText("The Jonokotha team")).toBeInTheDocument();
+    expect(screen.getByText(dict.en.whfAmountNone)).toBeInTheDocument();
+    expect(screen.getByText(dict.en.whfTypeOwn)).toBeInTheDocument();
   });
 
   it.each(["bn", "en"] as const)("in %s shows the rules and 'not published yet' for every missing fact", async (l) => {
     lang = l;
     const t = dict[l];
-    await renderWith(FUNDING);
+    await renderWith(empty);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(t.whfTitle);
     for (const r of [t.whfRule1, t.whfRule2, t.whfRule3, t.whfRule4, t.whfRule5]) expect(screen.getByText(r)).toBeInTheDocument();
     for (const p of [t.whfNone, t.whfOrgPending, t.whfReportPending]) expect(screen.getByText(p)).toBeInTheDocument();

@@ -14,7 +14,7 @@ Short answers a presenter can give. Each points to a file or page. If a question
 
 **Who pays?** The public office that answers the reports, by the month: Union Parishad BDT 3,000, Pourashava or Upazila 15,000, MP office 20,000 (from a public or programme budget, never the MP's pocket), City Corporation 150,000 to 300,000. Citizens pay nothing. These are launch prices to test; nobody pays yet (`docs/business/pricing.md`).
 
-**Is that enough to survive?** Not at first, and we say so. An office costs us about BDT 5 of AI per report plus support time, so each plan leaves a margin, but covering a small team takes about 50 offices. Donor-funded pilots carry the first years (`docs/business/unit-economics.md`, `projection.md`; every figure there is an assumption except published vendor prices).
+**Is that enough to survive?** Not at first, and we say so. An office costs us about BDT 5 of AI per report plus support time, so each plan leaves a margin, but covering a small team takes about 50 offices. Today the team funds the work itself: no grants or sponsors yet, and no office pays. We plan for donor-funded pilots to carry the first years (`docs/business/unit-economics.md`, `projection.md`; every figure there is an assumption except published vendor prices).
 
 **Why would an office pay?** One queue instead of calls and paper, replies drafted in plain Bangla, and public proof of what it fixed, with photos before and after. Whether offices will pay for that is the thing we still have to prove.
 
