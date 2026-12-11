@@ -25,6 +25,6 @@ The items planned for after Congress Day (P5-1 to P5-24). "Built" means the code
 | P5-19 | Dadu voice roll-out | [Test with users first](dadu-voice-test.md) |
 | P5-20 | Area widget for news sites | Built ([how to embed](../widget.md)) |
 | P5-21 | Upsell and expansion | Team |
-| P5-22 | Older roadmap leftovers | Tracked outside this repository |
+| P5-22 | Older roadmap leftovers | Not built. The app still says "not switched on" for: appeals review, files on office updates and on ideas, how many people are affected (office view), a "still happening" button, area correction requests, and per-office reply targets and categories. Live notification updates are also still planned |
 | P5-23 | Data products | [What we will and will not sell](data-products.md) |
 | P5-24 | Retainers for mayors and councillors | Team |
