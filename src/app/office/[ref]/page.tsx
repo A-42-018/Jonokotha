@@ -6,6 +6,7 @@ import NotesAndAssign from "@/components/office/NotesAndAssign";
 import AuditList from "@/components/office/AuditList";
 import OfficeActions from "@/components/office/OfficeActions";
 import StatusChip from "@/components/ui/StatusChip";
+import SampleCasePhoto from "@/components/office/SampleCasePhoto";
 import NoAccess from "@/components/ui/NoAccess";
 import { AGENCIES } from "@/lib/demo-data";
 import { dict, fmtDate, getLang } from "@/lib/i18n";
@@ -60,6 +61,7 @@ export default async function Case({ params }: PageProps<"/office/[ref]">) {
     >
       <section aria-labelledby="rep-title" className="jk-card space-y-2 rounded-2xl p-4">
         <h2 id="rep-title" className="font-semibold">{t.ofReport}</h2>
+        <SampleCasePhoto refId={c.ref} t={t} lang={lang} />
         <p className="whitespace-pre-wrap break-words">{c.description}</p>
       </section>
       <MediaReview cref={c.ref} />
