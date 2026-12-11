@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { HelpIcon } from "@/components/help/HelpParts";
+import AnnouncementChannelPicker from "@/components/office/AnnouncementChannelPicker";
 import QueryProvider from "@/components/QueryProvider";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -14,7 +15,8 @@ import { useT } from "@/components/ui/useT";
 import { ApiError } from "@/lib/api-client";
 import { fmtDate } from "@/lib/format";
 import { newId } from "@/lib/offline-queue";
-import { fetchAnnouncements, publishAnnouncement, withdrawAnnouncement } from "@/lib/office-api";
+import { FLAGS } from "@/lib/flags-more";
+import { fetchAnnouncementChannels, fetchAnnouncements, publishAnnouncement, withdrawAnnouncement, type ExtraChannel } from "@/lib/office-api";
 
 export default function AnnouncementComposer({ constituency }: { constituency: string }) {
   return <QueryProvider><ComposerInner constituency={constituency} /></QueryProvider>;
@@ -32,11 +34,13 @@ function ComposerInner({ constituency }: { constituency: string }) {
   const [body, setBody] = useState("");
   const [errs, setErrs] = useState<{ title?: string; body?: string }>({});
   const [dlg, setDlg] = useState(false);
+  const [also, setAlso] = useState<ExtraChannel[]>([]);
+  const channels = useQuery({ queryKey: ["announcement-channels", constituency], queryFn: () => fetchAnnouncementChannels(constituency), enabled: FLAGS.channels, retry: false });
   const refresh = () => void qc.invalidateQueries({ queryKey: ["announcements", constituency] });
   const fail = (e: unknown) => toast("error", e instanceof ApiError && e.status === 403 ? t.ofToastForbidden : t.ofToastFail);
   const publish = useMutation({
-    mutationFn: () => publishAnnouncement(constituency, title, body, key.current),
-    onSuccess: () => { toast("success", t.anPublished); setTitle(""); setBody(""); setDlg(false); key.current = newId(); refresh(); },
+    mutationFn: () => publishAnnouncement(constituency, title, body, key.current, also),
+    onSuccess: () => { toast("success", t.anPublished); setTitle(""); setBody(""); setAlso([]); setDlg(false); key.current = newId(); refresh(); },
     onError: (e) => { setDlg(false); fail(e); },
   });
   const withdraw = useMutation({ mutationFn: withdrawAnnouncement, onSuccess: () => { toast("info", t.anWithdrawn); refresh(); }, onError: fail });
@@ -54,6 +58,7 @@ function ComposerInner({ constituency }: { constituency: string }) {
         <Input label={t.anFieldTitle} maxLength={120} value={title} error={errs.title} onChange={(e) => setTitle(e.target.value)} />
         <Textarea label={t.anFieldBody} rows={7} maxLength={2000} value={body} error={errs.body} onChange={(e) => setBody(e.target.value)} />
         <p className="jk-amber-soft jk-solid flex items-start gap-2 rounded-xl px-3 py-2 text-sm"><HelpIcon name="shield" className="mt-0.5 size-4 shrink-0" />{t.b7AnPrivacy}</p>
+        {channels.data?.available && <AnnouncementChannelPicker channels={channels.data} chosen={also} onChange={setAlso} />}
         <Button type="submit" className="w-full sm:w-auto">{t.anPublish}</Button>
       </form>
       <div className="space-y-4">

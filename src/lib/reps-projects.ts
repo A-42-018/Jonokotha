@@ -3,6 +3,7 @@ import { ApiError, fromDbError, parse, rpc, type Ctx, type Result } from "./api"
 import { decodeCursor, PageQuery, toPage } from "./pagination";
 import { redactPii } from "./pii";
 import { checkRef } from "./ideas-questions";
+import { announcementChannelReady } from "./channels/provider";
 import { WORK_KINDS } from "./mp-works";
 
 const KEY = z.string().max(60).regex(/^[a-z0-9-]+$/, "invalid");
@@ -67,10 +68,26 @@ export async function listAnnouncements(c: Ctx): Promise<Result> {
   return { data: items.map((r) => { const { created_at, is_demo, ...rest } = r; void created_at; return { ...rest, is_sample: is_demo }; }), page };
 }
 
-const Announce = z.strictObject({ constituency: KEY, title: text(5, 150), body: text(10, 3000), publish: z.boolean().default(true) });
+const Channels = z.array(z.enum(["sms", "whatsapp"])).max(2).default([]);
+const Announce = z.strictObject({ constituency: KEY, title: text(5, 150), body: text(10, 3000), publish: z.boolean().default(true), channels: Channels });
 export async function saveAnnouncement(c: Ctx): Promise<Result> {
   const b = parse(Announce, c.body);
-  return { status: 201, data: await rpc(c.sb, "save_announcement", { p_constituency: b.constituency, p_title: redactPii(b.title).text, p_body: redactPii(b.body).text, p_publish: b.publish }) };
+  const args = { p_constituency: b.constituency, p_title: redactPii(b.title).text, p_body: redactPii(b.body).text, p_publish: b.publish };
+  // Without extra channels this is the function that has always been there, so publishing does not depend on migration 0147.
+  if (!b.channels.length) return { status: 201, data: await rpc(c.sb, "save_announcement", args) };
+  if (!b.channels.every(announcementChannelReady)) throw new ApiError("validation_failed", "That channel is not set up for announcements yet.", { channels: "not_ready" });
+  return { status: 201, data: await rpc(c.sb, "save_announcement_channels", { ...args, p_channels: b.channels }) };
+}
+/** BM-6: which extra channels the office can use, and about how many people each would reach (under 5 is not told). */
+export async function announcementChannels(c: Ctx): Promise<Result> {
+  const area = parse(KEY, c.url.searchParams.get("constituency"));
+  const { data, error } = await c.sb.rpc("announcement_reach", { p_constituency: area });
+  if (error) {
+    if (error.code === "PGRST202") return { data: { available: false } };   // migration 0147 is not applied here
+    throw fromDbError(error);
+  }
+  const reach = data as { sms: number | null; whatsapp: number | null };
+  return { data: { available: true, sms: { ready: announcementChannelReady("sms"), reach: reach.sms }, whatsapp: { ready: announcementChannelReady("whatsapp"), reach: reach.whatsapp } } };
 }
 export const withdrawAnnouncement = async (c: Ctx): Promise<Result> => ({ data: await rpc(c.sb, "set_announcement_status", { p_ref: checkRef(c.params.ref), p_status: "withdrawn" }) });
 export async function publishAnnouncement(c: Ctx): Promise<Result> { return { data: await rpc(c.sb, "set_announcement_status", { p_ref: checkRef(c.params.ref), p_status: "published" }) }; }
