@@ -8,15 +8,15 @@ Live app: https://jonokotha.vercel.app/ (checked 2026-11-16: the Bangla home pag
 
 | Layer | Tool | Evidence |
 |---|---|---|
-| AI coding agent | Claude Code (Anthropic), used in the Claude desktop app | `Co-Authored-By: Claude` trailers on commits `97c5581`, `896008a`, `de246c5`, `ed52138`, `79cf1fc`, `ee552bb`; `video-script.md` scene A2 shows the Claude Code session |
+| AI coding agent | Claude Code (Anthropic), used in the Claude desktop app | `CLAUDE.md` and the notes under `.claude/` are in the repository; `video-script.md` scene A2 shows the Claude Code session. Commit messages carried a Claude co-author line until 9 December 2026, when the team removed those lines and rewrote the history; commit ids here are the new ones |
 | Editor / IDE | **TO CONFIRM** (the team's editor; Claude Code ran alongside it) | not recorded in the repo |
 | Framework | Next.js 16 App Router, React 19, TypeScript, Tailwind 4 | `package.json` |
-| Database and auth | Supabase (Postgres, Row Level Security, email OTP), local stack via the Supabase CLI | `supabase/`, 23 migrations, `package.json` |
-| Hosting | Vercel (production deploy, two daily crons) | `vercel.json`; first deploy commit `896008a` |
-| Model SDK | `@anthropic-ai/sdk`, optional gateway base URL `AI_BASE_URL` | `src/lib/anthropic.ts`, commit `de246c5` |
+| Database and auth | Supabase (Postgres, Row Level Security, email OTP), local stack via the Supabase CLI | `supabase/`, 89 migration files, `package.json` |
+| Hosting | Vercel (production deploy, two daily crons) | `vercel.json`; first deploy commit `ec56765` |
+| Model SDK | `@anthropic-ai/sdk`, optional gateway base URL `AI_BASE_URL` | `src/lib/anthropic.ts`, commit `2950166` |
 | Embeddings | BAAI/bge-m3 through any OpenAI-compatible `/embeddings` endpoint | `src/lib/ai/embeddings.ts` |
 | Testing | Vitest, Testing Library, Playwright, axe-core, Lighthouse, a local-Supabase database suite (RLS, state machine, audit, API) | `package.json` scripts, `tests/`, `.github/workflows/ci.yml` |
-| CI/CD | GitHub Actions (lint, typecheck, unit, build, bundle secret scan, e2e, database suite); schedules for uptime, jobs and backup are defined but paused in favour of free alternatives | `.github/workflows/`, commit `2474128` |
+| CI/CD | GitHub Actions (lint, typecheck, unit, build, bundle secret scan, e2e, database suite); schedules for uptime, jobs and backup are defined but paused in favour of free alternatives | `.github/workflows/`, commit `206fd35` |
 | Design | Design tokens and primitives in code. **No Figma file** was used. | `docs/design-system.md`, `src/components/ui` |
 | Illustration art | Recraft (Basic plan): Recraft V4.1 Vector for the homepage scenes, cards and category tiles; Nano Banana 2.1 (Google, run inside Recraft) only for the two layout mockup images. Prompts are in the plan; the scenes are checked against a Bangladesh-accuracy list (dress, rickshaw, flag, Jatiya Sangsad) before use. Final art ships as AVIF/WebP because the traced SVGs were 100 KB to 1.6 MB each. | `docs/HOMEPAGE_REDESIGN_PLAN.md` §6, `docs/mockups/`, `public/illustrations/home/` |
 | Navbar logo art | Recraft V4.1 Vector, one prompt (street scene drawn for the deep green header, no text); the জনকথা wordmark is live text in the site heading font. Background rect removed and viewBox cropped by hand. | `public/brand/jonokotha-scene.svg`, `src/components/ui/TopNav.tsx` |
@@ -38,19 +38,21 @@ Two environments built the product in parallel, one on the `frontend` branch and
 - No private or AI fields are selected (a unit test checks the tool source for them). There is no caller to audit, so it is rate limited per IP (60 a minute), with 16 KB bodies and batches of at most 5.
 - Checked: 9 unit tests; a real run against the dev server with the project's anon key returned live categories (12), the LGED agency row and the public status and 2-event timeline of `JK-2026-1005`. Helplines returned no rows because none are verified yet.
 
+**Two more MCP servers we built** (11 December 2026), both read-only and run on the user's own machine: `jonokotha-audit` checks that case history was not altered (`scripts/mcp-audit.mjs`), and `jonokotha-analytics` answers from a warehouse of public counts (`scripts/mcp-analytics.mjs`, `docs/aibc/warehouse.md`). The full list is `docs/aibc/mcp-inventory.md`.
+
 **MCP servers we used while building**: **TO CONFIRM.** The Claude desktop app session had these MCP tools available: built-in browser (preview and check pages), iOS Simulator, computer use, Claude in Chrome, scheduled tasks, terminal, Claude Docs. List only those you actually used for Jonokotha, and for each say what it was used for (for example: the built-in browser to check the deployed app, the Supabase CLI against the local database). The repo itself has no `.mcp.json`, so no project-level MCP server was configured.
 
 ## 3. AI-DLC (AI development lifecycle) as practised
 
 The loop used for every feature, as seen in the commit history and docs:
 
-1. **Source of truth.** One masterplan (`docs/masterplan_JONOKOTHA.md`, v1.7) holds the product, rubric and release scope. It was added to the repo in `58b1e59` so both sides and the AI read the same file.
+1. **Source of truth.** One masterplan (`docs/masterplan_JONOKOTHA.md`, v1.7) holds the product, rubric and release scope. It was added to the repo in `89da7ac` so both sides and the AI read the same file.
 2. **Coverage matrix.** `docs/masterplan-coverage.md` maps every masterplan section to a phase (0 to 8) and a status (Done, Partial, Open). Plans cover the whole product, not only the competition dates.
 3. **Phase plans with numbered tasks.** `docs/backend.md` (B and M tasks) and `docs/frontend.md` (F tasks). Each task names its dependency on the other side.
 4. **One task, one commit.** Commit messages carry the task id (for example `Phase 1.4: issue state machine (0008)`, `Report flow polish ... (task 0.4)`).
 5. **Tests with the task.** Unit tests, a Row Level Security suite with a coverage guard, API tests, Playwright golden paths at 375 and 1280 px, axe accessibility checks in Bangla and English, and bundle secret scans. A failing permission test fails the build.
 6. **Evaluation as a gate.** `tests/ai/dataset.v0.json` (118 synthetic Bangla, English and Banglish cases) and `npm run eval`, `npm run eval:gate`. Baseline and AI results are in `docs/aibc/eval-baseline.md` and `eval-results.md`, with their limits stated.
-7. **Record what is live.** Migrations are applied to the live database in order and each application is committed (`41244dc`, `9012a31`, `9f522cf`, `cfebb78`, `69c4f2b`, `e68a223`). Docs separate implemented, prototype and planned.
+7. **Record what is live.** Migrations are applied to the live database in order and each application is committed (`ad19c25`, `11d93bf`, `2b0d0d3`, `fe7a457`, `6b8d76c`, `a6f2a83`). Docs separate implemented, prototype and planned.
 8. **Human review of AI output.** Applies to the product too: no AI output changes a case, contacts an agency or reaches a citizen without staff approval (`docs/aibc/ai-architecture.md`).
 9. **Audit and hand-off.** `docs/aibc/phase3-audit.md`, `security-review.md`, `pia.md` and runbooks in `docs/aibc/runbooks/`.
 
@@ -76,13 +78,16 @@ Measured quality exists only for `intake@v1` drafting (96.6% category accuracy, 
 
 **TO CONFIRM and fill in.** The conversation history that produced the code is in the team's Claude Code sessions, not in the repo, so these have to come from the team. For each prompt that mattered, add one line: what you asked, and what it produced (commit or file). Prompts evidenced in the repo that can be listed truthfully:
 - The masterplan's own build prompt (masterplan §31).
-- The instruction to plan the whole masterplan across Phases 0 to 8 rather than only the competition scope (result: `docs/masterplan-coverage.md`, commits `b63829f`, `4e05977`).
+- The instruction to plan the whole masterplan across Phases 0 to 8 rather than only the competition scope (result: `docs/masterplan-coverage.md`, commits `9802550`, `311514f`).
 - The phase-by-phase frontend and backend plan requests (commits `d195a2d`, `3057ca0`).
 
 ## 5. Context and memory files
 
 | File | Purpose |
 |---|---|
+| `CLAUDE.md` | Instructions Claude Code loads in every session: the working rules and where the notes are |
+| `.claude/memory/`, `.claude/conversation-notes.md` | Notes carried between sessions, kept in the repository |
+| `specs/` | A written spec, plan and task list for a feature before it is built (`specs/001-area-report-card/`) |
 | `AGENTS.md` | Project instruction file read by the coding agent. It warns that this Next.js version has breaking changes and tells the agent to read `node_modules/next/dist/docs/` first. It is re-added by `next dev`. |
 | `docs/masterplan_JONOKOTHA.md` | Product source of truth, shared by the team and the agent |
 | `docs/masterplan-coverage.md` | Section-by-section status, the agent's map of what is done |
@@ -92,11 +97,11 @@ Measured quality exists only for `intake@v1` drafting (96.6% category accuracy, 
 | `docs/aibc/*.md` | Submission and audit documents, including this one |
 | Claude Code auto-memory (kept on the developer's machine, outside the repo) | Short notes carried between sessions: the two-environment workflow and integration order, the rule that plans cover the full masterplan, and the status of each finished phase and its open items |
 
-There is no `CLAUDE.md`, `.claude/` directory or `.mcp.json` in the repo.
+There is no `.mcp.json` in the repo.
 
 ## 6. Data and AI provenance summary
 
-- **Models:** Claude through the Anthropic API (model chosen by `ANTHROPIC_MODEL`; `claude-opus-5-5` default, `claude-sonnet-5-5` used for the recorded evaluation); BGE-M3 for embeddings. No fine-tuning, no local or open-weight LLM and no workflow-automation tool is used.
+- **Models:** Claude through the Anthropic API (model chosen by `ANTHROPIC_MODEL`; `claude-opus-5-5` default, `claude-sonnet-5-5` used for the recorded evaluation); BGE-M3 for embeddings. No model is fine-tuned. The live site uses no local model and no workflow-automation tool; a local open-weight model option and one n8n workflow exist and were tried on a developer's laptop (section 7).
 - **Data in the product:** citizen reports (redacted before any model call and before storage), a sourced agency directory with source URL and checked date per row, and clearly labelled sample data (`is_demo`, shown as "নমুনা"). No real person, MP or statistic is invented.
 - **Data sent to model providers:** redacted report text only (`src/lib/pii.ts`; phone, email and ID-number recall 100% on the synthetic set, names and addresses not detected). Details in `docs/aibc/data-sovereignty.md`.
 - **Evaluation data:** 118 synthetic cases written by the team, not real citizen reports.
@@ -116,3 +121,18 @@ Each item says what exists, how it was checked and what was not. The branch was 
 | Supabase Realtime refresh of the office queue | `src/components/office/OfficeLive.tsx`, migration 0092 | 3 unit tests with a mocked client; CSP now allows the Supabase `wss://` origin | A real Realtime connection with a staff login (migration 0092 is applied; no one has connected yet) |
 
 Tools used for this work: Claude Code (Anthropic) in the Claude desktop app, the built-in browser pane to check `/docs`, Ollama and n8n run locally on the developer's laptop.
+
+## 8. Additions of 2026-12-11 (branch `plan-build`)
+
+Built by Claude Code sessions. **Not merged and not deployed** when this was written; new migrations have not been applied to any database.
+
+| Item | Where | Not checked |
+|---|---|---|
+| Business pages and documents: pricing, for-offices page with a pilot request form, plans and entitlements, usage metering and monthly statement | `docs/business/`, migrations 0140 to 0145 | The database tests and the SQL itself; the form was never submitted |
+| Impact measures, bias check, safeguards, a second country's settings | `docs/global-readiness.md` | |
+| MCP server `jonokotha-audit` | `scripts/mcp-audit.mjs` | Never run on a real case export; the tunnel was not tried |
+| Local model through LM Studio or llama.cpp | `docs/aibc/local-llm.md` | Never run against either program |
+| Monthly trend chart, DuckDB warehouse, Vega-Lite report, MCP server `jonokotha-analytics` | `docs/aibc/warehouse.md` | `jonokotha-analytics` not connected to an AI client |
+| Area report card and QR poster | `specs/001-area-report-card/` | Not printed on paper or scanned with a phone |
+| Shared rate limit | `docs/runbooks/rate-limits.md` | The SQL has not been run |
+
