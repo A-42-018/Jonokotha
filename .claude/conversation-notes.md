@@ -227,3 +227,4 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-11: "stucked?". Outcome: the app had closed mid-work; building session, preview and keep-awake restarted.
 - 2026-12-11: "set your hearbeat 45 mins". Outcome: a check on the building session every 45 minutes.
 - 2026-12-11: "I hit my usage limit while you were working, but it has reset now. Please continue from where you left off." Outcome: plan-build checked up to f6bb9bf (type check and 1914 tests pass) and resumed.
+- 2026-12-11: the user sent back the two open points ("The new database changes need applying..." and the photo privacy point). Answer: do both. Outcome: 12 migrations applied to production and verified; privacy notice updated (1d77efa).
