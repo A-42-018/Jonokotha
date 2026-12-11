@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deliverDue } from "./notify/deliver";
 import { scanForMalware } from "./media";
+import { ApiError } from "./api";
 import { purgeStorage } from "./storage-purge";
 import { runRelease11Maintenance, runWeeklyBriefs } from "./briefs";
 
@@ -19,7 +20,9 @@ export const HANDLERS: Record<JobKind, Handler> = {
   poll_maintenance: async (sb) => {
     const closed = await sb.rpc("close_due_polls"); if (closed.error) throw closed.error;
     const rem = await sb.rpc("poll_closing_reminders"); if (rem.error) throw rem.error;
-    return { closed: closed.data, reminders: rem.data };
+    const fix = await sb.rpc("send_fix_reminders");                  // P5-11, migration 0160
+    if (fix.error && fix.error.code !== "PGRST202") throw fix.error;  // not applied yet: skip
+    return { closed: closed.data, reminders: rem.data, fix_reminders: fix.data ?? 0 };
   },
   purge: async (sb) => {
     const ret = await sb.rpc("run_retention"); if (ret.error) throw ret.error;
@@ -40,7 +43,11 @@ export const HANDLERS: Record<JobKind, Handler> = {
       const dl = await sb.storage.from(m.media_type === "video" ? "issue-video" : "issue-media").download(m.storage_path);
       if (dl.error || !dl.data) continue;
       try { await scanForMalware(new Uint8Array(await dl.data.arrayBuffer())); await sb.from("issue_media").update({ scan_status: "clean" }).eq("id", m.id); clean++; }
-      catch { await sb.from("issue_media").update({ scan_status: "infected", visibility: "private", moderation_status: "rejected" }).eq("id", m.id); infected++; }
+      catch (e) {
+        // Only a "rejected" answer condemns a file. If the scanner cannot be reached, the job fails and is tried again later.
+        if (!(e instanceof ApiError && e.code === "validation_failed")) throw e;
+        await sb.from("issue_media").update({ scan_status: "infected", visibility: "private", moderation_status: "rejected" }).eq("id", m.id); infected++;
+      }
     }
     return { clean, infected };
   },
