@@ -6,6 +6,7 @@ import IssueView from "@/components/issue/IssueView";
 import AnnouncementComposer from "@/components/office/AnnouncementComposer";
 import AuditList from "@/components/office/AuditList";
 import CaseFrame from "@/components/office/CaseFrame";
+import AdminLayout from "@/app/admin/layout";
 import OfficeLayout from "@/app/office/layout";
 import Rti from "@/components/r2/Rti";
 import NoticeSheet from "@/components/receipt/NoticeSheet";
@@ -98,11 +99,15 @@ export default async function DevScreen({ params }: PageProps<"/dev/screens/[nam
     case "notice":
       return <NoticeSheet t={t} kind={t.nbIdea} title="স্কুলের সামনে জেব্রা ক্রসিং (নমুনা)" text="নমুনা বিবরণ: স্কুল ছুটির সময় বাচ্চাদের রাস্তা পার হতে অসুবিধা হয়।" reference="JK-DEMO-IDEA" date={fmtDay(at(3), lang)} extra={`${t.nbSupport}: ${fmtNum(12, lang)}`} url="https://example.com/ideas/JK-DEMO-IDEA" />;
     case "announcements":
-      return <div className="space-y-4"><h1 className="jk-h1">{t.anTitle}</h1><AnnouncementComposer constituency="demo-1" /></div>;
+      return (
+        <OfficeLayout params={Promise.resolve({})}>
+          <div className="space-y-4"><h1 className="jk-h1">{t.anTitle}</h1><p className="text-muted">{t.anLead}</p><AnnouncementComposer constituency="demo-1" /></div>
+        </OfficeLayout>
+      );
     case "admin-verification":
-      return <AdminShell t={t} title={t.adVerifyTitle} lead={t.adVerifyLead} current="/admin/verification"><VerifyForm /></AdminShell>;
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.adVerifyTitle} lead={t.adVerifyLead} current="/admin/verification"><VerifyForm /></AdminShell></AdminLayout>;
     case "admin-moderation":
-      return <AdminShell t={t} title={t.adModTitle} lead={t.adModLead} current="/admin/moderation"><ModerationQueue /></AdminShell>;
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.adModTitle} lead={t.adModLead} current="/admin/moderation"><ModerationQueue /></AdminShell></AdminLayout>;
     case "no-access-citizen":
       return <NoAccess t={t} email="citizen@example.test" role="citizen" next="/office" />;
     case "no-access-staff-admin":

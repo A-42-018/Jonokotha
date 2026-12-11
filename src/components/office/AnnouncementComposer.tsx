@@ -1,6 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
+import { HelpIcon } from "@/components/help/HelpParts";
 import QueryProvider from "@/components/QueryProvider";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -48,25 +49,30 @@ function ComposerInner({ constituency }: { constituency: string }) {
   }
   const items = list.data ?? [];
   return (
-    <div className="space-y-4">
-      <form onSubmit={ask} noValidate className="space-y-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <form onSubmit={ask} noValidate className="jk-card space-y-3 p-4 sm:p-5">
         <Input label={t.anFieldTitle} maxLength={120} value={title} error={errs.title} onChange={(e) => setTitle(e.target.value)} />
-        <Textarea label={t.anFieldBody} rows={6} maxLength={2000} value={body} error={errs.body} onChange={(e) => setBody(e.target.value)} />
-        <Button type="submit">{t.anPublish}</Button>
+        <Textarea label={t.anFieldBody} rows={7} maxLength={2000} value={body} error={errs.body} onChange={(e) => setBody(e.target.value)} />
+        <p className="jk-amber-soft jk-solid flex items-start gap-2 rounded-xl px-3 py-2 text-sm"><HelpIcon name="shield" className="mt-0.5 size-4 shrink-0" />{t.b7AnPrivacy}</p>
+        <Button type="submit" className="w-full sm:w-auto">{t.anPublish}</Button>
       </form>
-      {(title || body) && (
-        <Card tone="info" title={t.anPreview}><p className="font-medium">{title}</p><p className="whitespace-pre-wrap break-words">{body}</p></Card>
-      )}
+      <div className="space-y-4">
+      <section aria-labelledby="an-preview" className="jk-mint space-y-2 rounded-2xl p-4">
+        <h2 id="an-preview" className="flex items-center gap-2 font-semibold"><HelpIcon name="globe" className="size-5" />{t.anPreview}</h2>
+        {title || body ? (
+          <div className="jk-card space-y-1 p-3"><p className="break-words font-semibold">{title}</p><p className="whitespace-pre-wrap break-words">{body}</p></div>
+        ) : <p className="text-sm">{t.b7AnPreviewEmpty}</p>}
+      </section>
       <section aria-labelledby="an-list" className="space-y-2">
-        <h2 id="an-list" className="font-semibold">{t.anList}</h2>
+        <h2 id="an-list" className="font-semibold">{t.b7AnPublished}</h2>
         {list.isPending && <p role="status" className="text-sm text-muted">{t.exLoading}</p>}
         {list.isError && <p role="alert" className="text-sm">{t.ofToastFail}</p>}
         {list.isSuccess && items.length === 0 && <p className="text-muted">{t.anEmpty}</p>}
         <ul className="space-y-2">
           {items.map((a) => (
             <li key={a.ref}>
-              <Card>
-                <p className="font-medium">{a.title}</p>
+              <Card className="space-y-1">
+                <p className="break-words font-semibold">{a.title}</p>
                 <p className="whitespace-pre-wrap break-words">{a.body}</p>
                 <p className="text-xs text-muted">{fmtDate(a.published_at, lang)}</p>
                 <Button variant="ghost" loading={withdraw.isPending && withdraw.variables === a.ref} onClick={() => withdraw.mutate(a.ref)}>{t.anWithdraw}</Button>
@@ -75,6 +81,7 @@ function ComposerInner({ constituency }: { constituency: string }) {
           ))}
         </ul>
       </section>
+      </div>
       <Dialog open={dlg} onClose={() => setDlg(false)} title={t.anConfirmTitle} description={t.anConfirmBody}
         actions={<><Button variant="ghost" onClick={() => setDlg(false)}>{t.cpCancel}</Button><Button loading={publish.isPending} onClick={() => publish.mutate()}>{t.anPublish}</Button></>} />
     </div>
