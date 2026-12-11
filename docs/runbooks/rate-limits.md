@@ -8,11 +8,21 @@
 
 ## Switching the shared address limit on
 
-1. Apply migration `0148_shared_rate_limit.sql`. Its number is lower than migrations the live database already has, so follow "Two tracks, numbers out of order" in `docs/aibc/runbooks/deploy-and-rollback.md`.
-2. On the server, set `RATE_LIMIT_STORE=database` (it also needs `SUPABASE_SERVICE_ROLE_KEY`, already used for other jobs).
-3. Redeploy.
+The host settings (all server side; never prefix with `NEXT_PUBLIC_` except the address that already is):
 
-To switch it off, remove `RATE_LIMIT_STORE`. Nothing else changes.
+| Variable | Needed for | Effect |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | the shared count | already set for the app |
+| `SUPABASE_SERVICE_ROLE_KEY` | the shared count | already set for jobs; also used as the secret that hashes addresses |
+| `RATE_LIMIT_STORE` | optional | `database` forces it on, `memory` forces it off. Unset: **automatic**, on in production when both settings above are present |
+
+1. Apply migration `0148_shared_rate_limit.sql`. Its number is lower than migrations the live database already has, so follow "Two tracks, numbers out of order" in `docs/aibc/runbooks/deploy-and-rollback.md`.
+2. Set the variables above on the host (on Vercel, the first two are normally there already, so nothing more is needed).
+3. Redeploy. Run `npm run check:env`, which prints `rate limit store: database` or `memory` and why.
+
+If production runs without the settings, the server logs one line `shared_rate_limit_off` with the reason. That is the warning: address limits are then counted per server instance only.
+
+To switch it off, set `RATE_LIMIT_STORE=memory`. Nothing else changes.
 
 ## What to expect
 

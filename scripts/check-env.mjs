@@ -29,6 +29,14 @@ for (const [k, required] of need) {
   else console.log(`unset   ${k} (optional)`);
 }
 
+// Which rate-limit count would be used (same rule as src/lib/rate-limit-shared.ts). Only presence is read.
+{
+  const want = (env.RATE_LIMIT_STORE ?? "").trim().toLowerCase(), have = Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
+  const prod = env.NODE_ENV === "production";
+  const db = want === "database" ? have : want === "memory" ? false : prod && have;
+  console.log(`rate limit store: ${db ? "database (shared)" : "memory (per server instance)"}${!db && (prod || want === "database") ? " — WARNING: not shared; set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY" : ""}`);
+}
+
 async function probe(name, fn) {
   try { const [ok, note] = await fn(); row(ok, name, note); } catch (e) { row(false, name, `unreachable (${e.cause?.code ?? e.message})`); }
 }
