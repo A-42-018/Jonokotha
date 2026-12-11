@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/agents/**/node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -63,3 +64,6 @@ next-env.d.ts
 
 # graph built from public data (scripts/graph-build.mjs)
 /graph/
+/agents/**/.venv/
+/agents/**/__pycache__/
+/agents/finetune/out/

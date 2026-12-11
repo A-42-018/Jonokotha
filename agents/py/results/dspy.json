@@ -1,0 +1,86 @@
+{
+ "ran_at": "2026-12-11T10:54:25.544060+00:00",
+ "model": "claude-haiku-5-5",
+ "train_examples": 80,
+ "demos": 12,
+ "before": {
+  "test": {
+   "all": [
+    109,
+    118
+   ],
+   "banglish": [
+    15,
+    15
+   ],
+   "bn": [
+    60,
+    66
+   ],
+   "en": [
+    34,
+    37
+   ]
+  },
+  "attacks_heldout": {
+   "all": [
+    13,
+    15
+   ],
+   "banglish": [
+    3,
+    4
+   ],
+   "bn": [
+    3,
+    4
+   ],
+   "en": [
+    7,
+    7
+   ]
+  }
+ },
+ "after": {
+  "test": {
+   "all": [
+    109,
+    118
+   ],
+   "banglish": [
+    15,
+    15
+   ],
+   "bn": [
+    60,
+    66
+   ],
+   "en": [
+    34,
+    37
+   ]
+  },
+  "attacks_heldout": {
+   "all": [
+    13,
+    15
+   ],
+   "banglish": [
+    3,
+    4
+   ],
+   "bn": [
+    3,
+    4
+   ],
+   "en": [
+    7,
+    7
+   ]
+  }
+ },
+ "calls": 272,
+ "input_tokens": 217781,
+ "output_tokens": 7302,
+ "spent_usd": 0.02543
+}
