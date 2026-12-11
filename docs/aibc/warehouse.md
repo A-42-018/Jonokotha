@@ -8,6 +8,7 @@ A small analytical copy of our **public** data, and three ways to read it.
 | Warehouse: counts stored as Parquet files, written and read with DuckDB | `scripts/warehouse.mjs`, `scripts/lib/warehouse.mjs` |
 | Static report with a Vega-Lite chart: one HTML file, no script, opens offline | `warehouse/report.html` after a build |
 | MCP server `jonokotha-analytics`: an AI assistant asks the warehouse | `scripts/mcp-analytics.mjs` |
+| Lakehouse: every build kept as a version in Delta Lake tables, read with DuckDB | `scripts/lakehouse.mjs` |
 
 The transparency page reads the live database itself; it does not read the warehouse. The warehouse is for analysis away from the live system.
 
@@ -29,6 +30,43 @@ It reads the public view `public_cases` with the public (anonymous) key, so it s
 | `report.html` | the report |
 
 To try it without a database, give it a JSON list of rows: `node scripts/warehouse.mjs --input rows.json --out somewhere`.
+
+## Lakehouse: the same counts as Delta Lake tables
+
+Added 11 December 2026. Each warehouse build overwrites the last one. The lakehouse step keeps the history: it writes the build into [Delta Lake](https://delta.io) tables (Parquet files plus a transaction log, an open format), where every build stays readable as its own version.
+
+| Step | With |
+|---|---|
+| Write | `deltalake` 1.7.0, the delta-rs library, in Python (`scripts/lakehouse_write.py`) |
+| Read, latest or an older version | DuckDB 2.0.1 and its `delta` extension (`scripts/lib/lakehouse.mjs`) |
+| Files | `warehouse/delta/monthly` and `warehouse/delta/categories`, not committed |
+
+One time:
+
+```powershell
+python -m pip install -r scripts/lakehouse-requirements.txt
+```
+
+After each warehouse build, from the project folder (set `LAKEHOUSE_PYTHON` if the Python with that package is not plain `python`):
+
+```powershell
+node scripts/lakehouse.mjs
+```
+
+A recorded run on invented rows, after a second build:
+
+```text
+monthly: version 1, 6 rows
+categories: version 1, 2 rows
+
+Real reports, all areas, by month, as DuckDB reads each version (an empty count means fewer than 5, or not shown):
+  version 0: 2026-10 reported 20 solved 12; 2026-11 reported 7 solved -
+  version 1: 2026-10 reported 20 solved 14; 2026-11 reported 15 solved 9; 2026-12 reported - solved -
+```
+
+Only the counts already in the warehouse go in, with the same hiding rule. Because old versions are kept, comparing two of them can show that a count moved by one or two. These are counts of reports that are public one by one, but delete `warehouse/delta` if that rule ever changes.
+
+Test: `tests/unit/lakehouse.test.ts` writes two versions and reads both back. It is skipped unless `LAKEHOUSE_PYTHON` is set, so `npm test` does not need Python. It passed on 11 December. The tables have only been built on a developer's computer, and the website does not read them.
 
 ## What is kept out
 
