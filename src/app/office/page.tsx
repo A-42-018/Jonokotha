@@ -17,8 +17,12 @@ import { loadQueueSignals } from "@/lib/office-queue-service";
 export default async function Office() {
   const lang = await getLang();
   const t = dict[lang];
-  const { sb, denied, actor } = await guardStaff("/office");
-  if (denied) return <NoAccess t={t} email={denied.email} role={denied.role} next="/office" />;
+  const { sb, user, denied, actor } = await guardStaff("/office");
+  if (denied) {
+    // A moderator is folded into "citizen" by currentUser; say clearly that this is not their workspace and where theirs is (B15).
+    const { data: p } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    return <NoAccess t={t} email={denied.email} role={denied.role} next="/office" moderator={p?.role === "moderator"} />;
+  }
   const cases = await listCases(sb);
   // Timers, exact counts, suggested priority and flags: one read, limited to the caller's own office by the database. A part that fails shows as "not available".
   const area = officeArea(actor?.offices.map((o) => o.constituencyKey).filter((k): k is string => !!k) ?? [], await getConstituencyId());
