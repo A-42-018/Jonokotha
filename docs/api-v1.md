@@ -751,3 +751,12 @@ No payment is collected: a subscription is a record an administrator keeps. The 
 | `DELETE /admin/subscriptions/{constituency}` | | Back to "no plan assigned". Audited |
 
 Gated tables: `consultations`, `priority_rounds`, `surveys`, `commitments`, `pb_cycles`, `budget_sources`, `kiosks`. The other paid features (open data, right-to-information, MP records, regional administration) and the two add-ons are recorded on the subscription but not blocked: they are run by the platform, not started by an office.
+
+## Usage and statements (BM-3, migrations 0143 and 0144)
+
+Counted from records the platform already keeps; no new tables. Sample data is never counted. An AI run counts for an office only when it belongs to one of its reports, a text message only when it names one; AI run records are deleted after 180 days. A run or message with no recorded price is counted in `unpriced`, so a cost is a minimum while that is above zero (AI cost is recorded only when `AI_PRICE_IN_PER_MTOK` and `AI_PRICE_OUT_PER_MTOK` are set).
+
+| Method and path | Who | Returns |
+|---|---|---|
+| `GET /office/plan/statement?constituency=&month=YYYY-MM` | The office's own staff, administrators | `{constituency, name_bn, name_en, month, plan: {plan, status, price_bdt} \| null, usage: {reports, ai: {runs, cost_usd, unpriced, tokens_in, tokens_out}, sms: {segments, cost_usd, unpriced}, whatsapp: {…}, storage: {added_bytes, total_bytes, unsized_files}}}`. 503 where the migrations are not applied |
+| `GET /admin/usage?month=YYYY-MM` | Administrators | `{month, offices: [the same per office]}` for every office with a plan or a real report |

@@ -10,6 +10,6 @@ What we promise to show an office, and honestly how each is measured today. Noth
 | 4 | Duplicates merged | Reports merged into one case, and "I have this problem too" taps | Track, no target for the first pilot | Merged cases (status duplicate) and `issue_affected` counts. Staff hours saved are an estimate: merged cases times the office's own minutes per case | Counts: in the product. Hours saved: estimate |
 | 5 | People taking part | Supports, votes, questions and reports per month | Growth month over month | Daily event counters (`product_events`). These count actions, not unique people, on purpose: no user id is stored with them | Actions: in the product. Monthly active people: not measured |
 
-Cost to serve each office is measured by the monthly usage statement (`/office/plan/statement`) and shown to admins on `/admin/pilot`.
+Cost to serve each office is measured by the monthly usage statement (`/office/plan/statement`) and shown to admins on `/admin/pilot`. It counts direct costs only (AI calls and messages), and it needs migrations 0143 and 0144, which are not yet applied to the live database.
 
 Association is not effect: an office that uses the copilot more may simply be a faster office. The pilot's time study is what tests the effect.
