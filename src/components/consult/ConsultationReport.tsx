@@ -1,11 +1,11 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { HelpIcon, type HelpIconName } from "@/components/help/HelpParts";
 import QueryProvider from "@/components/QueryProvider";
 import AsyncBlock from "@/components/ui/AsyncBlock";
-import Badge from "@/components/ui/Badge";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
-import Card from "@/components/ui/Card";
+import Chip from "@/components/ui/Chip";
 import EmptyState from "@/components/ui/EmptyState";
 import { useLang } from "@/components/ui/useLang";
 import { useT } from "@/components/ui/useT";
@@ -18,8 +18,12 @@ export default function ConsultationReport(props: { refId: string }) {
   return <QueryProvider><Inner {...props} /></QueryProvider>;
 }
 
-const TONE: Record<Pattern, "success" | "warning" | "info" | "neutral"> = { common_ground: "success", divided: "warning", mixed: "info", low_support: "neutral" };
-const ICON: Record<Pattern, string> = { common_ground: "✓", divided: "↔", mixed: "≈", low_support: "–" };
+const LOOK: Record<Pattern, { tint: string; icon: HelpIconName }> = {
+  common_ground: { tint: "jk-chip-done", icon: "check" },
+  divided: { tint: "jk-chip-progress", icon: "arrow" },
+  mixed: { tint: "jk-chip-new", icon: "circle" },
+  low_support: { tint: "jk-chip-off", icon: "cross" },
+};
 
 function Inner({ refId }: { refId: string }) {
   const t = useT();
@@ -35,34 +39,62 @@ function Inner({ refId }: { refId: string }) {
         {r && (
           <>
             <div className="flex flex-wrap items-center gap-2">
+              <Chip tint="jk-chip-progress" icon="check">{t.csTabReported}</Chip>
               {r.is_sample && <CapabilityLabel status="sample" />}
               {r.published_at && <span className="text-sm text-muted">{fillNum(t.rpPublished, { date: fmtDay(r.published_at, lang) }, lang)}</span>}
+              <span className="text-sm text-muted">{r.participants === null ? t.rpPeopleFew : fillNum(t.rpPeople, { n: r.participants }, lang)}</span>
             </div>
-            <p>{r.participants === null ? t.rpPeopleFew : fillNum(t.rpPeople, { n: r.participants }, lang)}</p>
-            {r.summary_bn && <Card as="section" title={t.rpSummary}><p className="whitespace-pre-line break-words">{r.summary_bn}</p></Card>}
-            {r.you_said_we_did && <Card as="section" tone="info" title={t.rpDidTitle}><p className="whitespace-pre-line break-words">{r.you_said_we_did}</p></Card>}
-            {r.actions.length > 0 && (
-              <section aria-labelledby="rp-actions" className="space-y-1">
-                <h2 id="rp-actions" className="jk-h2">{t.rpActions}</h2>
-                <ul className="list-disc space-y-1 ps-6">{r.actions.map((a, i) => <li key={i} className="break-words">{a.text}</li>)}</ul>
-              </section>
-            )}
-            {r.groups.length > 0 && (
-              <section aria-labelledby="rp-groups" className="space-y-1">
-                <h2 id="rp-groups" className="jk-h2">{t.rpGroups}</h2>
-                <ul className="flex flex-wrap gap-2">{r.groups.map((g) => <li key={g.group}><Badge tone="teal">{fillNum(t.rpGroup, { name: groupName(g.group, lang) }, lang)} · {fillNum(t.rpGroupSize, { n: g.size }, lang)}</Badge></li>)}</ul>
-                {r.hidden_groups > 0 && <p className="text-sm text-muted">{fillNum(t.rpHidden, { n: r.hidden_groups }, lang)}</p>}
-                <p className="text-sm text-muted">{t.rpAssoc}</p>
-              </section>
-            )}
+            <div className="grid gap-4 md:grid-cols-2 md:items-start">
+              {(r.you_said_we_did || r.summary_bn) && (
+                <div className="space-y-4">
+                  {r.you_said_we_did && (
+                    <section aria-labelledby="rp-did" className="jk-mint space-y-2 rounded-2xl p-4">
+                      <h2 id="rp-did" className="flex items-center gap-2 font-semibold"><HelpIcon name="check" className="size-5" />{t.rpDidTitle}</h2>
+                      <p className="whitespace-pre-line break-words">{r.you_said_we_did}</p>
+                    </section>
+                  )}
+                  {r.summary_bn && (
+                    <section aria-labelledby="rp-sum" className="jk-card space-y-2 rounded-2xl p-4">
+                      <h2 id="rp-sum" className="jk-h3">{t.rpSummary}</h2>
+                      <p className="whitespace-pre-line break-words">{r.summary_bn}</p>
+                    </section>
+                  )}
+                </div>
+              )}
+              {(r.actions.length > 0 || r.groups.length > 0) && (
+                <div className="jk-card space-y-3 rounded-2xl p-4">
+                  {r.actions.length > 0 && (
+                    <section aria-labelledby="rp-actions" className="space-y-1">
+                      <h2 id="rp-actions" className="jk-h3">{t.rpActions}</h2>
+                      <ul className="list-disc space-y-1 ps-5">{r.actions.map((a, i) => <li key={i} className="break-words">{a.text}</li>)}</ul>
+                    </section>
+                  )}
+                  {r.groups.length > 0 && (
+                    <section aria-labelledby="rp-groups" className="space-y-1">
+                      <h2 id="rp-groups" className="jk-h3">{t.rpGroups}</h2>
+                      <ul className="flex flex-wrap gap-2">{r.groups.map((g) => <li key={g.group}><Chip tint="jk-chip-off" icon="user">{fillNum(t.rpGroup, { name: groupName(g.group, lang) }, lang)} · {fillNum(t.rpGroupSize, { n: g.size }, lang)}</Chip></li>)}</ul>
+                      {r.hidden_groups > 0 && <p className="text-sm text-muted">{fillNum(t.rpHidden, { n: r.hidden_groups }, lang)}</p>}
+                      <p className="text-sm text-muted">{t.rpAssoc}</p>
+                    </section>
+                  )}
+                </div>
+              )}
+            </div>
             {r.agreement.length > 0 && (
-              <section aria-labelledby="rp-st" className="space-y-2">
-                <h2 id="rp-st" className="jk-h2">{t.rpStatements}</h2>
-                <ul className="space-y-3">{r.agreement.map((a) => <li key={a.statement_id}><Row a={a} /></li>)}</ul>
-                <p className="text-sm text-muted">{t.rpAside}</p>
-              </section>
+              <>
+                <div className="jk-amber-soft jk-solid flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl px-4 py-3 text-sm">
+                  <p className="min-w-0 flex-1 basis-64"><strong>{t.b4HowRead}</strong> {t.rpAside}</p>
+                  <ul className="flex flex-wrap gap-3">
+                    {([["bg-leaf-strong", t.csAgree], ["bg-danger", t.csDisagree], ["bg-slate-400", t.csPass]] as const).map(([colour, name]) => <li key={name} className="flex items-center gap-1.5"><span aria-hidden className={`size-3 rounded-sm ${colour}`} />{name}</li>)}
+                  </ul>
+                </div>
+                <section aria-labelledby="rp-st" className="jk-card rounded-2xl p-4 sm:p-5">
+                  <h2 id="rp-st" className="jk-h3">{t.rpStatements}</h2>
+                  <ul className="divide-y divide-line">{r.agreement.map((a) => <li key={a.statement_id} className="py-4 last:pb-0"><Row a={a} /></li>)}</ul>
+                </section>
+              </>
             )}
-            <details className="rounded-xl border border-line bg-white p-3">
+            <details className="jk-card rounded-2xl px-4 py-2">
               <summary className="min-h-11 cursor-pointer py-2 font-medium">{t.rpHow}</summary>
               <p className="mt-1 text-sm">{t.rpHowBody}</p>
             </details>
@@ -77,25 +109,27 @@ function Row({ a }: { a: AgreementRow }) {
   const t = useT();
   const lang = useLang();
   const agree = pct(a.agree_pct);
+  const groups = a.groups.filter((g) => g.agree_pct !== null);
   return (
-    <Card as="div" className="space-y-2">
-      <h3 className="break-words font-medium">{a.text}</h3>
-      {a.pattern && <Badge tone={TONE[a.pattern]} icon={ICON[a.pattern]}>{t[`rpPattern_${a.pattern}` as "rpPattern_mixed"]}</Badge>}
-      {agree === null ? <p className="text-sm text-muted">{t.rpVotesFew}. {t.r1FewNote}</p> : (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 className="min-w-0 flex-1 basis-60 break-words font-semibold">{a.text}</h3>
+      {a.pattern && <Chip tint={LOOK[a.pattern].tint} icon={LOOK[a.pattern].icon}>{t[`rpPattern_${a.pattern}` as "rpPattern_mixed"]}</Chip>}
+      {agree === null ? <p className="basis-full text-sm text-muted">{t.rpVotesFew}. {t.r1FewNote}</p> : (
         <>
-          <div aria-hidden className="flex h-3 overflow-hidden rounded-full bg-slate-200">
-            <div className="bg-leaf-strong" style={{ width: `${agree}%` }} />
-            <div className="bg-danger" style={{ width: `${pct(a.disagree_pct) ?? 0}%` }} />
-          </div>
+          <span aria-hidden className="flex h-3.5 basis-full overflow-hidden rounded-full bg-slate-200">
+            <span className="bg-leaf-strong" style={{ width: `${agree}%` }} />
+            <span className="bg-danger" style={{ width: `${pct(a.disagree_pct) ?? 0}%` }} />
+            <span className="bg-slate-400" style={{ width: `${pct(a.pass_pct) ?? 0}%` }} />
+          </span>
           <p className="text-sm">
-            {fillNum(t.rpAgreeOf, { pc: agree }, lang)} · {fillNum(t.rpDisagreeOf, { pc: pct(a.disagree_pct) ?? 0 }, lang)} · {fillNum(t.rpPassOf, { pc: pct(a.pass_pct) ?? 0 }, lang)}
+            <strong>{fillNum(t.rpAgreeOf, { pc: agree }, lang)}</strong> · {fillNum(t.rpDisagreeOf, { pc: pct(a.disagree_pct) ?? 0 }, lang)} · {fillNum(t.rpPassOf, { pc: pct(a.pass_pct) ?? 0 }, lang)}
             {a.votes !== null && <span className="text-muted"> · {fillNum(t.rpVotes, { n: a.votes }, lang)}</span>}
           </p>
-          {a.groups.some((g) => g.agree_pct !== null) && (
-            <ul className="text-sm text-muted">{a.groups.filter((g) => g.agree_pct !== null).map((g) => <li key={g.group}>{fillNum(t.rpGroupAgree, { name: groupName(g.group, lang), pc: pct(g.agree_pct) ?? 0 }, lang)}</li>)}</ul>
+          {groups.length > 0 && (
+            <ul className="flex flex-wrap gap-x-3 text-sm text-muted">{groups.map((g) => <li key={g.group}>{fillNum(t.rpGroupAgree, { name: groupName(g.group, lang), pc: pct(g.agree_pct) ?? 0 }, lang)}</li>)}</ul>
           )}
         </>
       )}
-    </Card>
+    </div>
   );
 }
