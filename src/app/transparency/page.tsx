@@ -2,11 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HelpIcon } from "@/components/help/HelpParts";
 import AreaFigures from "@/components/transparency/AreaFigures";
+import Trends from "@/components/transparency/Trends";
 import { cx } from "@/components/ui/cx";
 import { getConstituencyId } from "@/lib/constituency-server";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { R2 } from "@/lib/flags-r2";
 import { dict, getLang } from "@/lib/i18n";
+import { supabaseServer } from "@/lib/supabase/server";
+import { loadTrend } from "@/lib/trends";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +18,8 @@ export const dynamic = "force-dynamic";
  * It lists only the sections whose flag is on, and is linked from About and Help when any is.
  */
 export default async function Transparency() {
-  const t = dict[await getLang()];
+  const lang = await getLang(), t = dict[lang];
+  const area = (await getConstituencyId()) ?? DEMO_CONSTITUENCY.id;
   const items = [
     { href: "/transparency/decisions", title: t.dlLink, lead: t.dlLinkLead },
     R2.budget && { href: "/budget", title: t.r2BgTitle, lead: t.r2BgLead },
@@ -32,7 +36,8 @@ export default async function Transparency() {
         <h1 className="jk-h1">{t.r2Hub}</h1>
         <p className="text-muted">{t.r2HubLead}</p>
       </div>
-      <AreaFigures constituency={(await getConstituencyId()) ?? DEMO_CONSTITUENCY.id} />
+      <AreaFigures constituency={area} />
+      <Trends lang={lang} trend={await supabaseServer().then((sb) => loadTrend(sb, area, area === DEMO_CONSTITUENCY.id)).catch(() => ({ ok: false }) as const)} />
       <section aria-labelledby="tr-more" className="space-y-3">
         <h2 id="tr-more" className="jk-h2">{t.b4TrMore}</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
