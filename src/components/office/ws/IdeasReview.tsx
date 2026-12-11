@@ -12,6 +12,7 @@ import { useT } from "@/components/ui/useT";
 import { fmtNum } from "@/lib/format";
 import { toIdea, type ApiIdea } from "@/lib/ideas-api";
 import { decideIdea, decisionNeedsNote, fetchIdeasForReview, IDEA_DECISIONS, type IdeaDecision } from "@/lib/office-workspace-api";
+import IdeaLinksOffice from "./IdeaLinksOffice";
 import Boundary, { label, saveError } from "./Boundary";
 
 export default function IdeasReview({ constituency }: { constituency: string }) {
@@ -66,6 +67,7 @@ function Row({ constituency, idea }: { constituency: string; idea: ApiIdea }) {
         <p className="text-sm text-muted">{t.owPublicWarn}</p>
         <Button type="submit" disabled={m.isPending}>{t.owIdeaSubmit}</Button>
       </form>
+      <IdeaLinksOffice idea={idea.ref} />
     </article>
   );
 }

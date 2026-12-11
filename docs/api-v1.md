@@ -127,6 +127,11 @@ Everything below needs an `Idempotency-Key` only where stated; POSTs accept one 
 | `POST/DELETE /ideas/{ref}/support` | One per verified account, not your own; returns the count. |
 | `GET /ideas/{ref}/similar`, `GET /ideas/new/similar?constituency=&text=` | Similar ideas in the same area (trigram similarity); the second form checks a draft before posting. |
 | `POST /office/ideas/{ref}/decision` `{decision: under_consideration\|planned\|declined, note?}` | Office manager (`decide`); a decline needs a note. Audited. |
+| `GET /ideas/{ref}/links` | Public. The consultations, polls and budget options an office linked to this idea (only public ones in the idea's own area). `available: false` while migration 0313 is not applied. |
+| `GET /office/ideas/{ref}/links` | Office (`view`). What can be linked, and what is linked. |
+| `POST /office/ideas/{ref}/links` `{action: add\|remove, kind: consultation\|poll\|budget_option, target_ref, option_position?, note?}` | Office manager (`decide`). The target must be public and in the idea's area. Audited. |
+| `GET /office/area-events/{id}/outcome` | Office (`view`). The saved outcome of a meeting (draft or published), or null. Behind server flag `area_events`. |
+| `POST /office/area-events/{id}/outcome` `{decided, follow_up?, publish?}` or `{withdraw: true}` | Office (`publish`). Only for a published event that has started. Where the MP's approval is on, a person without approval rights saves a draft only. Audited. The public text is `public_event_outcomes`, shown on the event's own page. |
 | `GET /questions`, `GET /questions/{ref}` | Public questions (moderated) with their thread; the asker and the in-scope office also see private ones. |
 | `POST /questions` `{constituency, visibility: private\|public, title, body}` | Verified account; 3 per hour, 10 per day. Public ones wait for moderation. |
 | `POST /questions/{ref}/messages`, `POST /questions/{ref}/close` | Asker or office (`update`); 30 citizen messages per question, 5 per 10 minutes. |

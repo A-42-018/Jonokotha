@@ -16,6 +16,7 @@ import {
   cancelEvent, cancelNeedsReason, changeEvent, createEvent, emptyEventForm, EVENT_KINDS, eventBackToDraft, eventBody, eventFormErrors, eventToForm, fetchOfficeEvents,
   type EventForm, type OfficeEvent,
 } from "@/lib/mp-works-api";
+import EventOutcomeOffice from "./EventOutcomeOffice";
 import Boundary, { isSwitchedOff, label, saveError } from "./Boundary";
 
 /** Area events for the office: write, publish (or send to the MP where approval is on), change, cancel with a public reason. The database decides who may do what. */
@@ -132,6 +133,7 @@ function EventCard({ e, constituency, onChange }: { e: OfficeEvent; constituency
           {e.status !== "draft" && <Button variant="ghost" aria-expanded={asking} onClick={() => setAsking(!asking)}>{t.aeoCancel}<span className="sr-only">: {e.title}</span></Button>}
         </div>
       )}
+      {e.status === "published" && <EventOutcomeOffice event={e.ref} startsAt={e.starts_at} />}
       {asking && (
         <form className="space-y-2 rounded-xl bg-slate-50 p-3" onSubmit={(x) => { x.preventDefault(); if (cancelNeedsReason(why)) { setErr(t.aeoCancelShort); return; } setErr(""); cancel.mutate(); }}>
           <Textarea label={t.aeoCancelWhy} value={why} onChange={(x) => setWhy(x.target.value)} rows={2} maxLength={300} error={err || undefined} />
