@@ -30,6 +30,10 @@ export interface RunOptions<T> {
    * A local model gets the text only.
    */
   documents?: { mediaType: "application/pdf"; data: string }[];
+  /** Photos sent with the input (base64 JPEG). They cannot be redacted: send one only because the person asked for it to be read. */
+  images?: { mediaType: "image/jpeg"; data: string }[];
+  /** false when the answer repeats the person's own page word for word: the run is logged without it. */
+  storeOutput?: boolean;
   maxTokens?: number;
   timeoutMs?: number;
   issueId?: string | null;
@@ -100,8 +104,12 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
       system: buildSystem(o.prompt, o.simpleLanguage),
       tools: [{ name: o.tool.name, description: o.tool.description, input_schema: z.toJSONSchema(o.schema) as { type: "object" } }],
       tool_choice: { type: "tool", name: o.tool.name },
-      messages: [{ role: "user", content: o.documents?.length
-        ? [...o.documents.map((d) => ({ type: "document" as const, source: { type: "base64" as const, media_type: d.mediaType, data: d.data } })), { type: "text" as const, text: o.input }]
+      messages: [{ role: "user", content: o.documents?.length || o.images?.length
+        ? [
+            ...(o.documents ?? []).map((d) => ({ type: "document" as const, source: { type: "base64" as const, media_type: d.mediaType, data: d.data } })),
+            ...(o.images ?? []).map((d) => ({ type: "image" as const, source: { type: "base64" as const, media_type: d.mediaType, data: d.data } })),
+            { type: "text" as const, text: o.input },
+          ]
         : o.input }],
     }, { timeout: o.timeoutMs ?? 20_000 });
     const latencyMs = Date.now() - started;
@@ -111,7 +119,7 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
     const block = res.content.find((b) => b.type === "tool_use" && b.name === o.tool.name);
     const parsed = block && block.type === "tool_use" ? o.schema.safeParse(block.input) : null;
     if (!parsed?.success) return { ok: false, reason: "invalid_output", runId: await finish("invalid_output", { usage, latencyMs, errorClass: block ? "schema" : "no_tool_call" }) };
-    return { ok: true, data: parsed.data, latencyMs, runId: await finish("ok", { output: parsed.data, usage, latencyMs }) };
+    return { ok: true, data: parsed.data, latencyMs, runId: await finish("ok", { output: o.storeOutput === false ? null : parsed.data, usage, latencyMs }) };
   } catch (e) {
     const latencyMs = Date.now() - started;
     const name = (e as { name?: string })?.name ?? "Error";

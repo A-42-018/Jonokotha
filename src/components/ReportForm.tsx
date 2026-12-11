@@ -24,6 +24,7 @@ import { AFFECTED, DURATIONS, REPORT_DESC_MAX, affectedLabel, durationLabel, isA
 import QueryProvider from "./QueryProvider";
 import Badge from "./ui/Badge";
 import AiSuggestionNote from "./ui/AiSuggestionNote";
+import PaperScan from "./report/PaperScan";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
 import { fill } from "./ui/cx";
@@ -404,6 +405,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               onChange={(e) => setQuick(e.target.value)}
             />
             {warn && hasPersonalNumber(quick) && <PrivacyWarning t={t} />}
+            <PaperScan t={t} onSignIn={() => setDraftNeedsSignIn(true)} onText={(text) => setQuick((q) => appendTranscript(q, text).slice(0, 3000))} />
             <div className="flex flex-wrap justify-end gap-3">
               {!modes.voiceFirst && micButton}
               <Button className="jk-cta jk-cta-green" loading={busy === "draft"} disabled={quick.trim().length < 3 || busy !== ""} onClick={() => void makeDraft()}>
