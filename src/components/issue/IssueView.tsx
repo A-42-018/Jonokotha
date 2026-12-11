@@ -69,7 +69,7 @@ export default function IssueView({ c, t, lang, signedIn = false, referral = nul
                 {description}
               </div>
             ) : description}
-            <IssueProgress c={c} t={t} lang={lang} />
+            <IssueProgress c={c} t={t} lang={lang} referral={referral} />
             {c.status === "received" && <IssueReplyNote t={t} lang={lang} constituencyId={c.constituencyId} category={c.category} />}
           </article>
           <OfficialResponse t={t} lang={lang} />
