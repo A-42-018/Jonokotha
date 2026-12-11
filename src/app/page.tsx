@@ -2,6 +2,7 @@ import Link from "next/link";
 import AreaNews from "@/components/citizen/AreaNews";
 import FollowedFeed from "@/components/citizen/FollowedFeedLazy";
 import ActionCards from "@/components/citizen/ActionCards";
+import DisasterBanner from "@/components/citizen/DisasterBanner";
 import CategoryGrid from "@/components/citizen/CategoryGrid";
 import HomeHero from "@/components/citizen/HomeHero";
 import BeforeAfter from "@/components/citizen/BeforeAfterLazy";
@@ -11,6 +12,7 @@ import VisionCard from "@/components/vision/VisionCard";
 import { ChannelsExplainer, HomeFaq, TrustBand } from "@/components/citizen/TrustBlocks";
 import { AreaRepCard, ExploreLinks, HomeSnapshot, PopularIdeas, SolvedCounter } from "@/components/citizen/HomeBlocks";
 import { getArea } from "@/lib/constituency-server";
+import { loadDisasterMode, type DisasterMode } from "@/lib/disaster";
 import { dict, getLang } from "@/lib/i18n";
 import { nowMs } from "@/lib/explore";
 import { loadAreaRep, loadPopularIdeas, loadSnapshot, type HomeRep, type HomeIdea, type Loaded, type Snapshot } from "@/lib/home-data";
@@ -38,18 +40,20 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   let ideas: Loaded<HomeIdea[]> = { ok: false };
   let rep: Loaded<HomeRep | null> = { ok: false };
   let solved: Loaded<number> = { ok: false };
+  let disaster: DisasterMode | null = null;
   try {
     const { sb, user, isStaff: staff } = await currentUser();
     isStaff = staff;
     signedIn = !!user;
     cases = (await listCases(sb)).filter((c) => c.constituencyId === area.id).slice(0, 5);
-    [snap, ideas, rep, solved] = await Promise.all([loadSnapshot(sb, area.id), loadPopularIdeas(sb, area.id), loadAreaRep(sb, area.id), loadSolvedCount(sb)]);
+    [snap, ideas, rep, solved, disaster] = await Promise.all([loadSnapshot(sb, area.id), loadPopularIdeas(sb, area.id), loadAreaRep(sb, area.id), loadSolvedCount(sb), loadDisasterMode(sb, area.id)]);
   } catch {
     failed = true;
   }
 
   return (
     <div className="space-y-10 lg:space-y-14">
+      {disaster && <DisasterBanner t={t} lang={lang} mode={disaster} />}
       <HomeHero t={t} areaName={areaName} />
       {/* The area at a glance comes straight after the hero, then the three other ways to take part (owner's order). */}
       <HomeSnapshot t={t} lang={lang} snap={snap} areaName={areaName} sample={area.sample} />

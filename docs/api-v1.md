@@ -419,6 +419,7 @@ A phone number is linked from the app first (so every message maps to a real acc
 | `GET /admin/channels/costs` | | Messages, segments and spend this month per channel; spend counts only messages whose price the operator configured (`messages_without_known_cost`) |
 | `PUT /admin/channels/budget` | `{channel, month?, budget_usd}` | Alert to administrators at 80 % and 100 %; non-essential sends pause at 100 % |
 | `POST /office/area-alerts`, `GET /area-alerts?constituency=` | `{constituency, title_bn, title_en?, body?}` | Office with `publish`; 2 a day per area. Goes to followers of the area in-app and on the channels they switched on |
+| `GET /office/disaster-mode?constituency=`, `POST /office/disaster-mode`, `DELETE /office/disaster-mode?constituency=` | `{constituency, kind: flood\|cyclone, days: 1-14, note?}` | Office with `publish`. While on, the home and area pages show a warning with 999 and safety steps; it ends by itself (migration 0161) |
 
 Inbound conversation (fixed texts, Bangla first): unknown number → "link your account" (nothing stored); a message with a valid code from the claimed number → link and privacy notice; text → emergency guidance if imminent harm is detected (no AI, nothing created), otherwise a draft is sent back; "হ্যাঁ" creates the issue (`source_channel` = `whatsapp`\|`sms`, same reference, timeline, rate limits); "না" cancels. SMS text is limited to 3 parts (UCS-2: 70/67 units per part) and shortened at a grapheme boundary.
 
