@@ -94,3 +94,23 @@ describe("idea links (0313)", () => {
     expect((await fn(c, s.mgr, "select unlink_idea($1,'poll',$2) r", [s.idea, s.poll])).ok).toBe(false);
   }));
 });
+
+describe("office nudges (0315)", () => {
+  it("sends one in-app notification per person and rung, none twice, and no delivery row", () => withClient(async (c) => {
+    const { A, mgr, officer } = await area(c);
+    await actAsOwner(c);
+    const citizen = await createUser(c);
+    const ref = await scalar<string>(c, "insert into issues (reporter_id, constituency_id, title, description, category, status, assigned_to, is_demo) values ($1,$2,'Broken lamp','The lamp is out','roads','submitted',$3,false) returning ref", [citizen, A, officer]);
+    await c.query("update issue_sla set ack_due_at = now() - interval '3 days', ack_target_hours = 24 where issue_id = (select id from issues where ref = $1)", [ref]);
+    const first = await scalar<number>(c, "select send_office_nudges()");
+    expect(first).toBeGreaterThan(0);
+    expect(await scalar<number>(c, "select send_office_nudges()")).toBe(0);
+    expect(await scalar<number>(c, "select count(*)::int from notifications where type = 'sla_nudge' and user_id = $1 and ref = $2", [officer, ref])).toBe(1);
+    expect(await scalar<number>(c, "select count(*)::int from notifications where type = 'sla_nudge' and user_id = $1 and ref = $2", [mgr, ref])).toBe(1);
+    expect(await scalar<number>(c, "select count(*)::int from notification_deliveries d join notifications n on n.id = d.notification_id where n.type = 'sla_nudge'")).toBe(0);
+  }));
+  it("a citizen cannot call the sender", () => withClient(async (c) => {
+    const citizen = await createUser(c);
+    expect((await fn(c, citizen, "select send_office_nudges()")).ok).toBe(false);
+  }));
+});
