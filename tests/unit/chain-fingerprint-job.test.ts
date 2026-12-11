@@ -32,7 +32,7 @@ describe("fingerprint job", () => {
     expect(r.skipped).toBeGreaterThan(0);
   });
   it("stops and throws when the database refuses", async () => {
-    const sb = { from: fake(null).sb.from, rpc: async () => ({ data: null, error: { code: "JK003" } }) } as never;
+    const sb = { from: (fake(null).sb as unknown as { from: unknown }).from, rpc: async () => ({ data: null, error: { code: "JK003" } }) } as never;
     await expect(recordMissingFingerprints(sb, now)).rejects.toBeTruthy();
   });
 });
