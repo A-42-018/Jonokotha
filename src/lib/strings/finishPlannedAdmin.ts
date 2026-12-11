@@ -11,7 +11,7 @@ export const finishPlannedAdmin = pair(
     fpKmMetric_copilot_time_study_with_minutes: "সহকারীসহ লাগা সময় (মিনিট)",
     fpKmMetric_copilot_time_study_without_minutes: "সহকারী ছাড়া লাগা সময় (মিনিট)",
     fpKmMetric_citizen_satisfaction_pct: "নাগরিকের সন্তুষ্টি (%)",
-    fpKmMetric_report_completion_rate_pct: "অভিযোগ শেষ করার হার (%)",
+    fpKmMetric_report_completion_rate_pct: "সমস্যা শেষ করার হার (%)",
     fpKmValue: "মান",
     fpKmN: "কতজনকে নিয়ে মাপা",
     fpKmMethod: "কীভাবে মাপা হয়েছে",
