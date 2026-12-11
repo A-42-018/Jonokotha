@@ -350,7 +350,7 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | BM-4 | plan-build | plan-build session | Done: /pricing, /for-offices (estimator, pilot request), /funding; migration 0145 written, NOT applied (below 0312: out-of-order procedure); form not tried against a database |
 | J-6 | wp/j-6 | | Open |
 | BM-2 | plan-build | plan-build session | Done: migrations 0140 to 0142 (NOT applied: out-of-order procedure), /admin/plans, /office/plan; db tests written, not run (no Docker) |
-| J-4 | wp/j-4 | | Open |
+| J-4 | plan-build | plan-build session | Done: docs/aibc/impact.md, bias.md, safeguards.md; AI per-category numbers need one model run (cost) |
 | J-3 | wp/j-3 | | Open |
 | BM-8 | wp/bm-8 | | Open |
 | J-5 | wp/j-5 | | Open |

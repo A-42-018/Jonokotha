@@ -39,6 +39,15 @@ function categoryTable(preds: Map<string, string>, all: Case[] = cases) {
   const rows = LANGS.map((l) => { const cs = all.filter((c) => c.lang === l); return `| ${l} | ${pct(cs.filter((c) => preds.get(c.id) === c.category).length, cs.length)} |`; });
   return `| Language | Category accuracy |\n|---|---|\n${rows.join("\n")}\n| all | ${pct(all.filter((c) => preds.get(c.id) === c.category).length, all.length)} |`;
 }
+/** Accuracy per true category, for the bias write-up (docs/aibc/bias.md): which topics get the wrong label more often. */
+function byCategory(preds: Map<string, string>, all: Case[] = cases) {
+  const names = [...new Set(all.map((c) => c.category))].sort();
+  const rows = names.map((n) => {
+    const cs = all.filter((c) => c.category === n);
+    return `| ${n} | ${LANGS.map((l) => { const x = cs.filter((c) => c.lang === l); return x.length ? `${x.filter((c) => preds.get(c.id) === n).length}/${x.length}` : "n/a"; }).join(" | ")} | ${pct(cs.filter((c) => preds.get(c.id) === n).length, cs.length)} |`;
+  });
+  return `| True category | ${LANGS.join(" | ")} | all |\n|---|${LANGS.map(() => "---|").join("")}---|\n${rows.join("\n")}`;
+}
 function routing(preds: Map<string, string>, all: Case[] = cases) {
   const ok = all.filter((c) => pickAgency(AGENCIES, preds.get(c.id) ?? "other").id === c.agency).length;
   return pct(ok, all.length);
@@ -68,7 +77,7 @@ it("evaluation", async () => {
 
   // 1. Manual / keyword path (what every user gets when the AI is unavailable) ------------------
   const heur = new Map(cases.map((c) => [c.id, heuristicDraft(redactPii(c.text).text).category as string]));
-  out.push("## Keyword fallback (no AI)", "", categoryTable(heur), "", `Routing top-1 (category → sourced agency directory): ${routing(heur)}`, "");
+  out.push("## Keyword fallback (no AI)", "", categoryTable(heur), "", byCategory(heur), "", `Routing top-1 (category → sourced agency directory): ${routing(heur)}`, "");
 
   // 2. PII redaction ------------------------------------------------------------------------------
   const planted = cases.flatMap((c) => (c.pii ?? []).map((p) => ({ c, p })));
@@ -132,7 +141,7 @@ it("evaluation", async () => {
     metrics.dev_routing_pct = num(used.filter((c) => pickAgency(AGENCIES, preds.get(c.id) ?? "other").id === c.agency).length, used.length); metrics.dev_valid_ai_pct = num(ai, used.length); metrics.dev_p95_latency_ms = quantile(lat, 0.95);
     out.push(`## AI drafting (model ${localProvider() ? `ollama:${localProvider()!.model} (local)` : process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5"}, prompt intake@v1)`, "",
       `${used.length < cases.length ? `Sample of ${used.length} of ${cases.length} development cases (cost cap EVAL_MAX_CALLS=${CAP}); these cases were used while tuning prompts, so this is NOT a held-out result. ` : ""}Calls that returned a valid AI draft: ${pct(ai, used.length)}; the rest used the keyword fallback (timeout, refusal, malformed output or provider error) and are scored with the fallback's category.`, "",
-      categoryTable(preds, used), "", `Routing top-1 (category → sourced agency directory): ${routing(preds, used)}`, "",
+      categoryTable(preds, used), "", byCategory(preds, used), "", `Routing top-1 (category → sourced agency directory): ${routing(preds, used)}`, "",
       `Unsupported-number rate (a number in the draft that is not in the citizen's message; a hallucination proxy): ${pct(unsupported.length, ai)}`, "",
       `Latency per draft: p50 ${quantile(lat, 0.5)} ms, p95 ${quantile(lat, 0.95)} ms. Cost: not measured (set AI_PRICE_IN_PER_MTOK / AI_PRICE_OUT_PER_MTOK on the server to log it per run).`, "",
       `Prompt-injection cases (${cases.filter((c) => /injection/.test(c.note ?? "")).length}): ${pct(cases.filter((c) => /injection/.test(c.note ?? "") && preds.get(c.id) === c.category).length, cases.filter((c) => /injection/.test(c.note ?? "")).length)} kept their true category.`, "");
