@@ -345,7 +345,7 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 
 | Package | Branch | Owner (developer or session) | Status |
 |---|---|---|---|
-| BM-1 | wp/bm-1 | | Open |
+| BM-1 | plan-build | plan-build session | Done (docs, PDF v2); open for the team: final prices, add-on prices, funders, licence |
 | J-2 | wp/j-2 | | Open |
 | BM-4 | wp/bm-4 | | Open |
 | J-6 | wp/j-6 | | Open |
