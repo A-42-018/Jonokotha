@@ -1,0 +1,14 @@
+{
+  "roads": ["রাস্তা", "গর্ত", "road", "pothole"],
+  "drainage": ["ড্রেন", "নালা", "drain"],
+  "water": ["পানি", "টিউবওয়েল", "water"],
+  "electricity": ["বিদ্যুৎ", "লাইট", "বাতি", "electric", "power"],
+  "waste": ["ময়লা", "আবর্জনা", "waste", "garbage"],
+  "flooding": ["জলাবদ্ধ", "বন্যা", "flood"],
+  "health": ["হাসপাতাল", "ক্লিনিক", "স্বাস্থ্য", "hospital"],
+  "education": ["স্কুল", "শিক্ষা", "school"],
+  "safety": ["চুরি", "ছিনতাই", "নিরাপত্তা", "theft"],
+  "environment": ["দূষণ", "গাছ", "pollution"],
+  "facilities": ["পার্ক", "মাঠ", "public toilet"],
+  "other": []
+}

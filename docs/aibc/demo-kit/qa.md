@@ -12,10 +12,22 @@ Short answers a presenter can give. Each points to a file or page. If a question
 
 **Will anyone use it? (adoption)** Unknown today. No pilot office is signed up and no citizen has used it for a real report; the plan and its measures are in `docs/aibc/pilot/pilot-plan.md`. Design choices aimed at adoption: works on a basic phone in Bangla, voice or typing, installable, draft saved offline and sent when the network returns (`src/lib/offline-queue.ts`). SMS and WhatsApp reporting are planned, not connected.
 
-**Who pays?** Not decided, and we have no price or revenue figure. The cost structure to measure in a pilot (hosting, database, AI calls, support, moderation) is in `docs/aibc/pilot/cost-model.md`; AI cost per call is logged. Do not quote a number.
+**Who pays?** The public office that answers the reports, by the month: Union Parishad BDT 3,000, Pourashava or Upazila 15,000, MP office 20,000 (from a public or programme budget, never the MP's pocket), City Corporation 150,000 to 300,000. Citizens pay nothing. These are launch prices to test; nobody pays yet (`docs/business/pricing.md`).
+
+**Is that enough to survive?** Not at first, and we say so. An office costs us about BDT 5 of AI per report plus support time, so each plan leaves a margin, but covering a small team takes about 50 offices. Today the team funds the work itself: no grants or sponsors yet, and no office pays. We plan for donor-funded pilots to carry the first years (`docs/business/unit-economics.md`, `projection.md`; every figure there is an assumption except published vendor prices).
+
+**Why would an office pay?** One queue instead of calls and paper, replies drafted in plain Bangla, and public proof of what it fixed, with photos before and after. Whether offices will pay for that is the thing we still have to prove.
+
+**Do you sell data or take political money?** No, to both. No ads, no data sale, no money from parties or candidates. A paying office cannot hide or change a report.
 
 **Real versus planned?** Real: the screens in the tour, the database rules, the AI guards, the evaluation gate. Demo: the sample cases and the replay (labelled). Planned or not done: a real pilot, SMS and WhatsApp reporting, counsel and security reviews, native-Bangla review, screen-reader testing with people. Full table: `docs/aibc/demo-kit/README.md`; live view: `/docs`.
 
 **What if the AI is down or wrong?** The form still works without AI (keyword fallback); the citizen can type everything; staff can ignore the copilot. Every state change is an audited transition, so a wrong AI suggestion leaves no automatic effect.
 
-**Could an MP or staff member change the record silently?** Status changes are audited state-machine transitions shown on the public timeline (`docs/state-machine.md`, `docs/audit.md`). A tamper-evident history (hash chain) is planned, not built; we do not use the word "blockchain".
+**Could an MP or staff member change the record silently?** Status changes are audited state-machine transitions shown on the public timeline (`docs/state-machine.md`, `docs/audit.md`). Each case's history is also hash-chained, so a changed or removed step can be detected (`docs/aibc/tamper-evident-history.md`). Limit: until someone outside publishes the daily fingerprint, the database owner is not covered. We do not use the word "blockchain".
+
+**Does it work outside Bangladesh?** Not today. Country settings are one pack, and we drafted one for West Bengal in India, which shares the language. It cannot be switched on until emergency numbers and areas are sourced, the law is reviewed and a local organisation takes it on. A few Bangladesh-specific lines of code also have to move into the pack (`docs/global-readiness.md`). Public reports can be read in the Open311 standard.
+
+**How do you know it is fair?** We only partly know. On invented test cases the AI draft is within two points between Bangla and English. The no-AI fallback is much weaker, worst for Banglish (40%) and for pollution and public-facility reports. Speech and dialects are not measured at all. The gaps and what we will do are written down (`docs/aibc/bias.md`).
+
+**What will you measure in a pilot?** Whether citizens get an answer within the office's own goal, whether fixes can be seen, whether people who rarely type can report, and whether the office still uses it in week six. The targets were written before any data existed (`docs/aibc/impact.md`).

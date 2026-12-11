@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { adapterFor } from "@/lib/country";
-import { SAMPLE_COUNTRY } from "@/lib/country/sample";
+import { WEST_BENGAL } from "@/lib/country/west-bengal";
 import { GOV_KINDS, HOLDER_TITLES } from "@/lib/gov-rules";
 import { NOTICE_PARSERS } from "@/lib/ingest/parsers";
 import { domainAllowed } from "@/lib/notice-rules";
@@ -31,11 +31,11 @@ describe("the government part of the country adapter", () => {
     expect([...first.matchAll(/\(\s*'(\.[a-z.]+)'/g)].map((m) => m[1])).toEqual(bd.domainSuffixes);
   });
 
-  it("the sample country is its own configuration and allows no domain", () => {
-    expect(SAMPLE_COUNTRY.gov.domainSuffixes).toEqual([]);
-    expect(domainAllowed("https://a.gov.bd/x", SAMPLE_COUNTRY.gov.domainSuffixes)).toBe(false);
-    for (const k of SAMPLE_COUNTRY.gov.bodyKinds) expect(GOV_KINDS).toContain(k);
-    for (const p of SAMPLE_COUNTRY.gov.noticeParsers) expect(NOTICE_PARSERS).toContain(p);
+  it("the draft second country is its own configuration: its domains, not Bangladesh's", () => {
+    expect(domainAllowed("https://a.gov.bd/x", WEST_BENGAL.gov.domainSuffixes)).toBe(false);
+    expect(domainAllowed("https://a.gov.in/x", WEST_BENGAL.gov.domainSuffixes)).toBe(true);
+    for (const k of WEST_BENGAL.gov.bodyKinds) expect(GOV_KINDS).toContain(k);
+    for (const p of WEST_BENGAL.gov.noticeParsers) expect(NOTICE_PARSERS).toContain(p);
   });
 });
 

@@ -1,8 +1,8 @@
 import { api, ApiError } from "@/lib/api-client";
 
 /** Version of the privacy notice and terms shown in the app. Bump it when the text changes; consent is recorded against it. */
-export const POLICY_VERSION = "0.1";
-export const POLICY_DATE = "2026-11-16";
+export const POLICY_VERSION = "0.2";
+export const POLICY_DATE = "2026-12-11";
 export const CONSENT_TYPE = "privacy_notice";
 /** Where challenges and takedown requests go. Empty until the operator decides; pages then say so instead of showing a placeholder. */
 export const SUPPORT_EMAIL = (process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "").trim();

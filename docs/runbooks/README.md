@@ -19,4 +19,7 @@ Operational procedures. Older runbooks live in `docs/aibc/runbooks/` and stay th
 | Switching a feature off or relabelling data | `docs/runbooks/feature-flags.md` |
 | Demo data and environments | `docs/runbooks/demo-data.md` |
 | Two-step sign-in: launch order, recovery codes, lost phone | `docs/runbooks/mfa-launch.md` |
+| Two-step sign-in: the test with a real phone before switching it on | `docs/runbooks/mfa-staging-test.md` |
+| Switching on SMS and WhatsApp, and announcements by them | `docs/runbooks/channels-launch.md` |
+| Scanning uploads for malware | `docs/runbooks/malware-scanner.md` |
 | Confirming an agency integration; registration proof | `docs/runbooks/agency-integrations.md` |

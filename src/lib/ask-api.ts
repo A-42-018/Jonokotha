@@ -10,7 +10,7 @@ export interface Asked { ref: string; pii_removed: string[]; emergency?: Emergen
 /** The API has a title and a body only: the chosen topic becomes the first line of the body, so the office sees it. */
 export const askBody = (topicLabel: string, message: string) => `${topicLabel}\n\n${message.trim()}`;
 
-export const askQuestion = (constituency: string, visibility: "private" | "public", title: string, body: string, key: string, about?: { kind: "project" | "budget_entry"; ref: string }) =>
+export const askQuestion = (constituency: string, visibility: "private" | "public", title: string, body: string, key: string, about?: { kind: "project" | "budget_entry" | "event"; ref: string }) =>
   api<Asked>("/questions", { body: { constituency, visibility, title: title.trim(), body, ...(about ? { about } : {}) }, idempotencyKey: key }).then((r) => r.data);
 export const fetchMyQuestions = () => api<MyQuestion[]>("/me/questions?limit=50").then((r) => r.data);
 export const fetchThread = (ref: string) => api<QuestionThread>(`/questions/${encodeURIComponent(ref)}`).then((r) => r.data);

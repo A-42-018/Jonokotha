@@ -6,13 +6,16 @@ Required by the submission guide (masterplan §2.4; the competition's code of co
 
 | Tool | Used for | Evidence | Human check |
 |---|---|---|---|
-| Claude Code (Anthropic), in the Claude desktop app | Writing and refactoring code, tests, migrations and documents across the frontend and backend work, in sessions with written plans and task lists | `Co-Authored-By: Claude` trailers in the commit history; `docs/aibc/build-provenance.md` §1, §3 | Every change had to pass lint, types, unit, database, accessibility and evaluation checks; the team reviewed and merged. **TODO (team): who reviewed which parts.** |
+| Claude Code (Anthropic), in the Claude desktop app | Writing and refactoring code, tests, migrations and documents across the frontend and backend work, in sessions with written plans and task lists | `CLAUDE.md` and `.claude/` in the repository; `docs/aibc/build-provenance.md` §1, §3 | Every change had to pass lint, types, unit, database, accessibility and evaluation checks; the team reviewed and merged. **TODO (team): who reviewed which parts.** |
 | Recraft (Recraft V4.1 Vector; V4.1 Pro raster) | Illustrations: homepage scenes, cards, category tiles, navbar logo art, desktop hero background | `docs/HOMEPAGE_REDESIGN_PLAN.md` §6, `public/illustrations/home/`, `public/brand/` | Checked against a Bangladesh-accuracy list; the parliament-style building is AI-drawn and stylised, not an exact copy of the real building |
 | Image supplied by the project team (looks AI-generated; tool and licence to be confirmed by the team) | Home hero picture of the Parliament House at golden hour (all widths) | `public/illustrations/home/hero-parliament-*` | TODO (team): confirm who made it, with which tool, and that it may be shown publicly |
 | Two images supplied by the project team (look AI-generated; tool and licence to be confirmed by the team) | Home before/after compare slider: the same street with a broken road and with a repaired road, shown as an example picture, not a real case | `public/illustrations/home/compare-before-*`, `compare-after-*` | TODO (team): confirm who made them, with which tool, and that they may be shown publicly |
 | AI vector illustration tool (the project owner's saved style), supplied by the project owner from their own other project | River-village scene (boat, rickshaw, paddy field, palms; no people) shown as a decorative band above the footer | `public/illustrations/scene/`, `src/components/ui/SceneBand.tsx` | TODO (owner): confirm the tool's plan allows commercial use and that the file may be shown publicly |
 | Nano Banana 2.1 (Google, run inside Recraft) | Two layout mockup images only | `docs/mockups/` | Mockups, not shipped art |
-| Ollama with a small local model | One local evaluation run | `docs/aibc/local-llm.md` | Result was below the keyword fallback, so it is not recommended for citizens |
+| Local open models (Qwen, Llama, Gemma, Phi) on Ollama, llama.cpp and LM Studio | Evaluation runs on a developer's computer | `docs/aibc/local-llm.md` | The small models tried are not recommended for citizens |
+| Qwen 2.5 1.5B, fine-tuned with QLoRA on a developer's computer | One training experiment on invented examples | `docs/aibc/fine-tuning.md` | Not better than the keyword rule; not used |
+| LangGraph, Mastra, OpenAI Agents SDK, Pydantic-AI, DSPy (with Claude as the model) | Experiments beside the app | `docs/aibc/agent-frameworks.md` | Invented cases only; nothing in the app uses them |
+| Figma's built-in AI agent | Copying the colour and type tokens into a Figma file after the design was built | The Figma file listed in `docs/aibc/submission-form.md` | Values compared with `src/app/globals.css` |
 | n8n (run locally) | An alert workflow tested against mock endpoints | `docs/aibc/n8n-workflow.md` | Not run against a real database |
 
 **TODO (team):** the code editor or IDE used; any other AI tool used (chat assistants, translation, image or video tools, voice for the pitch video); which tools each team member used. Delete rows that are wrong; add rows that are missing. Do not leave a tool out because it seems minor.
@@ -29,6 +32,10 @@ Working files the coding agent reads (`AGENTS.md`, `docs/masterplan_JONOKOTHA.md
 | Duplicates | Embeddings (BGE-M3 via an OpenAI-compatible endpoint) | Candidate duplicates with reasons | Staff decide; embedding quality **not measured** |
 | Translation, transcription | Provider optional | Machine translation, speech to text | Labelled; typing always works; keys not set in every environment |
 | Insight | Same as intake | Short note on aggregate numbers | Dropped if it contains a number not in the data |
+| Site helper (Dadu), off by default | Same as intake | Answer questions about the site from its own text | Says when it is not sure; people not signed in get fixed answers |
+| Themes and plain summaries (consultations, weekly note, parliament records) | Same | Describe public texts and totals | Only numbers present in the data; no judgement of people |
+| Notice summaries | Same | Draft a summary of an official notice | A reviewer checks it against the original before it is published |
+| Page reading (branch `plan-build`) | Same | Copy the words from a photo of a written complaint | The citizen checks the text; neither photo nor text is stored; the photo is sent unredacted, and the screen says it goes to the AI |
 
 Model and prompt versions are written to `ai_runs` on every call (`src/lib/ai/run.ts`). Quality figures and their limits: `docs/aibc/eval-results.md`. Safeguards: `docs/aibc/ethics.md`.
 

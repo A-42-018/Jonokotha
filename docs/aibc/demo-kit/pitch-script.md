@@ -9,7 +9,8 @@ Target 3:00 at a calm pace (about 400 words). Left column is what to say; right 
 | 1:00 | "They get a reference. This page shows each step with a time, and no name or phone." | `/issue/JKD-2026-0103` |
 | 1:30 | "The office sees a sorted queue. The helper suggests a summary and a reply, and drops any fact that is not in the report. A staff member edits and decides." | `/office` (demo sign-in, labelled) |
 | 2:15 | "We measured it on 118 invented test cases: the draft picked the right category 96.6% of the time against 61% for plain keywords. These are invented cases from one author, not real citizens, and the page says what we did not measure." | `/docs`, numbers and "not measured" list |
-| 2:45 | "What is real, what is demo and what is planned is written on the screen. No pilot office yet. That is our next step." | `/metrics` or `/demo` status labels |
+| 2:40 | "Citizens are free, forever. The office pays monthly, from three thousand taka for a union. Those are launch prices to test. No ads, no data sale, no party money." | `/pricing` |
+| 2:50 | "No pilot office yet. That is our next step." | `/for-offices` |
 
 ## Evidence table: every claim and where it lives
 
@@ -24,10 +25,11 @@ Target 3:00 at a calm pace (about 400 words). Left column is what to say; right 
 | Synthetic cases, one author, not real citizens | `docs/aibc/eval-results.md` (Limitations), `/docs` |
 | What is real, demo, planned | `docs/aibc/demo-kit/README.md`, `/demo`, `src/lib/capability.ts` |
 | No pilot office yet | `docs/aibc/pilot/pilot-plan.md` |
+| Citizens free; office plans from BDT 3,000 a month, launch price to test; no ads, no data sale, no party money | `docs/business/pricing.md`, `docs/business/business-model.md`, `/pricing` |
 | Reviews not done (counsel, native Bangla, security, screen reader) | `docs/aibc/signoffs.md` |
 
 ## Do not say
 - Any user, partner, MP, office, institution or ministry name that is not in the repository.
 - "Safe", "secure", "compliant", "tamper-proof", "blockchain", or any claim that a review happened.
-- Any figure for cost, revenue, users, time saved or reach.
+- Any figure for revenue, users, time saved or reach, or any price without "launch price, to test".
 - That SMS or WhatsApp reporting works. It is planned.

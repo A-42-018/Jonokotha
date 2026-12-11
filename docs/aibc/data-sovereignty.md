@@ -28,6 +28,11 @@ unit-tested). The citizen is told what was removed. Names and street addresses
 are not detected automatically, so the report form should tell citizens not to type them (frontend task).
 Reports are also redacted before they are stored, because case pages are public.
 
+**One exception (branch `plan-build`):** when a citizen chooses to add a photo of a written page, the photo is sent to the model as it is, because
+a picture cannot be redacted before it is read. The screen says it goes to the AI and suggests covering names and ID numbers. Location and camera data are
+removed from the file first, neither the photo nor the model's reading is stored, and phone, email and ID numbers are removed from the text that comes back.
+The privacy notice says this (version 0.2). The feature has no off switch, and the wording is still part of the legal review.
+
 ## What is public
 Public pages read only the views `public_cases` and `public_case_events`
 (migration 0003). They omit `reporter_id`, staff ids and contact data. The raw

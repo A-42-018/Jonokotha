@@ -5,14 +5,14 @@ const need = [
   // Phase 2 (all optional: each feature reports "unavailable" or falls back when its setting is missing)
   ["TRANSCRIBE_BASE_URL", false], ["TRANSCRIBE_API_KEY", false], ["TRANSCRIBE_MODEL", false], ["MALWARE_SCAN_URL", false],
   ["VAPID_PUBLIC_KEY", false], ["VAPID_PRIVATE_KEY", false], ["VAPID_SUBJECT", false], ["EMAIL_PROVIDER", false], ["EMAIL_API_KEY", false], ["EMAIL_FROM", false],
-  ["CRON_SECRET", false], ["NEXT_PUBLIC_APP_URL", false],
+  ["CRON_SECRET", false], ["RATE_LIMIT_STORE", false], ["NEXT_PUBLIC_APP_URL", false],
   // Phase 3
   ["SENTRY_DSN", false], ["ALERT_WEBHOOK_URL", false], ["EMBEDDINGS_MODEL", false],
   // Phase 7 (all optional; WhatsApp, SMS and read-aloud stay "planned" until an account exists. Prices are never assumed: set them from your contract.)
   ["WHATSAPP_TOKEN", false], ["WHATSAPP_PHONE_NUMBER_ID", false], ["WHATSAPP_APP_SECRET", false], ["WHATSAPP_VERIFY_TOKEN", false], ["WHATSAPP_COST_PER_MESSAGE_USD", false],
   ["SMS_API_URL", false], ["SMS_API_KEY", false], ["SMS_SENDER", false], ["SMS_WEBHOOK_SECRET", false], ["SMS_COST_PER_SEGMENT_USD", false],
   // Optional local model (docs/aibc/local-llm.md) and model-written chunk context (docs/aibc/rag-upgrade.md)
-  ["AI_PROVIDER", false], ["OLLAMA_BASE_URL", false], ["OLLAMA_MODEL", false], ["KNOWLEDGE_CONTEXT_LLM", false],
+  ["AI_PROVIDER", false], ["OLLAMA_BASE_URL", false], ["OLLAMA_MODEL", false], ["LOCAL_AI_BASE_URL", false], ["LOCAL_AI_MODEL", false], ["KNOWLEDGE_CONTEXT_LLM", false],
   ["ELEVENLABS_API_KEY", false], ["ELEVENLABS_VOICE_ID", false], ["ELEVENLABS_MODEL", false], ["TTS_API_URL", false], ["TTS_API_KEY", false], ["TTS_VOICE", false], ["AZURE_SPEECH_KEY", false], ["AZURE_SPEECH_REGION", false], ["AZURE_SPEECH_DAILY_CHARS", false],
 ];
 // Masterplan §26 names accepted as aliases (keep equal to src/lib/env-aliases.ts; tests/unit/env-aliases.test.ts checks it).

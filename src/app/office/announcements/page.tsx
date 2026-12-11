@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AnnouncementComposer from "@/components/office/AnnouncementComposer";
+import DisasterModeCard from "@/components/office/DisasterModeCard";
 import AreaAlertComposer from "@/components/channels/AreaAlertComposer";
 import NoAccess from "@/components/ui/NoAccess";
 import { getConstituencyId } from "@/lib/constituency-server";
@@ -18,6 +19,7 @@ export default async function Announcements() {
       <h1 className="jk-h1">{t.anTitle}</h1>
       <p className="text-muted">{t.anLead}</p>
       <AnnouncementComposer constituency={(await getConstituencyId()) ?? DEMO_CONSTITUENCY.id} />
+      <DisasterModeCard constituency={(await getConstituencyId()) ?? DEMO_CONSTITUENCY.id} />
       {(FLAGS.channels || FLAGS.officeRelease11) && <AreaAlertComposer constituency={(await getConstituencyId()) ?? DEMO_CONSTITUENCY.id} />}
     </div>
   );

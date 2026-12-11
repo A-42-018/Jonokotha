@@ -1,16 +1,13 @@
 import { z } from "zod";
+import { runCheapFirst } from "./ai/cheap-first";
 import { runAgent } from "./ai/run";
 import { INTAKE_V1, SUMMARY_V1 } from "./ai/prompts";
 import { CATEGORIES, IntakeDraft, type Category } from "./types";
 import { redactPii, type PiiKind } from "./pii";
+import terms from "./category-terms.json";
 
-const KEYWORDS: Record<Category, string[]> = {
-  roads: ["রাস্তা","গর্ত","road","pothole"], drainage: ["ড্রেন","নালা","drain"], water: ["পানি","টিউবওয়েল","water"],
-  electricity: ["বিদ্যুৎ","লাইট","বাতি","electric","power"], waste: ["ময়লা","আবর্জনা","waste","garbage"],
-  flooding: ["জলাবদ্ধ","বন্যা","flood"], health: ["হাসপাতাল","ক্লিনিক","স্বাস্থ্য","hospital"],
-  education: ["স্কুল","শিক্ষা","school"], safety: ["চুরি","ছিনতাই","নিরাপত্তা","theft"],
-  environment: ["দূষণ","গাছ","pollution"], facilities: ["পার্ক","মাঠ","public toilet"], other: [],
-};
+/** The words that point to each category. Shared with the graph tools (scripts/lib/graph.mjs). */
+const KEYWORDS: Record<Category, string[]> = terms;
 
 export function heuristicDraft(text: string): IntakeDraft {
   const t = text.trim();
@@ -32,10 +29,10 @@ export interface AiContext { actorId?: string | null; requestId?: string | null;
 export async function draftFromText(input: string, ctx: AiContext = {}): Promise<{ draft: IntakeDraft; source: "ai" | "fallback"; pii: PiiKind[] }> {
   // Personal data never reaches the model: redact first, and tell the UI what was removed.
   const { text, found: pii } = redactPii(input);
-  const out = await runAgent({
+  const out = await runCheapFirst({
     agent: "intake", prompt: INTAKE_V1, schema: IntakeDraft, input: text.slice(0, 3000), maxTokens: 600, ...ctx,
     tool: { name: "submit_draft", description: "Return the drafted civic report: title, category, description and the place the citizen named (or empty)." },
-  });
+  }, heuristicDraft(text).category);
   // Timeout, refusal, malformed output or no key: the manual (keyword) path, never an error for the citizen.
   return out.ok ? { draft: out.data, source: "ai", pii } : { draft: heuristicDraft(text), source: "fallback", pii };
 }

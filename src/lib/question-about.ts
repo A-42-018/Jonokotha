@@ -2,7 +2,7 @@ import { z } from "zod";
 import { fromDbError, parse, type Ctx, type Result } from "./api";
 
 /** Public questions that name one project or budget line, with the office's latest public reply (WP 3, migration 0132). */
-const Q = z.object({ kind: z.enum(["project", "budget_entry"]), ref: z.string().trim().min(3).max(60), limit: z.coerce.number().int().min(1).max(50).default(20) });
+const Q = z.object({ kind: z.enum(["project", "budget_entry", "event"]), ref: z.string().trim().min(3).max(60), limit: z.coerce.number().int().min(1).max(50).default(20) });
 
 export async function listQuestionsAbout(c: Ctx): Promise<Result> {
   const q = parse(Q, Object.fromEntries(c.url.searchParams));

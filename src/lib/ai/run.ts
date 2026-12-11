@@ -4,7 +4,7 @@ import { anthropic } from "../anthropic";
 import { logAiRun, type AiAgent, type AiStatus } from "./log";
 import { glossaryText } from "./glossary";
 import type { Prompt } from "./prompts";
-import { localProvider, LocalModelError, ollamaStructured } from "./ollama";
+import { localName, localProvider, LocalModelError, localStructured } from "./ollama";
 
 /**
  * One way to call the model (masterplan §17): a forced tool call whose input schema comes from the Zod schema, the result
@@ -30,6 +30,12 @@ export interface RunOptions<T> {
    * A local model gets the text only.
    */
   documents?: { mediaType: "application/pdf"; data: string }[];
+  /** Photos sent with the input (base64 JPEG). They cannot be redacted: send one only because the person asked for it to be read. */
+  images?: { mediaType: "image/jpeg"; data: string }[];
+  /** Use this model instead of ANTHROPIC_MODEL (cheap-model routing, ./cheap-first.ts). A local model ignores it. */
+  model?: string;
+  /** false when the answer repeats the person's own page word for word: the run is logged without it. */
+  storeOutput?: boolean;
   maxTokens?: number;
   timeoutMs?: number;
   issueId?: string | null;
@@ -66,8 +72,8 @@ export function costUsd(usage: { input: number; output: number } | null): number
 export const hashInput = (s: string) => createHash("sha256").update(s).digest("hex");
 
 export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
-  const local = localProvider();   // AI_PROVIDER=ollama: a local model instead of Claude (src/lib/ai/ollama.ts)
-  const model = local ? `ollama:${local.model}` : defaultModel();
+  const local = localProvider();   // AI_PROVIDER=ollama or openai-compatible: a local model instead of Claude (src/lib/ai/ollama.ts)
+  const model = local ? localName(local) : o.model ?? defaultModel();
   const base = { agent: o.agent, model, promptId: o.prompt.id, promptVersion: o.prompt.version, inputHash: hashInput(o.input), issueId: o.issueId ?? null, actorId: o.actorId ?? null, requestId: o.requestId ?? null };
   const finish = async (status: AiStatus, extra: { output?: unknown; usage?: { input: number; output: number } | null; errorClass?: string; latencyMs: number }) => {
     const runId = await logAiRun({ ...base, status, output: extra.output ?? null, latencyMs: extra.latencyMs, usage: extra.usage ?? null, costUsd: costUsd(extra.usage ?? null), errorClass: extra.errorClass ?? null });
@@ -80,7 +86,7 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
   let usage: { input: number; output: number } | null = null;
   if (local) {
     try {
-      const r = await ollamaStructured(local, { system: buildSystem(o.prompt, o.simpleLanguage).map((b) => b.text).join("\n"), input: o.input, schema: o.schema, maxTokens: o.maxTokens ?? 600, timeoutMs: o.timeoutMs ?? 60_000 });
+      const r = await localStructured(local, { system: buildSystem(o.prompt, o.simpleLanguage).map((b) => b.text).join("\n"), input: o.input, schema: o.schema, maxTokens: o.maxTokens ?? 600, timeoutMs: o.timeoutMs ?? 60_000 });
       const latencyMs = Date.now() - started;
       usage = r.usage;
       const parsed = o.schema.safeParse(r.content);
@@ -100,8 +106,12 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
       system: buildSystem(o.prompt, o.simpleLanguage),
       tools: [{ name: o.tool.name, description: o.tool.description, input_schema: z.toJSONSchema(o.schema) as { type: "object" } }],
       tool_choice: { type: "tool", name: o.tool.name },
-      messages: [{ role: "user", content: o.documents?.length
-        ? [...o.documents.map((d) => ({ type: "document" as const, source: { type: "base64" as const, media_type: d.mediaType, data: d.data } })), { type: "text" as const, text: o.input }]
+      messages: [{ role: "user", content: o.documents?.length || o.images?.length
+        ? [
+            ...(o.documents ?? []).map((d) => ({ type: "document" as const, source: { type: "base64" as const, media_type: d.mediaType, data: d.data } })),
+            ...(o.images ?? []).map((d) => ({ type: "image" as const, source: { type: "base64" as const, media_type: d.mediaType, data: d.data } })),
+            { type: "text" as const, text: o.input },
+          ]
         : o.input }],
     }, { timeout: o.timeoutMs ?? 20_000 });
     const latencyMs = Date.now() - started;
@@ -111,7 +121,7 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
     const block = res.content.find((b) => b.type === "tool_use" && b.name === o.tool.name);
     const parsed = block && block.type === "tool_use" ? o.schema.safeParse(block.input) : null;
     if (!parsed?.success) return { ok: false, reason: "invalid_output", runId: await finish("invalid_output", { usage, latencyMs, errorClass: block ? "schema" : "no_tool_call" }) };
-    return { ok: true, data: parsed.data, latencyMs, runId: await finish("ok", { output: parsed.data, usage, latencyMs }) };
+    return { ok: true, data: parsed.data, latencyMs, runId: await finish("ok", { output: o.storeOutput === false ? null : parsed.data, usage, latencyMs }) };
   } catch (e) {
     const latencyMs = Date.now() - started;
     const name = (e as { name?: string })?.name ?? "Error";

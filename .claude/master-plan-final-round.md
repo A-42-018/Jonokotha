@@ -345,31 +345,32 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 
 | Package | Branch | Owner (developer or session) | Status |
 |---|---|---|---|
-| BM-1 | wp/bm-1 | | Open |
-| J-2 | wp/j-2 | | Open |
-| BM-4 | wp/bm-4 | | Open |
-| J-6 | wp/j-6 | | Open |
-| BM-2 | wp/bm-2 | | Open |
-| J-4 | wp/j-4 | | Open |
-| J-3 | wp/j-3 | | Open |
-| BM-8 | wp/bm-8 | | Open |
-| J-5 | wp/j-5 | | Open |
-| BM-3 | wp/bm-3 | | Open |
-| WP E | wp/e | | Open |
-| WP A | wp/a | | Open |
-| WP G | wp/g | | Open |
-| WP F | wp/f | | Open |
-| WP S | wp/s | | Open |
-| WP 0 | final-round | | Open |
-| WP D | wp/d | | Open |
-| WP C | wp/c | | Open |
-| WP B1 | wp/b1 | | Open |
-| WP B2 | wp/b2 | | Open |
-| WP A2 | wp/a2 | | Open |
-| BM-5 | wp/bm-5 | | Open |
-| BM-6 | wp/bm-6 | | Open |
-| BM-7 | wp/bm-7 | | Open |
-| SEC-1 | wp/sec-1 | | Open |
-| SEC-2 | wp/sec-2 | | Open |
-| PERF | wp/perf | | Open |
-| J-1 | wp/j-1 | | Open |
+| BM-1 | plan-build | plan-build session | Done (docs, PDF v2); open for the team: final prices, add-on prices, funders, licence |
+| J-2 | plan-build | plan-build session | Prep done: docs/business/validation-kit/ (interview guide, Bangla survey, letter of intent, results template). Interviews and write-up need the team |
+| BM-4 | plan-build | plan-build session | Done: /pricing, /for-offices (estimator, pilot request), /funding; migration 0145 written, NOT applied (below 0312: out-of-order procedure); form not tried against a database |
+| J-6 | plan-build | plan-build session | Draft done: docs/pitch/ (13 slides, PDF). Team fills the highlighted boxes; rehearsals need the team |
+| BM-2 | plan-build | plan-build session | Done: migrations 0140 to 0142 (NOT applied: out-of-order procedure), /admin/plans, /office/plan; db tests written, not run (no Docker) |
+| J-4 | plan-build | plan-build session | Done: docs/aibc/impact.md, bias.md, safeguards.md; AI per-category numbers need one model run (cost) |
+| J-3 | plan-build | plan-build session | Done: West Bengal draft pack (not switchable on), docs/global-readiness.md with Open311 and the hardcoded-Bangladesh list; English public pages checked |
+| BM-8 | plan-build | plan-build session | Smoke test done (viewing only); one fault fixed (office Area events); switch list in docs/runbooks/feature-flags.md. Admin pages and saving not tested. The team sets the switches on the host |
+| J-5 | plan-build | | Needs the team's facts: names, roles, the non-resident Bangladeshi member's part (docs/aibc/team.md, collaborators.md, deck slide 11) |
+| BM-3 | plan-build | plan-build session | Done: statement page, admin cost and margin table, migrations 0143 and 0144 (not applied; database tests not run) |
+| WP E | plan-build | plan-build session | Done in code: jonokotha-audit server (scripts/mcp-audit.mjs, 9 tests, real stdio run), docs/aibc/mcp-inventory.md, docs/aibc/tunnel.md. The tunnel is untried (cloudflared not installed); team confirms other MCP servers used |
+| WP A | plan-build | plan-build session | Partly: local provider for LM Studio and llama.cpp built and unit-tested (docs/aibc/local-llm.md). Not done: installing the three programs and models (needs a yes to download), the model comparison, token savings, the paid Claude eval run (needs a yes to spend) |
+| WP G | plan-build | plan-build session | Done: Spec-Kit used for the helper's office answers; three skills installed, `finish-a-change` used on 11 December |
+| WP F | plan-build | plan-build session | Not built: needs a Figma login |
+| WP S | plan-build | plan-build session | Partly: AI usage and provenance records updated. Filling the submission form needs the team |
+| WP 0 | plan-build | plan-build session | Done (c6ed4ed) |
+| WP D | plan-build | plan-build session | Done: DuckDB warehouse, static report, analytics MCP server, monthly trend |
+| WP C | plan-build | plan-build session | Built: derived graph, graph MCP server, who-handles-what page; gain over current routing within chance. Neo4j loader never run |
+| WP B1 | plan-build | plan-build session | Partly: office assistant in four agent frameworks, scores too close to rank |
+| WP B2 | plan-build | plan-build session | Partly: with B1; DSPy run made no difference |
+| WP A2 | plan-build | plan-build session | Scripts written; no model trained |
+| BM-5 | plan-build | plan-build session | Done: area report card and QR poster, results page |
+| BM-6 | plan-build | plan-build session | Built; never run against a real SMS or WhatsApp provider |
+| BM-7 | plan-build | plan-build session | Drafts done: docs/business/pilot-kit/ (offers per buyer, bn/en pilot agreement, after-pilot terms, donor one-pager, grant budget template) and onboarding-training.md updated. A lawyer and the team must check them before use |
+| SEC-1 | plan-build | plan-build session | Done in code; migration 0148 not applied |
+| SEC-2 | plan-build | plan-build session | Test sheet written; two-step sign-in not tested on a staging database or phone |
+| PERF | plan-build | plan-build session | Partly: Lighthouse 62 to 64, main content 8.6 s to 8.3 s |
+| J-1 | plan-build | plan-build session | Video checks and thumbnail prepared; recording needs the team |
+| P5 | plan-build | plan-build session | Item by item in docs/after-final/README.md |

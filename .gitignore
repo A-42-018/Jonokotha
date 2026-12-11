@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/agents/**/node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -56,3 +57,13 @@ next-env.d.ts
 
 # local-only competitor research: never commit or push
 /.claude/research-local/
+
+# Case-history exports read by the audit MCP server (docs/aibc/mcp-inventory.md)
+/audit-exports/
+/warehouse/
+
+# graph built from public data (scripts/graph-build.mjs)
+/graph/
+/agents/**/.venv/
+/agents/**/__pycache__/
+/agents/finetune/out/

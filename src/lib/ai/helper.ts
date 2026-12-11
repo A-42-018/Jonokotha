@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { redactPii } from "../pii";
 import { search } from "../helper/kb";
+import { officeEntry } from "../helper/offices";
 import { guideFor, renderGuide } from "../helper/pagehelp";
 import { offered, type Flags } from "../helper/navigate";
 import type { Block, Lang } from "../helper/types";
@@ -9,7 +10,7 @@ import { runAgent } from "./run";
 
 /**
  * Dadu's optional model layer. It runs only for signed-in people (every other model route in jonokotha needs sign-in), only when the `helper_ai` flag is on and a key exists,
- * and only for a question the scripted brain could not answer well. It sees the question (personal details removed), the page guide and the top site entries, and nothing else.
+ * and only for a question the scripted brain could not answer well. It sees the question (personal details removed), the page guide, the top site entries and, when a word in the question points to one, the office from the knowledge graph, and nothing else.
  * Whatever it writes is checked: a phone number, an email or a web address means the answer is thrown away; pages outside the whitelist are dropped; any failure returns
  * `null`, and the caller keeps the scripted answer. The result is labelled as AI text in the panel (masterplan §17.8).
  */
@@ -26,7 +27,8 @@ const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n).rep
 export async function helperAi(question: string, lang: Lang, page: string, flags: Flags, ctx: { actorId?: string; requestId?: string; simpleLanguage?: boolean } = {}): Promise<{ blocks: Block[] } | null> {
   const q = redactPii(question).text.slice(0, 400);
   const hits = search(q, 4);
-  const entries = [`[0] ${guideFor(page).title[lang]}: ${clip(renderGuide(guideFor(page), lang), 700)}`, ...hits.map((h, i) => `[${i + 1}] ${h.entry.title[lang]}: ${clip(h.entry.text[lang], 700)}`)].join("\n");
+  const offices = officeEntry(q, lang);
+  const entries = [`[0] ${guideFor(page).title[lang]}: ${clip(renderGuide(guideFor(page), lang), 700)}`, ...hits.map((h, i) => `[${i + 1}] ${h.entry.title[lang]}: ${clip(h.entry.text[lang], 700)}`), ...(offices ? [`[${hits.length + 1}] ${offices}`] : [])].join("\n");
   const allowed = offered(flags);
   const input = `OUTPUT_LANGUAGE: ${lang}\nPAGE: ${page}\nALLOWED_PAGES: ${allowed.map((p) => p.href).join(", ")}\nQUESTION: ${q}\nENTRIES:\n${entries}`;
   const out = await runAgent({ agent: "helper", prompt: HELPER_V1, schema: HelperAnswer, input, maxTokens: 500, timeoutMs: 15_000, ...ctx, tool: { name: "answer", description: "Answer from the entries." } });

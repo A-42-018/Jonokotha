@@ -17,10 +17,30 @@ import { officeMedia } from "./strings/officeMedia";
 import { officeOps } from "./strings/officeOps";
 import { officeWs } from "./strings/officeWs";
 import { referral } from "./strings/referral";
+import { sales } from "./strings/sales";
+import { trends } from "./strings/trends";
+import { reportCard } from "./strings/reportCard";
 import { mpWorks } from "./strings/mpWorks";
 import { publisher } from "./strings/publisher";
 import { triageStrings } from "./strings/triage";
 import { videoPlus } from "./strings/videoPlus";
+import { about } from "./strings/about";
+import { funding } from "./strings/funding";
+import { profilePage } from "./strings/profilePage";
+import { home } from "./strings/home";
+import { results } from "./strings/results";
+import { refresh } from "./strings/refresh";
+import { homeRedesign } from "./strings/homeRedesign";
+import { recordsRedesign } from "./strings/recordsRedesign";
+import { locateSeat } from "./strings/locateSeat";
+import { homeSections } from "./strings/homeSections";
+import { beforeAfter } from "./strings/beforeAfter";
+import { readingRedesign } from "./strings/readingRedesign";
+import { heroScene } from "./strings/heroScene";
+import { areaScore } from "./strings/areaScore";
+import { actionCards } from "./strings/actionCards";
+import { accountMenu } from "./strings/accountMenu";
+import { seatPicker } from "./strings/seatPicker";
 
 /**
  * Which strings the browser receives. Server components read the whole dictionary; only client components need strings
@@ -28,7 +48,7 @@ import { videoPlus } from "./strings/videoPlus";
  * and admin groups out, and `app/office/layout.tsx` / `app/admin/layout.tsx` add their own group back (nested providers
  * merge). tests/unit/client-dict.test.ts guards the split: no client file outside the workspaces may use a group key.
  */
-export type DictGroup = "office" | "admin" | "notices" | "publisher" | "reportMedia";
+export type DictGroup = "office" | "admin" | "notices" | "publisher" | "reportMedia" | "sales";
 
 export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
   office: [office, office11, office15, officeOps, officeWs, officeMedia, officeEvents, liaison, referral, triageStrings],
@@ -37,7 +57,18 @@ export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
   notices: [notices, govPages, mpWorks],
   publisher: [publisher],
   reportMedia: [mediaGallery, videoPlus],
+  // /for-offices only (BM-4).
+  sales: [sales],
 };
+
+/**
+ * Text that only server components read, so no page needs to carry it. tests/unit/client-dict.test.ts follows every import
+ * from every client component and fails if browser code starts to read one of these keys; move that file out of this list then.
+ */
+export const SERVER_ONLY: readonly { bn: object }[] = [
+  about, accountMenu, actionCards, areaScore, beforeAfter, funding, heroScene, home, homeRedesign, homeSections,
+  locateSeat, profilePage, readingRedesign, recordsRedesign, refresh, reportCard, results, seatPicker, trends,
+];
 
 /** Group keys that a client component outside the workspaces still reads (ui/ConfirmAction). They stay in the root. */
 const ALWAYS = new Set(["cpCancel"]);
@@ -49,14 +80,16 @@ const KEYS: Record<DictGroup, Set<string>> = {
   notices: keysOf("notices"),
   publisher: keysOf("publisher"),
   reportMedia: keysOf("reportMedia"),
+  sales: keysOf("sales"),
 };
-const ROOT_LEFT_OUT = new Set((Object.keys(KEYS) as DictGroup[]).flatMap((g) => [...KEYS[g]]));
+const SERVER_KEYS = SERVER_ONLY.flatMap((p) => Object.keys(p.bn));
+const ROOT_LEFT_OUT = new Set([...(Object.keys(KEYS) as DictGroup[]).flatMap((g) => [...KEYS[g]]), ...SERVER_KEYS]);
 
 function pick(lang: Lang, keep: (k: string) => boolean): Dict {
   return Object.fromEntries(Object.entries(dict[lang]).filter(([k]) => keep(k))) as unknown as Dict;
 }
 
-/** The dictionary for the root layout: everything except the workspace groups. */
+/** The dictionary for the root layout: everything except the workspace groups and the server-only text. */
 export function rootDict(lang: Lang): Dict {
   return pick(lang, (k) => !ROOT_LEFT_OUT.has(k));
 }

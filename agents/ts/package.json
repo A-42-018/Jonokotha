@@ -1,0 +1,21 @@
+{
+  "name": "jonokotha-agents",
+  "private": true,
+  "type": "module",
+  "description": "WP B1: the same office case assistant in three agent frameworks. Not part of the web app.",
+  "scripts": {
+    "test": "node --test checks.test.ts",
+    "compare": "node --env-file=../../.env compare.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.119",
+    "@langchain/anthropic": "^1.6.9",
+    "@langchain/core": "^1.5.4",
+    "@langchain/langgraph": "^1.7.8",
+    "@mastra/core": "^1.89.0",
+    "@openai/agents": "^0.23.2",
+    "@openai/agents-extensions": "^0.23.2",
+    "ai": "^7.1.4",
+    "zod": "^4.6.7"
+  }
+}

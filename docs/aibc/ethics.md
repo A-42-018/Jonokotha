@@ -2,6 +2,8 @@
 
 Required by the submission guide (masterplan §2.4, §2.8.5). Each safeguard says what is in the code, how it is checked, and what is **not** done or **not measured**. Counsel and native-Bangla review of the wording are open (`docs/aibc/pilot/counsel-review.md`).
 
+One-page version with the code for each promise: `docs/aibc/safeguards.md`. Measured gaps by language and category: `docs/aibc/bias.md`. What we will measure about the effect on people: `docs/aibc/impact.md`.
+
 ## 1. People decide, AI assists
 
 | Safeguard | Where | Check |
