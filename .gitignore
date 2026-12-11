@@ -56,3 +56,6 @@ next-env.d.ts
 
 # local-only competitor research: never commit or push
 /.claude/research-local/
+
+# Case-history exports read by the audit MCP server (docs/aibc/mcp-inventory.md)
+/audit-exports/

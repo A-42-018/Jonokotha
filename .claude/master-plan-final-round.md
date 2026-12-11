@@ -353,9 +353,9 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | J-4 | plan-build | plan-build session | Done: docs/aibc/impact.md, bias.md, safeguards.md; AI per-category numbers need one model run (cost) |
 | J-3 | plan-build | plan-build session | Done: West Bengal draft pack (not switchable on), docs/global-readiness.md with Open311 and the hardcoded-Bangladesh list; English public pages checked |
 | BM-8 | plan-build | plan-build session | Smoke test done (viewing only); one fault fixed (office Area events); switch list in docs/runbooks/feature-flags.md. Admin pages and saving not tested. The team sets the switches on the host |
-| J-5 | wp/j-5 | | Open |
+| J-5 | plan-build | | Needs the team's facts: names, roles, the non-resident Bangladeshi member's part (docs/aibc/team.md, collaborators.md, deck slide 11) |
 | BM-3 | plan-build | plan-build session | Done: statement page, admin cost and margin table, migrations 0143 and 0144 (not applied; database tests not run) |
-| WP E | wp/e | | Open |
+| WP E | plan-build | plan-build session | Done in code: jonokotha-audit server (scripts/mcp-audit.mjs, 9 tests, real stdio run), docs/aibc/mcp-inventory.md, docs/aibc/tunnel.md. The tunnel is untried (cloudflared not installed); team confirms other MCP servers used |
 | WP A | wp/a | | Open |
 | WP G | wp/g | | Open |
 | WP F | wp/f | | Open |
