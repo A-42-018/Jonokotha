@@ -60,6 +60,9 @@ PUBLIC_VIEWS.push("public_case_referrals", "public_idea_comments", "public_open3
 ANON_READABLE.push("admin_units", "constituency_units", "country_adapters", "gov_permissions");
 ANON_READABLE.push("plans", "plan_features");   // public on purpose: the price list (0140)
 ANON_READABLE.push("chain_meta", "chain_fingerprints");   // public on purpose: anyone can check the history chain (0099, 0100)
+// P5-7 (0161): the area's office and administrators read the table, nobody writes it directly. The view shows only open warnings. Tested in tests/db/disaster-mode.test.ts.
+COVERED.push("disaster_modes");
+PUBLIC_VIEWS.push("public_disaster_modes");
 
 describe("RLS coverage guard", () => {
   it("every public table has RLS enabled and RLS tests", () => withClient(async (c) => {
