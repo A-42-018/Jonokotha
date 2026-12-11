@@ -20,6 +20,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
         { href: "/projects", label: t.navProjects },
         { href: "/ideas", label: t.navIdeas },
         { href: "/polls", label: t.navPolls },
+        { href: "/results", label: t.footResults },
       ],
     },
     {
@@ -34,6 +35,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
       head: t.footColTrust,
       links: [
         { href: "/about", label: t.footAbout },
+        { href: "/funding", label: t.footFunding },
         { href: "/help", label: t.footHelp },
         { href: "/privacy", label: t.footPrivacy },
         { href: "/terms", label: t.navTerms },

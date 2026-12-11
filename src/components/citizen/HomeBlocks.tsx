@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { fillNum, fmtDate, fmtDay } from "@/lib/format";
+import { fillNum, fmtDate, fmtDay, fmtNum } from "@/lib/format";
 import type { Dict, Lang } from "@/lib/i18n";
 import { shownCount, type HomeIdea, type HomeRep, type Loaded, type Snapshot } from "@/lib/home-data";
 import { metricHref } from "@/lib/metrics";
@@ -20,6 +20,26 @@ const KINDS = {
   progress: { tint: "bg-[#d9e9f7]", fg: "text-st-progress", svg: icon(<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z" />) },
   resolved: { tint: "bg-[#d8f0df]", fg: "text-st-done", svg: icon(<><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z" /><path d="m9 12 2 2 4-4" /></>) },
 } as const;
+
+/**
+ * The all-time "problems solved" number (improvement plan row 6) with a link to the before/after proof on /results.
+ * Below five it says "very few so far" instead of a number, the same small-group rule as the snapshot.
+ */
+export function SolvedCounter({ t, lang, solved }: { t: Dict; lang: Lang; solved: Loaded<number> }) {
+  if (!solved.ok) return null;
+  const n = shownCount(solved.data);
+  return (
+    <section aria-labelledby="home-solved" className="jk-card flex flex-wrap items-center gap-x-5 gap-y-2 p-4 lg:p-6">
+      <span aria-hidden className={`flex size-11 items-center justify-center rounded-full ${KINDS.resolved.tint} ${KINDS.resolved.fg}`}>{KINDS.resolved.svg}</span>
+      <div className="min-w-0 flex-1">
+        <h2 id="home-solved" className="text-[1.0625rem] font-medium text-ink-2">{t.hmSolvedTitle}</h2>
+        <p className={`font-heading font-bold text-st-done ${n === null ? "text-xl" : "text-3xl lg:text-4xl"}`}>{n === null ? t.rsCountFew : fmtNum(n, lang)}</p>
+        <p className="text-[0.9375rem] text-muted">{t.hmSolvedNote}</p>
+      </div>
+      <Link href="/results" className={link}>{t.hmSolvedLink}</Link>
+    </section>
+  );
+}
 
 /**
  * "Your area at a glance" as one progress scoreboard (owner's design sheet, option 1): a header with the area chip and the data
