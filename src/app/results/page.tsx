@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Card from "@/components/ui/Card";
+import { getConstituencyId } from "@/lib/constituency-server";
+import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { dict, fillNum, fmtDay, fmtNum, getLang, type Dict, type Lang } from "@/lib/i18n";
 import { shownCount } from "@/lib/home-data";
 import { loadResults, loadSolvedCount, type ResultItem, type ResultPhoto } from "@/lib/results";
@@ -65,6 +67,7 @@ export default async function Results() {
     loadResults(serviceClient()),
   ]);
   const n = count.ok ? shownCount(count.data) : null;
+  const area = (await getConstituencyId().catch(() => null)) ?? DEMO_CONSTITUENCY.id;
   return (
     <div className="space-y-6">
       <h1 className="jk-h1">{t.rsTitle}</h1>
@@ -86,6 +89,14 @@ export default async function Results() {
         {!list.ok ? <p role="alert" className="rounded-xl border border-amber/60 bg-amber/10 p-3">{t.rsError}</p>
           : list.data.length === 0 ? <p className="rounded-xl border border-slate-200 p-4 text-muted">{t.rsEmpty}</p>
           : <ul className="grid gap-4 md:grid-cols-2">{list.data.map((r) => <ResultCard key={r.ref} r={r} t={t} lang={lang} />)}</ul>}
+      </section>
+
+      <section aria-labelledby="rs-sheets" className="space-y-1">
+        <h2 id="rs-sheets" className="text-lg font-semibold">{t.arcSheets}</h2>
+        <p className="flex flex-wrap gap-x-5">
+          <Link href={`/print/report-card/${area}`} className={link}>{t.arcCardLink}</Link>
+          <Link href={`/print/poster/${area}`} className={link}>{t.arcPosterLink}</Link>
+        </p>
       </section>
 
       <Link href="/report" className={link}>{t.rsReportCta}</Link>

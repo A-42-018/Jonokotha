@@ -14,7 +14,8 @@ No database change: the counts come from the public view `public_cases`, read as
 | `src/lib/strings/reportCard.ts` | Bangla and English text, added to the strings index |
 | `src/app/print/report-card/[key]/page.tsx` | The card |
 | `src/app/print/poster/[key]/page.tsx` | The poster |
-| `src/app/results/page.tsx` | Two links to the sheets for the chosen area |
+| `src/app/start/[key]/route.ts` | Where the QR codes lead: chooses the area on the phone, then opens the report form or the area's figures. Added while building: the report form takes its area from the phone's saved choice, so a plain link would have filed a scanned report under the sample area |
+| `src/app/results/page.tsx`, `src/app/office/analytics/page.tsx` | Two links to the sheets for the area |
 | `tests/unit/report-card.test.ts` | The hiding rule, demo rows left out, failed read |
 
 ## The hiding rule
