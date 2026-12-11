@@ -68,8 +68,18 @@ export function problem(e: ApiError, rid: string) {
     { status: ERROR_STATUS[e.code], headers: { "x-request-id": rid, ...e.headers } });
 }
 
-/** Validate input with Zod; failures become one 422 with a message per field. */
+/** Path of the first string that holds a null character (Postgres text cannot store it), or null. */
+function findNul(v: unknown, path: string, depth = 0): string | null {
+  if (typeof v === "string") return v.includes("\u0000") ? path || "_" : null;
+  if (depth > 8 || v === null || typeof v !== "object") return null;
+  for (const [k, x] of Object.entries(v)) { const p = findNul(x, path ? `${path}.${k}` : k, depth + 1); if (p) return p; }
+  return null;
+}
+
+/** Validate input with Zod; failures become one 422 with a message per field. A null character in any text is refused here. */
 export function parse<T>(schema: ZodType<T>, data: unknown): T {
+  const nul = findNul(data, "");
+  if (nul) throw new ApiError("validation_failed", "Some fields are missing or invalid.", { [nul]: "invalid_character" });
   const r = schema.safeParse(data);
   if (r.success) return r.data;
   const field_errors: Record<string, string> = {};
