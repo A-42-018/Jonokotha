@@ -52,6 +52,8 @@ body::before {
 html[data-theme="dark"] body::before { background-color: rgb(230 237 245 / 0.08); }
 html[data-contrast="high"] body::before { display: none; }
 @media print { body::before { display: none; } }
+/* A page marked .jk-print-page (the monthly statement) prints without the site's menus and controls. */
+@media print { body:has(.jk-print-page) :is(header, nav, footer, aside, .jk-no-print) { display: none !important; } }
 h1, h2, h3 { font-family: var(--font-heading); }
 
 /* Readable Bangla body text (redesign §3.2): 17px with 1.7 line height; never below 15px for meta. */

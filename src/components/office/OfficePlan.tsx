@@ -22,7 +22,12 @@ function Inner({ constituency }: { constituency: string }) {
   const t = useT();
   const lang = useLang();
   const q = useQuery({ queryKey: ["office", "plan", constituency], queryFn: () => fetchMyPlan(constituency) });
-  const prices = <p><Link href="/pricing" className="inline-flex min-h-11 items-center text-civic underline">{t.sxCtaPrices}</Link></p>;
+  const prices = (
+    <p className="flex flex-wrap gap-x-4">
+      <Link href="/office/plan/statement" className="inline-flex min-h-11 items-center text-civic underline">{t.usgLink}</Link>
+      <Link href="/pricing" className="inline-flex min-h-11 items-center text-civic underline">{t.sxCtaPrices}</Link>
+    </p>
+  );
 
   if (q.isPending) return <p role="status" className="text-muted">{t.apLoading}</p>;
   if (q.isError) {

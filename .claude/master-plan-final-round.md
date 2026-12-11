@@ -354,7 +354,7 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | J-3 | plan-build | plan-build session | Done: West Bengal draft pack (not switchable on), docs/global-readiness.md with Open311 and the hardcoded-Bangladesh list; English public pages checked |
 | BM-8 | wp/bm-8 | | Open |
 | J-5 | wp/j-5 | | Open |
-| BM-3 | wp/bm-3 | | Open |
+| BM-3 | plan-build | plan-build session | Done: statement page, admin cost and margin table, migrations 0143 and 0144 (not applied; database tests not run) |
 | WP E | wp/e | | Open |
 | WP A | wp/a | | Open |
 | WP G | wp/g | | Open |
