@@ -52,7 +52,7 @@ export async function synthesize(rawText: string, lang: Lang, fetcher: typeof fe
   try {
     let audio: Uint8Array;
     if (provider === "elevenlabs") {
-      const r = await elevenLabsSpeak(text, elevenLabsConfig()!, fetcher, 10_000);
+      const r = await elevenLabsSpeak(text, elevenLabsConfig()!, fetcher, 20_000);
       if (!r.ok) return { ok: false, reason: /timeout|abort/i.test(r.error) ? "timeout" : "provider_error" };
       audio = r.audio;
     } else {
