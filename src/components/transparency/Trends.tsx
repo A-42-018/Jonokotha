@@ -11,7 +11,8 @@ export default function Trends({ lang, trend }: { lang: Lang; trend: Loaded<Tren
   const t = dict[lang];
   const name = (month: string, year?: "numeric") => new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", { month: "short", year, timeZone: "UTC" }).format(new Date(`${month}-15T00:00:00Z`));
   const shown = trend.ok && trend.data.rows.some((r) => r.reported !== null);
-  const cell = (n: number | null) => (n === null ? <span className="text-muted">{t.trnFew}</span> : fmtNum(n, lang));
+  // A hidden "reported" is always under five. A hidden "solved" may be large (the rest is small), so it only says "not shown".
+  const cell = (n: number | null, hidden: string) => (n === null ? <span className="text-muted">{hidden}</span> : fmtNum(n, lang));
   return (
     <section aria-labelledby="tr-trend" className="space-y-3">
       <div className="space-y-1">
@@ -34,8 +35,8 @@ export default function Trends({ lang, trend }: { lang: Lang; trend: Loaded<Tren
               {trend.data.rows.map((r) => (
                 <tr key={r.month} className="border-b border-line last:border-0">
                   <th scope="row" className="py-2 text-start font-normal">{name(r.month, "numeric")}</th>
-                  <td className="py-2 text-end tabular-nums">{cell(r.reported)}</td>
-                  <td className="py-2 text-end tabular-nums">{cell(r.solved)}</td>
+                  <td className="py-2 text-end tabular-nums">{cell(r.reported, t.trnFew)}</td>
+                  <td className="py-2 text-end tabular-nums">{cell(r.solved, t.trnNotShown)}</td>
                 </tr>
               ))}
             </tbody>
