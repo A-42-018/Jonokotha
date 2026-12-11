@@ -2,7 +2,7 @@
 
 Who this is for: an administrator who gives an office of a government body the right to post notices. Nothing here is automatic and there is no self sign-up. The code and the database enforce the steps; this page tells people what to do around them.
 
-Written without access to a running system: the steps describe what migration 0303 and the routes do; they have not been tried against a database yet.
+Written without access to a running system: the steps describe what migration 0303 and the routes do; the migration was applied to the production database on 2026-12-11, but the steps have not been tried there.
 
 ## The rules in one place
 

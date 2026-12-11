@@ -1,6 +1,6 @@
 # Video operations: storage, clean-up and erasure
 
-Who: the person who runs the service. Background and limits: `docs/video.md`. Migrations 0300 and 0309 hold the database side; **neither has been applied**, and none of the checks below has been run on a real project.
+Who: the person who runs the service. Background and limits: `docs/video.md`. Migrations 0300 and 0309 hold the database side; both were applied to the production database on 2026-12-11, but none of the checks below has been run on a real project.
 
 ## Every week while video is on
 

@@ -30,7 +30,8 @@ Six features: a public notice board (F1), video upload when reporting (F2), an a
 | 0309 | NT-V2 | 50 MB cap, 3GP, daily limit, storage-policy fallback |
 | 0310 | NT-C2 | AI draft switch, daily cap and claim function |
 | 0311 | NT-W2 | Project import review functions; `ingestion_records.applied_by`, `applied_ref` |
-| 0311 to 0339 | spare | Forward fixes |
+| 0312 | after the merge | `audit_issues()` no longer copies report text into the audit log (it did through `search_key`, since 0116) |
+| 0313 to 0339 | spare | Forward fixes |
 | 0340 to 0349 | reconcile | Fixes found by `check:migration-order` or when merging with master-plan packages |
 
 A migration depends only on lower numbers. Every file is re-runnable. Migrations reach staging or production only from `notices-track`, in number order. `npm run check:migration-order` (needs Docker, resets the local Supabase database, asks for `--yes`) compares a database built in number order with one built 0001-0132, then 03xx, then the rest.
@@ -125,13 +126,13 @@ Package NT-V0 (investigation, no code change). Findings are from reading the cod
 
 Written for the teammate who finishes the database side. Update it at the end of every package.
 
-### Database migrations: not run by developer 2
+### Database migrations: applied to production on 2026-12-11
 
-Developer 2 has **no access to Supabase** (local Docker is not available on this machine either). Therefore:
+Developer 2 had no Supabase access, so the packages below were written and handed over without a database. Since then:
 
-- No migration has been applied, anywhere. Migration files may be written, but they have **not** been run, linted against a live database, or tested with `npm run test:db`.
-- `npm run check:migration-order` has **not** been run (no Docker). There are now twelve 03xx files (0300 to 0311), so it no longer passes trivially; its Docker part is written but **unverified**.
-- Before any 03xx migration is applied, the teammate with access runs, from `notices-track`: `npm run lint:migrations`, `npm run test:db`, `npm run check:migration-order -- --yes`, then applies in number order with `scripts/migrate-env.sh staging` (dry run first; `--include-all` only when the dry-run list equals the expected files).
+- **0300 to 0312 are applied to the production database** (2026-12-11, at the owner's request: one transaction through the dashboard SQL editor, with their rows added to `supabase_migrations.schema_migrations`). Checked afterwards: 82 files and 82 recorded versions, the 12 new tables with RLS on, the 3 new `issue_media` columns, `audit_issues()` in its 0312 form.
+- **Do not edit 0300 to 0312.** Any fix goes in 0313 or later.
+- **Not checked:** no database tests were run against production and the app was not smoke tested on it. The database tests have run only in CI's local database. `npm run check:migration-order` has never been run.
 
 ### Status of the track
 
@@ -139,30 +140,30 @@ Developer 2 has **no access to Supabase** (local Docker is not available on this
 |---|---|---|---|---|
 | NT-0 | Done (its check report was given in chat and is not in this repository) | none (no SQL in this package) | not applicable | not applicable |
 | NT-V0 | Done (findings below, section "Video: why the option is not seen") | none | not applicable | not applicable |
-| NT-V1 | Code done, merged into `notices-track` | `0300_video_hardening.sql` | **NO** | **NO** (db and api tests written, not run) |
-| NT-A1 | Code done, merged into `notices-track` | `0301_areas.sql` | **NO** | **NO** (db and api tests written, not run) |
-| NT-G1 | Code done, merged into `notices-track` | `0302_gov_structure.sql` | **NO** | **NO** (db, api and rls tests written, not run) |
-| NT-G2 | Code done, merged into `notices-track` | `0303_gov_publishers.sql` | **NO** | **NO** (db, api and rls tests written, not run) |
-| NT-W1 | Code done, merged into `notices-track` | `0306_mp_works.sql` | **NO** | **NO** (db, api and rls tests and one real-browser spec written, not run) |
-| NT-V2 | Code done, merged into `notices-track`; **no spike was run on a device or on hosted Storage** | `0309_video_record.sql` | **NO** | **NO** (db and api tests written, not run; see the browser spec note below) |
-| NT-N1 | Code done, merged into `notices-track` | `0304_notices_core.sql` | **NO** | **NO** (db, api and rls tests written, not run; the SQL has never been parsed or executed) |
-| NT-C1 | Code done, merged into `notices-track`; **no source registered, no government page read** | `0305_notice_collector.sql` | **NO** | **NO** (db and api tests written, not run; the SQL has never been parsed or executed) |
-| NT-N2 | Code done, merged into `notices-track` | `0307_notice_public.sql` | **NO** | **NO** (db, api and rls tests written, not run; the SQL has never been parsed or executed) |
+| NT-V1 | Code done, merged into `notices-track` | `0300_video_hardening.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
+| NT-A1 | Code done, merged into `notices-track` | `0301_areas.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
+| NT-G1 | Code done, merged into `notices-track` | `0302_gov_structure.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
+| NT-G2 | Code done, merged into `notices-track` | `0303_gov_publishers.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
+| NT-W1 | Code done, merged into `notices-track` | `0306_mp_works.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
+| NT-V2 | Code done, merged into `notices-track`; **no spike was run on a device or on hosted Storage** | `0309_video_record.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
+| NT-N1 | Code done, merged into `notices-track` | `0304_notices_core.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
+| NT-C1 | Code done, merged into `notices-track`; **no source registered, no government page read** | `0305_notice_collector.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
+| NT-N2 | Code done, merged into `notices-track` | `0307_notice_public.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
 | NT-P1 | Code done, merged into `notices-track`; the Home strip (HomeNotices) is NOT built (the performance work is not in `final-round`) | none | not applicable | **NO** (pages checked with demo samples only) |
-| NT-M1 | Code done, merged into `notices-track` | `0308_gov_body_stats.sql` | **NO** | **NO** (db and api tests written, not run) |
-| NT-C2 | Code done, merged into `notices-track`; **the live model was not run** | `0310_notice_ai_drafts.sql` | **NO** | **NO** (db test written, not run) |
+| NT-M1 | Code done, merged into `notices-track` | `0308_gov_body_stats.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
+| NT-C2 | Code done, merged into `notices-track`; **the live model was not run** | `0310_notice_ai_drafts.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
 | NT-P3 | Code done, merged into `notices-track` | none | not applicable | **NO** (checked with demo samples only) |
 | NT-P2 | Code done, merged into `notices-track` | none | not applicable | **NO** (checked with demo samples only) |
 | NT-M2 | Code done, merged into `notices-track`; some plan items not built (see its note) | none | not applicable | **NO** (unit tests only; no publisher account) |
-| NT-W2 | Code done, merged into `notices-track` | `0311_project_import_review.sql` | **NO** | **NO** (db test written, not run; page checked with demo samples) |
+| NT-W2 | Code done, merged into `notices-track` | `0311_project_import_review.sql` | Production, 2026-12-11 | CI only (passed on `main`, 0c2bdc8); not on production |
 | NT-X1 | Code and documents done, merged into `notices-track`; the screen-reader pass, real devices and the first-load budget are open | none | not applicable | **NO** |
-| NT-R | Only the merges and the checks that need no database; staging, flags and smoke test **not done** (checklist below) | none | **NO** | **NO** |
+| NT-R | Migrations applied to production (2026-12-11); staging, flags and smoke test **not done** (checklist below) | none | Production, 2026-12-11 | **NO** |
 
 ### What the Supabase teammate runs
 
-One list for all of 0300 to 0311: see "NT-R: release checklist" at the end of this file. Each package note below says which tests are unrun.
+The migrations are applied. What is left (data, keys, flags, smoke test) is in "NT-R: release checklist" at the end of this file. The package notes below were written before the first database run: where they say to apply a migration, that is done.
 
-### NT-V1: video correctness (migration 0300, NOT applied, NOT tested against a database)
+### NT-V1: video correctness (migration 0300, applied to production 2026-12-11)
 
 - File: `supabase/migrations/0300_video_hardening.sql`. It adds three columns to `issue_media` (`has_audio`, `container_brand`, `review_checklist`); redefines `issue_media_limit` (stale `awaiting_upload` rows no longer count), `review_issue_media` (refuses approve or public unless the file is ready and clean; new overload with the checklist), `erase_user_data_unchecked` and `run_retention` (both now cover video paths); adds `sweep_stale_video_uploads` (24 h); and inserts the `video_retention_days_after_close` setting and its retention register row. The shared objects it redefines are in the registry above.
 - Written but unrun tests: `tests/db/video.test.ts`, and the changed cases in `tests/api/phase5-admin-engagement.test.ts`. `tests/rls/coverage.test.ts` needed no new line (no new table or view).
@@ -171,7 +172,7 @@ One list for all of 0300 to 0311: see "NT-R: release checklist" at the end of th
 - Wording: the Bangla text in `officeMedia.ts` and `mediaGallery.ts` needs a native-speaker review before launch.
 - Left for NT-V2: 3GP is refused for now; the 20 MB cap is unchanged until NT-V2 changes it.
 
-### NT-A1: areas (migration 0301, NOT applied, NOT tested against a database)
+### NT-A1: areas (migration 0301, applied to production 2026-12-11)
 
 - File: `supabase/migrations/0301_areas.sql`. New objects: `unit_and_ancestors`, `unit_and_descendants`, `area_level_label`, `area_children`, `constituency_relevant_units`, `area_constituencies`, `import_constituency_units`, and the view `public_area_coverage`. No existing function is redefined. It relies on `admin_units` and `constituency_units` from 0033.
 - New routes: `GET /api/v1/areas`, `GET /api/v1/areas/{id}/constituencies` (both cached for a day), `POST /api/v1/admin/constituency-units/import`. Rows are in `docs/api-v1.md`.
@@ -179,7 +180,7 @@ One list for all of 0300 to 0311: see "NT-R: release checklist" at the end of th
 - Data: **none loaded and none in the repository.** `supabase/seed/data/admin-units-bd.json` and `supabase/seed/data/constituency-units-bd.json` do not exist. The scripts (`build-admin-units.mjs`, `import-admin-units.mjs`, `check-constituency-units.mjs`, `import-constituency-units.mjs`) are written and syntax-checked, and the pure helpers are unit-tested; they have not been run against real files. Steps, sources and the second-person check are in `docs/runbooks/area-data.md`.
 - Not verified: the e2e test of the `/areas` picker (Playwright not run), the picker against real data, and the unit-hierarchy recursion on a full country tree (performance).
 
-### NT-G1: government structure (migration 0302, NOT applied, NOT tested against a database)
+### NT-G1: government structure (migration 0302, applied to production 2026-12-11)
 
 - File: `supabase/migrations/0302_gov_structure.sql`. New tables `gov_bodies`, `gov_office_holders`, `category_gov_bodies`; new column `agencies.gov_body_id`; views `public_gov_bodies` (verified bodies) and `public_gov_office_holders` (published or ended holders of verified bodies); the hierarchy guard trigger (cycles, level order, country, local bodies need a unit at the matching level); functions `gov_body_save` (internal), `gov_body_upsert`, `gov_body_verify`, `gov_bodies_import`, `office_holder_save`, `office_holder_publish`, `office_holder_end_term`, `office_holder_withdraw`, `link_agency_body`, `set_category_body`; server flag `gov_directory` (off, planned). No existing function is redefined.
 - The two-person rule is in the database (JK003 `self_verification`, `self_review`) and in a check constraint, not only in the screen. One current `minister` and one `head_of_government` per body (partial unique index). There is **no seed of people** and no photo column.
@@ -190,7 +191,7 @@ One list for all of 0300 to 0311: see "NT-R: release checklist" at the end of th
 - Data: **`supabase/seed/data/gov-bodies-bd.json` does not exist.** No list of ministries was fetched or checked, so none was written; the scripts `scripts/check-gov-bodies.mjs` and `scripts/import-gov-bodies.mjs` are ready (syntax-checked, their helpers unit-tested, never run against a real file). Steps and sources: `docs/runbooks/office-holder-update.md`.
 - Not verified: the migration itself (no database), the hierarchy guard against a full tree, the admin screen in a browser (unit-tested with a fake server only; Playwright not run), the Bangla wording in `govAdmin.ts` (native review needed), and the moderator path through the API (a moderator can verify and publish but cannot open the admin screen).
 
-### NT-G2: verified publisher accounts (migration 0303, NOT applied, NOT tested against a database)
+### NT-G2: verified publisher accounts (migration 0303, applied to production 2026-12-11)
 
 - File: `supabase/migrations/0303_gov_publishers.sql`. New tables `gov_permissions` (seeded, readable by everyone like `office_permissions`), `gov_members`, `gov_invitations`; functions `gov_scope`, `gov_mfa_ok`, `gov_can`, `gov_can_explain`, `gov_invite`, `gov_invitation_revoke`, `gov_accept_invitation`, `gov_member_verify` (records method and note; second signature for ministries and divisions), `gov_member_set_status`, `gov_body_set_self_publish`, `gov_my_memberships`, `gov_team`, `gov_admin_members`; setting `gov_publish_requires_mfa` = true. Redefines `mfa_required()`, replaces the policy `gov_bodies_select`, adds two columns to `gov_bodies` (see the registry).
 - Two-person rules in the database (check constraint plus JK003): the verifier is not the member and not the inviter (`self_verification`); the countersigner is not the first signer (`self_countersign`); a suspended member is reinstated by someone else (`self_reinstate`); self-publish is not switched on by the creator of the body entry (`self_approval`). Members must be staff: trigger `gov_members_guard` (23514) and the `not_staff` check in `gov_member_verify`.
@@ -202,7 +203,7 @@ One list for all of 0300 to 0311: see "NT-R: release checklist" at the end of th
 - Not verified: the migration itself (no database); the real TOTP step-up (a test session cannot reach aal2); the screen for accepting an invitation and the publisher workspace (NT-M2 builds them; until then accepting is an API call); the `/mfa` redirect of `guardGov` in a browser.
 - Extra cost: every signed-in request now reads `gov_members` once more (in parallel with the profile and office reads).
 
-### NT-W1: MP works data and area events (migration 0306, NOT applied, NOT tested against a database)
+### NT-W1: MP works data and area events (migration 0306, applied to production 2026-12-11)
 
 - File: `supabase/migrations/0306_mp_works.sql`. **No seed**: it inserts no project and no event (a db test checks that), and both server flags `mp_works` and `area_events` are inserted **off**. New table `area_events` (RLS on; office members and administrators read; nobody writes directly), new view `public_area_events`, new sequence `area_event_ref_seq`; new columns on `projects` (`representative_id`, `implementing_body_id`, `agency_id`, `work_kind`, `location_text`, `lat`, `lng`, `source_kind`, `import_record_id`). `public_projects` is rebuilt with every old column in its place and the new ones appended (the P5-12 owner merges after this one: see the registry). Functions: `area_event_clean`, `area_event_apply`, `project_links_clean`, `apply_project_links` (internal, no client grant), `update_project_links`, `save_area_event`, `set_area_event_status`, `public_mp_works`, and the redefined `decide_approval` and `office_approval_queue` (everything else in them is as in 0030 and 0113). Trigger `trg_notify_area_event` (one `area_event` notification per follower who switched announcements on; it swallows its own errors).
 - Rules in the database: the MP of a link must be verified and serve the project's area; the implementing body must be **verified** (an unverified body is never named in the public view); the agency must exist; latitude and longitude go together; the place is stored to about 100 m and shown to about 1 km; an event starts between 30 days ago and 2 years ahead and ends no earlier than it starts; published needs a time; cancelled needs a reason; `source_url` is https only; a cancelled event cannot be changed.
@@ -213,7 +214,7 @@ One list for all of 0300 to 0311: see "NT-R: release checklist" at the end of th
 - Decisions to confirm: the public works answer lists projects linked to the MP **and** projects of the MP's current areas that name no MP (never another MP's); an event is public only from `published_at`; events older than 180 days drop out of the public view; an event notification goes only to followers with announcements switched on; the office picks the MP from `/representatives/lookup` for the area, the implementing body is typed as its slug (a picker for bodies needs `GET /gov/bodies` search and is left for NT-M2); the public works **page** is NT-P1's, this package ships data and API only.
 - Not verified: the migration itself (no database); the trigger and notification delivery; the approval flow end to end against real rows; the `public_projects` rebuild next to the P5-12 columns; the screens in a browser (only jsdom); the calendar file in a phone calendar app (only the text format is tested).
 
-### NT-V2: data-friendly recording and resumable upload (migration 0309, NOT applied, NOT tested against a database, spikes NOT run)
+### NT-V2: data-friendly recording and resumable upload (migration 0309, applied to production 2026-12-11, spikes NOT run)
 
 - **The spikes were not run.** They need real phones and a hosted project, and developer 2 has neither. `docs/video.md` holds the notes, the empty phone matrix and the empty MB-per-minute cells, and the page `/dev/video-spike` (`src/components/dev/VideoSpike.tsx`) has one button per spike. Nothing was measured; every figure in that file is arithmetic from bit rates and says so. Whether the resumable endpoint accepts the signed upload token was **not confirmed**.
 - **Safe path chosen** (as the plan says to when spikes cannot run): the plain signed upload stays the default; migration 0309 already contains the insert-only fallback policy so the resumable path can be switched on later with no new migration; the server flag `video_resumable` starts **off**; the resumable code is written and tested only against a fake server.
@@ -232,7 +233,7 @@ One list for all of 0300 to 0311: see "NT-R: release checklist" at the end of th
 
 NT-V2 is the last package of Phase 3.
 
-### NT-N1: notices core (migration 0304, NOT applied, NOT tested against a database)
+### NT-N1: notices core (migration 0304, applied to production 2026-12-11)
 
 - File: `supabase/migrations/0304_notices_core.sql` (`npm run lint:migrations` passes; that is a text check only: **the SQL has never been parsed or executed**, because no Postgres is available on developer 2's machine). Expect to fix errors on the first run and record the fixes. New tables `notices`, `notice_areas`, `notice_files`, `notice_sources`, `gov_source_domains` (seed: the `.gov.bd` suffix only); private bucket `notice-files`; settings `notice_default_expiry_days`, `notice_daily_cap_per_body`; flags `gov_notices`, `gov_publishers` (both off); every write is a `security definer`, audited function. Adds `notice` to the `moderation_reports` target types (the current list is read from the constraint, so other tracks' types are kept). **No notice, body or person is seeded.**
 - New code: `src/lib/notice-rules.ts`, `src/lib/notices.ts`, office routes under `/api/v1/office/gov/notices/` (flag `gov_publishers`), admin routes under `/api/v1/admin/notices/` and `/api/v1/admin/notice-domains`. Rows are in `docs/api-v1.md`, `docs/state-machine.md` and `docs/permission-matrix.md`. No screen and no UI string.
@@ -244,7 +245,7 @@ NT-V2 is the last package of Phase 3.
 - Not verified: the migration itself; the bucket; a real upload, download or delete in Storage; a real scanner; the real two-step (aal2) session; any route against a real database.
 - Checks on developer 2's machine: typecheck, lint (0 errors), unit tests, `npm run build`, `npm run check:bundle`, `npm run lint:migrations`. The full `npm test` fails `chain-verify` (known Windows line-ending case), and `ReportForm.test.tsx` "preselects the category" timed out in the full run and passes alone. `npm run check:names` was skipped (no local list). No browser test: the package has no screen.
 
-### NT-C1: the collector (migration 0305, NOT applied, NOT tested against a database)
+### NT-C1: the collector (migration 0305, applied to production 2026-12-11)
 
 - File: `supabase/migrations/0305_notice_collector.sql` (`npm run lint:migrations` passes: a text check only; the SQL has been read through but never parsed or executed). It registers **no source**, inserts the flag `notice_collector` (off) and adds no table or view, so `tests/rls/coverage.test.ts` needs no new line. New functions `notice_known_urls`, `notice_stage_collected` (service role only).
 - Teammate commands, from `notices-track`: `npm run lint:migrations`, `npm run test:db`, `npm run test:api`, `npm run test:rls`, `npm run check:migration-order -- --yes`, then `scripts/migrate-env.sh staging` with a dry run first.
@@ -255,7 +256,7 @@ NT-V2 is the last package of Phase 3.
 
 - Checks on developer 2's machine: typegen, typecheck, lint, `npm run lint:migrations`, `npm test` (only the known `chain-verify` Windows line-ending case fails), `npm run build`, `npm run check:bundle`. `npm run check:names` was skipped (no local list). No browser test: the two screens need a signed-in administrator and a database.
 
-### NT-N2: public read model (migration 0307, NOT applied, NOT tested against a database)
+### NT-N2: public read model (migration 0307, applied to production 2026-12-11)
 
 - File: `supabase/migrations/0307_notice_public.sql` (`npm run lint:migrations` passes: a text check only; the SQL has never been parsed or executed, so expect to fix errors on the first run and record them). Views `public_notices`, `public_notice_files`, `public_notice_areas`, `public_board_items` (anonymous select); functions `public_area_board`, `public_area_notices`, `public_body_feed`, `me_notice_feed`, internal `notice_in_constituency`, `notice_root_ref`; the notice search key and its backfill; follows, notifications, reports and open-data changes listed in the registry. Needs 0301 to 0306 first (0307 reads `public_area_events` from 0306).
 - Teammate commands, from `notices-track`: `npm run lint:migrations`, `npm run test:db`, `npm run test:api`, `npm run test:rls`, `npm run check:migration-order -- --yes`, then `scripts/migrate-env.sh staging` with a dry run first. After applying: the public routes answer only when the flag `gov_notices` is on.
@@ -275,7 +276,7 @@ NT-V2 is the last package of Phase 3.
 - Not verified: the pages against a real database (the "planned", live-list, tombstone, correction and file-link paths are covered by unit tests of their parts only), following and reporting by a signed-in person, the printed sheet on paper, a QR scan with a phone, the Bangla wording (native review needed).
 - Not built: `HomeNotices` on the home page, because the home-page speed work has not merged into `final-round`. The phone bottom bar has no notices tab; phones reach the board from the home links and notifications.
 
-### NT-M1: ministry and minister pages (migration 0308, NOT applied, NOT tested against a database)
+### NT-M1: ministry and minister pages (migration 0308, applied to production 2026-12-11)
 
 - File: `supabase/migrations/0308_gov_body_stats.sql` (`npm run lint:migrations` passes: a text check only; the SQL has been read through but never parsed or executed). New functions `gov_body_tree` (internal), `public_gov_body_stats`, `public_gov_body_division_stats` (anonymous). No table, view or existing object is changed, so `tests/rls/coverage.test.ts` needs no new line. Needs 0302, 0304 and 0306.
 - Teammate commands, from `notices-track`: `npm run lint:migrations`, `npm run test:db`, `npm run test:api`, `npm run test:rls`, `npm run check:migration-order -- --yes`, then `scripts/migrate-env.sh staging` with a dry run first.
@@ -284,7 +285,7 @@ NT-V2 is the last package of Phase 3.
 - Decisions to confirm: reports are matched only through category links with basis `primary`; a body below national level gets no report figures (a report cannot yet be placed inside its area); a true zero is shown, only 1 to 4 is hidden; notice and project counts are not suppressed because each item is public; division names are shown as stored on the parliamentary seat (one language); the structure tab shows the parent by its address name.
 - Not verified: the migration; the figures against real rows; speed with many reports; the Bangla wording (native review needed). Seeing real offices also needs the body list data file, which does not exist yet.
 
-### NT-C2: AI drafts for collected notices (migration 0310, NOT applied, NOT tested against a database; the live model NOT measured)
+### NT-C2: AI drafts for collected notices (migration 0310, applied to production 2026-12-11; the live model NOT measured)
 
 - File: `supabase/migrations/0310_notice_ai_drafts.sql` (a spare number; `npm run lint:migrations` passes: a text check only). Flag `notice_ai_drafts` (off), setting `notice_ai_daily_cap` (20, a starting figure), column `notices.ai_tried_at`, function `notice_ai_claim` (service role only). No new table or view, so no new line in `tests/rls/coverage.test.ts`.
 - Code: prompt `notice_summary` v1; `src/lib/ai/notice-draft.ts` (the rules around the model); `src/lib/notice-ai.ts` (reads the official page, stores the draft through `notice_set_ai_draft`); `POST /admin/notices/{ref}/ai-draft`; `POST /api/internal/notice-drafts`, called hourly by `.github/workflows/collector.yml`; the review screen shows the draft beside the original with its warnings.
@@ -318,11 +319,11 @@ NT-V2 is the last package of Phase 3.
 - **Not built:** referrals by agency and district on the stats page (needs a new database function); a list of an office's other members (no route a member may call); an audit trail on the notice page (no route); scopes below seat level (the area data files do not exist). NT-X1 added `tests/e2e/publisher.spec.ts`, which drives audit copies of the screens with mocked answers; the real pages still need a signed-in publisher and a database.
 - Not verified: against a database or with a real publisher account; unit tests only (rules, composer, steps by role).
 
-### NT-W2: MP works pages and project import review (migration 0311, NOT applied)
+### NT-W2: MP works pages and project import review (migration 0311, applied to production 2026-12-11)
 
 - `/mp/{id}/works` (ongoing, upcoming, completed, map; step timeline; coming events and steps by month; calendar file). Behind `FLAGS_NT.mpWorks` and the server flag `mp_works`. Linked from the MP page; `/projects` has a status filter.
 - `/admin/project-imports` (behind `govAdmin`): create or link a project from a staged `gov_projects` record with a source and a checked date; a second person writes the budget text with its verified date.
-- Apply 0311 after 0306. Not verified: no migration applied, `tests/db/project-import.test.ts` not run (it only checks that citizens are refused; add apply/budget cases with a database), the map was not seen with real places.
+- Not verified: `tests/db/project-import.test.ts` only checks that citizens are refused (add apply and budget cases), and the map was not seen with real places.
 
 ### NT-X1: cross-cutting completion (no migration)
 
@@ -350,7 +351,7 @@ NT-V2 is the last package of Phase 3.
 
 ### First database run: CI on pull request 32 (2026-12-10 run, read 2026-12-11)
 
-Migrations 0300 to 0311 applied cleanly to CI's local database, their first run anywhere. This replaces "never applied" above for that point only: no hosted or staging database has them.
+Migrations 0300 to 0311 applied cleanly to CI's local database, their first run anywhere. At that time no hosted database had them; production got them, with 0312, on 2026-12-11.
 
 | Check | Result on pull request 32 | Ours | Also on `main` |
 |---|---|---|---|
@@ -360,28 +361,42 @@ Migrations 0300 to 0311 applied cleanly to CI's local database, their first run 
 | Vercel | "Deployment was blocked" | no | yes |
 | eval-gate | passed | | |
 
-- The 29 fixes have NOT run against a database yet: there is none on the machine used. The next CI run is the check, and later steps of the fixed tests have never run before.
+- The 29 fixes ran in CI on `main` (0c2bdc8, 2026-12-11) and passed: 780 database tests passed, 21 failed, all 21 listed under "Also on `main`".
 - Real faults fixed: 0309 now lets `issue_media` hold a 50 MB video (an old check stopped at 20 MB); 0305's `register_ingestion_source` needs `p_issuer` (null is allowed), which ends an ambiguity with the function of 0060.
-- Open, flaky: `tests/e2e/video.spec.ts` "with no signal ... both go when the connection returns" once saw two "slot" requests before "complete". Check that coming back online cannot start the same upload twice.
-- Not ours, for whoever owns `main`: database tests in `api/v1`, `api/ai-office`, `api/helper`, `db/audit`, `db/event-chain`, `db/triage-shadow` and `rls/coverage`; browser tests in `audit`, `emergency`, `golden`, `offline`, `perf`, `release-gates` and `security`.
-- Not ours, needs a decision: the security job likely needs `permissions: { contents: read, pull-requests: read }` in `.github/workflows/ci.yml`. Not changed.
 
-### NT-R: release checklist for the Supabase teammate (NOTHING here has been run)
+#### Follow-up on `final-round` (2026-12-11): the failures left on `main`
 
-**1. On a machine with Docker, from `notices-track`**
+- **The 21 database tests: fixed in code, NOT yet run against a database** (none on this machine). The next CI run is the check, and later steps of those tests have never run.
+  - Real faults: report text reached the audit log (new migration `0312_audit_no_report_text.sql`; rows already written stay, the log is append-only); a reporter asking to forward their own report to the suggested agency got an answer that showed the routing, now 403.
+  - Stale tests: `ai-office`, `helper` (15 second flag cache), `event-chain`, `triage-shadow`, `rls/coverage` (seven newer tables).
+- Secret scan on pull requests: the security job now has `permissions: { contents: read, pull-requests: read }`.
+- The double video upload (flaky `video.spec.ts`) was real: coming back online could start two drains at once. Drains now run one at a time and one video is uploaded once.
+- Home page first-load JS 152.3 KB to 149.74 KB (budget 150): the account dropdown, the quick-settings tab and the Bangla date load after the page.
+- The sample (demo) mode now answers the heatmap request.
+- Accessibility: `/metrics` had a definition list nested one level too deep.
+- Browser tests updated to the current screens (`audit`, `emergency`, `golden`, `release-gates`, `security`).
+- Found once the content security policy test could finish: the report form's validation library tried `eval`, which the proposed policy forbids. Switched off in `src/lib/report.ts`.
+- Checks on this code: typecheck, lint (0 errors), 1,807 unit tests, migration lint, build, bundle check, and the browser suite with CI's settings (installed Chrome): no failure left. Database, RLS and API suites NOT run.
+- Windows note: inside the Claude desktop app, Playwright can hang with no output while deleting its temporary Chrome profiles.
+
+### NT-R: release checklist for the Supabase teammate (migrations applied; the rest has NOT been run)
+
+Since pull request 34 the track is in `main`. Where this file says to run something "from `notices-track`", run it from `final-round`. The production database has 0300 to 0312 (2026-12-11), so the code can be deployed.
+
+**1. On a machine with Docker, from `final-round`**
 
 - `npm ci`, then `npm run lint:migrations`, `npm run test:db`, `npm run test:api`, `npm run test:rls`, `npm run check:migration-order -- --yes`.
 - With the local database running (`npx supabase start`): `npm run test:e2e:real` (it includes the unrun `tests/e2e/real/events.spec.ts`).
-- Expect errors: no SQL of 0300 to 0311 has ever been parsed. A file that was never applied anywhere may be corrected in place; after the first apply, correct with a new number (next free: 0312). Record every fix here.
+- 0300 to 0312 are applied to production: do not edit them. Correct with a new number (next free: 0313) and record every fix here.
 
 **2. Data and keys, before the screens mean anything**
 
 - Three data files do not exist: `supabase/seed/data/admin-units-bd.json`, `constituency-units-bd.json`, `gov-bodies-bd.json`. Sources and the second-person check: `docs/runbooks/area-data.md`, `office-holder-update.md`. Office holders are entered by one person and published by another, never seeded.
 - Test accounts: an administrator with two-step sign-in, a moderator, an MP office member, a publisher invited and verified as in `docs/runbooks/gov-publisher-onboarding.md`.
 
-**3. Apply to staging**
+**3. Apply the migrations: done for production** (2026-12-11, see "Database migrations" above)
 
-- `scripts/migrate-env.sh staging <project-ref>` (needs `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`). Read the dry run. If it refuses lower-numbered files, run it again with `--include-all` and go on only if the list is exactly the expected files ("Two tracks, numbers out of order" in `docs/aibc/runbooks/deploy-and-rollback.md`).
+- A staging project, if one is used, still needs them: `scripts/migrate-env.sh staging <project-ref>` (needs `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`). Read the dry run. If it refuses lower-numbered files, run it again with `--include-all` and go on only if the list is exactly the expected files ("Two tracks, numbers out of order" in `docs/aibc/runbooks/deploy-and-rollback.md`).
 
 **4. Switch on in staging, one at a time**
 
@@ -407,7 +422,7 @@ Build with `NEXT_PUBLIC_FLAG_NOTICES_TRACK=1` (or the single build flags in `src
 - The area coverage report states how many seats have units.
 - Video: the phone matrix with measured MB per minute; a 60 s clip survives a forced cut on slow 3G and resumes; the poster shows; the office approves it as public with the checklist; erasing an account leaves no object in either video bucket (check the storage listing).
 
-**6. Production** is the user's decision (D-06): the flags, and merging `notices-track` into `final-round` or `main`.
+**6. Production** is the user's decision (D-06): deploying `main` and the flags.
 
 ### After Phase 8: material for people (documents only)
 
