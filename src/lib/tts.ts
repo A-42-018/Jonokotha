@@ -18,21 +18,31 @@ const dailyCap = () => Number(process.env.TTS_DAILY_CHARS) || 20000;
 let capDay = "", capUsed = 0;
 export const resetTtsCapForTests = () => { capDay = ""; capUsed = 0; };
 
+export interface ElevenLabsConfig { key: string; voice: string; model: string }
+/**
+ * The one place that reads the ElevenLabs settings and checks the voice id. Read-aloud (this file) and Dadu's server voice (helper/azure-speech.ts) both use it.
+ * The model is chosen by setting (ELEVENLABS_MODEL, default eleven_v3), because only a model that lists Bangla should be used; the real Bangla quality has to be
+ * listened to on phones by a native speaker (WP 13) before the app claims it. The key and voice id never leave the server.
+ */
+export function elevenLabsConfig(): ElevenLabsConfig | null {
+  const key = process.env.ELEVENLABS_API_KEY, voice = process.env.ELEVENLABS_VOICE_ID;
+  if (!key || !voice || !/^[A-Za-z0-9_-]{6,64}$/.test(voice)) return null;
+  return { key, voice, model: process.env.ELEVENLABS_MODEL || "eleven_v3" };
+}
+/** One text-to-speech call. `fetcher` and `timeoutMs` let callers (and tests) choose; the error is a short code, never the response body. */
+export async function elevenLabsSpeak(text: string, cfg: ElevenLabsConfig, fetcher: typeof fetch = fetch, timeoutMs = 15_000): ReturnType<TtsProvider["speak"]> {
+  try {
+    const res = await fetcher(`https://api.elevenlabs.io/v1/text-to-speech/${cfg.voice}`, { method: "POST", headers: { "content-type": "application/json", accept: "audio/mpeg", "xi-api-key": cfg.key }, body: JSON.stringify({ text, model_id: cfg.model }), signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) return { ok: false, error: `http_${res.status}` };
+    return { ok: true, audio: new Uint8Array(await res.arrayBuffer()), contentType: res.headers.get("content-type") ?? "audio/mpeg" };
+  } catch (e) { return { ok: false, error: (e as Error)?.name ?? "error" }; }
+}
+
 export function ttsProvider(): TtsProvider | null {
   if (override !== undefined) return override;
-  // ElevenLabs (WP 17e): used when its key and a voice id are set. The model is chosen by setting, because only a model that lists Bangla should be used;
-  // the real Bangla quality has to be measured on phones (WP 13) before the app claims it.
-  const elKey = process.env.ELEVENLABS_API_KEY, elVoice = process.env.ELEVENLABS_VOICE_ID;
-  if (elKey && elVoice && /^[A-Za-z0-9_-]{6,64}$/.test(elVoice)) {
-    const model = process.env.ELEVENLABS_MODEL || "eleven_v3";
-    return { async speak(text) {
-      try {
-        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${elVoice}`, { method: "POST", headers: { "content-type": "application/json", accept: "audio/mpeg", "xi-api-key": elKey }, body: JSON.stringify({ text, model_id: model }), signal: AbortSignal.timeout(15000) });
-        if (!res.ok) return { ok: false, error: `http_${res.status}` };
-        return { ok: true, audio: new Uint8Array(await res.arrayBuffer()), contentType: res.headers.get("content-type") ?? "audio/mpeg" };
-      } catch (e) { return { ok: false, error: (e as Error)?.name ?? "error" }; }
-    } };
-  }
+  // ElevenLabs (WP 17e): used when its key and a voice id are set (see elevenLabsConfig).
+  const el = elevenLabsConfig();
+  if (el) return { speak: (text) => elevenLabsSpeak(text, el) };
   const url = process.env.TTS_API_URL, key = process.env.TTS_API_KEY;
   if (!url || !key || !/^https:\/\//.test(url)) return null;
   return { async speak(text, lang) {
