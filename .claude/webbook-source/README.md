@@ -15,4 +15,6 @@ node .claude/webbook-source/verify.mjs
 node .claude/webbook-source/routes.mjs
 ```
 
+`data/update-2026-12-11.mjs` holds the corrections and new entries of 11 December and is applied on top of the group files; fold it into them when convenient.
+
 Rules kept in the data: a Built entry needs an evidence line; a Partial entry needs evidence and a "what is missing" text; a Planned entry needs a work package and no evidence. The build stops if one is broken. Never name another product or team. Re-check Built entries against the code before the final submission, because the code moves.

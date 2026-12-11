@@ -25,7 +25,7 @@ export function chapters(x) {
   const cover = `<section class="cover" aria-labelledby="cover-h">
   <h1 id="cover-h" class="t"><span class="en" lang="en">Jonokotha Webbook</span><span class="bn" lang="bn">জনকথা ওয়েববুক</span></h1>
   ${P("Every function of the final Jonokotha website, how it helps, and whether it is built, partial or planned.", "জনকথার চূড়ান্ত ওয়েবসাইটের প্রতিটি সুবিধা, তা কীভাবে সাহায্য করে, আর সেটি তৈরি আছে, আংশিক না পরিকল্পিত।", "sub")}
-  ${P("Updated on 7 December 2026 from the files in the project folder. The live website was not opened.", `${bn(7)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইল দেখে হালনাগাদ করা। চালু ওয়েবসাইট খোলা হয়নি।`, "stamp")}
+  ${P("Updated on 11 December 2026 from the files in the project folder. The live website was not opened.", `${bn(11)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইল দেখে হালনাগাদ করা। চালু ওয়েবসাইট খোলা হয়নি।`, "stamp")}
 </section>
 <section class="honest" aria-labelledby="honest-h">
   <h2 id="honest-h" class="t"><span class="en" lang="en">Please read this first</span><span class="bn" lang="bn">আগে এটি পড়ুন</span></h2>
@@ -45,8 +45,8 @@ export function chapters(x) {
       "এই বইয়ে জনকথার চূড়ান্ত ওয়েবসাইট কী কী করবে এবং প্রতিটি সুবিধা নাগরিক, এমপির অফিস, অ্যাডমিন, বিচারক ও সহযোগীদের কীভাবে কাজে লাগে, তা লেখা আছে। আজ কী আছে, সে বিষয়ে বইটি সৎ থাকতে চেষ্টা করে।", "lead")}
   ${h3("The three status chips", "তিনটি অবস্থা-চিহ্ন")}
   <div class="legend">
-    <div class="row">${chip("built")}<div>${P("Found in this project’s code or database files. The entry names the files. It does not mean the feature has been tested with real citizens. A few Built items are switched off until the team turns them on, and they say so.",
-      "এই প্রকল্পের কোড বা ডাটাবেস-ফাইলে পাওয়া গেছে। এন্ট্রিতে ফাইলের নাম দেওয়া আছে। এর মানে এই নয় যে প্রকৃত নাগরিকদের নিয়ে সুবিধাটি পরীক্ষা হয়েছে। কয়েকটি “তৈরি আছে” সুবিধা দল চালু না করা পর্যন্ত বন্ধ থাকে; সেগুলোতে তা লেখা আছে।")}</div></div>
+    <div class="row">${chip("built")}<div>${P("Found in this project’s code or database files. The entry names the files. It does not mean the feature has been tested with real citizens. A few Built items need a page setting that the live host does not have yet, and they say so.",
+      "এই প্রকল্পের কোড বা ডাটাবেস-ফাইলে পাওয়া গেছে। এন্ট্রিতে ফাইলের নাম দেওয়া আছে। এর মানে এই নয় যে প্রকৃত নাগরিকদের নিয়ে সুবিধাটি পরীক্ষা হয়েছে। কয়েকটি “তৈরি আছে” সুবিধার জন্য একটি পাতার সেটিং লাগে, যা চালু হোস্টে এখনো নেই; সেগুলোতে তা লেখা আছে।")}</div></div>
     <div class="row">${chip("partial")}<div>${P("Part of it exists. The entry says what exists and what is missing.",
       "কিছুটা আছে। এন্ট্রিতে বলা আছে কী আছে আর কী নেই।")}</div></div>
     <div class="row">${chip("planned")}<div>${P("Not built yet. It is in the team’s master plan under a work package number (WP). Some planned items have a lower priority and may be dropped: the team will set a cut-line date, and anything unfinished by then is dropped, not rushed.",
@@ -158,14 +158,13 @@ export function chapters(x) {
       "দল যত ধারণা দেখেছে, তার সবকটি বানাবে না। নিচেরগুলো ইচ্ছা করেই সরিয়ে রাখা হয়েছে, কারণসহ। সময় থাকলে কয়েকটি সীমারেখার পরে ফিরে আসতে পারে।")}
   ${ul([
     ["Taking reports by phone call. It is large and risky, and needs telephone contracts and call-recording rules.", "ফোনকলে অভিযোগ নেওয়া। এটি বড় ও ঝুঁকিপূর্ণ; টেলিফোনের চুক্তি ও কথা রেকর্ডের নিয়ম লাগে।"],
-    ["Photographing a printed notice and turning it into a draft by reading the text. It is large, and reading Bangla print accurately is not yet proven.", "ছাপানো নোটিশের ছবি তুলে লেখা পড়ে খসড়া বানানো। এটি বড় কাজ, আর বাংলা ছাপা লেখা নির্ভুল পড়া এখনো প্রমাণিত নয়।"],
     ["Entering paper forms or bulk support typed in by volunteers. It is large, and it would make fake support easy. (A volunteer helping one person at a time is different, and it is built.)", "কাগজের ফর্ম বা স্বেচ্ছাসেবকদের গণহারে টাইপ করা সমর্থন যোগ করা। এটি বড় কাজ, আর এতে ভুয়া সমর্থন ঢোকানো সহজ হয়ে যেত। (একজন স্বেচ্ছাসেবক এক সময়ে একজনকে সাহায্য করা আলাদা, আর তা তৈরি আছে।)"],
     ["Showing how support for an idea is spread across wards or unions. Each account would first need a ward or union.", "একটি প্রস্তাবের সমর্থন ওয়ার্ড বা ইউনিয়ন অনুযায়ী কেমন ছড়ানো, তা দেখানো। এজন্য আগে প্রতিটি অ্যাকাউন্টে ওয়ার্ড বা ইউনিয়ন থাকা দরকার।"],
-    ["A group of smaller participation tools: comparing priorities in pairs, a budget basket, marking a place on a map for an idea, embedding on other websites, following a representative and a regular digest. Medium value; maybe later.", "কয়েকটি ছোট অংশগ্রহণ-সরঞ্জাম: জোড়ায় জোড়ায় অগ্রাধিকার তুলনা, বাজেটের ঝুড়ি, প্রস্তাবের জন্য মানচিত্রে জায়গা চিহ্নিত করা, অন্য ওয়েবসাইটে বসানো, প্রতিনিধিকে অনুসরণ ও নিয়মিত সারাংশ। মাঝারি মূল্য; হয়তো পরে।"],
+    ["A group of smaller participation tools: comparing priorities in pairs, a budget basket, marking a place on a map for an idea, following a representative and a regular digest. Medium value; maybe later.", "কয়েকটি ছোট অংশগ্রহণ-সরঞ্জাম: জোড়ায় জোড়ায় অগ্রাধিকার তুলনা, বাজেটের ঝুড়ি, প্রস্তাবের জন্য মানচিত্রে জায়গা চিহ্নিত করা, প্রতিনিধিকে অনুসরণ ও নিয়মিত সারাংশ। মাঝারি মূল্য; হয়তো পরে।"],
     ["A rainfall strip and automatic hazard alerts. A wrong or late warning is dangerous in a public-safety area. Alerts posted by staff, with an issuer, a source link and an expiry, may come later.", "বৃষ্টির পট্টি ও স্বয়ংক্রিয় বিপদ-সতর্কতা। জননিরাপত্তার ক্ষেত্রে ভুল বা দেরির সতর্কতা বিপজ্জনক। কর্মীদের দেওয়া সতর্কতা (প্রদানকারী, উৎসের লিংক ও মেয়াদসহ) পরে আসতে পারে।"],
     ["One more chat-app channel besides SMS and WhatsApp. Low value for the judges, and another surface to keep secure.", "এসএমএস ও হোয়াটসঅ্যাপের বাইরে আরও একটি চ্যাট-অ্যাপের মাধ্যম। বিচারকদের জন্য মূল্য কম, আর নিরাপদ রাখার জন্য আরও একটি জায়গা বাড়ে।"],
     ["Checking project prices against standard unit rates, and comparing spending with progress. It needs published schedules and review, and a wrong figure would do harm.", "প্রকল্পের দাম নির্ধারিত একক-হারের সঙ্গে মেলানো এবং খরচের সঙ্গে অগ্রগতির তুলনা। এজন্য প্রকাশিত তালিকা ও পর্যালোচনা লাগে, আর ভুল সংখ্যা ক্ষতি করবে।"],
-    ["Service guides and a helper that says which office handles what. Each guide needs checked content and someone to own it.", "সেবার নির্দেশিকা ও “কোন অফিস কী দেখে” বলে দেওয়া সহায়ক। প্রতিটি নির্দেশিকার জন্য যাচাই করা তথ্য ও একজন দায়িত্বশীল লাগে।"],
+    ["Written guides for each public service. Each guide needs checked content and someone to own it. (The helper that names which office handles a problem has since been built.)", "প্রতিটি সরকারি সেবার লিখিত নির্দেশিকা। প্রতিটির যাচাই করা লেখা ও একজন দায়িত্বশীল মানুষ লাগে। (কোন সমস্যা কোন অফিস দেখে, তা বলে দেওয়া সহায়কটি এর মধ্যে তৈরি হয়েছে।)"],
   ])}
   ${P("Beyond this list, the team will set a cut-line date. Planned items that are not finished by then are dropped, not rushed (see the priority line on each planned entry).",
       "এই তালিকার বাইরে, দল একটি সীমারেখার তারিখ ঠিক করবে। তার মধ্যে যে পরিকল্পিত সুবিধা শেষ হবে না, তা বাদ যাবে, তাড়াহুড়ো করে বানানো হবে না (প্রতিটি পরিকল্পিত এন্ট্রির অগ্রাধিকারের লাইন দেখুন)।", "note")}`);
@@ -173,8 +172,8 @@ export function chapters(x) {
   /* ---------- 8 ---------- */
   const confirm = [
     ["The judge address, and whether the test site is running. The plan says the test site is paused and answers “unavailable”. This book could not open the live site.", "বিচারকদের জন্য ঠিকানা এবং পরীক্ষামূলক সাইট চালু আছে কি না। পরিকল্পনায় বলা আছে সাইটটি বিরতিতে এবং “অনুপলব্ধ” উত্তর দিচ্ছে। এই বই চালু সাইট খুলে দেখতে পারেনি।"],
-    ["Which feature switches are on at judging (Release 1.1, Release 2, the helper, message channels, read-aloud, dark theme, the standard feed). Every “off by default” entry depends on this.", "বিচারের সময় কোন সুবিধা-সুইচ চালু থাকবে (রিলিজ ১.১, রিলিজ ২, সহায়ক, বার্তা-মাধ্যম, পড়ে শোনানো, ডার্ক থিম, প্রচলিত মানের ফিড)। “ডিফল্টে বন্ধ” লেখা প্রতিটি এন্ট্রি এর ওপর নির্ভর করে।"],
-    ["Which database migrations have been applied to the live database. This book read the migration files, not the live data.", "চালু ডাটাবেসে কোন মাইগ্রেশনগুলো প্রয়োগ হয়েছে। এই বই মাইগ্রেশন-ফাইল পড়েছে, চালু তথ্য নয়।"],
+    ["Whether the page settings will be added to the live host and the site turned back on. All feature switches are on in the database (11 December), but the page settings are set only on a team computer.", "চালু হোস্টে পাতার সেটিং যোগ করে সাইট আবার চালু করা হবে কি না। ডাটাবেসে সব সুবিধা-সুইচ চালু (১১ ডিসেম্বর), কিন্তু পাতার সেটিং আছে শুধু দলের একটি কম্পিউটারে।"],
+    ["Whether the features work on the live database. The database changes are applied, but no full test of the app has been run against it; video upload has not been tried from a phone, no malware scanner is set up, and no daily history fingerprint has been recorded.", "চালু ডাটাবেসে সুবিধাগুলো কাজ করে কি না। ডাটাবেসের বদল প্রয়োগ হয়েছে, কিন্তু পুরো অ্যাপের পরীক্ষা সেখানে হয়নি; ফোন থেকে ভিডিও আপলোড পরখ হয়নি, ক্ষতিকর-ফাইল স্ক্যানার বসানো নেই, ইতিহাসের দৈনিক ফিঙ্গারপ্রিন্টও জমা হয়নি।"],
     ["Whether one-click demo logins are on at judging. The code says to turn them off and delete the demo accounts before real users arrive.", "বিচারের সময় এক ক্লিকের ডেমো লগইন চালু থাকবে কি না। কোডে বলা আছে, প্রকৃত ব্যবহারকারী আসার আগে তা বন্ধ করে ডেমো অ্যাকাউন্ট মুছতে হবে।"],
     ["Where the data lives and where the AI provider processes text. The draft document names a Sydney data region; the AI provider’s processing location is not confirmed.", "তথ্য কোথায় থাকে এবং এআই-সেবাদাতা কোথায় লেখা প্রক্রিয়া করে। খসড়া নথিতে সিডনির একটি ডেটা-অঞ্চলের কথা আছে; এআই-সেবাদাতার প্রক্রিয়ার জায়গা নিশ্চিত নয়।"],
     ["Retention periods (several are marked “proposed”), and whether voice recordings or transcripts are stored.", "তথ্য রাখার মেয়াদ (কয়েকটি “প্রস্তাবিত” চিহ্নিত) এবং কণ্ঠের রেকর্ডিং বা লিখিত রূপ সংরক্ষিত হয় কি না।"],
@@ -186,7 +185,7 @@ export function chapters(x) {
     ["The emergency wording is a draft that awaits the team’s approval and a native review.", "জরুরি অবস্থার লেখাটি খসড়া, দলের অনুমোদন ও বাংলাভাষীর পর্যালোচনার অপেক্ষায়।"],
     ["Figures and interview or survey evidence on the size of the problem are missing, and the team and collaborators documents are templates that only the team can fill. Drafts exist for scalability, ethics and how AI was used to build the product.", "সমস্যার আকারের সংখ্যা ও সাক্ষাৎকার বা জরিপের প্রমাণ নেই, আর দল ও সহযোগীদের নথি শুধু ছাঁচ, যা শুধু দল পূরণ করতে পারে। স্কেলযোগ্যতা, নৈতিকতা ও পণ্যটি বানাতে এআই-র ব্যবহারের খসড়া আছে।"],
     ["No real pilot office exists, so there is no measured time saved, no measured cost and no result from real use.", "কোনো আসল পাইলট অফিস নেই, তাই মাপা সময়ের সাশ্রয়, মাপা খরচ বা প্রকৃত ব্যবহারের ফল নেই।"],
-    ["The “hero” feature (AI themes with source links) is built, but it has been tested only on invented cases and has never been run against a database or with a real model.", "“মুখ্য” সুবিধা (উৎস-লিংকসহ এআই-বিষয়বস্তু) তৈরি আছে, কিন্তু শুধু বানানো নমুনায় পরীক্ষিত এবং ডাটাবেস বা আসল মডেলে কখনো চালানো হয়নি।"],
+    ["The “hero” feature (AI themes with source links) is built, but it has been tested only on invented cases and has not been tried on the live database or with a real model.", "“মুখ্য” সুবিধা (উৎস-লিংকসহ এআই-বিষয়বস্তু) তৈরি আছে, কিন্তু শুধু বানানো নমুনায় পরীক্ষিত এবং চালু ডাটাবেসে বা আসল মডেলে পরখ হয়নি।"],
     ["Screen-reader use on real phones, and Bangla conjunct letters on cheap, older Android phones, have not been checked on real devices.", "আসল ফোনে স্ক্রিন রিডারের ব্যবহার এবং সস্তা, পুরোনো অ্যান্ড্রয়েডে বাংলা যুক্তাক্ষর আসল ডিভাইসে দেখা হয়নি।"],
   ];
   const ch8 = (table) => sec("ch8", 8, "Counts and open facts", "সংখ্যা ও যা নিশ্চিত করা বাকি", `
@@ -216,8 +215,11 @@ export function chapters(x) {
     ["Row-level access rules", "সারি-ভিত্তিক প্রবেশের নিয়ম", "Rules inside the database that decide which rows each person may read or change.", "ডাটাবেসের ভেতরের নিয়ম, যা ঠিক করে প্রত্যেকে কোন সারি পড়তে বা বদলাতে পারবেন।"],
     ["Live / sample / demo / planned labels", "চালু / নমুনা / ডেমো / পরিকল্পিত লেবেল", "Four labels on records and features, so nothing looks more real than it is.", "তথ্য ও সুবিধার ওপর চারটি লেবেল, যাতে কিছুই আসলের চেয়ে বেশি বাস্তব না দেখায়।"],
     ["Demo mode", "ডেমো মোড", "A switch that shows sample data in your own browser. Nothing real is written.", "একটি সুইচ, যা আপনার ব্রাউজারে নমুনা তথ্য দেখায়। আসল কিছু লেখা হয় না।"],
-    ["Off by default", "ডিফল্টে বন্ধ", "Built, but switched off until the team turns it on.", "তৈরি করা, কিন্তু দল চালু না করা পর্যন্ত বন্ধ।"],
-    ["Release 1.1 and Release 2", "রিলিজ ১.১ ও রিলিজ ২", "Two groups of features that are built and kept switched off until the team chooses to turn them on.", "দুটি সুবিধা-গুচ্ছ, যা বানানো আছে কিন্তু দল চালু করার সিদ্ধান্ত না নেওয়া পর্যন্ত বন্ধ থাকে।"],
+    ["Page switch and database switch", "পাতার সুইচ ও ডাটাবেস-সুইচ", "A page shows only when both are on: one is a setting on the host, the other a row in the database.", "দুটিই চালু থাকলে পাতা দেখা যায়: একটি হোস্টের সেটিং, অন্যটি ডাটাবেসের।"],
+    ["Release 1.1 and Release 2", "রিলিজ ১.১ ও রিলিজ ২", "Two groups of features that can each be switched on together.", "দুটি সুবিধা-গুচ্ছ, প্রতিটি একসঙ্গে চালু করা যায়।"],
+    ["Knowledge graph", "জ্ঞান-গ্রাফ", "A small map that links problem words, problem types and the offices that deal with them.", "সমস্যার শব্দ, ধরন ও দায়িত্বশীল দপ্তরকে জোড়া দেওয়া ছোট মানচিত্র।"],
+    ["Local model", "স্থানীয় মডেল", "An AI model that runs on your own computer.", "যে এআই-মডেল নিজের কম্পিউটারেই চলে।"],
+    ["Fine-tuning", "ফাইন-টিউনিং", "Training a ready model a little more on your own examples.", "তৈরি মডেলকে নিজের উদাহরণ দিয়ে আরেকটু শেখানো।"],
     ["Installable web app (PWA)", "ইনস্টলযোগ্য ওয়েব অ্যাপ (পিডব্লিউএ)", "A website that can be added to the phone’s home screen and opens like an app.", "ফোনের হোম স্ক্রিনে যোগ করা যায় এবং অ্যাপের মতো খোলে, এমন ওয়েবসাইট।"],
     ["Banglish", "বাংলিশ", "Bangla written in English letters, for example “rasta bhanga”.", "ইংরেজি হরফে লেখা বাংলা, যেমন “rasta bhanga”।"],
     ["Reply-time target (SLA)", "উত্তরের সময়সীমা (এসএলএ)", "The time within which an office aims to reply.", "যে সময়ের মধ্যে অফিস উত্তর দিতে চায়।"],
@@ -232,8 +234,8 @@ export function chapters(x) {
   const ch9 = sec("ch9", 9, "Glossary", "শব্দের তালিকা", `
   <dl class="gloss">${gloss.map(([ten, tbn, den, dbn]) => `<dt>${bi(ten, tbn)}</dt><dd>${P(den, dbn)}</dd>`).join("")}</dl>`);
 
-  const footer = `${bi("Jonokotha is not an official government system. The data in the demo is sample data. Built chips were checked against files in the project folder on 6 December 2026.",
-      `জনকথা কোনো সরকারি ব্যবস্থা নয়। ডেমোর তথ্য নমুনা তথ্য। “তৈরি আছে” চিহ্নগুলো ${bn(6)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইলের সঙ্গে মিলিয়ে দেখা।`)} <a class="toplink" href="#top">${bi("Back to top", "ওপরে ফিরুন")}</a>`;
+  const footer = `${bi("Jonokotha is not an official government system. The data in the demo is sample data. Built chips were checked against files in the project folder on 11 December 2026.",
+      `জনকথা কোনো সরকারি ব্যবস্থা নয়। ডেমোর তথ্য নমুনা তথ্য। “তৈরি আছে” চিহ্নগুলো ${bn(11)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইলের সঙ্গে মিলিয়ে দেখা।`)} <a class="toplink" href="#top">${bi("Back to top", "ওপরে ফিরুন")}</a>`;
 
   return { nav, cover, ch1, ch2, ch3, ch4intro, ch5, ch6, ch7, ch8, ch9, footer };
 }

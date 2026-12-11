@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import a from "./data/a.mjs"; import b from "./data/b.mjs"; import c from "./data/c.mjs"; import d from "./data/d.mjs";
 import e from "./data/e.mjs"; import f from "./data/f.mjs"; import g from "./data/g.mjs";
+import "./data/update-2026-12-11.mjs";
 import { chapters } from "./chapters.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -32,9 +33,9 @@ const JP = {
 const JP_ORDER = ["inn", "tech", "biz", "glob", "resp"];
 
 const SW = {
-  r11: ["Off by default. It appears only when the team switches on the Release 1.1 group of features.", "ডিফল্টে বন্ধ। দল “রিলিজ ১.১” সুবিধা-গুচ্ছ চালু করলেই এটি দেখা যায়।"],
-  r2: ["Off by default. It appears only when the team switches on the Release 2 group of features.", "ডিফল্টে বন্ধ। দল “রিলিজ ২” সুবিধা-গুচ্ছ চালু করলেই এটি দেখা যায়।"],
-  dadu: ["Off by default. It appears only when the team switches on the helper setting.", "ডিফল্টে বন্ধ। দল সহায়ক সেটিং চালু করলেই এটি দেখা যায়।"],
+  r11: ["The database switch is on. The page appears only where the matching page setting is also on; it is not yet set on the live host, and the live site is off.", "ডাটাবেসের সুইচ চালু। পাতাটি দেখা যায় কেবল যেখানে পাতার সেটিংও চালু; চালু হোস্টে তা এখনো বসানো হয়নি, আর সাইটটি এখন বন্ধ।"],
+  r2: ["The database switch is on. The page appears only where the matching page setting is also on; it is not yet set on the live host, and the live site is off.", "ডাটাবেসের সুইচ চালু। পাতাটি দেখা যায় কেবল যেখানে পাতার সেটিংও চালু; চালু হোস্টে তা এখনো বসানো হয়নি, আর সাইটটি এখন বন্ধ।"],
+  dadu: ["The database switch is on. The page appears only where the matching page setting is also on; it is not yet set on the live host, and the live site is off.", "ডাটাবেসের সুইচ চালু। পাতাটি দেখা যায় কেবল যেখানে পাতার সেটিংও চালু; চালু হোস্টে তা এখনো বসানো হয়নি, আর সাইটটি এখন বন্ধ।"],
 };
 
 const TIER = {};

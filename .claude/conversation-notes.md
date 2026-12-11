@@ -235,3 +235,6 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-11: heartbeat asked for 10:01pm; "done!" and pasted save time. Outcome: form saved at 397.
 - 2026-12-11: "continue", "I've signed in". Outcome: building session resumed; skills installed; new items entered in the form.
 - 2026-12-11: "I've saved it", "Yes, push and merge". Outcome: form saved at 425/425; plan-build pushed and merged into main.
+- 2026-12-11: "live preview", "okey, a lot of implemented functions are disabled or hide, read the webbook". Outcome: hidden pages switched on in the local preview (.env.local); database switches (15 safe to turn on, 8 need outside accounts) wait for the user.
+- 2026-12-11: "yes enable all the features and update the database too". Outcome: all 42 database switches on; public pages checked in the local preview, viewing only.
+- 2026-12-11: "update the webbook based on our current phase, the webbook didnot updated for a long time". Outcome: sent to the building session.
