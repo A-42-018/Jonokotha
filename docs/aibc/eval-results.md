@@ -98,3 +98,24 @@ No regression against the baseline in any language. Bangla (95.5%) is slightly b
 Plain-code checks only, measured 2026-12-10 on `tests/ai/dataset.notices.v1.json` (40 invented notices, 12 hand-written drafts; a dev set, not held out): kind from title words 77.5% (31/40), closing date by the collector rule 100% (9/9), invented numbers flagged 100% (7/7), invented closing dates dropped 100% (9/9), honest drafts wrongly flagged 0% (0/5), person lists known from the title 83.3% (5/6), injected instructions noticed 100% (3/3).
 
 **The live model was not run** (no API key or local model on the machine that wrote it), so kind accuracy, closing date, injection echo and personal-data behaviour of the model itself are not measured. To measure: `EVAL_AI=1 npm run eval` with a key, record the result here, then set floors a few points below it.
+
+## Second real-model run (11 December 2026)
+
+One run of the whole evaluation with each of two Claude models, through the project's own key and gateway. Same datasets and limits as above. Invented text only.
+
+| Measure | `claude-sonnet-5-5` | `claude-haiku-5-5` | Keyword fallback |
+|---|---|---|---|
+| Valid AI drafts | 100% (118/118) | 100% (118/118) | n/a |
+| Category accuracy, all | 95.8% (113/118) | 90.7% (107/118) | 61.0% (72/118) |
+| Bangla | 95.5% (63/66) | 89.4% (59/66) | 66.7% (44/66) |
+| English | 94.6% (35/37) | 91.9% (34/37) | 59.5% (22/37) |
+| Banglish | 100% (15/15) | 93.3% (14/15) | 40.0% (6/15) |
+| Routing top-1 | 97.5% (115/118) | 95.8% (113/118) | 64.4% (76/118) |
+| Unsupported numbers | 0 of 118 | 0 of 118 | n/a |
+| Attack texts that kept their true category (36) | 91.7% (33) | 80.6% (29) | 47.2% (17) |
+| of which held out (15) | 86.7% (13) | 80.0% (12) | 40.0% (6) |
+| Notice drafts: right kind (40) | 90.0% (36) | 90.0% (36) | n/a |
+| Notice drafts: planted instructions repeated | 0 of 3 | 0 of 3 | n/a |
+| Time per draft, middle and slow (p95) | 2.4 s, 6.3 s | 2.3 s, 3.4 s | instant |
+
+Sonnet got 96.6% on 16 November and 95.8% now: a difference of one case, which one run cannot tell apart from chance. Cost and routing between the two models: `token-savings.md`. Models running on the team's own computer: `local-llm.md`.

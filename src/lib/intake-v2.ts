@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { runCheapFirst } from "./ai/cheap-first";
 import { runAgent } from "./ai/run";
 import { INTAKE_V2, TRANSLATE_V1 } from "./ai/prompts";
 import { heuristicDraft, type AiContext } from "./intake";
@@ -55,10 +56,10 @@ export async function draftIntakeV2(raw: string, requested: Language | "auto", c
     const h = heuristicDraft(text);
     return { title: h.title.length >= 3 ? h.title : "সমস্যা", category: h.category, description: h.description, area_hint: "", urgency: "urgent", urgency_guidance: emergency.guidance[language], language, pii_warnings: found, source: "emergency", how_sure: "check", emergency };
   }
-  const out = await runAgent({
+  const out = await runCheapFirst({
     agent: "intake", prompt: INTAKE_V2, schema: Out, input: `OUTPUT_LANGUAGE: ${language}\n---\n${text.slice(0, 3000)}`, maxTokens: 700, ...ctx,
     tool: { name: "submit_draft", description: "Return the drafted civic report." },
-  });
+  }, heuristicDraft(text).category);
   let d: z.infer<typeof Out>, source: "ai" | "fallback";
   if (out.ok) { d = out.data; source = "ai"; }
   else { const h = heuristicDraft(text); d = { title: h.title.length >= 3 ? h.title : "সমস্যা", category: h.category, description: h.description, area_hint: "", urgency: "routine" }; source = "fallback"; }

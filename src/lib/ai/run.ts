@@ -32,6 +32,8 @@ export interface RunOptions<T> {
   documents?: { mediaType: "application/pdf"; data: string }[];
   /** Photos sent with the input (base64 JPEG). They cannot be redacted: send one only because the person asked for it to be read. */
   images?: { mediaType: "image/jpeg"; data: string }[];
+  /** Use this model instead of ANTHROPIC_MODEL (cheap-model routing, ./cheap-first.ts). A local model ignores it. */
+  model?: string;
   /** false when the answer repeats the person's own page word for word: the run is logged without it. */
   storeOutput?: boolean;
   maxTokens?: number;
@@ -71,7 +73,7 @@ export const hashInput = (s: string) => createHash("sha256").update(s).digest("h
 
 export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
   const local = localProvider();   // AI_PROVIDER=ollama or openai-compatible: a local model instead of Claude (src/lib/ai/ollama.ts)
-  const model = local ? localName(local) : defaultModel();
+  const model = local ? localName(local) : o.model ?? defaultModel();
   const base = { agent: o.agent, model, promptId: o.prompt.id, promptVersion: o.prompt.version, inputHash: hashInput(o.input), issueId: o.issueId ?? null, actorId: o.actorId ?? null, requestId: o.requestId ?? null };
   const finish = async (status: AiStatus, extra: { output?: unknown; usage?: { input: number; output: number } | null; errorClass?: string; latencyMs: number }) => {
     const runId = await logAiRun({ ...base, status, output: extra.output ?? null, latencyMs: extra.latencyMs, usage: extra.usage ?? null, costUsd: costUsd(extra.usage ?? null), errorClass: extra.errorClass ?? null });

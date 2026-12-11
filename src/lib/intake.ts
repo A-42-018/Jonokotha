@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { runCheapFirst } from "./ai/cheap-first";
 import { runAgent } from "./ai/run";
 import { INTAKE_V1, SUMMARY_V1 } from "./ai/prompts";
 import { CATEGORIES, IntakeDraft, type Category } from "./types";
@@ -28,10 +29,10 @@ export interface AiContext { actorId?: string | null; requestId?: string | null;
 export async function draftFromText(input: string, ctx: AiContext = {}): Promise<{ draft: IntakeDraft; source: "ai" | "fallback"; pii: PiiKind[] }> {
   // Personal data never reaches the model: redact first, and tell the UI what was removed.
   const { text, found: pii } = redactPii(input);
-  const out = await runAgent({
+  const out = await runCheapFirst({
     agent: "intake", prompt: INTAKE_V1, schema: IntakeDraft, input: text.slice(0, 3000), maxTokens: 600, ...ctx,
     tool: { name: "submit_draft", description: "Return the drafted civic report: title, category, description and the place the citizen named (or empty)." },
-  });
+  }, heuristicDraft(text).category);
   // Timeout, refusal, malformed output or no key: the manual (keyword) path, never an error for the citizen.
   return out.ok ? { draft: out.data, source: "ai", pii } : { draft: heuristicDraft(text), source: "fallback", pii };
 }
