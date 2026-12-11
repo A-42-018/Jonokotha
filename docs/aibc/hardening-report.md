@@ -73,6 +73,17 @@ What changed:
 
 What remains: every page still carries about 370 KB (uncompressed) of strings in its page data, now about 150 KB of text for the root; the next step is more groups (feature areas such as the open-data and budget pages, legal text) or per-page strings. First-load JavaScript is 153 KB gzip, 3 KB over the 150 KB budget in `tests/e2e/perf.spec.ts` (React DOM 70 KB and Next 44 KB are the base; the old state was 304 KB, so that test was failing before). The Bangla heading font file (156 KB) and the 71 KB stylesheet are still loaded; the stylesheet blocks first paint. Playwright (budget test, axe) was not run in this pass (needs a browser); the accessibility markup was not changed.
 
+### Server-only text out of the page data (11 December 2026)
+
+First part of the next speed step. 19 string files that only server components read were still sent to the browser with every page. They are now left out (`SERVER_ONLY` in `src/lib/client-dict.ts`), and `tests/unit/client-dict.test.ts` follows every import from every client component and fails if browser code starts to read one of them.
+
+| Strings in every page's data (uncompressed JSON) | Before | After |
+|---|---|---|
+| Bangla | 362 KB | 330 KB |
+| English | 187 KB | 170 KB |
+
+Checked: unit tests, production build, and 14 pages in each language opened in Chrome from the dev server (no script errors, no sideways scroll). **Not measured:** Lighthouse, and the first-load JavaScript budget (this change does not touch the scripts). Still to do from the 7 December list: split the larger groups that browser code does read, the blocking stylesheet, the Bangla heading font, and the JavaScript budget.
+
 ### Notices track (developer 2): weight of `/` and Lighthouse, measured against `final-round`
 
 Method: `next build` then `next start` on developer 2's Windows laptop, no database. Lighthouse **12.8.2** (not the 13.7.0 of the tables above, so do not compare across tables), mobile, simulated throttling. `final-round` was built from a separate copy on the same machine. Lab numbers, not a real phone.
