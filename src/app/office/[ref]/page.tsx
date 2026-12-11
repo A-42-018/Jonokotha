@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import CaseFrame from "@/components/office/CaseFrame";
 import Copilot from "@/components/office/Copilot";
 import NotesAndAssign from "@/components/office/NotesAndAssign";
 import AuditList from "@/components/office/AuditList";
@@ -31,42 +32,38 @@ export default async function Case({ params }: PageProps<"/office/[ref]">) {
   const referral = await readReferral(sb, ref);
   const agency = AGENCIES.find((a) => a.id === c.ai.agencyId);
   return (
-    <div className="space-y-4">
-      <Link href="/office" className="inline-flex min-h-11 items-center text-civic underline focus-visible:outline-2 focus-visible:outline-civic">← {t.back}</Link>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
-      <div className="space-y-4">
-      <header className="space-y-2">
-        <h1 className="jk-h1">{c.title}</h1>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
-          <span>{c.ref}</span>
-          <StatusChip status={c.status} label={t.statuses[c.status]} />
-          <span className="text-teal-strong">{t.cats[c.category]}</span>
-          <span className="min-w-0 max-w-full break-words">{c.area || t.ofNoArea}</span>
-          <span>{fmtDate(c.createdAt, lang)}</span>
-        </div>
-      </header>
-      <section aria-labelledby="rep-title" className="space-y-2 jk-card p-4">
-        <h2 id="rep-title" className="font-semibold text-slate-700">{t.ofReport}</h2>
+    <CaseFrame
+      t={t}
+      back={<Link href="/office" className="inline-flex min-h-11 items-center text-civic underline focus-visible:outline-2 focus-visible:outline-civic">← {t.back}</Link>}
+      header={(
+        <header className="space-y-2">
+          <h1 className="break-words jk-h1">{c.title}</h1>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+            <span>{c.ref}</span>
+            <StatusChip status={c.status} label={t.statuses[c.status]} />
+            <span className="text-teal-strong">{t.cats[c.category]}</span>
+            <span className="min-w-0 max-w-full break-words">{c.area || t.ofNoArea}</span>
+            <span>{fmtDate(c.createdAt, lang)}</span>
+          </div>
+        </header>
+      )}
+      actions={<OfficeActions cref={c.ref} status={c.status} />}
+      aside={(
+        <>
+          <Copilot c={c} agency={agency} />
+          <Outbox cref={c.ref} />
+          <SamePhotoHint cref={c.ref} />
+          <StepChecklist cref={c.ref} />
+        </>
+      )}
+    >
+      <section aria-labelledby="rep-title" className="jk-card space-y-2 rounded-2xl p-4">
+        <h2 id="rep-title" className="font-semibold">{t.ofReport}</h2>
         <p className="whitespace-pre-wrap break-words">{c.description}</p>
       </section>
       <ReferralStatus timeline={c.timeline} referral={referral} t={t} lang={lang} staff />
-      <AuditList entries={auditFromTimeline(c.timeline)} t={t} lang={lang} />
       <NotesAndAssign cref={c.ref} />
-      </div>
-      <div className="lg:sticky lg:top-4">
-      <div className="space-y-4">
-        <Copilot c={c} agency={agency} />
-        <Outbox cref={c.ref} />
-        <SamePhotoHint cref={c.ref} />
-        <StepChecklist cref={c.ref} />
-        <section aria-labelledby="act-h" className="space-y-3 jk-card p-4">
-          <h2 id="act-h" className="font-medium">{t.ofActions}</h2>
-          <p className="text-xs text-amber-800">{t.humanOnly}</p>
-          <OfficeActions cref={c.ref} status={c.status} />
-        </section>
-      </div>
-      </div>
-      </div>
-    </div>
+      <AuditList entries={auditFromTimeline(c.timeline)} t={t} lang={lang} />
+    </CaseFrame>
   );
 }
