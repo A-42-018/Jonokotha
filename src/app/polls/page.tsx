@@ -9,6 +9,9 @@ import { loginUrl } from "@/lib/guard";
 import { dict, getLang } from "@/lib/i18n";
 import { currentUser } from "@/lib/supabase/server";
 import { demoOn } from "@/lib/demo-mode-server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("plTitle");
 
 export const dynamic = "force-dynamic";
 

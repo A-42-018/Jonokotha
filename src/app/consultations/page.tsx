@@ -6,6 +6,9 @@ import { getConstituencyId } from "@/lib/constituency-server";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { FLAGS } from "@/lib/flags";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("coTitle");
 
 export const dynamic = "force-dynamic";
 

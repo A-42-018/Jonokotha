@@ -8,6 +8,9 @@ import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { R2 } from "@/lib/flags-r2";
 import { dict, getLang } from "@/lib/i18n";
 import { datasetUrl } from "@/lib/r2-api";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("r2BgTitle");
 
 export const dynamic = "force-dynamic";
 

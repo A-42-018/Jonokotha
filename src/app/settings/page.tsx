@@ -6,6 +6,9 @@ import { safeStatusUrl } from "@/lib/notifications-api";
 import { currentUser } from "@/lib/supabase/server";
 import { getArea } from "@/lib/constituency-server";
 import { accountLabel } from "@/lib/accountLabel";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("stTitle");
 
 export const dynamic = "force-dynamic";
 

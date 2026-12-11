@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { MpRecords } from "@/components/r2/MpRecords";
 import { R2 } from "@/lib/flags-r2";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("r2MrTitle");
 
 export const dynamic = "force-dynamic";
 

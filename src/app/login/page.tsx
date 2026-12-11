@@ -8,6 +8,9 @@ import State from "@/components/ui/State";
 import { demoEnabled } from "@/lib/demo";
 import { safeNext } from "@/lib/guard";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("loginTitle");
 
 /** Sign-in: one card. On wide screens a green welcome panel (illustration and what the account is for) sits beside the form; on phones only the form. */
 export default async function Login({ searchParams }: PageProps<"/login">) {
