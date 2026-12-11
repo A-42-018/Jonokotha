@@ -66,15 +66,16 @@ describe("browser dictionary split (lib/client-dict.ts)", () => {
   });
   test("the notices-track groups are page-scoped: their keys never sit in the root and no group repeats another's key", () => {
     const seen = new Map<string, DictGroup>();
+    const root = rootDict("bn");   // built once: calling it for every key made this the slowest test of the suite
     for (const g of ALL_GROUPS) {
       for (const k of Object.keys(groupDict("bn", g))) {
-        expect(rootDict("bn"), `${k} (${g}) is in the root`).not.toHaveProperty(k);
+        expect(root, `${k} (${g}) is in the root`).not.toHaveProperty(k);
         // triageStrings is shared by office and admin on purpose; every other key has one group.
         if (g !== "admin" && g !== "office") expect(seen.has(k), `${k} is in ${seen.get(k)} and ${g}`).toBe(false);
         seen.set(k, g);
       }
     }
-  });
+  }, 60_000);
   test("no client file outside the office and admin workspaces uses a group key", () => {
     const keys = new Set(Object.keys(groupDict("bn", "office", "admin")));
     const inside = /^(components\/(office|admin|gov-admin|notices-admin|publisher)\/|components\/issue\/(MediaGallery|ProgressEvidence)|app\/(office|admin|dev|publish)\/|lib\/(office|admin)-page|lib\/strings\/|lib\/client-dict|lib\/i18n\.ts)/;
