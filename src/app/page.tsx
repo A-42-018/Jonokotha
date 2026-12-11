@@ -9,18 +9,19 @@ import HowItWorks from "@/components/citizen/HowItWorks";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
 import VisionCard from "@/components/vision/VisionCard";
 import { ChannelsExplainer, HomeFaq, TrustBand } from "@/components/citizen/TrustBlocks";
-import { AreaRepCard, ExploreLinks, HomeSnapshot, PopularIdeas } from "@/components/citizen/HomeBlocks";
+import { AreaRepCard, ExploreLinks, HomeSnapshot, PopularIdeas, SolvedCounter } from "@/components/citizen/HomeBlocks";
 import { getArea } from "@/lib/constituency-server";
 import { dict, getLang } from "@/lib/i18n";
 import { nowMs } from "@/lib/explore";
 import { loadAreaRep, loadPopularIdeas, loadSnapshot, type HomeRep, type HomeIdea, type Loaded, type Snapshot } from "@/lib/home-data";
+import { loadSolvedCount } from "@/lib/results";
 import { listCases } from "@/lib/store";
 import { currentUser } from "@/lib/supabase/server";
 import type { CaseRecord } from "@/lib/types";
 
 /**
  * Home (docs/HOMEPAGE_REDESIGN_PLAN.md §4): hero with the voice-and-photo report button, three ways to take part, the area at a
- * glance, problem types, how it works, then news, ideas and the representative. Server components only (first-load JS budget).
+ * glance, the all-time problems-solved counter, problem types, how it works, then news, ideas and the representative. Server components only (first-load JS budget).
  */
 export default async function Home({ searchParams }: PageProps<"/">) {
   const lang = await getLang();
@@ -36,12 +37,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   let snap: Loaded<Snapshot> = { ok: false };
   let ideas: Loaded<HomeIdea[]> = { ok: false };
   let rep: Loaded<HomeRep | null> = { ok: false };
+  let solved: Loaded<number> = { ok: false };
   try {
     const { sb, user, isStaff: staff } = await currentUser();
     isStaff = staff;
     signedIn = !!user;
     cases = (await listCases(sb)).filter((c) => c.constituencyId === area.id).slice(0, 5);
-    [snap, ideas, rep] = await Promise.all([loadSnapshot(sb, area.id), loadPopularIdeas(sb, area.id), loadAreaRep(sb, area.id)]);
+    [snap, ideas, rep, solved] = await Promise.all([loadSnapshot(sb, area.id), loadPopularIdeas(sb, area.id), loadAreaRep(sb, area.id), loadSolvedCount(sb)]);
   } catch {
     failed = true;
   }
@@ -52,6 +54,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       {/* The area at a glance comes straight after the hero, then the three other ways to take part (owner's order). */}
       <HomeSnapshot t={t} lang={lang} snap={snap} areaName={areaName} sample={area.sample} />
       <ActionCards t={t} trackError={trackError} />
+      <SolvedCounter t={t} lang={lang} solved={solved} />
       <CategoryGrid t={t} />
       <HowItWorks t={t} lang={lang} />
       <section aria-labelledby="home-compare" className="space-y-3 lg:space-y-4">
