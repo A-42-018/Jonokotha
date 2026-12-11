@@ -15,6 +15,7 @@ import { featureStatus } from "@/lib/capability";
 import { fillNum, fmtDay } from "@/lib/format";
 import { decideThemeDraft, fetchOfficeThemes, generateThemeDrafts, type GenerateResult, type OfficeTheme } from "@/lib/themes/api";
 import SourceList from "./SourceList";
+import AiSuggestionNote from "@/components/ui/AiSuggestionNote";
 
 /** Staff screen (WP 11): draft themes from the public texts, read each with its sources, then approve, reject or withdraw. The database checks the role and writes an audit row. */
 export default function ThemesOffice(props: { constituency: string }) {
@@ -47,6 +48,7 @@ function Inner({ constituency }: { constituency: string }) {
         <Button loading={gen.isPending} onClick={() => gen.mutate()}>{gen.isPending ? t.vtOfGenerating : t.vtOfGenerate}</Button>
         {q.data && <span className="text-sm text-muted">{fillNum(t.vtItemsSeen, { n: q.data.items }, lang)}</span>}
       </div>
+      <AiSuggestionNote t={t} />
       {note && <p role="status" className="rounded-xl border border-civic/30 bg-civic/5 p-3">{note}</p>}
       <AsyncBlock pending={q.isPending} error={q.error} onRetry={() => void q.refetch()}>
         {q.data && q.data.themes.length === 0 ? <EmptyState variant="officeEmpty" title={t.vtOfEmptyTitle} body={t.vtOfEmptyBody} /> : q.data && (

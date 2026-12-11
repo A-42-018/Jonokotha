@@ -5,6 +5,7 @@ import { useLang } from "@/components/ui/useLang";
 import { useT } from "@/components/ui/useT";
 import { fillNum } from "@/lib/format";
 import { fetchTriage, type Triage } from "@/lib/triage-api";
+import AiSuggestionNote from "@/components/ui/AiSuggestionNote";
 
 const TONE: Record<string, BadgeTone> = { low: "neutral", normal: "info", high: "warning", urgent: "danger" };
 
@@ -40,6 +41,7 @@ export default function TriagePanel({ refNo }: { refNo: string }) {
         {tr && !tr.withheld && tr.level && <Badge tone={TONE[tr.level]} icon="◆">{n("tgLevelIs", { level: t[`tgLevel_${tr.level}` as keyof typeof t] as string })}</Badge>}
       </div>
       <p className="text-xs text-muted">{t.tgLead}</p>
+      <AiSuggestionNote t={t} />
       {q.isPending && <p className="text-sm text-muted">{t.tgLoading}</p>}
       {q.isError && <p className="text-sm text-muted">{t.tgError}</p>}
       {tr && (
