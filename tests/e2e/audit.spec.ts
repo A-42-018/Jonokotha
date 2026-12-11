@@ -40,7 +40,8 @@ for (const lang of ["bn", "en"] as const) {
         expect(res?.status()).toBeLessThan(400);
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
         await expect(page.locator("#__next_error__")).toHaveCount(0);
-        await expect(page.locator("main h1, main h2").first()).toBeVisible();
+        // The first heading a person sees: the sign-in page keeps a wide-screen panel heading hidden on phones.
+        await expect(page.locator("main h1:visible, main h2:visible").first()).toBeVisible();
       });
     }
 

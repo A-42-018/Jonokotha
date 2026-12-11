@@ -3,6 +3,10 @@ import { CATEGORIES } from "@/lib/categories";
 import type { Dict } from "@/lib/i18n";
 import { REPORT_DESC_MAX } from "@/lib/report-extras";
 
+// Zod otherwise tries `Function("")` to see whether it may compile its checks. The page's Content-Security-Policy
+// (src/lib/csp.ts) forbids that, so the try is reported as a violation. The report form needs no compiling.
+z.config({ jitless: true });
+
 export const DRAFT_KEY = "jonokotha:report-draft:v2";
 export const LEGACY_DRAFT_KEY = "jonokotha:report-draft:v1";
 
