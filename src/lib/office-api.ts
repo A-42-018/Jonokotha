@@ -43,8 +43,11 @@ export const decideSuggestion = (id: string, decision: DecisionKind, finalValue?
 // Announcements
 export interface Announcement { ref: string; constituency_key: string; title: string; body: string; published_at: string; is_sample?: boolean }
 export const fetchAnnouncements = (constituency: string) => api<Announcement[]>(`/announcements?${new URLSearchParams({ constituency, limit: "20" })}`).then((r) => r.data);
-export const publishAnnouncement = (constituency: string, title: string, body: string, key: string) =>
-  api<{ ref: string }>("/office/announcements", { body: { constituency, title: title.trim(), body: body.trim(), publish: true }, idempotencyKey: key }).then((r) => r.data);
+export type ExtraChannel = "sms" | "whatsapp";
+export type AnnouncementChannels = { available: false } | ({ available: true } & Record<ExtraChannel, { ready: boolean; reach: number | null }>);
+export const fetchAnnouncementChannels = (constituency: string) => api<AnnouncementChannels>(`/office/announcements/channels?${new URLSearchParams({ constituency })}`).then((r) => r.data);
+export const publishAnnouncement = (constituency: string, title: string, body: string, key: string, channels: ExtraChannel[] = []) =>
+  api<{ ref: string }>("/office/announcements", { body: { constituency, title: title.trim(), body: body.trim(), publish: true, ...(channels.length ? { channels } : {}) }, idempotencyKey: key }).then((r) => r.data);
 export const withdrawAnnouncement = (ref: string) => api<unknown>(`/office/announcements/${enc(ref)}/withdraw`, { method: "POST" });
 
 // Outbox (WP 1b): one honest state per outgoing message of a case. No text, no recipient.
