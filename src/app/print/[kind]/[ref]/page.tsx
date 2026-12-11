@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import PrintButton from "@/components/receipt/PrintButton";
-import QrCode from "@/components/receipt/QrCode";
+import NoticeSheet from "@/components/receipt/NoticeSheet";
 import { fmtDay } from "@/lib/format";
 import { dict, getLang } from "@/lib/i18n";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -31,19 +30,5 @@ export default async function PrintNotice({ params }: PageProps<"/print/[kind]/[
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${host}`;
   const url = `${origin.replace(/\/+$/, "")}/${kind === "idea" ? "ideas" : "consultations"}/${encodeURIComponent(ref)}`;
-  return (
-    <article className="mx-auto max-w-2xl space-y-4 bg-white p-4 print:p-0">
-      <style>{`@media print{header,footer,nav{display:none!important}.jk-no-print{display:none!important}@page{size:A4;margin:16mm}}`}</style>
-      <p className="text-sm font-semibold uppercase tracking-wide">{kind === "idea" ? t.nbIdea : t.nbConsult}</p>
-      <h1 className="text-3xl font-bold leading-snug">{title}</h1>
-      {text && <p className="whitespace-pre-line text-lg leading-relaxed">{text.slice(0, 900)}</p>}
-      <p className="text-sm">{t.prRef}: {ref} · {t.prDate}: {fmtDay(at, lang)}{extra ? ` · ${extra}` : ""}</p>
-      <div className="flex items-center gap-4">
-        <QrCode value={url} label={t.nbJoin} size={160} />
-        <p className="min-w-0 flex-1"><span className="font-medium">{t.nbJoin}</span><br /><span className="break-all text-sm">{url}</span></p>
-      </div>
-      <p className="jk-no-print text-sm text-muted">{t.nbPrintHint}</p>
-      <PrintButton />
-    </article>
-  );
+  return <NoticeSheet t={t} kind={kind === "idea" ? t.nbIdea : t.nbConsult} title={title} text={text.slice(0, 900)} reference={ref} date={fmtDay(at, lang)} extra={extra} url={url} />;
 }

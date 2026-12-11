@@ -5,6 +5,10 @@ import VerifyForm from "@/components/admin/VerifyForm";
 import IssueView from "@/components/issue/IssueView";
 import AnnouncementComposer from "@/components/office/AnnouncementComposer";
 import AuditList from "@/components/office/AuditList";
+import CaseFrame from "@/components/office/CaseFrame";
+import OfficeLayout from "@/app/office/layout";
+import Rti from "@/components/r2/Rti";
+import NoticeSheet from "@/components/receipt/NoticeSheet";
 import CaseTable from "@/components/office/CaseTable";
 import Copilot from "@/components/office/Copilot";
 import NotesAndAssign from "@/components/office/NotesAndAssign";
@@ -14,6 +18,7 @@ import OfficeCharts from "@/components/office/OfficeCharts";
 import Overview from "@/components/office/Overview";
 import ReportForm from "@/components/ReportForm";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
+import { fmtDay, fmtNum } from "@/lib/format";
 import { dict, getLang } from "@/lib/i18n";
 import { auditFromTimeline } from "@/lib/office-actions";
 import { overviewStats } from "@/lib/office";
@@ -64,23 +69,34 @@ export default async function DevScreen({ params }: PageProps<"/dev/screens/[nam
       );
     case "office":
       return (
-        <div className="space-y-4">
-          <h1 className="jk-h1">{t.odOverview}</h1>
-          <Overview o={overviewStats(DEMO_CASES, Date.UTC(2026, 10, 16))} t={t} lang={lang} />
-          <OfficeCharts cases={DEMO_CASES} t={t} lang={lang} />
-          <CaseTable cases={[...DEMO_CASES, LONG_CASE]} />
-        </div>
+        <OfficeLayout params={Promise.resolve({})}>
+          <div className="space-y-4">
+            <h1 className="jk-h1">{t.odOverview}</h1>
+            <Overview o={overviewStats(DEMO_CASES, Date.UTC(2026, 10, 16))} t={t} lang={lang} />
+            <OfficeCharts cases={DEMO_CASES} t={t} lang={lang} />
+            <CaseTable cases={[...DEMO_CASES, LONG_CASE]} />
+          </div>
+        </OfficeLayout>
       );
     case "case":
       return (
-        <div className="space-y-4">
-          <h1 className="jk-h1">{c.title}</h1>
-          <AuditList entries={auditFromTimeline(c.timeline)} t={t} lang={lang} />
-          <NotesAndAssign cref={c.ref} />
-          <Copilot c={c} agency={undefined} />
-          <OfficeActions cref={c.ref} status={c.status} enabled={["acknowledge", "refer"]} />
-        </div>
+        <OfficeLayout params={Promise.resolve({})}>
+          <CaseFrame
+            t={t}
+            header={<h1 className="break-words jk-h1">{c.title}</h1>}
+            actions={<OfficeActions cref={c.ref} status={c.status} enabled={["acknowledge", "refer"]} />}
+            aside={<Copilot c={c} agency={undefined} />}
+          >
+            <NotesAndAssign cref={c.ref} />
+            <AuditList entries={auditFromTimeline(c.timeline)} t={t} lang={lang} />
+          </CaseFrame>
+        </OfficeLayout>
       );
+    // The two screens below show parts that the app only reaches with a feature flag or a database record.
+    case "rti":
+      return <div className="space-y-4"><h1 className="jk-h1">{t.r2RtTitle}</h1><Rti signedIn={false} /></div>;
+    case "notice":
+      return <NoticeSheet t={t} kind={t.nbIdea} title="স্কুলের সামনে জেব্রা ক্রসিং (নমুনা)" text="নমুনা বিবরণ: স্কুল ছুটির সময় বাচ্চাদের রাস্তা পার হতে অসুবিধা হয়।" reference="JK-DEMO-IDEA" date={fmtDay(at(3), lang)} extra={`${t.nbSupport}: ${fmtNum(12, lang)}`} url="https://example.com/ideas/JK-DEMO-IDEA" />;
     case "announcements":
       return <div className="space-y-4"><h1 className="jk-h1">{t.anTitle}</h1><AnnouncementComposer constituency="demo-1" /></div>;
     case "admin-verification":
