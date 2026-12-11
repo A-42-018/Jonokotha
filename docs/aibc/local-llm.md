@@ -28,6 +28,23 @@ Reason to have it: text never leaves the machine, no per-call cost, and it works
 - The gap is the model size and Bangla ability, not a setup error: the provider returned valid structured output in 106 of 118 calls and the numbers check was clean. A 7B or larger model (`qwen2.5:7b` and up) may do better, but it did not fit this machine comfortably (8 GB), so it was **not measured** and no figure is claimed for it.
 - Not measured: any agent other than intake, reply or summary quality, cost, and any model other than `qwen2.5:3b`.
 
+## LM Studio and llama.cpp (added 11 December 2026)
+
+Both offer the OpenAI chat protocol. Set `AI_PROVIDER=openai-compatible`, `LOCAL_AI_BASE_URL` and `LOCAL_AI_MODEL`. Only an address on this machine is accepted (`localhost`, `127.0.0.1`, `[::1]`), so a typing mistake cannot send citizens' text elsewhere. Runs are logged as `local:<model>`.
+
+| Server | Usual `LOCAL_AI_BASE_URL` |
+|---|---|
+| LM Studio | `http://127.0.0.1:1234/v1` |
+| llama.cpp `llama-server` | `http://127.0.0.1:8080/v1` |
+
+**Tested with a stand-in server in unit tests only** (`tests/unit/ollama.test.ts`). Neither program has been run with it.
+
+Still to measure, on the machine with the RTX 3060 (12 GB), after installing the three programs: the 118-case evaluation with four model families, and one model on all three runtimes. No figure is claimed until then.
+
+```powershell
+$env:AI_PROVIDER='openai-compatible'; $env:LOCAL_AI_BASE_URL='http://127.0.0.1:1234/v1'; $env:LOCAL_AI_MODEL='MODEL-NAME'; $env:EVAL_AI='1'; npm run eval
+```
+
 ## Re-run
 ```bash
 ollama pull qwen2.5:3b

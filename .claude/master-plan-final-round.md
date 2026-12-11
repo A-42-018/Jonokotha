@@ -356,7 +356,7 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | J-5 | plan-build | | Needs the team's facts: names, roles, the non-resident Bangladeshi member's part (docs/aibc/team.md, collaborators.md, deck slide 11) |
 | BM-3 | plan-build | plan-build session | Done: statement page, admin cost and margin table, migrations 0143 and 0144 (not applied; database tests not run) |
 | WP E | plan-build | plan-build session | Done in code: jonokotha-audit server (scripts/mcp-audit.mjs, 9 tests, real stdio run), docs/aibc/mcp-inventory.md, docs/aibc/tunnel.md. The tunnel is untried (cloudflared not installed); team confirms other MCP servers used |
-| WP A | wp/a | | Open |
+| WP A | plan-build | plan-build session | Partly: local provider for LM Studio and llama.cpp built and unit-tested (docs/aibc/local-llm.md). Not done: installing the three programs and models (needs a yes to download), the model comparison, token savings, the paid Claude eval run (needs a yes to spend) |
 | WP G | wp/g | | Open |
 | WP F | wp/f | | Open |
 | WP S | wp/s | | Open |
