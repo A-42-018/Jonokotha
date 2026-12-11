@@ -5,7 +5,7 @@ const need = [
   // Phase 2 (all optional: each feature reports "unavailable" or falls back when its setting is missing)
   ["TRANSCRIBE_BASE_URL", false], ["TRANSCRIBE_API_KEY", false], ["TRANSCRIBE_MODEL", false], ["MALWARE_SCAN_URL", false],
   ["VAPID_PUBLIC_KEY", false], ["VAPID_PRIVATE_KEY", false], ["VAPID_SUBJECT", false], ["EMAIL_PROVIDER", false], ["EMAIL_API_KEY", false], ["EMAIL_FROM", false],
-  ["CRON_SECRET", false], ["NEXT_PUBLIC_APP_URL", false],
+  ["CRON_SECRET", false], ["RATE_LIMIT_STORE", false], ["NEXT_PUBLIC_APP_URL", false],
   // Phase 3
   ["SENTRY_DSN", false], ["ALERT_WEBHOOK_URL", false], ["EMBEDDINGS_MODEL", false],
   // Phase 7 (all optional; WhatsApp, SMS and read-aloud stay "planned" until an account exists. Prices are never assumed: set them from your contract.)
