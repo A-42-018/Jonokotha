@@ -125,6 +125,15 @@ it("evaluation", async () => {
     const preds = new Map<string, string>(), lat: number[] = [], src = new Map<string, string>(), unsupported: string[] = [];
     const used = spaced(cases, Number.isFinite(CAP) ? Math.max(0, CAP - abuse.filter((a) => a.split === "heldout").length) : cases.length);
     const queue = [...used];
+    // Token counts for the drafting section only, read from the provider's own answers (docs/aibc/token-savings.md).
+    const tokens = { calls: 0, input: 0, output: 0, cache_read: 0, cache_write: 0 };
+    const realFetch = globalThis.fetch;
+    if (process.env.EVAL_USAGE_JSON) globalThis.fetch = async (...args: Parameters<typeof fetch>) => {
+      const res = await realFetch(...args);
+      const u = (await res.clone().json().catch(() => null))?.usage;
+      if (u && typeof u.input_tokens === "number") { tokens.calls++; tokens.input += u.input_tokens; tokens.output += u.output_tokens ?? 0; tokens.cache_read += u.cache_read_input_tokens ?? 0; tokens.cache_write += u.cache_creation_input_tokens ?? 0; }
+      return res;
+    };
     await Promise.all(Array.from({ length: localProvider() ? 1 : 4 }, async () => {
       for (let c = queue.shift(); c; c = queue.shift()) {
         const t = Date.now();
@@ -136,7 +145,10 @@ it("evaluation", async () => {
         if (r.source === "ai" && nums.some((n) => !inputDigits.includes(n) && ![...given].some((g) => g.includes(n)))) unsupported.push(c.id);
       }
     }));
+    if (process.env.EVAL_USAGE_JSON) { globalThis.fetch = realFetch; writeFileSync(process.env.EVAL_USAGE_JSON, JSON.stringify(tokens)); }
     const ai = [...src.values()].filter((s) => s === "ai").length;
+    // Per-case answers, for comparing models without paying twice (docs/aibc/token-savings.md).
+    if (process.env.EVAL_PREDS_JSON) writeFileSync(process.env.EVAL_PREDS_JSON, JSON.stringify(used.map((c) => ({ id: c.id, truth: c.category, pred: preds.get(c.id), source: src.get(c.id), keyword: heur.get(c.id) }))));
     metrics.dev_sample_size = used.length; metrics.dev_category_pct = num(used.filter((c) => preds.get(c.id) === c.category).length, used.length);
     metrics.dev_routing_pct = num(used.filter((c) => pickAgency(AGENCIES, preds.get(c.id) ?? "other").id === c.agency).length, used.length); metrics.dev_valid_ai_pct = num(ai, used.length); metrics.dev_p95_latency_ms = quantile(lat, 0.95);
     out.push(`## AI drafting (model ${localProvider() ? `${localName(localProvider()!)} (local)` : process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5"}, prompt intake@v1)`, "",
@@ -307,7 +319,7 @@ it("evaluation", async () => {
   const md = out.join("\n");
   console.log("\n" + md);
   mkdirSync("tests/ai/out", { recursive: true });
-  writeFileSync("tests/ai/out/latest.md", md);
+  writeFileSync(process.env.EVAL_OUT || "tests/ai/out/latest.md", md);
   if (process.env.EVAL_RECORD_JSON && Object.keys(metrics).length) writeFileSync(process.env.EVAL_RECORD_JSON, JSON.stringify({ dataset_name: `${data.version}+abuse-v1 scheduled`, dataset_size: Number(metrics.dev_sample_size ?? 0) + Number(metrics.heldout_abuse_size ?? 0), model: process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5", prompt_versions: { intake: "v1" }, metrics, notes: `EVAL_MAX_CALLS=${Number.isFinite(CAP) ? CAP : "none"}; invented text only` }));
   if (process.env.EVAL_WRITE === "1") writeFileSync("docs/aibc/eval-baseline.md", md);
 }, 30 * 60_000);
