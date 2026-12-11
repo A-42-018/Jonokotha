@@ -24,12 +24,11 @@ export default async function Metrics() {
           // The id is the target of the "how is this counted" links next to each number.
           <section key={m.id} id={m.id} aria-labelledby={`${m.id}-h`} className="jk-card flex scroll-mt-20 flex-col gap-2 rounded-2xl p-4 target:ring-2 target:ring-civic">
             <h2 id={`${m.id}-h`} className="jk-h3">{t[`mx_${m.id}` as const]}</h2>
-            <dl className="flex flex-1 flex-col gap-2">
-              <div><dt className="sr-only">{t.mxHow}</dt><dd>{t[`mx_${m.id}_def` as const]}</dd></div>
-              <div className="jk-sand mt-auto space-y-1 rounded-xl p-3 text-sm">
-                <div><dt className="inline font-semibold">{t.mxWindowLabel}: </dt><dd className="inline">{t[m.window]}</dd></div>
-                <div><dt className="inline font-semibold">{t.mxLimitLabel}: </dt><dd className="inline">{t[`mx_${m.id}_limit` as const]}</dd></div>
-              </div>
+            <dl><dt className="sr-only">{t.mxHow}</dt><dd>{t[`mx_${m.id}_def` as const]}</dd></dl>
+            {/* A list of its own: a definition list may wrap each pair in one div, not in two. */}
+            <dl className="jk-sand mt-auto space-y-1 rounded-xl p-3 text-sm">
+              <div><dt className="inline font-semibold">{t.mxWindowLabel}: </dt><dd className="inline">{t[m.window]}</dd></div>
+              <div><dt className="inline font-semibold">{t.mxLimitLabel}: </dt><dd className="inline">{t[`mx_${m.id}_limit` as const]}</dd></div>
             </dl>
           </section>
         ))}

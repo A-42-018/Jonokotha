@@ -42,9 +42,14 @@ test.describe("citizen golden path", () => {
     await expect(page.locator("[data-field-error]").first()).toBeVisible();
   });
 
-  test("a signed-out visitor who opens the report page is sent to sign-in, then back", async ({ page }) => {
+  test("a signed-out visitor can fill in a report and is asked to sign in only when sending", async ({ page }) => {
     await page.goto("/report");
-    await expect(page).toHaveURL(/\/login/);
+    await page.evaluate(() => localStorage.setItem("jonokotha:report-draft:v2", JSON.stringify({ quick: "", values: { title: "রাস্তায় বড় গর্ত", description: "বাজারের সামনে বড় গর্ত আছে।", area: "ওয়ার্ড ৩", category: "roads" }, ai: [], edited: [], step: 4 })));
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL(/\/report/);
+    await page.getByRole("button", { name: "সাইন ইন করে পাঠান" }).click();
+    await expect(page).toHaveURL(/\/login\?need=1&next=%2Freport/);
     await expect(page.getByLabel("ইমেইল").first()).toBeVisible(); // password sign-in and the email code each have one
   });
 
