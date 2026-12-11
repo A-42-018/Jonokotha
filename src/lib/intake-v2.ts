@@ -39,6 +39,8 @@ const Out = z.object({
 export interface IntakeV2 {
   title: string; category: string; description: string; area_hint: string;
   urgency: Urgency; urgency_guidance: string; language: Language; pii_warnings: PiiKind[]; source: "ai" | "fallback" | "emergency";
+  /** How far to trust the suggested category: "likely" only when the model and the plain word rules, which work separately, agree. */
+  how_sure: "likely" | "check";
   /** Set when the text suggests danger to life. The citizen sees fixed guidance and no model is called. */
   emergency?: Emergency;
 }
@@ -51,7 +53,7 @@ export async function draftIntakeV2(raw: string, requested: Language | "auto", c
   const emergency = detectEmergency(raw);
   if (emergency) {
     const h = heuristicDraft(text);
-    return { title: h.title.length >= 3 ? h.title : "সমস্যা", category: h.category, description: h.description, area_hint: "", urgency: "urgent", urgency_guidance: emergency.guidance[language], language, pii_warnings: found, source: "emergency", emergency };
+    return { title: h.title.length >= 3 ? h.title : "সমস্যা", category: h.category, description: h.description, area_hint: "", urgency: "urgent", urgency_guidance: emergency.guidance[language], language, pii_warnings: found, source: "emergency", how_sure: "check", emergency };
   }
   const out = await runAgent({
     agent: "intake", prompt: INTAKE_V2, schema: Out, input: `OUTPUT_LANGUAGE: ${language}\n---\n${text.slice(0, 3000)}`, maxTokens: 700, ...ctx,
@@ -62,7 +64,8 @@ export async function draftIntakeV2(raw: string, requested: Language | "auto", c
   else { const h = heuristicDraft(text); d = { title: h.title.length >= 3 ? h.title : "সমস্যা", category: h.category, description: h.description, area_hint: "", urgency: "routine" }; source = "fallback"; }
   // Safety floor: danger words always raise urgency, whatever the model said.
   const urgency: Urgency = URGENT.test(text) ? "urgent" : d.urgency;
-  return { title: d.title, category: d.category, description: d.description, area_hint: d.area_hint, urgency, urgency_guidance: urgencyGuidance(urgency, language), language, pii_warnings: found, source };
+  const how_sure = source === "ai" && d.category !== "other" && heuristicDraft(text).category === d.category ? "likely" : "check";
+  return { title: d.title, category: d.category, description: d.description, area_hint: d.area_hint, urgency, urgency_guidance: urgencyGuidance(urgency, language), language, pii_warnings: found, source, how_sure };
 }
 
 const Translation = z.object({ translation: z.string().min(1).max(4000) });
