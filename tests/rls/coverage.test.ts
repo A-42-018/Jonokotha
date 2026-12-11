@@ -31,6 +31,8 @@ const WP3_VIEWS = ["public_answer_check_summary", "public_question_supports", "p
 const WP15_TABLES = ["project_evidence"];
 // WP 11 (migrations 0106-0108); own lines so merges with other work stay trivial. public_voice_items is for signed-in users only, so it is not an anonymous view.
 const WP11_TABLES = ["voice_themes", "voice_theme_sources"];
+// BM-4 (0145): no policy and no grant on purpose; every read and write goes through a function.
+const BM_TABLES = ["pilot_requests"];
 const WP11_VIEWS = ["public_themes", "public_theme_sources"];
 // Notices track (migrations 0300-0349); own lines so merges with other work stay trivial. NT-A1 (0301): the coverage view is anonymous-readable.
 // NT-G1 (0302): three private tables (admins and moderators read; no direct writes) and two public views (verified bodies, published or ended holders).
@@ -57,7 +59,7 @@ ANON_READABLE.push("chain_meta", "chain_fingerprints");   // public on purpose: 
 describe("RLS coverage guard", () => {
   it("every public table has RLS enabled and RLS tests", () => withClient(async (c) => {
     const { rows } = await c.query("select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'");
-    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES, ...OPS_TABLES, ...NT_TABLES].sort());
+    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES, ...OPS_TABLES, ...NT_TABLES, ...BM_TABLES].sort());
     expect(rows.filter((r) => !r.relrowsecurity).map((r) => r.relname)).toEqual([]);
   }));
 

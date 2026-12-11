@@ -13,8 +13,8 @@ const ALL_GROUPS = Object.keys(GROUP_PARTS) as DictGroup[];
 const rel = (f: string) => path.relative(SRC, f).split(path.sep).join("/");
 
 describe("browser dictionary split (lib/client-dict.ts)", () => {
-  test("the groups are office, admin and the three notices-track groups", () => {
-    expect([...ALL_GROUPS].sort()).toEqual(["admin", "notices", "office", "publisher", "reportMedia"]);
+  test("the groups are office, admin, the three notices-track groups and the sales pages", () => {
+    expect([...ALL_GROUPS].sort()).toEqual(["admin", "notices", "office", "publisher", "reportMedia", "sales"]);
   });
   test("the root dictionary plus every group is the whole dictionary, in both languages", () => {
     for (const lang of ["bn", "en"] as const) {

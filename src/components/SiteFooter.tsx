@@ -29,6 +29,8 @@ export default function SiteFooter({ t }: { t: Dict }) {
         { href: "/report", label: t.reportCta },
         { href: "/ask", label: t.navAskMp },
         { href: "/mp", label: t.navFindMp },
+        { href: "/for-offices", label: t.footForOffices },
+        { href: "/pricing", label: t.footPricing },
       ],
     },
     {

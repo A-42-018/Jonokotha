@@ -347,7 +347,7 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 |---|---|---|---|
 | BM-1 | plan-build | plan-build session | Done (docs, PDF v2); open for the team: final prices, add-on prices, funders, licence |
 | J-2 | wp/j-2 | | Open |
-| BM-4 | wp/bm-4 | | Open |
+| BM-4 | plan-build | plan-build session | Done: /pricing, /for-offices (estimator, pilot request), /funding; migration 0145 written, NOT applied (below 0312: out-of-order procedure); form not tried against a database |
 | J-6 | wp/j-6 | | Open |
 | BM-2 | wp/bm-2 | | Open |
 | J-4 | wp/j-4 | | Open |
