@@ -6,7 +6,7 @@ vi.mock("@/lib/anthropic", () => ({ anthropic: () => ({ messages: { create } }) 
 const logged: Record<string, unknown>[] = [];
 vi.mock("@/lib/ai/log", () => ({ logAiRun: async (r: Record<string, unknown>) => { logged.push(r); return `run-${logged.length}`; } }));
 
-import { aiAvailable, localProvider, LocalModelError, ollamaStructured } from "@/lib/ai/ollama";
+import { aiAvailable, localName, localProvider, LocalModelError, ollamaStructured, openaiStructured } from "@/lib/ai/ollama";
 import { runAgent } from "@/lib/ai/run";
 import { INTAKE_V1 } from "@/lib/ai/prompts";
 
@@ -14,7 +14,7 @@ const Schema = z.object({ title: z.string().min(1), n: z.number() });
 const opts = { agent: "intake" as const, prompt: INTAKE_V1, tool: { name: "t", description: "d" }, schema: Schema, input: "redacted text" };
 const reply = (content: string, extra = {}) => ({ ok: true, status: 200, json: async () => ({ message: { content }, prompt_eval_count: 12, eval_count: 7, ...extra }) });
 
-beforeEach(() => { logged.length = 0; create.mockReset(); delete process.env.ANTHROPIC_API_KEY; delete process.env.AI_PROVIDER; delete process.env.OLLAMA_BASE_URL; delete process.env.OLLAMA_MODEL; });
+beforeEach(() => { logged.length = 0; create.mockReset(); delete process.env.ANTHROPIC_API_KEY; delete process.env.AI_PROVIDER; delete process.env.OLLAMA_BASE_URL; delete process.env.OLLAMA_MODEL; delete process.env.LOCAL_AI_BASE_URL; delete process.env.LOCAL_AI_MODEL; });
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("localProvider", () => {
@@ -78,5 +78,35 @@ describe("runAgent with a local model", () => {
   it("turns an unreachable server into error so the caller uses its fallback", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
     expect(await runAgent(opts)).toMatchObject({ ok: false, reason: "error" });
+  });
+});
+
+describe("an OpenAI-compatible local server (LM Studio, llama.cpp)", () => {
+  const env = { AI_PROVIDER: "openai-compatible", LOCAL_AI_BASE_URL: "http://127.0.0.1:1234/v1/", LOCAL_AI_MODEL: "gemma" };
+  const answer = (content: string) => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content } }], usage: { prompt_tokens: 20, completion_tokens: 5 } }) });
+
+  it("needs an address on this machine and a model name", () => {
+    expect(localProvider(env)).toEqual({ baseUrl: "http://127.0.0.1:1234/v1", model: "gemma", api: "openai" });
+    expect(localProvider({ ...env, LOCAL_AI_BASE_URL: "http://localhost:8080/v1" })).not.toBeNull();
+    expect(localProvider({ ...env, LOCAL_AI_MODEL: "" })).toBeNull();
+    for (const url of ["https://api.example.com/v1", "http://localhost.example.com/v1", "http://127.0.0.1@example.com/v1"]) {
+      expect(localProvider({ ...env, LOCAL_AI_BASE_URL: url })).toBeNull();
+    }
+    expect(localName(localProvider(env)!)).toBe("local:gemma");
+  });
+  it("asks for the JSON schema and reads the answer and token counts", async () => {
+    const f = vi.fn().mockResolvedValue(answer('{"title":"x","n":1}'));
+    const r = await openaiStructured(localProvider(env)!, { system: "s", input: "i", schema: Schema, maxTokens: 50, timeoutMs: 1000 }, f as unknown as typeof fetch);
+    expect(r).toEqual({ content: { title: "x", n: 1 }, usage: { input: 20, output: 5 } });
+    const [url, init] = f.mock.calls[0];
+    expect(url).toBe("http://127.0.0.1:1234/v1/chat/completions");
+    expect(JSON.parse(init.body)).toMatchObject({ model: "gemma", temperature: 0, max_tokens: 50, response_format: { type: "json_schema" } });
+  });
+  it("is what runAgent uses, without calling Claude", async () => {
+    Object.assign(process.env, env);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer('{"title":"x","n":2}')));
+    expect(await runAgent(opts)).toMatchObject({ ok: true, data: { n: 2 } });
+    expect(create).not.toHaveBeenCalled();
+    expect(logged[0]).toMatchObject({ model: "local:gemma" });
   });
 });

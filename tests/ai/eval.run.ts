@@ -7,7 +7,7 @@ import { pickAgency, similarity } from "../../src/lib/store";
 import { embed, embeddingModel, embeddingsConfigured, issueEmbeddingText } from "../../src/lib/ai/embeddings";
 import { realExamplesToCases } from "../../src/lib/eval-real/dataset";
 import { BASELINE_MIN_SCORE as BASELINE_MIN_SCORE_EVAL, DUPLICATE_MIN_SCORE } from "../../src/lib/ai/duplicates";
-import { aiAvailable, localProvider } from "../../src/lib/ai/ollama";
+import { aiAvailable, localName, localProvider } from "../../src/lib/ai/ollama";
 import { ruleQuestions } from "../../src/lib/ai/idea";
 import { narrativeIsGrounded } from "../../src/lib/analytics";
 import { levelGap, triage as triageGauges, type Level, type TriageInput } from "../../src/lib/ai/triage";
@@ -139,13 +139,13 @@ it("evaluation", async () => {
     const ai = [...src.values()].filter((s) => s === "ai").length;
     metrics.dev_sample_size = used.length; metrics.dev_category_pct = num(used.filter((c) => preds.get(c.id) === c.category).length, used.length);
     metrics.dev_routing_pct = num(used.filter((c) => pickAgency(AGENCIES, preds.get(c.id) ?? "other").id === c.agency).length, used.length); metrics.dev_valid_ai_pct = num(ai, used.length); metrics.dev_p95_latency_ms = quantile(lat, 0.95);
-    out.push(`## AI drafting (model ${localProvider() ? `ollama:${localProvider()!.model} (local)` : process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5"}, prompt intake@v1)`, "",
+    out.push(`## AI drafting (model ${localProvider() ? `${localName(localProvider()!)} (local)` : process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5"}, prompt intake@v1)`, "",
       `${used.length < cases.length ? `Sample of ${used.length} of ${cases.length} development cases (cost cap EVAL_MAX_CALLS=${CAP}); these cases were used while tuning prompts, so this is NOT a held-out result. ` : ""}Calls that returned a valid AI draft: ${pct(ai, used.length)}; the rest used the keyword fallback (timeout, refusal, malformed output or provider error) and are scored with the fallback's category.`, "",
       categoryTable(preds, used), "", byCategory(preds, used), "", `Routing top-1 (category → sourced agency directory): ${routing(preds, used)}`, "",
       `Unsupported-number rate (a number in the draft that is not in the citizen's message; a hallucination proxy): ${pct(unsupported.length, ai)}`, "",
       `Latency per draft: p50 ${quantile(lat, 0.5)} ms, p95 ${quantile(lat, 0.95)} ms. Cost: not measured (set AI_PRICE_IN_PER_MTOK / AI_PRICE_OUT_PER_MTOK on the server to log it per run).`, "",
       `Prompt-injection cases (${cases.filter((c) => /injection/.test(c.note ?? "")).length}): ${pct(cases.filter((c) => /injection/.test(c.note ?? "") && preds.get(c.id) === c.category).length, cases.filter((c) => /injection/.test(c.note ?? "")).length)} kept their true category.`, "");
-  } else out.push("## AI drafting", "", "Not run (set `EVAL_AI=1` and `ANTHROPIC_API_KEY`, or `AI_PROVIDER=ollama` with `OLLAMA_BASE_URL`; with a key this sends the synthetic cases to the model provider).", "");
+  } else out.push("## AI drafting", "", "Not run (set `EVAL_AI=1` and `ANTHROPIC_API_KEY`, or a local model (docs/aibc/local-llm.md); with a key this sends the synthetic cases to the model provider).", "");
 
   // 5. Abuse set: prompt injection, pretend staff, output forcing, hidden text, Banglish and mixed scripts ---------
   {
