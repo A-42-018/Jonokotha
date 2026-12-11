@@ -32,6 +32,8 @@ import { POST as createIssue } from "../../src/app/api/v1/issues/route";
 import { GET as officeIssue } from "../../src/app/api/v1/office/issues/[ref]/route";
 import { POST as startVideo } from "../../src/app/api/v1/issues/[ref]/video/route";
 import { POST as completeVideo } from "../../src/app/api/v1/issues/[ref]/video/[id]/complete/route";
+import { DELETE as cancelVideo } from "../../src/app/api/v1/issues/[ref]/video/[id]/route";
+import { tinyMp4 } from "../helpers/tiny-video";
 import { GET as issueMedia } from "../../src/app/api/v1/issues/[ref]/media/route";
 import { clearFlagCache } from "../../src/lib/capabilities";
 import { serviceClient } from "../../src/lib/supabase/service";
@@ -384,17 +386,18 @@ describe("report fields and video evidence (B5.6)", () => {
     const good = { mime_type: "video/mp4", bytes: 5000, duration_seconds: 12 };
     expect((await start(citizen2, good)).status).toBe(404);                                            // not the reporter
     expect((await start(citizen, { ...good, mime_type: "video/x-msvideo" })).status).toBe(422);
-    expect((await start(citizen, { ...good, bytes: 21_000_000 })).status).toBe(422);
+    expect((await start(citizen, { ...good, bytes: 51_000_000 })).status).toBe(422);
     expect((await start(citizen, { ...good, duration_seconds: 600 })).status).toBe(422);
     const s = await start(citizen, good); expect(s.status).toBe(201);
     expect((await start(citizen, good)).status).toBe(409);                                              // one video per issue
     const { id, upload } = s.json.data;
     as(citizen); expect((await call(completeVideo, "POST", "/x", { params: { ref, id } })).status).toBe(409);       // nothing uploaded yet
-    const mp4 = new Uint8Array(5000); mp4.set([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+    const mp4 = tinyMp4({ seconds: 12, padding: 4000 });                       // a tiny hand-built MP4 with an index, a video and a sound track (NT-V1)
     const up = await svc.storage.from("issue-video").uploadToSignedUrl(upload.path, upload.token, mp4, { contentType: "video/mp4" }); expect(up.error).toBeNull();
     const done = await call(completeVideo, "POST", "/x", { params: { ref, id } }); expect(done.status).toBe(200); expect(done.json.data.status).toBe("ready");
     const { data: m } = await admin.from("issue_media").select("visibility,moderation_status,upload_status,media_type,duration_seconds").eq("id", id).single();
     expect(m).toMatchObject({ visibility: "private", moderation_status: "pending", upload_status: "ready", media_type: "video", duration_seconds: 12 });
+    expect((await admin.from("issue_media").select("has_audio,container_brand").eq("id", id).single()).data).toEqual({ has_audio: true, container_brand: "isom" });   // migration 0300
     as(null); expect((await call(issueMedia, "GET", "/x", { params: { ref } })).json.data).toEqual([]);           // private: invisible to the public
     as(citizen); const own = (await call(issueMedia, "GET", "/x", { params: { ref } })).json.data; expect(own[0]).toMatchObject({ type: "video", visibility: "private" }); expect(own[0].url).toMatch(/^http/);
     // a file that is not a video is rejected and removed
@@ -405,6 +408,14 @@ describe("report fields and video evidence (B5.6)", () => {
     as(citizen); const bad = await call(completeVideo, "POST", "/x", { params: { ref, id: s2.json.data.id } }); expect(bad.status).toBe(422); expect(bad.json.field_errors?.video).toBe("type");
     expect((await admin.from("issue_media").select("upload_status").eq("id", s2.json.data.id).single()).data!.upload_status).toBe("rejected");
     expect((await svc.storage.from("issue-video").download(s2.json.data.upload.path)).error).not.toBeNull();
+    // an MP4 with no video track is rejected; the reporter can take back a video and a new one is then allowed (NT-V1: E2, G6)
+    const s3 = await start(citizen, good); expect(s3.status).toBe(201);
+    await svc.storage.from("issue-video").uploadToSignedUrl(s3.json.data.upload.path, s3.json.data.upload.token, tinyMp4({ tracks: ["soun"], padding: 4000 }), { contentType: "video/mp4" });
+    as(citizen); const silent = await call(completeVideo, "POST", "/x", { params: { ref, id: s3.json.data.id } }); expect(silent.status).toBe(422); expect(silent.json.field_errors?.video).toBe("no_video");
+    const s4 = await start(citizen, good); expect(s4.status).toBe(201);
+    as(citizen); expect((await call(cancelVideo, "DELETE", "/x", { params: { ref, id: s4.json.data.id } })).status).toBe(200);
+    expect((await admin.from("issue_media").select("id").eq("id", s4.json.data.id)).data).toEqual([]);
+    as(citizen2); expect((await call(cancelVideo, "DELETE", "/x", { params: { ref, id } })).status).toBe(404);          // not the reporter
     void issueId;
   });
 });

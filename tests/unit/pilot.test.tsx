@@ -52,7 +52,7 @@ describe.each(["bn", "en"] as const)("support form in %s", (l) => {
   });
   it("asks for the clarity answer on pilot feedback and shows an error without it", () => {
     render(wrap(l, <SupportForm supportEmail="" />));
-    fireEvent.change(screen.getByLabelText(new RegExp(t.spKind)), { target: { value: "tester" } });
+    fireEvent.click(screen.getByRole("radio", { name: t.spKindTester }));
     fireEvent.change(screen.getByLabelText(new RegExp(t.spWhat)), { target: { value: "The report page was hard to read" } });
     fireEvent.click(screen.getByRole("button", { name: t.spPrepare }));
     expect(screen.getByText(t.spClarityMissing)).toBeInTheDocument();

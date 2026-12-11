@@ -1,10 +1,12 @@
+import { SAMPLE_PHOTOS } from "./demoSamplePhotos";
+
 /**
  * Demo-only stand-in photos for the reports on the area page. The public issue list carries no photos, so for the demo each of these
  * reports shows a freely licensed photo of the same kind of problem from Wikimedia Commons, always marked "sample photo" in the UI.
  * They are not the citizens' own pictures. Files are in public/demo/issues (resized and cropped to 640×480 WebP; the CC BY-SA licences
  * apply to these adapted copies too). Remove an entry when the real report gets a real photo.
- * `at` is a sample map position inside the Dhaka-10 seat for a report saved without one; it is shown as "sample location" and is used
- * only when the report has no position of its own.
+ * `at` is a sample map position for a report saved without one; it is shown as "sample location" and is used only when the report has
+ * no position of its own. The photos of the sample cases are in demoSamplePhotos.ts.
  */
 export type DemoPhoto = {
   src: string;
@@ -19,6 +21,7 @@ export type DemoPhoto = {
 const BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0/";
 
 export const DEMO_PHOTOS: Record<string, DemoPhoto> = {
+  ...SAMPLE_PHOTOS,
   "JK-2026-1005": {
     src: "/demo/issues/JK-2026-1005.webp",
     alt: { bn: "বৃষ্টির দিনে দোকানের সামনের রাস্তায় পানি জমা অনেক গর্ত, পাশে একটি মোটরসাইকেল", en: "Water-filled potholes on a road in front of shops on a rainy day, with a motorbike beside them" },

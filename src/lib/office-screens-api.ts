@@ -25,7 +25,7 @@ export function roleChoices(member: Pick<StaffMember, "office_role" | "has_agenc
 // (c) Approvals ----------------------------------------------------------------------------------------------------------------
 export type ApprovalStatus = "pending" | "approved" | "rejected";
 export interface ApprovalItem {
-  id: string; target_type: "announcement" | "public_reply" | "project_change"; target_ref: string; status: ApprovalStatus; requested_at: string; decided_at: string | null;
+  id: string; target_type: "announcement" | "public_reply" | "project_change" | "event"; target_ref: string; status: ApprovalStatus; requested_at: string; decided_at: string | null;
   decision_note: string | null; mine: boolean; title: string | null; body: string | null; change: Record<string, unknown> | null;
 }
 export interface ApprovalState { required: boolean; mp_active: boolean; in_effect: boolean; can_decide: boolean; can_switch: boolean; pending: number }

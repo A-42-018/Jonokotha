@@ -2,7 +2,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { HelpIcon } from "@/components/help/HelpParts";
 import Button from "@/components/ui/Button";
+import { cx } from "@/components/ui/cx";
 import Input from "@/components/ui/Input";
 import { useT } from "@/components/ui/useT";
 
@@ -30,13 +32,27 @@ export default function ResetPasswordForm() {
     setTimeout(() => { router.push("/"); router.refresh(); }, 1500);
   }
 
-  if (done) return <p role="status" className="rounded-xl border border-civic/30 bg-civic/5 p-4">{t.paResetDone}</p>;
+  if (done) return <p role="status" className="jk-mint flex items-center justify-center gap-2 rounded-xl p-4 font-semibold"><HelpIcon name="check" />{t.paResetDone}</p>;
+  // Only the rules the form really checks, shown as they are met.
+  const rules = [
+    { met: password.length >= MIN, label: t.auRuleLength },
+    { met: again !== "" && password === again, label: t.auRuleMatch },
+  ];
   return (
     <form noValidate className="space-y-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <Input label={t.paPasswordNew} type="password" autoComplete="new-password" dir="ltr" hint={t.paPasswordHint} value={password} onChange={(e) => setPassword(e.target.value)} error={err?.field === "password" ? err.text : undefined} />
       <Input label={t.paPasswordAgain} type="password" autoComplete="new-password" dir="ltr" value={again} onChange={(e) => setAgain(e.target.value)} error={err?.field === "again" ? err.text : undefined} />
+      <ul aria-label={t.auRules} className="jk-sand space-y-1 rounded-xl p-3 text-sm">
+        {rules.map((rule) => (
+          <li key={rule.label} data-met={rule.met} className={cx("flex items-center gap-2", rule.met && "font-semibold text-civic")}>
+            <HelpIcon name={rule.met ? "check" : "circle"} />
+            {rule.label}
+            <span className="sr-only">: {rule.met ? t.auRuleDone : t.auRuleNot}</span>
+          </li>
+        ))}
+      </ul>
       {err && !err.field && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/5 p-3 text-sm">{err.text}</p>}
-      <Button type="submit" full loading={busy} className="jk-cta jk-cta-green">{busy ? t.paWorking : t.paResetSave}</Button>
+      <Button type="submit" size="lg" full loading={busy} icon={<HelpIcon name="lock" />} className="jk-cta jk-cta-green !rounded-full">{busy ? t.paWorking : t.paResetSave}</Button>
     </form>
   );
 }

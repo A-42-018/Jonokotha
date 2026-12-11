@@ -1,25 +1,47 @@
 import Link from "next/link";
-import Card from "@/components/ui/Card";
+import { HelpIcon } from "@/components/help/HelpParts";
 import LegalMeta from "@/components/LegalMeta";
+import { buttonClass } from "@/components/ui/Button";
+import Toc from "@/components/ui/Toc";
 import { dict, getLang } from "@/lib/i18n";
 
 export default async function Privacy() {
   const lang = await getLang();
   const t = dict[lang];
+  const parts = [
+    { id: "collect", title: t.pnCollectTitle, body: t.pnCollect },
+    { id: "who", title: t.pnWhoTitle, body: t.pnWho },
+    { id: "keep", title: t.pnKeepTitle, body: t.pnKeep },
+    { id: "rights", title: t.pnRightsTitle, body: t.pnRights },
+    { id: "children", title: t.pnChildrenTitle, body: t.pnChildren },
+    { id: "changes", title: t.pnChangeTitle, body: t.pnChange },
+  ];
   return (
     <div className="space-y-4">
-      <h1 className="jk-h1">{t.pnTitle}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="jk-h1">{t.pnTitle}</h1>
+        <Link href="/settings" className={`${buttonClass({ variant: "secondary" })} !rounded-full`}>{t.b6PnSettings}</Link>
+      </div>
       <LegalMeta t={t} lang={lang} />
-      <Card tone="info" title={t.pnSummaryTitle}>
-        <ul className="list-disc space-y-1 ps-5">{[t.pnS1, t.pnS2, t.pnS3, t.pnS4, t.pnS5, t.pnS6].map((x) => <li key={x}>{x}</li>)}</ul>
-      </Card>
-      <h2 className="jk-h2">{t.pnDetailTitle}</h2>
-      <Card title={t.pnCollectTitle} headingAs="h3"><p>{t.pnCollect}</p></Card>
-      <Card title={t.pnWhoTitle} headingAs="h3"><p>{t.pnWho}</p></Card>
-      <Card title={t.pnKeepTitle} headingAs="h3"><p>{t.pnKeep}</p></Card>
-      <Card title={t.pnRightsTitle} headingAs="h3"><p>{t.pnRights}</p><Link href="/settings" className="inline-flex min-h-11 items-center text-civic underline">{t.stTitle}</Link></Card>
-      <Card title={t.pnChildrenTitle} headingAs="h3"><p>{t.pnChildren}</p></Card>
-      <Card title={t.pnChangeTitle} headingAs="h3"><p>{t.pnChange}</p></Card>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
+        <Toc label={t.b6Toc} items={[{ id: "summary", label: t.pnSummaryTitle }, ...parts.map((p) => ({ id: p.id, label: p.title }))]} />
+        <div className="min-w-0 space-y-4">
+          <section id="summary" aria-labelledby="summary-h" className="jk-mint scroll-mt-20 rounded-2xl p-4 sm:p-5">
+            <h2 id="summary-h" className="jk-h3 mb-2 flex items-center gap-2"><HelpIcon name="shield" className="size-5" />{t.pnSummaryTitle}</h2>
+            <ul className="list-disc space-y-1 ps-5">{[t.pnS1, t.pnS2, t.pnS3, t.pnS4, t.pnS5, t.pnS6].map((x) => <li key={x}>{x}</li>)}</ul>
+          </section>
+          <h2 className="jk-h2">{t.pnDetailTitle}</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {parts.map((p) => (
+              <section key={p.id} id={p.id} aria-labelledby={`${p.id}-h`} className="jk-card scroll-mt-20 rounded-2xl p-4">
+                <h3 id={`${p.id}-h`} className="jk-h3 mb-2">{p.title}</h3>
+                <p>{p.body}</p>
+                {p.id === "rights" && <Link href="/settings" className="inline-flex min-h-11 items-center text-civic underline">{t.stTitle}</Link>}
+              </section>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

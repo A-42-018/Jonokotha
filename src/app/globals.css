@@ -338,3 +338,113 @@ html[data-theme="dark"][data-contrast="high"] .jk-glow { background: #000; borde
   .jk-glow { animation: none; box-shadow: var(--jk-sh-1), 0 0 22px 3px rgb(242 163 58 / 0.32), 0 0 44px 8px rgb(0 106 78 / 0.12); }
 }
 
+/*
+ * Soft tints used by the redesigned pages (tiles, bands, chips). Each has its own dark and high-contrast form;
+ * text on them keeps at least 4.5:1.
+ */
+.jk-sand { background-color: #f4efe3; }
+.jk-mint { background-color: #d7efe2; color: #14251c; }
+.jk-amber-soft { background-color: #ffefd2; color: #5c3a02; }
+.jk-track { background-color: #e2dccc; }
+.jk-chip-done { background-color: #d7efe2; color: #14532d; }
+.jk-chip-progress { background-color: #dcedf4; color: #14536b; }
+.jk-chip-new { background-color: #ffefd2; color: #7a4a00; }
+.jk-chip-off { background-color: #f1eadb; color: #3b4a41; }
+html[data-theme="dark"] .jk-sand { background-color: var(--dk-s100); }
+html[data-theme="dark"] .jk-mint { background-color: rgb(46 160 120 / 0.2); color: var(--dk-fg); }
+html[data-theme="dark"] .jk-amber-soft { background-color: rgb(246 199 107 / 0.14); color: var(--dk-amber-text); }
+html[data-theme="dark"] .jk-track { background-color: var(--dk-s300); }
+html[data-theme="dark"] .jk-chip-done { background-color: rgb(46 160 120 / 0.22); color: var(--dk-leaf); }
+html[data-theme="dark"] .jk-chip-progress { background-color: rgb(124 196 224 / 0.18); color: var(--dk-st-progress); }
+html[data-theme="dark"] .jk-chip-new { background-color: rgb(246 199 107 / 0.16); color: var(--dk-amber-text); }
+html[data-theme="dark"] .jk-chip-off { background-color: var(--dk-s200); color: var(--dk-fg); }
+html[data-contrast="high"] .jk-chip, html[data-contrast="high"] .jk-sand, html[data-contrast="high"] .jk-mint, html[data-contrast="high"] .jk-amber-soft { box-shadow: inset 0 0 0 2px currentColor; }
+html[data-contrast="high"] .jk-seg-on { outline: 3px solid currentColor; outline-offset: -3px; }
+
+/* Settings: pill choices (native radios, or links for the language) and switches (native checkboxes). */
+.jk-seg { background-color: #f4efe3; color: #1b2a22; border: 2px solid transparent; }
+.jk-seg:hover { border-color: #006a4e; }
+.jk-seg:has(:checked), .jk-seg[aria-current="true"] { background-color: #006a4e; border-color: #006a4e; color: #fff; }
+.jk-seg:has(:focus-visible), a.jk-seg:focus-visible { outline: 3px solid #006a4e; outline-offset: 2px; }
+html[data-theme="dark"] .jk-seg { background-color: var(--dk-s200); color: var(--dk-fg); }
+html[data-theme="dark"] .jk-seg:has(:checked), html[data-theme="dark"] .jk-seg[aria-current="true"] { background-color: #00785a; border-color: #5fd3ab; color: #fff; }
+html[data-theme="dark"] .jk-seg:has(:focus-visible), html[data-theme="dark"] a.jk-seg:focus-visible { outline-color: #5fd3ab; }
+html[data-contrast="high"] .jk-seg { border-color: #000; }
+html[data-contrast="high"] .jk-seg:has(:checked), html[data-contrast="high"] .jk-seg[aria-current="true"] { background-color: #000; border-color: #000; color: #fff; }
+html[data-theme="dark"][data-contrast="high"] .jk-seg { border-color: #fff; }
+html[data-theme="dark"][data-contrast="high"] .jk-seg:has(:checked), html[data-theme="dark"][data-contrast="high"] .jk-seg[aria-current="true"] { background-color: #fff; border-color: #fff; color: #000; }
+
+/* The knob is a background picture; the see-through top and bottom borders make the touch target 44px tall. */
+.jk-switch {
+  appearance: none; box-sizing: border-box; width: 3.25rem; height: 2.75rem; margin: 0; border: 0 solid transparent; border-block-width: 0.375rem; border-radius: 999px;
+  background-color: #6b7a71; background-clip: padding-box; background-image: radial-gradient(circle closest-side, #fff 72%, transparent 76%);
+  background-repeat: no-repeat; background-size: 2rem 2rem; background-position: left center; transition: background-position 0.15s, background-color 0.15s;
+}
+.jk-switch:checked { background-color: #006a4e; background-position: right center; }
+html[data-theme="dark"] .jk-switch { background-color: #5d6f66; }
+html[data-theme="dark"] .jk-switch:checked { background-color: #1f9e75; }
+html[data-contrast="high"] .jk-switch { background-color: #fff; background-image: radial-gradient(circle closest-side, #000 72%, transparent 76%); box-shadow: inset 0 0 0 2px #000; }
+html[data-contrast="high"] .jk-switch:checked { background-color: #000; background-image: radial-gradient(circle closest-side, #fff 72%, transparent 76%); }
+@media (prefers-reduced-motion: reduce) { .jk-switch { transition: none; } }
+@media (forced-colors: active) { .jk-switch { appearance: auto; width: 1.5rem; height: 1.5rem; border: 0; background-image: none; } .jk-seg:has(:checked), .jk-seg[aria-current="true"] { outline: 3px solid Highlight; outline-offset: -3px; } }
+
+/* The short simple-language card at the top of a reading page, in mint, and the "what it is not" card, in rose. Both are solid, so the page pattern stays behind them. */
+.jk-summary > * { background-color: #d7efe2; border-color: transparent; color: #14251c; }
+.jk-rose { background-color: #fae6e2; border: 1px solid #eec3bb; }
+html[data-theme="dark"] .jk-summary > * { background: linear-gradient(rgb(46 160 120 / 0.2), rgb(46 160 120 / 0.2)), var(--dk-surface); color: var(--dk-fg); }
+html[data-theme="dark"] .jk-rose { background: linear-gradient(rgb(244 110 90 / 0.16), rgb(244 110 90 / 0.16)), var(--dk-surface); border-color: rgb(244 110 90 / 0.45); }
+html[data-contrast="high"] .jk-summary > *, html[data-contrast="high"] .jk-rose { border: 2px solid currentColor; }
+html[data-theme="dark"] .jk-amber-soft.jk-solid { background: linear-gradient(rgb(246 199 107 / 0.14), rgb(246 199 107 / 0.14)), var(--dk-surface); }
+
+/* Help page contents list: a row of pills on phones, a card at the side on wide screens. */
+.jk-toc a { background-color: #f1eadb; }
+html[data-theme="dark"] .jk-toc a { background-color: var(--dk-s200); }
+html[data-contrast="high"] .jk-toc a { box-shadow: inset 0 0 0 2px currentColor; }
+@media (min-width: 64rem) {
+  .jk-toc { background: #fff; border-radius: 1rem; box-shadow: var(--jk-sh-1); padding: 1rem; }
+  html[data-theme="dark"] .jk-toc { background: var(--dk-surface); }
+  html[data-contrast="high"] .jk-toc { box-shadow: 0 0 0 2px currentColor; }
+  .jk-toc a, html[data-theme="dark"] .jk-toc a { background-color: transparent; }
+  .jk-toc a:hover, html[data-theme="dark"] .jk-toc a:hover { background-color: rgb(46 160 120 / 0.18); }
+  html[data-contrast="high"] .jk-toc a { box-shadow: none; }
+}
+
+/* Staff case table on wider screens: a soft shadow on the side where more columns are waiting. It fades away at the end of the scroll. */
+@media (min-width: 48rem) {
+  .jk-card.jk-rows-wrap {
+    background:
+      linear-gradient(to right, #fff 40%, transparent) left / 3rem 100% no-repeat local,
+      linear-gradient(to left, #fff 40%, transparent) right / 3rem 100% no-repeat local,
+      linear-gradient(to right, rgb(0 0 0 / 0.18), transparent) left / 0.9rem 100% no-repeat scroll,
+      linear-gradient(to left, rgb(0 0 0 / 0.18), transparent) right / 0.9rem 100% no-repeat scroll,
+      #fff;
+    scrollbar-width: thin;
+  }
+  html[data-theme="dark"] .jk-card.jk-rows-wrap {
+    background:
+      linear-gradient(to right, var(--dk-surface) 40%, transparent) left / 3rem 100% no-repeat local,
+      linear-gradient(to left, var(--dk-surface) 40%, transparent) right / 3rem 100% no-repeat local,
+      linear-gradient(to right, rgb(255 255 255 / 0.22), transparent) left / 0.9rem 100% no-repeat scroll,
+      linear-gradient(to left, rgb(255 255 255 / 0.22), transparent) right / 0.9rem 100% no-repeat scroll,
+      var(--dk-surface);
+  }
+}
+
+/* Staff case table on phones: every row becomes a card, with the title on top. The table markup and its roles stay the same. */
+@media (max-width: 47.99rem) {
+  .jk-card.jk-rows-wrap { background: transparent; box-shadow: none; overflow: visible; }
+  .jk-rows, .jk-rows thead, .jk-rows tbody { display: block; }
+  .jk-rows thead { position: static; border-radius: 1rem; margin-bottom: 0.5rem; }
+  .jk-rows thead tr { display: flex; }
+  .jk-rows thead th:not(:first-child) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .jk-rows tbody tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.25rem; padding: 0.5rem; margin-bottom: 0.5rem; border: 0; border-radius: 1rem; background: #fff; box-shadow: var(--jk-sh-1); }
+  .jk-rows tbody td { display: block; min-width: 0; padding: 0.125rem 0.375rem; white-space: normal; }
+  .jk-rows tbody td:first-child { order: -2; }
+  .jk-rows tbody td.jk-rows-title { order: -1; flex: 1 1 calc(100% - 4.5rem); max-width: none; }
+  .jk-rows tbody td[data-label]::before { content: attr(data-label) ": "; color: var(--color-muted); }
+  html[data-theme="dark"] .jk-rows tbody tr { background: var(--dk-surface); }
+  html[data-theme="dark"] .jk-card.jk-rows-wrap { background: transparent; }
+  html[data-contrast="high"] .jk-card.jk-rows-wrap { box-shadow: none; }
+  html[data-contrast="high"] .jk-rows tbody tr { box-shadow: 0 0 0 2px #000; }
+  html[data-theme="dark"][data-contrast="high"] .jk-rows tbody tr { box-shadow: 0 0 0 2px #fff; }
+}

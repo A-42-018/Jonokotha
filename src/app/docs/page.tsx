@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buttonClass } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import Toc from "@/components/ui/Toc";
 
 export const metadata: Metadata = {
   title: "Jonokotha technical docs",
@@ -64,18 +66,46 @@ const PRIVACY = [
   "Legal review is pending: docs/aibc/pia.md, privacy-notice.md and terms.md are drafts for counsel.",
 ];
 
+/** Endpoints anyone can call without signing in. Each one exists under src/app/api; reads are rate limited per IP. */
+const ENDPOINTS: [method: "GET" | "POST", path: string, what: string][] = [
+  ["GET", "/api/v1/issues", "Published reports, without the reporter."],
+  ["GET", "/api/v1/issues/{ref}", "One published report with its public status timeline."],
+  ["GET", "/api/v1/projects", "Published projects."],
+  ["GET", "/api/v1/categories", "Active report categories."],
+  ["GET", "/api/health", "Says only whether the service and its database are up."],
+  ["POST", "/api/mcp/public", "Public MCP server with five read-only tools."],
+];
+
+const TOC = [
+  { id: "flow", label: "How it fits together" },
+  { id: "endpoints", label: "Public endpoints" },
+  { id: "agents", label: "AI components" },
+  { id: "results", label: "Measured results" },
+  { id: "stack", label: "Stack" },
+  { id: "privacy", label: "Privacy and data" },
+  { id: "unproven", label: "Not proven yet" },
+  { id: "graph", label: "Graph queries" },
+];
+
 export default function DocsPage() {
   const link = "inline-flex min-h-11 items-center text-civic underline";
   return (
     <div lang="en" className="space-y-4">
-      <h1 className="jk-h1">Jonokotha technical docs</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="jk-h1">Jonokotha technical docs</h1>
+        <a href="/api/health" className={`${buttonClass({ variant: "secondary" })} !rounded-full`}>Health check</a>
+      </div>
       <p className="text-muted">
         Jonokotha (জনকথা) lets a citizen describe a local problem in Bangla and follow it to an outcome. AI drafts, people decide.
         This page is for judges and technical reviewers. It says what is built, what is optional and what is only planned, and it
         gives the numbers we measured together with their limits.
       </p>
 
-      <Card title="How it fits together">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
+      <Toc label="On this page" items={TOC} />
+      <div className="min-w-0 space-y-4">
+
+      <Card id="flow" title="How it fits together" className="jk-card scroll-mt-20">
         <ol className="list-decimal space-y-1 ps-5">
           <li>A citizen types or speaks a problem. Personal details are removed on the server.</li>
           <li>The Intake agent returns a draft as a forced tool call checked with Zod. The citizen edits it and sends it.</li>
@@ -85,7 +115,20 @@ export default function DocsPage() {
         </ol>
       </Card>
 
-      <Card title="AI components">
+      <Card id="endpoints" title="Public endpoints" className="jk-card scroll-mt-20">
+        <p className="mb-3 text-sm text-muted">No sign-in needed. Everything that writes, and everything private, needs an account.</p>
+        <ul className="space-y-2">
+          {ENDPOINTS.map(([method, path, what]) => (
+            <li key={path} className="jk-sand flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl p-3">
+              <span className={`jk-chip rounded-full px-2.5 py-0.5 text-xs font-bold ${method === "GET" ? "jk-chip-done" : "jk-chip-progress"}`}>{method}</span>
+              <code className="break-all font-semibold">{path}</code>
+              <span className="w-full text-sm sm:w-auto sm:flex-1 sm:text-end">{what}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
+      <Card id="agents" title="AI components" className="jk-card scroll-mt-20">
         <div className="overflow-x-auto">
           <table className="w-full text-start text-sm">
             <thead><tr className="border-b border-border"><th className="p-2 text-start">Agent</th><th className="p-2 text-start">What it does</th><th className="p-2 text-start">Safeguards</th><th className="p-2 text-start">Status</th><th className="p-2 text-start">Code</th></tr></thead>
@@ -101,7 +144,7 @@ export default function DocsPage() {
         </div>
       </Card>
 
-      <Card title="Measured results (2026-11-16)">
+      <Card id="results" title="Measured results (2026-11-16)" className="jk-card scroll-mt-20">
         <dl className="space-y-1">
           {EVAL.map(([k, v]) => <div key={k} className="grid gap-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"><dt className="font-medium">{k}</dt><dd>{v}</dd></div>)}
         </dl>
@@ -112,17 +155,17 @@ export default function DocsPage() {
         <ul className="list-disc space-y-1 ps-5">{NOT_MEASURED.map((x) => <li key={x}>{x}</li>)}</ul>
       </Card>
 
-      <Card title="Stack">
+      <Card id="stack" title="Stack" className="jk-card scroll-mt-20">
         <dl className="space-y-1">
           {STACK.map(([k, v]) => <div key={k} className="grid gap-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,4fr)]"><dt className="font-medium">{k}</dt><dd>{v}</dd></div>)}
         </dl>
       </Card>
 
-      <Card title="Privacy and data handling">
+      <Card id="privacy" title="Privacy and data handling" className="jk-card scroll-mt-20">
         <ul className="list-disc space-y-1 ps-5">{PRIVACY.map((x) => <li key={x}>{x}</li>)}</ul>
       </Card>
 
-      <Card tone="warning" title="Not proven in production yet">
+      <Card id="unproven" tone="warning" title="Not proven in production yet" className="scroll-mt-20">
         <ul className="list-disc space-y-1 ps-5">
           <li>Migrations 0091 (graph evidence for routing, an extra AI agent label) and 0092 (Realtime on issues) were applied to the live database on 2026-11-20 and checked in the catalog. Neither has been exercised with a real staff session yet, so graph evidence and the live queue refresh are untested in production.</li>
           <li>The local-model provider and the n8n workflow run only where someone starts Ollama or n8n; the live site uses Claude.</li>
@@ -130,7 +173,7 @@ export default function DocsPage() {
         </ul>
       </Card>
 
-      <Card title="Graph queries">
+      <Card id="graph" title="Graph queries" className="jk-card scroll-mt-20">
         <p>
           Duplicate clusters use recursive SQL over a <code>graph_edges</code> table. A benchmark on a laptop with synthetic data followed one
           chain of depth 8 in about 0.5 ms up to 1.4 million edges. Apache AGE was not available in our local database image, so it was not
@@ -142,8 +185,9 @@ export default function DocsPage() {
         <Link href="/about" className={link}>About</Link>
         <Link href="/privacy" className={link}>Privacy</Link>
         <Link href="/accessibility" className={link}>Accessibility</Link>
-        <Link href="/api/health" className={link}>Health check</Link>
       </nav>
+      </div>
+      </div>
     </div>
   );
 }

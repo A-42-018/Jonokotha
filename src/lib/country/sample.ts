@@ -13,6 +13,8 @@ export const SAMPLE_COUNTRY: CountryAdapter = {
   adminLevels: [{ level: "region", name_en: "Region" }, { level: "district", name_en: "District" }, { level: "ward", name_en: "Ward" }],
   identityChecks: ["email_code"], notificationChannels: ["in_app", "email"], emergencyNumbers: {},
   numerals: "en",
+  /** No domain is official for a place that does not exist, so nothing could be collected for it; only the generic feed parsers apply. */
+  gov: { bodyKinds: ["ministry", "department", "agency", "other"], holderTitles: ["minister", "head_of_government"], domainSuffixes: [], noticeParsers: ["rss", "atom"] },
   /** The only rule that is true everywhere: E.164, a plus sign and 8 to 15 digits. A real country adds its own numbering plan. */
   normalizePhone(input) {
     const d = normalizeDigits(input).replace(/[\s()-]/g, "");

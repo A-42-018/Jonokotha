@@ -1,10 +1,11 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import { cx } from "@/components/ui/cx";
 import EmptyState from "@/components/ui/EmptyState";
-import Input from "@/components/ui/Input";
+import { controlClass, FieldHint, FieldLabel } from "@/components/ui/Field";
 import PlannedPanel from "@/components/ui/PlannedPanel";
 import Select from "@/components/ui/Select";
 import { useLang } from "@/components/ui/useLang";
@@ -14,6 +15,7 @@ import { levelName } from "@/lib/country";
 import { fillNum } from "@/lib/format";
 import { lookupByArea, lookupByPoint, repView, type LookupMatch, type RepView } from "@/lib/mp-api";
 import RepCard from "./RepCard";
+import RepStats from "./RepStats";
 
 type Source = { kind: "area"; q: string } | { kind: "point"; lat: number; lng: number } | { kind: "chain"; id: string } | null;
 
@@ -57,7 +59,8 @@ export default function AreaPicker({ mode, onConfirm, intro }: { mode: "find" | 
   const [typed, setTyped] = useState("");
   const [point, setPoint] = useState<{ lat: number; lng: number }>();
   const [geo, setGeo] = useState<"idle" | "busy" | "denied">("idle");
-  const [confirmed, setConfirmed] = useState<RepView>();
+  const [confirmed, setConfirmed] = useState<{ rep: RepView; key: string }>();
+  const searchId = useId();
 
   useEffect(() => {
     const id = setTimeout(() => setTyped(q.trim().length >= 2 ? q.trim() : ""), 400);
@@ -92,30 +95,41 @@ export default function AreaPicker({ mode, onConfirm, intro }: { mode: "find" | 
   if (confirmed && mode === "find") {
     return (
       <div className="space-y-3" aria-live="polite">
-        <RepCard rep={confirmed} t={t} lang={lang} />
+        <RepCard rep={confirmed.rep} t={t} lang={lang} stats={<RepStats constituency={confirmed.key} />} />
         <Button variant="ghost" onClick={reset}>{t.mpBack}</Button>
       </div>
     );
   }
 
+  const find = mode === "find";
   return (
     <div className="space-y-4">
-      {intro}
-      {matches.some((m) => m.constituency.is_demo || m.representatives.some((r) => r.is_sample)) && <p className="rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">{t.mpSampleBanner}</p>}
-      <section aria-label={t.arCascade} className="space-y-3">
-        {cascadeOff ? (
-          <PlannedPanel as="h2" title={t.arCascadeOffTitle} body={t.arCascadeOffBody} />
-        ) : (
-          Array.from({ length: chain.length + 1 }, (_, i) => <Level key={i} index={i} chain={chain} onPick={pick} onOff={() => setCascadeOff(true)} />)
-        )}
-      </section>
-      <form role="search" onSubmit={(e) => { e.preventDefault(); setChain([]); setTyped(q.trim().length >= 2 ? q.trim() : ""); }} className="space-y-3">
-        <Input label={t.mpSearch} type="search" hint={`${t.mpSearchHint} ${t.srBanglish}`} value={q} onChange={(e) => { setQ(e.target.value); setPoint(undefined); setChain([]); }} />
-        <div className="flex flex-wrap items-center gap-3">
-          <Button variant="secondary" loading={geo === "busy"} onClick={locate}>{geo === "busy" ? t.exLocating : t.exUseLocation}</Button>
+      {/* On the Find-your-MP page everything used to search sits in one card; the settings picker stays plain. */}
+      <div className={cx("space-y-4", find && "jk-card p-4 sm:p-6")}>
+        {intro}
+        <form role="search" onSubmit={(e) => { e.preventDefault(); setChain([]); setTyped(q.trim().length >= 2 ? q.trim() : ""); }}>
+          <FieldLabel htmlFor={searchId}>{t.mpSearch}</FieldLabel>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input id={searchId} type="search" aria-describedby={`${searchId}-hint`} value={q} onChange={(e) => { setQ(e.target.value); setPoint(undefined); setChain([]); }}
+              className={cx(controlClass(false), "!rounded-full sm:flex-1")} />
+            <div className="flex gap-2">
+              <Button type="submit" className="flex-1 !rounded-full sm:flex-none">{t.mrSearch}</Button>
+              <Button variant="secondary" className="flex-1 !rounded-full sm:flex-none" loading={geo === "busy"} onClick={locate}>{geo === "busy" ? t.exLocating : t.exUseLocation}</Button>
+            </div>
+          </div>
+          <FieldHint id={`${searchId}-hint`}>{`${t.mpSearchHint} ${t.srBanglish}`}</FieldHint>
           {geo === "denied" && <p role="status" className="text-sm text-muted">{t.exLocationDenied}</p>}
-        </div>
-      </form>
+        </form>
+        <section aria-label={t.arCascade} className="grid items-start gap-3 sm:grid-cols-2">
+          {cascadeOff ? (
+            <div className="sm:col-span-2"><PlannedPanel as="h2" title={t.arCascadeOffTitle} body={t.arCascadeOffBody} /></div>
+          ) : (
+            Array.from({ length: chain.length + 1 }, (_, i) => <Level key={i} index={i} chain={chain} onPick={pick} onOff={() => setCascadeOff(true)} />)
+          )}
+        </section>
+      </div>
+      {matches.some((m) => m.constituency.is_demo || m.representatives.some((r) => r.is_sample)) && <p className="jk-amber-soft rounded-2xl px-4 py-3 text-sm">{t.mpSampleBanner}</p>}
+      {find && matches.some((m) => m.representatives.length > 0) && <p className="jk-amber-soft rounded-2xl px-4 py-3 text-sm">{t.mpNoRank}</p>}
       <div aria-live="polite" className="space-y-4">
         {result.isFetching && <p role="status" className="text-sm text-muted">{t.exLoading}</p>}
         {result.isError && (
@@ -126,6 +140,7 @@ export default function AreaPicker({ mode, onConfirm, intro }: { mode: "find" | 
         )}
         {none && <EmptyState variant="noResults" title={t.mpNoPlaceTitle} body={source?.kind === "chain" ? t.arNoConstituency : t.mpNoPlaceBody} />}
         {uncertain && <Card tone="warning"><p className="font-medium">{fillNum(t.arAllPossible, { n: matches.length }, lang)}</p><p className="text-sm">{t.arConfirmBody}</p></Card>}
+        <div className={cx("grid items-start gap-4", matches.length > 1 && "md:grid-cols-2")}>
         {matches.map((m) => {
           const name = lang === "bn" ? m.constituency.name_bn : m.constituency.name_en;
           const reps = m.representatives.map((r) => repView(r, m.constituency, lang, t.mpRoleFallback));
@@ -138,14 +153,15 @@ export default function AreaPicker({ mode, onConfirm, intro }: { mode: "find" | 
                 <>
                   {reps.length === 0 && <p className="text-sm text-muted">{t.mpNoVerifiedRep}</p>}
                   {reps.map((r) => (
-                    <RepCard key={r.id} rep={r} t={t} lang={lang} showProfile={!uncertain}
-                      confirm={uncertain ? <Button variant="secondary" onClick={() => { setConfirmed(r); onConfirm?.(m); }}>{t.mpConfirm}</Button> : undefined} />
+                    <RepCard key={r.id} rep={r} t={t} lang={lang} showProfile={!uncertain} stats={<RepStats constituency={m.constituency.key} />}
+                      confirm={uncertain ? <Button variant="secondary" className="!rounded-full" onClick={() => { setConfirmed({ rep: r, key: m.constituency.key }); onConfirm?.(m); }}>{t.mpConfirm}</Button> : undefined} />
                   ))}
                 </>
               )}
             </section>
           );
         })}
+        </div>
       </div>
       <PlannedPanel as="h2" title={t.arCorrectTitle} body={t.arCorrectBody} />
     </div>

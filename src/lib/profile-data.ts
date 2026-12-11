@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Actor } from "./auth";
 import { country } from "./country";
+import { followedBodies } from "./followed-bodies";
+import { KIND_LABELS, type NoticeKind } from "./notice-rules";
 import type { IssueStatus } from "./types";
 
 /**
@@ -25,17 +27,22 @@ export const supportTotal = (sb: SupabaseClient, refs: string[]) => soft(async (
 });
 
 export const myFollows = (sb: SupabaseClient, userId: string) => soft(async () => {
-  const { data, error } = await sb.from("follows")
-    .select("target_type,category,created_at,issues(ref,title),constituencies(key,name_bn,name_en),projects(ref,title),representatives(id,full_name)")
-    .eq("user_id", userId).order("created_at", { ascending: false }).limit(100);
+  const cols = "target_type,category,created_at,issues(ref,title),constituencies(key,name_bn,name_en),projects(ref,title),representatives(id,full_name)";
+  const read = (c: string) => sb.from("follows").select(c).eq("user_id", userId).order("created_at", { ascending: false }).limit(100);
+  let res = await read(`${cols},gov_body_id,notice_kind`);
+  if (res.error?.code === "42703") res = await read(cols); // the two columns exist only after migration 0307
+  const { data, error } = res;
   if (error) throw error;
-  type Row = { target_type: string; category: string | null; created_at: string; issues: { ref: string; title: string } | null; constituencies: { key: string; name_bn: string; name_en: string } | null; projects: { ref: string; title: string } | null; representatives: { id: string; full_name: string } | null };
+  const bodies = await followedBodies(sb, ((data ?? []) as unknown as { gov_body_id?: string | null }[]).map((r) => r.gov_body_id));
+  type Row = { target_type: string; category: string | null; gov_body_id?: string | null; notice_kind?: string | null; created_at: string; issues: { ref: string; title: string } | null; constituencies: { key: string; name_bn: string; name_en: string } | null; projects: { ref: string; title: string } | null; representatives: { id: string; full_name: string } | null };
   return ((data ?? []) as unknown as Row[]).map((r): FollowItem => {
     switch (r.target_type) {
       case "issue": return { type: "issue", label: r.issues?.title ?? null, target: r.issues?.ref ?? null, href: r.issues ? `/issue/${r.issues.ref}` : null, createdAt: r.created_at };
       case "area": return { type: "area", label: r.constituencies ? { bn: r.constituencies.name_bn, en: r.constituencies.name_en } : null, target: r.constituencies?.key ?? null, href: "/area", createdAt: r.created_at };
       case "project": return { type: "project", label: r.projects?.title ?? null, target: r.projects?.ref ?? null, href: r.projects ? `/projects/${r.projects.ref}` : null, createdAt: r.created_at };
       case "representative": return { type: "representative", label: r.representatives?.full_name ?? null, target: r.representatives?.id ?? null, href: r.representatives ? `/mp/${r.representatives.id}` : null, createdAt: r.created_at };
+      case "gov_body": { const b = bodies.get(r.gov_body_id ?? ""); return { type: "gov_body", label: b?.name ?? null, target: b?.slug ?? null, href: null, createdAt: r.created_at }; }
+      case "notice_kind": return { type: "notice_kind", label: KIND_LABELS[r.notice_kind as NoticeKind] ?? null, target: r.notice_kind ?? null, href: null, createdAt: r.created_at };
       default: return { type: r.target_type, label: null, target: r.category, href: null, createdAt: r.created_at };
     }
   });

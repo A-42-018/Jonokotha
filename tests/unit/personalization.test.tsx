@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import AskForm from "@/components/ask/AskForm";
+import { EasyModes } from "@/components/me/DeviceChoices";
 import PersonalizationPanel from "@/components/me/PersonalizationPanel";
 import PersonalizationApplier from "@/components/ui/PersonalizationApplier";
 import SpeakBar from "@/components/ui/SpeakBar";
@@ -55,7 +56,7 @@ describe("settings panel", () => {
       "GET /me/follows": () => json(200, { data: [follow("f1", "category", "road"), follow("f2", "area", "dhaka-1")] }),
     });
     const u = userEvent.setup();
-    render(<PersonalizationPanel signedIn />);
+    render(<><EasyModes /><PersonalizationPanel signedIn /></>);
     expect(await screen.findByText("dhaka-1")).toBeInTheDocument();
     await u.click(screen.getByRole("checkbox", { name: t.pzFeedOn }));
     await waitFor(() => expect(calls.find((c) => c.key === "PUT /me/notification-preferences")?.body).toEqual({ personalization_enabled: false }));
@@ -75,7 +76,7 @@ describe("settings panel", () => {
 
   it("a visitor gets a sign-in link and no feed switch; the device modes still work", () => {
     stub({});
-    render(<PersonalizationPanel signedIn={false} />);
+    render(<><EasyModes /><PersonalizationPanel signedIn={false} /></>);
     expect(screen.getByRole("link", { name: /সাইন ইন/ })).toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: t.pzFeedOn })).toBeNull();
     expect(screen.getByRole("checkbox", { name: t.pzVoice })).toBeInTheDocument();

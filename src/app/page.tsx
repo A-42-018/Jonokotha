@@ -7,6 +7,7 @@ import HomeHero from "@/components/citizen/HomeHero";
 import BeforeAfter from "@/components/citizen/BeforeAfterLazy";
 import HowItWorks from "@/components/citizen/HowItWorks";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
+import VisionCard from "@/components/vision/VisionCard";
 import { ChannelsExplainer, HomeFaq, TrustBand } from "@/components/citizen/TrustBlocks";
 import { AreaRepCard, ExploreLinks, HomeSnapshot, PopularIdeas } from "@/components/citizen/HomeBlocks";
 import { getArea } from "@/lib/constituency-server";
@@ -75,6 +76,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </div>
         </div>
       </section>
+      <VisionCard lang={lang} />
       <TrustBand t={t} lang={lang} />
       {signedIn ? <FollowedFeed signedIn /> : <AreaNews t={t} lang={lang} cases={cases} failed={failed} now={nowMs()} />}
       {/* The representative (wide) beside the explore links (owner's reference), then the area's popular ideas. */}

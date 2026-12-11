@@ -3,7 +3,7 @@ import { api } from "@/lib/api-client";
 const enc = encodeURIComponent;
 
 // Moderation queue: reported public content and ideas / public questions waiting for a first review. Excerpts only.
-export interface QueueItem { kind: "report" | "review"; target_type: "issue" | "idea" | "question" | "media"; target_ref: string; excerpt: string | null; reasons: string[]; report_count: number; oldest: string }
+export interface QueueItem { kind: "report" | "review"; target_type: "issue" | "idea" | "question" | "media" | "notice"; target_ref: string; excerpt: string | null; reasons: string[]; report_count: number; oldest: string }
 export const fetchModerationQueue = () => api<QueueItem[]>("/admin/moderation?limit=50").then((r) => r.data);
 
 export type ModAction = "hide" | "dismiss" | "publish" | "reject";

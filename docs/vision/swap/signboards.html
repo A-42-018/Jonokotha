@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="bn">
+<meta charset="utf-8">
+<title>Signboard atlas</title>
+<!--
+  Draws swap/signboards.jpg: the shop signs on the swapped buildings (2 columns x 4 rows).
+  It replaces the atlas that came inside the source models, which carried names and addresses
+  that do not belong in this sample neighbourhood. Open this page and save the picture.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+<canvas id="c" width="1024" height="1024" style="max-width:100%"></canvas>
+<script type="module">
+// slot number = the position the source models point at
+const slots = [
+  ['মুদি দোকান', '#1d5f99'],
+  ['চা-নাশতা', '#a8321f'],
+  ['জনতা স্টোর', '#12673f'],
+  ['সবজি বাজার', '#2f7a34'],
+  ['বিসমিল্লাহ ট্রেডার্স', '#1f4f8c'],
+  ['সবজি বাজার', '#2f7a34'],
+  ['ঔষধালয়', '#0f6d6a'],
+  ['দর্জি ঘর', '#7a3b77'],
+];
+await document.fonts.load('700 100px "Hind Siliguri"', 'অআকখ');
+await document.fonts.ready;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+slots.forEach(([text, colour], i) => {
+  const x = (i % 2) * 512;
+  const y = Math.floor(i / 2) * 256;
+  ctx.fillStyle = colour;
+  ctx.fillRect(x, y, 512, 256);
+  ctx.strokeStyle = '#f5edcf';
+  ctx.lineWidth = 12;
+  ctx.strokeRect(x + 18, y + 18, 476, 220);
+  // the boards are about 3.7 times wider than tall but a slot is 2 times, so the text is drawn narrow
+  ctx.save();
+  ctx.translate(x + 256, y + 136);
+  ctx.scale(0.56, 1);
+  ctx.fillStyle = '#fff8e1';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  let size = 138;
+  do { ctx.font = `700 ${size}px "Hind Siliguri", sans-serif`; size -= 4; } while (ctx.measureText(text).width > 780);
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+});
+window.ready = true;
+</script>
+</html>

@@ -1,0 +1,23 @@
+name: Notice collector
+# Hourly call of /api/internal/ingest (NT-C1): every enabled, licence-checked public source whose refresh is due. The daily Vercel maintenance job
+# stays as a backup. Needs repository secret CRON_SECRET (same value as in Vercel) and optional variable APP_URL.
+# COST SWITCH: as in jobs.yml, the job only runs when the repository variable SCHEDULES_ON is "true".
+# GitHub runs a schedule only from the workflow file on the default branch: nothing runs hourly until this file is merged there.
+on:
+  schedule: [{ cron: "23 * * * *" }]
+  workflow_dispatch:
+concurrency: { group: notice-collector, cancel-in-progress: false }
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' || vars.SCHEDULES_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP: ${{ vars.APP_URL || 'https://jonokotha.vercel.app' }}
+        run: |
+          test -n "$CRON_SECRET" || { echo "::error::CRON_SECRET is not set"; exit 1; }
+          curl -fsS --max-time 90 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP/api/internal/ingest" >/dev/null || { echo "::error::ingest failed"; exit 1; }
+          # NT-C2: one AI draft within the daily cap; does nothing while the flag notice_ai_drafts is off or no model key is set
+          curl -fsS --max-time 90 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP/api/internal/notice-drafts" >/dev/null || { echo "::error::notice drafts failed"; exit 1; }

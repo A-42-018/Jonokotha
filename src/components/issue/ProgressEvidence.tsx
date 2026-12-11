@@ -1,14 +1,12 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import QueryProvider from "@/components/QueryProvider";
-import ReportContent from "@/components/ReportContent";
+import MediaGallery from "@/components/issue/MediaGallery";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useLang } from "@/components/ui/useLang";
 import { useT } from "@/components/ui/useT";
-import { fillNum } from "@/lib/format";
-import { fetchIssuePhotos } from "@/lib/report-api";
+import { fetchIssueMedia, isVideo } from "@/lib/report-api";
 
 /** Photos the office has approved for public display: the evidence of the work. Each one can be reported to a moderator. */
 export default function ProgressEvidence(props: { refId: string; signedIn: boolean }) {
@@ -17,9 +15,8 @@ export default function ProgressEvidence(props: { refId: string; signedIn: boole
 
 function Inner({ refId, signedIn }: { refId: string; signedIn: boolean }) {
   const t = useT();
-  const lang = useLang();
-  const q = useQuery({ queryKey: ["issue-photos", refId], queryFn: () => fetchIssuePhotos(refId), staleTime: 60_000 });
-  const photos = (q.data ?? []).filter((p) => p.url);
+  const q = useQuery({ queryKey: ["issue-media", refId], queryFn: () => fetchIssueMedia(refId), staleTime: 60_000 });
+  const photos = (q.data ?? []).filter((p) => p.url || (isVideo(p) && p.poster_url));
   return (
     <Card title={t.rxEvTitle}>
       {q.isPending ? (
@@ -32,16 +29,7 @@ function Inner({ refId, signedIn }: { refId: string; signedIn: boolean }) {
       ) : photos.length === 0 ? (
         <p className="text-muted">{t.rxEvEmpty}</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {photos.map((p, i) => (
-            <li key={p.id} className="space-y-1">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.url ?? ""} alt={p.caption || fillNum(t.rxEvAlt, { n: i + 1 }, lang)} loading="lazy" className="h-40 w-full rounded-lg object-cover" />
-              {p.caption && <p className="break-words text-sm">{p.caption}</p>}
-              <ReportContent type="media" refId={p.id} signedIn={signedIn} next={`/issue/${refId}`} />
-            </li>
-          ))}
-        </ul>
+        <MediaGallery items={photos} refId={refId} signedIn={signedIn} />
       )}
       <p className="mt-2 text-xs text-muted">{t.rxEvNote}</p>
     </Card>

@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { HelpIcon } from "@/components/help/HelpParts";
 import QueryProvider from "@/components/QueryProvider";
 import Badge from "@/components/ui/Badge";
 import DuplicateModeNote from "@/components/ai/DuplicateModeNote";
@@ -112,9 +113,9 @@ function CopilotInner({ c, agency, onAskInfo }: { c: CaseRecord; agency?: Agency
   const missItems = (miss?.payload.items as { bn: string; en?: string }[] | undefined) ?? [];
 
   return (
-    <section aria-labelledby="cp-h" className="space-y-5 rounded-xl border border-teal/40 bg-white p-4 shadow-sm">
+    <section aria-labelledby="cp-h" className="jk-card space-y-5 rounded-2xl border-2 border-teal p-4 [&>div+div]:border-t [&>div+div]:border-line/40 [&>div+div]:pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="cp-h" className="font-semibold text-teal-strong"><span aria-hidden>✨ </span>{t.cpTitle2}</h2>
+        <h2 id="cp-h" className="flex items-center gap-2 font-semibold text-teal-strong"><HelpIcon name="spark" className="size-5" />{t.cpTitle2}</h2>
         <Badge tone="warning" icon="🔒">{t.ofStaffOnly}</Badge>
       </div>
       <p className="-mt-3 text-xs text-muted">{t.ofStaffOnlyHint} {t.cpHuman}</p>

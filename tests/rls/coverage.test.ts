@@ -32,6 +32,16 @@ const WP15_TABLES = ["project_evidence"];
 // WP 11 (migrations 0106-0108); own lines so merges with other work stay trivial. public_voice_items is for signed-in users only, so it is not an anonymous view.
 const WP11_TABLES = ["voice_themes", "voice_theme_sources"];
 const WP11_VIEWS = ["public_themes", "public_theme_sources"];
+// Notices track (migrations 0300-0349); own lines so merges with other work stay trivial. NT-A1 (0301): the coverage view is anonymous-readable.
+// NT-G1 (0302): three private tables (admins and moderators read; no direct writes) and two public views (verified bodies, published or ended holders).
+// NT-G2 (0303): members (own row and administrators), invitations (administrators), permissions (a public reference table, like office_permissions).
+const NT_TABLES: string[] = ["gov_bodies", "gov_office_holders", "category_gov_bodies", "gov_invitations", "gov_members", "gov_permissions"];
+const NT_VIEWS = ["public_area_coverage", "public_gov_bodies", "public_gov_office_holders"];
+// NT-W1 (0306): area events (office and administrators read; no direct writes) and the public view of published or cancelled-after-publishing events.
+NT_TABLES.push("area_events");
+NT_TABLES.push("notices", "notice_areas", "notice_files", "notice_sources", "gov_source_domains");   // NT-N1 (0304): no anonymous read; the public views come with 0307
+NT_VIEWS.push("public_area_events");
+NT_VIEWS.push("public_notices", "public_notice_files", "public_notice_areas", "public_board_items");   // NT-N2 (0307)
 const PUBLIC_VIEWS = ["public_analytics_reports", "public_announcements", "public_case_events", "public_cases", "public_ideas", "public_project_milestones", "public_projects", "public_question_messages", "public_questions"];
 const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_transitions", "knowledge_sources", "office_permissions", "representative_constituencies", "representative_fields", "representatives"];
 
@@ -39,19 +49,19 @@ const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_
 COVERED.push("admin_units", "agency_integrations", "approval_requests", "background_jobs", "constituency_units", "country_adapters", "feature_flags", "idea_comments", "integration_settings", "location_change_requests",
   "office_inbox_counts", "office_tasks", "platform_invitations", "poll_options", "poll_votes", "polls", "product_events", "project_feedback", "security_events");
 PUBLIC_VIEWS.push("public_case_referrals", "public_idea_comments", "public_open311_requests", "public_open311_services", "public_poll_options", "public_polls", "public_project_feedback");
-ANON_READABLE.push("admin_units", "constituency_units", "country_adapters");
+ANON_READABLE.push("admin_units", "constituency_units", "country_adapters", "gov_permissions");
 
 describe("RLS coverage guard", () => {
   it("every public table has RLS enabled and RLS tests", () => withClient(async (c) => {
     const { rows } = await c.query("select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'");
-    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES].sort());
+    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES, ...NT_TABLES].sort());
     expect(rows.filter((r) => !r.relrowsecurity).map((r) => r.relname)).toEqual([]);
   }));
 
   it("anonymous visitors hold no privileges except on reference tables and the two public views", () => withClient(async (c) => {
     const { rows } = await c.query(
       `select table_name from information_schema.role_table_grants where grantee='anon' and table_schema='public' group by table_name order by 1`);
-    expect(rows.map((r) => r.table_name)).toEqual([...ANON_READABLE, ...PUBLIC_VIEWS, ...PHASE6_VIEWS, ...PHASE7_VIEWS, ...PHASE8_VIEWS, ...WP3_VIEWS, ...WP11_VIEWS].sort());
+    expect(rows.map((r) => r.table_name)).toEqual([...ANON_READABLE, ...PUBLIC_VIEWS, ...PHASE6_VIEWS, ...PHASE7_VIEWS, ...PHASE8_VIEWS, ...WP3_VIEWS, ...WP11_VIEWS, ...NT_VIEWS].sort());
     const { rows: w } = await c.query("select 1 from information_schema.role_table_grants where grantee='anon' and table_schema='public' and privilege_type <> 'SELECT'");
     expect(w).toEqual([]);
   }));
