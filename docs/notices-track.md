@@ -30,7 +30,8 @@ Six features: a public notice board (F1), video upload when reporting (F2), an a
 | 0309 | NT-V2 | 50 MB cap, 3GP, daily limit, storage-policy fallback |
 | 0310 | NT-C2 | AI draft switch, daily cap and claim function |
 | 0311 | NT-W2 | Project import review functions; `ingestion_records.applied_by`, `applied_ref` |
-| 0311 to 0339 | spare | Forward fixes |
+| 0312 | after the merge | `audit_issues()` no longer copies report text into the audit log (it did through `search_key`, since 0116) |
+| 0313 to 0339 | spare | Forward fixes |
 | 0340 to 0349 | reconcile | Fixes found by `check:migration-order` or when merging with master-plan packages |
 
 A migration depends only on lower numbers. Every file is re-runnable. Migrations reach staging or production only from `notices-track`, in number order. `npm run check:migration-order` (needs Docker, resets the local Supabase database, asks for `--yes`) compares a database built in number order with one built 0001-0132, then 03xx, then the rest.
@@ -360,19 +361,33 @@ Migrations 0300 to 0311 applied cleanly to CI's local database, their first run 
 | Vercel | "Deployment was blocked" | no | yes |
 | eval-gate | passed | | |
 
-- The 29 fixes have NOT run against a database yet: there is none on the machine used. The next CI run is the check, and later steps of the fixed tests have never run before.
+- The 29 fixes ran in CI on `main` (0c2bdc8, 2026-12-11) and passed: 780 database tests passed, 21 failed, all 21 listed under "Also on `main`".
 - Real faults fixed: 0309 now lets `issue_media` hold a 50 MB video (an old check stopped at 20 MB); 0305's `register_ingestion_source` needs `p_issuer` (null is allowed), which ends an ambiguity with the function of 0060.
-- Open, flaky: `tests/e2e/video.spec.ts` "with no signal ... both go when the connection returns" once saw two "slot" requests before "complete". Check that coming back online cannot start the same upload twice.
-- Not ours, for whoever owns `main`: database tests in `api/v1`, `api/ai-office`, `api/helper`, `db/audit`, `db/event-chain`, `db/triage-shadow` and `rls/coverage`; browser tests in `audit`, `emergency`, `golden`, `offline`, `perf`, `release-gates` and `security`.
-- Not ours, needs a decision: the security job likely needs `permissions: { contents: read, pull-requests: read }` in `.github/workflows/ci.yml`. Not changed.
+
+#### Follow-up on `final-round` (2026-12-11): the failures left on `main`
+
+- **The 21 database tests: fixed in code, NOT yet run against a database** (none on this machine). The next CI run is the check, and later steps of those tests have never run.
+  - Real faults: report text reached the audit log (new migration `0312_audit_no_report_text.sql`; rows already written stay, the log is append-only); a reporter asking to forward their own report to the suggested agency got an answer that showed the routing, now 403.
+  - Stale tests: `ai-office`, `helper` (15 second flag cache), `event-chain`, `triage-shadow`, `rls/coverage` (seven newer tables).
+- Secret scan on pull requests: the security job now has `permissions: { contents: read, pull-requests: read }`.
+- The double video upload (flaky `video.spec.ts`) was real: coming back online could start two drains at once. Drains now run one at a time and one video is uploaded once.
+- Home page first-load JS 152.3 KB to 149.74 KB (budget 150): the account dropdown, the quick-settings tab and the Bangla date load after the page.
+- The sample (demo) mode now answers the heatmap request.
+- Accessibility: `/metrics` had a definition list nested one level too deep.
+- Browser tests updated to the current screens (`audit`, `emergency`, `golden`, `release-gates`, `security`).
+- Found once the content security policy test could finish: the report form's validation library tried `eval`, which the proposed policy forbids. Switched off in `src/lib/report.ts`.
+- Checks on this code: typecheck, lint (0 errors), 1,807 unit tests, migration lint, build, bundle check, and the browser suite with CI's settings (installed Chrome): no failure left. Database, RLS and API suites NOT run.
+- Windows note: inside the Claude desktop app, Playwright can hang with no output while deleting its temporary Chrome profiles.
 
 ### NT-R: release checklist for the Supabase teammate (NOTHING here has been run)
 
-**1. On a machine with Docker, from `notices-track`**
+Since pull request 34 the track is in `main`. Where this file says to run something "from `notices-track`", run it from `final-round` (it also has 0312), and apply 0300 to 0312 **before** that code is deployed: the report photo list reads a column from them.
+
+**1. On a machine with Docker, from `final-round`**
 
 - `npm ci`, then `npm run lint:migrations`, `npm run test:db`, `npm run test:api`, `npm run test:rls`, `npm run check:migration-order -- --yes`.
 - With the local database running (`npx supabase start`): `npm run test:e2e:real` (it includes the unrun `tests/e2e/real/events.spec.ts`).
-- Expect errors: no SQL of 0300 to 0311 has ever been parsed. A file that was never applied anywhere may be corrected in place; after the first apply, correct with a new number (next free: 0312). Record every fix here.
+- Expect errors: 0300 to 0311 have run only on CI's local database, and 0312 has not run anywhere. After the first apply to a hosted database, correct with a new number (next free: 0313). Record every fix here.
 
 **2. Data and keys, before the screens mean anything**
 
@@ -407,7 +422,7 @@ Build with `NEXT_PUBLIC_FLAG_NOTICES_TRACK=1` (or the single build flags in `src
 - The area coverage report states how many seats have units.
 - Video: the phone matrix with measured MB per minute; a 60 s clip survives a forced cut on slow 3G and resumes; the poster shows; the office approves it as public with the checklist; erasing an account leaves no object in either video bucket (check the storage listing).
 
-**6. Production** is the user's decision (D-06): the flags, and merging `notices-track` into `final-round` or `main`.
+**6. Production** is the user's decision (D-06): applying the migrations, deploying `main`, and the flags.
 
 ### After Phase 8: material for people (documents only)
 
