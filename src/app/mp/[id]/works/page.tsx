@@ -87,6 +87,11 @@ export default async function MpWorksPage({ params, searchParams }: PageProps<"/
           ))}
         </section>
       )}
+      {works.upcoming_events.some((e) => e.status === "published") && (
+        <ul>
+          {works.upcoming_events.filter((e) => e.status === "published").slice(0, 5).map((e) => <li key={e.ref}><Link href={`/live/${encodeURIComponent(e.ref)}`} className={link}>{t.lqOpen}: {e.title}</Link></li>)}
+        </ul>
+      )}
       {works.constituencies[0] && works.upcoming_events.length > 0 && <p><a href={`/api/v1/area-events/ics?constituency=${encodeURIComponent(works.constituencies[0])}`} className={link}>{t.mpwCalendar}</a></p>}
     </div>
   );

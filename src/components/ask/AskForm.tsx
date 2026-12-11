@@ -92,7 +92,7 @@ function AskInner({ signedIn, constituency, about: aboutProp, aboutLabel }: { si
       </ol>
       {about && (
         <p role="status" className="flex flex-wrap items-center gap-2 rounded-xl border border-civic/30 bg-civic/5 p-3 text-sm">
-          <span>{fillNum(t.qaBanner, { what: aboutLabel || (about.kind === "project" ? t.qaProject : t.qaBudget) }, lang)}</span>
+          <span>{fillNum(t.qaBanner, { what: aboutLabel || (about.kind === "project" ? t.qaProject : about.kind === "event" ? t.qaEvent : t.qaBudget) }, lang)}</span>
           <button type="button" onClick={() => setAbout(null)} className="min-h-11 text-civic underline">{t.qaClear}</button>
         </p>
       )}
