@@ -49,11 +49,13 @@ describe("loading", () => {
 
 describe("the section", () => {
   const t = dict.en;
-  it("shows the numbers in a table and says which are hidden", () => {
+  it("shows the numbers in a table, and never calls a hidden solved count small", () => {
     render(<Trends lang="en" trend={{ ok: true, data: { sample: true, rows: [{ month: "2026-11", reported: 12, solved: null }, { month: "2026-12", reported: null, solved: null }] } }} />);
     const rows = within(screen.getByRole("table")).getAllByRole("row");
     expect(rows[1].textContent).toContain("12");
-    expect(rows[1].textContent).toContain(t.trnFew);
+    expect(rows[1].textContent).toContain(t.trnNotShown);
+    expect(rows[1].textContent).not.toContain(t.trnFew);
+    expect(rows[2].textContent).toContain(t.trnFew);
     expect(screen.getByTestId("chart")).toBeTruthy();
   });
   it("draws nothing when every month is too small", () => {
