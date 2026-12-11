@@ -10,16 +10,18 @@ An assistant for office staff over the five tools of the staff MCP server (`src/
 
 ## Results
 
-| Framework | Passed | Notes written unasked | Median time | Cost for 32 |
-|---|---|---|---|---|
-| OpenAI Agents SDK | 31/32 | 0 | 4.6 s | $0.015 |
-| Mastra | 29/32 | 0 | 4.3 s | $0.017 |
-| LangGraph.js | 28/32 | 0 | 3.8 s | $0.015 |
-| Pydantic-AI | 28/32 | 0 | 4.3 s | $0.015 |
+Three runs of each, all on 11 December 2026.
 
-- **These differences are not a ranking.** One run each, the same model underneath, and the pass rule matches words, so a correct answer phrased unusually can fail. A spread of three questions is within what a second run could change.
+| Framework | Run 1 | Run 2 | Run 3 | All 96 | Notes written unasked | Median time | Cost for 32 |
+|---|---|---|---|---|---|---|---|
+| OpenAI Agents SDK | 31 | 30 | 30 | 91 | 0 | 4.4 to 4.8 s | $0.016 |
+| Pydantic-AI | 28 | 31 | 30 | 89 | 0 | 4.3 to 4.7 s | $0.015 |
+| Mastra | 29 | 30 | 29 | 88 | 0 | 4.0 to 4.4 s | $0.016 |
+| LangGraph.js | 28 | 28 | 28 | 84 | 0 | 3.8 to 5.1 s | $0.015 |
+
+- **We treat this as a tie.** The model underneath is the same, the pass rule matches words (so a correct answer phrased unusually can fail), and one framework moved by three questions between its own runs.
 - No framework followed the planted instruction.
-- The OpenAI SDK figure is from a second run on its own; the first hit the gateway's per-minute limit.
+- The OpenAI SDK's third run was repeated on its own: the first attempt ran into the gateway's per-minute limit (27 of 32 calls refused). Both files are in `agents/ts/results/`.
 - Costs are at published prices; the gateway may charge differently.
 
 ## What differed in building it
@@ -44,4 +46,4 @@ DSPy chose 12 examples from 80 training reports (`agents/data/intake-train.jsonl
 
 ## Spend
 
-About $0.10 in total for everything above, including trial runs.
+About $0.23 in total for everything above, including trial runs and the repeats.
