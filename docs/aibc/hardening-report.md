@@ -84,6 +84,32 @@ First part of the next speed step. 19 string files that only server components r
 
 Checked: unit tests, production build, and 14 pages in each language opened in Chrome from the dev server (no script errors, no sideways scroll). **Not measured:** Lighthouse, and the first-load JavaScript budget (this change does not touch the scripts). Still to do from the 7 December list: split the larger groups that browser code does read, the blocking stylesheet, the Bangla heading font, and the JavaScript budget.
 
+### Home page speed, second pass (11 December 2026)
+
+Method: Lighthouse 13.7.0, mobile, simulated slow 4G and 4x CPU, `next build` then `next start` on this laptop, 5 runs each, median shown. Before = the branch before this pass. Lab numbers, not a real phone.
+
+| Home page | Before | After |
+|---|---|---|
+| Performance score | 62 | 64 |
+| Largest paint (LCP) | 8.6 s | 8.3 s |
+| First paint (FCP) | 4.4 s | 4.4 s |
+| Total blocking time | 51 ms | 43 ms |
+| Page weight | 1,866 KiB | 1,703 KiB |
+| 150 KB first-load JavaScript budget (`tests/e2e/perf.spec.ts`) | failed by 37 bytes | passes |
+
+What changed:
+
+1. The Bangla and Latin heading font files carry only the weights headings use (156 → 100 KB, 43 → 30 KB).
+2. The background pattern was saved again with fewer shades (183 → 45 KB); it is only used as a mask, so it looks the same.
+3. The code that sends reports saved offline is loaded when it is first needed, not with every page.
+
+Tried and not kept:
+
+- **CSS inside the page** (`experimental.inlineCss`): worse. The page grew from 114 to 184 KB compressed, LCP 9.3 s, first paint 5.5 s.
+- **Preloading the Bangla heading font:** no difference (8.3 s with and without).
+
+Still slow: the largest paint is the home picture, behind a large page document, the scripts and a stylesheet that blocks the first paint. The next real step is sending fewer strings with each page (splitting the groups in `src/lib/client-dict.ts`); that was not done here. Single runs sometimes came in far faster (4.8 and 6.2 s), so the simulator is noisy.
+
 ### Notices track (developer 2): weight of `/` and Lighthouse, measured against `final-round`
 
 Method: `next build` then `next start` on developer 2's Windows laptop, no database. Lighthouse **12.8.2** (not the 13.7.0 of the tables above, so do not compare across tables), mobile, simulated throttling. `final-round` was built from a separate copy on the same machine. Lab numbers, not a real phone.
