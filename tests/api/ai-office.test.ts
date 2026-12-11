@@ -109,7 +109,8 @@ describe("Office Copilot", () => {
     expect((await get(managerB)).status).toBe(404);
     const ok = await get(manager);
     expect(ok.status).toBe(200);
-    expect(ok.json.data.rows[0]).toMatchObject({ channel: "sms", mode: "test", state: "skipped", reason: "not_configured" });
+    // mkIssue files sample data (is_demo), which is always labelled "simulated" (src/lib/delivery-label.ts).
+    expect(ok.json.data.rows[0]).toMatchObject({ channel: "sms", mode: "simulated", state: "skipped", reason: "not_configured" });
     expect(JSON.stringify(ok.json)).not.toContain("SECRET-BODY");
     await admin.from("channel_messages").delete().eq("issue_ref", i.ref);
   });

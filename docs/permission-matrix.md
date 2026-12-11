@@ -129,7 +129,7 @@ Nobody changes their own role or status, administrators included. An office mana
 
 ## Notices (NT-N1, migration 0304)
 
-Who may do what with a notice. A body's role comes from `gov_members` (0303); the actions are `gov_permissions` rows, mirrored in `GOV_PERMISSIONS` in `src/lib/auth.ts` (`tests/db/roles.test.ts` fails if they differ). Written without database access: not run.
+Who may do what with a notice. A body's role comes from `gov_members` (0303); the actions are `gov_permissions` rows, mirrored in `GOV_PERMISSIONS` in `src/lib/auth.ts` (`tests/db/roles.test.ts` fails if they differ). Applied to production on 2026-12-11; not tried there.
 
 | Action | editor | approver | viewer | administrator | moderator | needs a two-step session |
 |---|---|---|---|---|---|---|
@@ -154,7 +154,7 @@ Who may do what with a notice. A body's role comes from `gov_members` (0303); th
 
 ## Government structure, publishers and area events (migrations 0302, 0303, 0306, 0311)
 
-Written without database access: not run.
+Applied to production on 2026-12-11; not tried there.
 
 | Action | Who | Second person |
 |---|---|---|

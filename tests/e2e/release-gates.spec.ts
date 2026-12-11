@@ -74,7 +74,8 @@ const R2 = process.env.PW_RELEASE2 === "1";
 test("Release 2 pages are not found and not linked while their flags are off", async ({ page }) => {
   test.skip(R2, "this run has the Release 2 flags on");
   test.setTimeout(240_000);
-  for (const path of ["/transparency", "/budget", "/budgeting", "/budgeting/PB-DEMO", "/open-data", "/open-data/issues-monthly", "/rti", "/mp-records", "/volunteer", "/volunteer/consent"]) {
+  // /transparency itself exists without them: it holds the decision ledger, which is not a Release 2 page.
+  for (const path of ["/budget", "/budgeting", "/budgeting/PB-DEMO", "/open-data", "/open-data/issues-monthly", "/rti", "/mp-records", "/volunteer", "/volunteer/consent"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }), path).toHaveText("পাতাটি পাওয়া যায়নি");
   }

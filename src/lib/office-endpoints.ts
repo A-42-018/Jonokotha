@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ApiError, fromDbError, parse, type Ctx, type Result } from "./api";
+import { can } from "./auth";
 import { TRANSITIONS } from "./transitions";
 import { transitionIssue } from "./store";
 import type { IssueStatus } from "./types";
@@ -85,8 +86,10 @@ export async function performOfficeAction(c: Ctx, action: OfficeEndpoint, issue:
   }
   if (action === "forward" && body.use_suggested_agency === true) {
     // The staff member approved the suggested agency; the database still decides whether the transition is allowed.
-    const { data: i } = await c.sb.from("issues").select("agency_id").eq("id", issue.id).maybeSingle();
-    const { data: a } = i?.agency_id ? await c.sb.from("agencies").select("id,name_bn,url,source").eq("id", i.agency_id).maybeSingle() : { data: null };
+    const { data: i } = await c.sb.from("issues").select("agency_id,constituency_id,assigned_to").eq("id", issue.id).maybeSingle();
+    // The reporter can read their own issue: refuse anyone outside the office before saying anything about its routing.
+    if (!i || !can(c.actor, "forward", { constituencyId: i.constituency_id, assignedTo: i.assigned_to })) throw new ApiError("forbidden", "You are not allowed to do this.");
+    const { data: a } = i.agency_id ? await c.sb.from("agencies").select("id,name_bn,url,source").eq("id", i.agency_id).maybeSingle() : { data: null };
     if (!a) throw new ApiError("validation_failed", "This issue has no suggested agency.", { agency_id: "no_suggested_agency" });
     const { use_suggested_agency: _drop, ...rest } = body; void _drop;
     return run("referred_to_authority", { ...rest, agency_id: a.id, agency_name: a.name_bn, contact_channel: a.url ?? a.source });

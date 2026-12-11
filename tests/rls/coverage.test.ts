@@ -42,6 +42,8 @@ NT_TABLES.push("area_events");
 NT_TABLES.push("notices", "notice_areas", "notice_files", "notice_sources", "gov_source_domains");   // NT-N1 (0304): no anonymous read; the public views come with 0307
 NT_VIEWS.push("public_area_events");
 NT_VIEWS.push("public_notices", "public_notice_files", "public_notice_areas", "public_board_items");   // NT-N2 (0307)
+// Case history, office work and sign-in (migrations 0099-0110). Their rules are tested in tests/db: event-chain, triage-shadow, office-operations, mfa-recovery.
+const OPS_TABLES = ["chain_meta", "issue_chain_heads", "chain_fingerprints", "issue_opens", "triage_shadow", "issue_steps", "mfa_recovery_codes"];
 const PUBLIC_VIEWS = ["public_analytics_reports", "public_announcements", "public_case_events", "public_cases", "public_ideas", "public_project_milestones", "public_projects", "public_question_messages", "public_questions"];
 const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_transitions", "knowledge_sources", "office_permissions", "representative_constituencies", "representative_fields", "representatives"];
 
@@ -50,11 +52,12 @@ COVERED.push("admin_units", "agency_integrations", "approval_requests", "backgro
   "office_inbox_counts", "office_tasks", "platform_invitations", "poll_options", "poll_votes", "polls", "product_events", "project_feedback", "security_events");
 PUBLIC_VIEWS.push("public_case_referrals", "public_idea_comments", "public_open311_requests", "public_open311_services", "public_poll_options", "public_polls", "public_project_feedback");
 ANON_READABLE.push("admin_units", "constituency_units", "country_adapters", "gov_permissions");
+ANON_READABLE.push("chain_meta", "chain_fingerprints");   // public on purpose: anyone can check the history chain (0099, 0100)
 
 describe("RLS coverage guard", () => {
   it("every public table has RLS enabled and RLS tests", () => withClient(async (c) => {
     const { rows } = await c.query("select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'");
-    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES, ...NT_TABLES].sort());
+    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES, ...OPS_TABLES, ...NT_TABLES].sort());
     expect(rows.filter((r) => !r.relrowsecurity).map((r) => r.relname)).toEqual([]);
   }));
 

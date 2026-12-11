@@ -345,11 +345,11 @@ describe("refer to the suggested agency (replaces the retired /api/cases/[ref]/a
       expect((await office(noAgency.ref, "acknowledge")).status).toBe(200);
       const none = await office(noAgency.ref, "forward", { use_suggested_agency: true });
       expect(none.status).toBe(422); expect(none.json.field_errors).toHaveProperty("agency_id");
-      // Another office cannot see the issue, and a citizen cannot act.
+      // Another office cannot see the issue. The reporter can see it but cannot act, and learns nothing about its routing.
       as(managerB);
       expect((await office(noAgency.ref, "forward", { use_suggested_agency: true })).status).toBe(404);
       as(citizen);
-      expect((await office(noAgency.ref, "forward", { use_suggested_agency: true })).status).toBe(404);
+      expect((await office(noAgency.ref, "forward", { use_suggested_agency: true })).status).toBe(403);
     } finally { await admin.from("agencies").delete().eq("id", ag!.id); }
   });
   it("the retired routes are gone", async () => {

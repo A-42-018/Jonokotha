@@ -1,7 +1,7 @@
 # Government structure and office holders runbook (NT-G1)
 
 Who is this for: the two people who keep the list of government bodies and the people who hold the top offices up to date.
-Migration 0302 gives the database the tables, the functions and the public views. It was written without database access and has **not been applied or tested against a database**. The first list of bodies does not exist in the repository: nobody has fetched and checked it yet, and nothing here invents it.
+Migration 0302 gives the database the tables, the functions and the public views. It was applied to the production database on 2026-12-11 and has **not been tried there**. The first list of bodies does not exist in the repository: nobody has fetched and checked it yet, and nothing here invents it.
 
 ## The rule that matters
 

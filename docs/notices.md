@@ -2,7 +2,7 @@
 
 What the track adds, how a notice travels, how to switch it on, and what has not been proven. The working notes for developers are `docs/notices-track.md`; the plan is `.claude/notices-track-plan.md`.
 
-**Status, said plainly.** The code is written and its unit tests pass. **None of the database migrations 0300 to 0311 has been applied or run anywhere**, no government page has been read, no live model has been asked, and no real publisher, office or citizen has used any of it. The pages were looked at with labelled sample data from a "Sample Ministry" only.
+**Status, said plainly.** The code is written and its unit tests pass. The database migrations 0300 to 0312 were applied to the production database on 2026-12-11; the database tests have run only in CI, and **nothing has been tried on production**. No government page has been read, no live model has been asked, and no real publisher, office or citizen has used any of it. The pages were looked at with labelled sample data from a "Sample Ministry" only.
 
 ## The pages
 
@@ -34,12 +34,12 @@ Public-service listings (jobs, tenders, campaigns and similar) are free and cann
 
 Order matters. Do not switch a flag on before its migration is applied and its pages are built.
 
-1. Apply migrations 0300 to 0311 on staging in number order (`docs/aibc/runbooks/deploy-and-rollback.md`, "Two tracks, numbers out of order").
+1. The migrations (0300 to 0312) are on the production database since 2026-12-11. Any other environment needs them first, in number order (`docs/aibc/runbooks/deploy-and-rollback.md`, "Two tracks, numbers out of order").
 2. Build with `NEXT_PUBLIC_FLAG_NOTICES_TRACK=1`, or one build flag at a time (`src/lib/flags-nt.ts`; the menu link is `NEXT_PUBLIC_FLAG_NOTICES`).
 3. Turn on the server flags one at a time: `gov_directory`, `gov_publishers`, `gov_notices`, `mp_works`, `area_events`, then `notice_collector` (after a source is registered) and `notice_ai_drafts` (after the live evaluation), and `video_resumable` only after its spike passes.
 4. Switch the build flag for notices on together with the server flag `gov_notices`: notifications and search link to `/notices/{ref}`, which does not exist in a build without it.
 
-Production, and merging this branch, are the team's decisions.
+Switching it on in production is the team's decision.
 
 ## Data that does not exist yet
 

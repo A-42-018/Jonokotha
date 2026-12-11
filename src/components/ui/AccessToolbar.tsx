@@ -1,11 +1,9 @@
 "use client";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useLocalValue } from "./useLocalValue";
 import { useT } from "./useT";
 import { applyPrefs, cleanContrast, cleanTextSize, CONTRAST_KEY, larger, smaller, TEXT_SIZE_KEY, type Contrast, type TextSize } from "@/lib/a11y-prefs";
-import { formatBanglaDate } from "@/lib/bangla-date";
 
-const noopSubscribe = () => () => {};
 const INITIAL_SIZE: TextSize = "normal";
 const INITIAL_CONTRAST: Contrast = "normal";
 const btn = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/40 px-2 text-sm text-white font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic";
@@ -19,10 +17,12 @@ export default function AccessToolbar() {
   return null;
 }
 
-/** WP 7 U5: today's Bangla date, shown in the home hero. Browser only (server render shows nothing), so no hydration mismatch. */
+/** WP 7 U5: today's Bangla date, shown in the home hero. Browser only (server render shows nothing), so no hydration mismatch.
+ * The calendar code is fetched after the page, so it is not part of the first-load JavaScript; the empty line keeps its height. */
 export function BanglaToday({ className = "" }: { className?: string }) {
   const t = useT();
-  const today = useSyncExternalStore(noopSubscribe, () => formatBanglaDate(Date.now()), () => "");
+  const [today, setToday] = useState("");
+  useEffect(() => { void import("@/lib/bangla-date").then((m) => setToday(m.formatBanglaDate(Date.now())), () => { /* offline: the line stays empty */ }); }, []);
   return <p lang="bn" className={`min-h-6 ${className}`} aria-label={t.tuBnTitle}>{today}</p>;
 }
 

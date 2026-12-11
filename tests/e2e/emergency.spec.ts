@@ -35,15 +35,17 @@ for (const lang of ["bn", "en"] as const) {
     const title = lang === "bn" ? "আগে নিজের নিরাপত্তা দেখুন" : "Your safety comes first";
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expect(page.getByText(EM.guidance[lang])).toBeVisible(); // the server's text, as given
-    await expect(page.locator('a[href="tel:999"]')).toBeVisible();
-    await expect(page.locator('a[href="tel:109"]')).toBeVisible();
+    // The call buttons of the guidance itself: the report page and the footer have their own 999 links too.
+    const call = (n: string) => page.getByRole("main").getByRole("link", { name: `${lang === "bn" ? "ফোন করুন" : "Call"} ${n}`, exact: true });
+    await expect(call("999")).toBeVisible();
+    await expect(call("109")).toBeVisible();
     await expect(page.getByText("JK-EM-1")).toBeVisible();
     // The normal success heading is not shown until the person chooses to go on.
     await expect(page.getByRole("heading", { name: lang === "bn" ? "আপনার সমস্যা পাঠানো হয়েছে" : /Your report has been sent/i })).toHaveCount(0);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
     // Touch targets of the call buttons are large.
-    const box = await page.locator('a[href="tel:999"]').boundingBox();
+    const box = await call("999").boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
     await page.getByRole("button", { name: lang === "bn" ? "আমার রিপোর্ট দেখুন" : "View my report" }).click();
     await expect(page.getByText("JK-EM-1").first()).toBeVisible();
