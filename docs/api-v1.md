@@ -738,3 +738,16 @@ An office asks for a free pilot from `/for-offices`. The contact details are per
 | `GET /admin/pilot-requests` | | Newest 200 |
 | `POST /admin/pilot-requests/{id}` | `{status: new\|contacted\|closed}` | |
 | `DELETE /admin/pilot-requests/{id}` | | Removes it for good (the person asked) |
+
+## Plans and entitlements (BM-2, migrations 0140 to 0142)
+
+No payment is collected: a subscription is a record an administrator keeps. The database enforces it: for an office with a plan, starting a new item in a paid module that the plan does not cover is refused with `rule_not_met` (`field_errors._ = "plan_required"`). An office with no plan assigned is not limited. Existing items, citizens' participation and citizens' reports are never affected.
+
+| Method and path | Body | Notes |
+|---|---|---|
+| `GET /office/plan?constituency=` | | The caller's own office: `{assigned: false}` or `{assigned: true, plan, status, starts_on, ends_on, price_bdt, addons[], features[]}`. 503 where the migrations are not applied |
+| `GET /admin/subscriptions` | | Every office with a plan |
+| `PUT /admin/subscriptions` | `{constituency, plan: union\|municipal\|mp_office\|city\|utility, status: trial\|active\|paused\|ended, starts_on, ends_on?, price_bdt, addons?: [helper\|open311_api], note?}` | Creates or replaces. Audited |
+| `DELETE /admin/subscriptions/{constituency}` | | Back to "no plan assigned". Audited |
+
+Gated tables: `consultations`, `priority_rounds`, `surveys`, `commitments`, `pb_cycles`, `budget_sources`, `kiosks`. The other paid features (open data, right-to-information, MP records, regional administration) and the two add-ons are recorded on the subscription but not blocked: they are run by the platform, not started by an office.

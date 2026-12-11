@@ -31,4 +31,13 @@ export const PLANS: readonly Plan[] = [
 export const ADDONS = ["setup", "training", "sms", "whatsapp", "survey", "print", "api", "dadu"] as const;
 export type Addon = (typeof ADDONS)[number];
 
+/** The paid features inside each module, named like the platform's feature flags (seeded into plan_features, migration 0140). */
+export const MODULE_FEATURES = {
+  release11: ["consultations", "priority_ranking", "surveys", "commitments"],
+  release2: ["participatory_budgeting", "budget_transparency", "open_data", "rti_helper", "mp_records", "assisted_reporting", "regional_admin"],
+} as const;
+/** Add-ons that are a switch on a subscription. */
+export const ADDON_FEATURES = ["helper", "open311_api"] as const;
+export type PaidFeature = (typeof MODULE_FEATURES)[keyof typeof MODULE_FEATURES][number] | (typeof ADDON_FEATURES)[number];
+
 export const toUsd = (bdt: number) => Math.round(bdt / BDT_PER_USD);
