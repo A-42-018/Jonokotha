@@ -2,6 +2,7 @@
 // Every answer is built in code from src/lib/demo/*; writes change an in-memory copy that disappears when the page is reloaded.
 import { ApiError, type Page } from "@/lib/api-client";
 import { DEMO_CASES, findCase } from "./demo/cases";
+import { demoHeatmap } from "./demo/heatmap";
 import { DEMO_GOV_NOTICES, demoBoard, demoNoticeDetail, findDemoNotice } from "./demo/notices";
 import { commitFull, commitRow, DEMO_ANNOUNCEMENTS, DEMO_COMMENTS, DEMO_COMMITMENTS, DEMO_IDEAS, DEMO_IDEA_POINTS, DEMO_POLLS, DEMO_PROJECTS, findCommit, findIdea, findPoll, findProject, ideaRow, pollDetail, pollRow, projectDetail, projectRow } from "./demo/civic";
 import { consultFull, consultReport, consultRow, DEMO_CONSULTS, DEMO_PBS, DEMO_ROUNDS, findConsult, findPb, findRound, pbCycle, pbFull, roundFull, roundResults, roundRow } from "./demo/consult";
@@ -111,6 +112,9 @@ on("GET", `/representatives/${DEMO_REP_ID}`, (_m, _q, _i, l) => ok(demoRepDetail
 on("GET", "/constituencies/{key}/responsiveness", () => ok(demoResponsiveness()));
 on("GET", "/areas", (_m, q, _i, l) => ok(demoAreas(q.get("parent") ?? undefined, l)));
 on("GET", "/areas/{id}/constituencies", (_m, _q, _i, l) => ok(demoLookup(l)));
+
+// The area map's density layer, counted from the sample cases.
+on("GET", "/analytics/heatmap", (_m, q) => ok(demoHeatmap(q.get("category"), Number(q.get("days")) || 30, Number(q.get("cell_m")) || 1000)));
 
 // Me: follows, notifications, feed ------------------------------------------------------------------------------------------------------
 on("GET", "/me/follows", () => ok(S.follows));

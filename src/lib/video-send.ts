@@ -27,6 +27,14 @@ export function browserResumable(): ResumableEnv {
   };
 }
 
+/** Videos being uploaded by this page right now, by id. A second sender gets the first one's answer instead of starting the same upload again. */
+const uploading = new Map<string, Promise<void>>();
+function uploadOnce(id: string, start: () => Promise<unknown>): Promise<void> {
+  let p = uploading.get(id);
+  if (!p) { p = start().then(() => undefined).finally(() => uploading.delete(id)); uploading.set(id, p); }
+  return p;
+}
+
 export interface SendEnv { store: MediaStore | null; resumable?: ResumableEnv; fetch?: typeof fetch; poster?: Parameters<typeof uploadVideo>[4]; retryDelays?: number[] }
 export const browserEnv = (): SendEnv => ({ store: idbStore(), resumable: browserResumable() });
 
@@ -48,7 +56,7 @@ export async function sendVideoNow(ref: string, video: CheckedVideo, id: string,
   // `keepFirst`: put the file on the phone before sending, so a closed page or a cut connection can carry on later. Best effort: with no room it just sends.
   if (o.keepFirst) { if ((await saveVideo(env.store, { id, ref, blob: video.file, mime: video.mime, seconds: video.seconds, caption: o.caption ?? "" })) === "saved") setWaitingFlag(true); }
   try {
-    await uploadVideo(ref, video, o.caption ?? "", env.fetch ?? fetch, env.poster, { key: id, resumable: env.resumable, retryDelays: env.retryDelays, onProgress: o.onProgress, signal: o.signal });
+    await uploadOnce(id, () => uploadVideo(ref, video, o.caption ?? "", env.fetch ?? fetch, env.poster, { key: id, resumable: env.resumable, retryDelays: env.retryDelays, onProgress: o.onProgress, signal: o.signal }));
     await env.store?.del(id).catch(() => undefined);
     await refreshFlag(env.store);
     return { kind: "sent" };
@@ -69,11 +77,21 @@ export async function holdVideoForReport(queueId: string, video: CheckedVideo, e
   return r;
 }
 
+type FlushOptions = { only?: string; manual?: boolean; onProgress?: (id: string, sent: number, total: number) => void };
+/** The runs of `flushVideos`, one after another: coming back online can ask for several at once, and each must see what the one before it already sent. */
+let line: Promise<unknown> = Promise.resolve();
+
 /** Sends what is waiting (only videos whose report has a reference). Returns what happened, for the toast. */
-export async function flushVideos(env: SendEnv, o: { only?: string; manual?: boolean; onProgress?: (id: string, sent: number, total: number) => void } = {}): Promise<DrainOutcome> {
+export function flushVideos(env: SendEnv, o: FlushOptions = {}): Promise<DrainOutcome> {
+  const next = line.then(() => drainNow(env, o));
+  line = next.catch(() => undefined);
+  return next;
+}
+
+async function drainNow(env: SendEnv, o: FlushOptions): Promise<DrainOutcome> {
   const send = async (v: QueuedVideo): Promise<VideoSendResult> => {
     try {
-      await uploadVideo(v.ref!, asChecked(v), v.caption, env.fetch ?? fetch, env.poster, { key: v.id, resumable: env.resumable, retryDelays: env.retryDelays, onProgress: (a, b) => o.onProgress?.(v.id, a, b) });
+      await uploadOnce(v.id, () => uploadVideo(v.ref!, asChecked(v), v.caption, env.fetch ?? fetch, env.poster, { key: v.id, resumable: env.resumable, retryDelays: env.retryDelays, onProgress: (a, b) => o.onProgress?.(v.id, a, b) }));
       return { kind: "sent" };
     } catch (e) { return classifyVideoError(e); }
   };
