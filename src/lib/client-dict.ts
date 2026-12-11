@@ -18,6 +18,7 @@ import { officeOps } from "./strings/officeOps";
 import { officeWs } from "./strings/officeWs";
 import { referral } from "./strings/referral";
 import { sales } from "./strings/sales";
+import { trends } from "./strings/trends";
 import { mpWorks } from "./strings/mpWorks";
 import { publisher } from "./strings/publisher";
 import { triageStrings } from "./strings/triage";
@@ -38,8 +39,8 @@ export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
   notices: [notices, govPages, mpWorks],
   publisher: [publisher],
   reportMedia: [mediaGallery, videoPlus],
-  // /for-offices only (BM-4).
-  sales: [sales],
+  // /for-offices only (BM-4). `trends` is read by a server component, so it is only listed to stay out of every page's data.
+  sales: [sales, trends],
 };
 
 /** Group keys that a client component outside the workspaces still reads (ui/ConfirmAction). They stay in the root. */
