@@ -151,6 +151,24 @@ describe("send now, or keep on the phone", () => {
     expect(e.store.map.size).toBe(0);
     expect(mayHaveWaitingVideos()).toBe(false);
   });
+  test("several runs asked for at once (the connection coming back twice) upload each video once", async () => {
+    const e = env(); const w = world(); e.fetch = w.fetch;
+    await holdVideoForReport("q9", video(1000), e);
+    const [a, b] = await Promise.all([afterReportsSent([{ id: "q9", ref: "JK-1" }], e), afterReportsSent([{ id: "q9", ref: "JK-1" }], e)]);
+    expect([...a.sent, ...b.sent]).toEqual(["q9"]);
+    expect(w.slots()).toBe(1);
+  });
+  test("a background run that meets a video still being sent waits for it and does not start a second upload", async () => {
+    const e = env(); const w = world(); e.fetch = w.fetch;
+    await holdVideoForReport("q1", video(1000), e);
+    const now = sendVideoNow("JK-1", video(1000), "q1", e, { keepFirst: true });
+    await vi.waitFor(() => expect(w.slots()).toBe(1));
+    const run = afterReportsSent([{ id: "q1", ref: "JK-1" }], e);
+    expect(await now).toEqual({ kind: "sent" });
+    await run;
+    expect(w.slots()).toBe(1);
+    expect(e.store.map.size).toBe(0);
+  });
   test("a waiting video can be listed and discarded; its remembered upload goes with it", async () => {
     const e = env(); e.fetch = (async () => { throw new TypeError("offline"); }) as unknown as typeof fetch;
     const tus = memEnv(); e.resumable = resumable(tus); tus.set("slot:q1", "{}"); tus.set("tus:q1", "x");
