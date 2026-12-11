@@ -26,6 +26,8 @@ import Badge from "./ui/Badge";
 import AiSuggestionNote from "./ui/AiSuggestionNote";
 import PaperScan from "./report/PaperScan";
 import TryExample from "./report/TryExample";
+import FailureNote from "./ui/FailureNote";
+import { failureKind, type FailureKind } from "@/lib/failure";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
 import { fill } from "./ui/cx";
@@ -127,6 +129,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   const [quickDone, setQuickDone] = useState(false);
   /** The sample text from "Try an example" while the box still holds it exactly: nothing is saved and nothing can be sent. */
   const [sample, setSample] = useState<string | null>(null);
+  /** A draft or send that failed, shown in plain words with one next step (f-failstates). */
+  const [failure, setFailure] = useState<{ where: "draft" | "send"; kind: FailureKind } | null>(null);
   const sampleActive = sample !== null && quick === sample;
   const [draftNeedsSignIn, setDraftNeedsSignIn] = useState(false);
   const speech = useSpeech(country().speechLocale[lang], (text) => setQuick((q) => appendTranscript(q, text)));
@@ -234,11 +238,12 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
     // The AI draft service needs a signed-in person (it is rate-limited per account). Signed out, say so plainly instead of calling it and failing.
     if (!signedIn && !demoOnBrowser()) { setDraftNeedsSignIn(true); return; }
     setBusy("draft");
+    setFailure(null);
     try {
       // Simulated demo mode: draft the form from the words typed, in code, without calling the AI service.
       const res = demoOnBrowser() ? new Response(JSON.stringify({ draft: demoDraft(quick) })) : await fetch("/api/v1/ai/intake", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: quick }) });
       if (res.status === 401) { setDraftNeedsSignIn(true); setBusy(""); return; }
-      if (!res.ok) throw new Error("draft failed");
+      if (!res.ok) throw Object.assign(new Error("draft failed"), { status: res.status });
       const body = (await res.json()) as { draft?: Partial<ReportValues>; data?: Partial<ReportValues> & { area_hint?: string; source?: string; how_sure?: string } };
       const from = body.data?.source;
       setBasis(!from ? "" : from !== "ai" ? "rules" : body.data?.how_sure === "likely" ? "likely" : "check");
@@ -249,8 +254,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
       setAi([...FIELDS]);
       setEdited([]);
       setQuickDone(true);
-    } catch {
-      toast("error", t.draftFail);
+    } catch (e) {
+      setFailure({ where: "draft", kind: failureKind(e) });
     }
     setBusy("");
   }
@@ -328,11 +333,12 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
         try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
         setQueued(true);
       } else {
+        // A session that ended has its own card below (with the sign-in link); any other refusal is shown as a plain failure.
         if (result.kind === "unauth") setSessionEnded(true);
-        toast("error", result.kind === "unauth" ? t.qSignInToSend : t.submitFail);
+        else setFailure({ where: "send", kind: "other" });
       }
     },
-    onError: () => toast("error", t.submitFail),
+    onError: (e) => setFailure({ where: "send", kind: failureKind(e) }),
   });
   const submit = (data: ReportData) => {
     // A sample from "Try an example" is never sent as a report.
@@ -340,6 +346,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
     if (video && !videoConsent) { toast("error", t.vdNeedConsent); setStep(3); return Promise.resolve(); }
     // Draft first, sign in at send: the draft is already saved on the phone, so the sign-in page can return here to step 5.
     if (!signedIn) { window.location.assign(REPORT_LOGIN); return Promise.resolve(); }
+    setFailure(null);
     return send.mutateAsync(data).then(() => undefined, () => undefined);
   };
   const submitting = send.isPending;
@@ -446,6 +453,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
             )}
             {!speech.problem && <p className="jk-more text-sm text-muted">{t.vHint}</p>}
             <p className="jk-ai-voice text-sm text-muted">{t.fpAiVoiceNote}</p>
+            {failure?.where === "draft" && <FailureNote t={t} kind={failure.kind} onRetry={() => void makeDraft()} busy={busy === "draft"} signInHref={REPORT_LOGIN} />}
             {quickDone && <p role="status" className="text-sm font-medium text-leaf-strong">✓ {t.quickDone}</p>}
             {quickDone && (
               <div className="space-y-1">
@@ -538,6 +546,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               {signedIn && <a href={REPORT_LOGIN} className="inline-flex min-h-11 items-center font-medium text-civic underline">{t.rfSignInSend}</a>}
             </Card>
           )}
+          {failure?.where === "send" && <FailureNote t={t} kind={failure.kind} onRetry={() => void handleSubmit(submit, jumpToError)()} busy={submitting} signInHref={REPORT_LOGIN} />}
           <p className="text-xs text-muted">{t.draftSaved}</p>
         </div>
       )}
