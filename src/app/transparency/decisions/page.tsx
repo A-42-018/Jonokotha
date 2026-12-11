@@ -3,6 +3,9 @@ import DecisionLog from "@/components/ideas/DecisionLog";
 import { getConstituencyId } from "@/lib/constituency-server";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("dlTitle");
 
 export const dynamic = "force-dynamic";
 

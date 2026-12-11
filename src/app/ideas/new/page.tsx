@@ -3,6 +3,9 @@ import { getConstituencyId } from "@/lib/constituency-server";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { currentUser } from "@/lib/supabase/server";
 import { demoOn } from "@/lib/demo-mode-server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("idNewTitle");
 
 export const dynamic = "force-dynamic";
 

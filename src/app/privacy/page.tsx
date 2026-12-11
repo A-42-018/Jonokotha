@@ -5,6 +5,9 @@ import PlainSummary from "@/components/PlainSummary";
 import { buttonClass } from "@/components/ui/Button";
 import Toc from "@/components/ui/Toc";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("pnTitle");
 
 export default async function Privacy() {
   const lang = await getLang();
