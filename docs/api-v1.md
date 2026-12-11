@@ -590,8 +590,8 @@ Screens for each section; the labels "assisted report", "verified source", "advi
 | Route | Auth | Limit | Flag | Notes |
 |---|---|---|---|---|
 | `POST /helper/chat` | optional | 20/min per IP, 30/min per user | `helper` | body `{messages[1..10] {role: user\|bot, text ≤500}, lang: bn\|en, page: path, voice: boolean}`; answer `{blocks[], intent, confidence, source: rules\|kb\|emergency\|ai, lang, mood}`. Blocks: `text`, `chips`, `link`, `navigate` (only when `voice` is true), `handoff`, `emergency`. Every `href` comes from a fixed table. |
-| `GET /helper/speech` | optional | 120/min per IP | `helper_speech` | `{available, max_chars, voices}`; `available` is false without Azure keys |
-| `POST /helper/speech` | optional | 30/min | `helper_speech` | `{text ≤600, lang}` → `audio/mpeg`; 503 `unavailable` (`_: not_configured\|provider_error\|timeout`) or 429 `rate_limited` (`daily_cap`) |
+| `GET /helper/speech` | optional | 120/min per IP | `helper_speech` | `{available, provider: elevenlabs\|azure\|null, model, max_chars, voices}`; `available` is true only when ElevenLabs (`ELEVENLABS_API_KEY` and a valid `ELEVENLABS_VOICE_ID`) or Azure is set up; `voices` lists the Azure voices only when Azure is the provider; no key, voice id or region is ever returned |
+| `POST /helper/speech` | optional | 30/min | `helper_speech` | `{text ≤600, lang}` → `audio/mpeg` (ElevenLabs first, Azure if that is not set up); 503 `unavailable` (`_: not_configured\|provider_error\|timeout`) or 429 `rate_limited` (`daily_cap`) |
 
 ## Office operations (WP 9)
 
