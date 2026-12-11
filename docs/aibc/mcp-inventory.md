@@ -9,6 +9,7 @@ Only servers that exist in this repository or were really used. MCP (Model Conte
 | `jonokotha` (`src/lib/mcp.ts`, `/api/mcp`) | Office staff's AI client | HTTP, with the staff member's own sign-in token; every call audited | `search_cases`, `agency_directory`, `case_timeline`, `area_statistics`, `propose_note` | Only a pending note that a person must accept |
 | `jonokotha-public` (`src/lib/mcp-public.ts`, `/api/mcp/public`) | Any AI assistant | HTTP, no sign-in, rate limited | `list_categories`, `agency_directory`, `helplines`, `search_public_cases`, `public_case_status`, plus notice tools (`src/lib/mcp-notices.ts`) | No |
 | `jonokotha-audit` (`scripts/mcp-audit.mjs`) | Whoever checks that history was not altered | stdio on your own machine; HTTP with a bearer token for a temporary tunnel | `verify_case_chain`, `daily_fingerprints`, `chain_status` | No |
+| `jonokotha-analytics` (`scripts/mcp-analytics.mjs`) | Whoever studies the figures | stdio on your own machine; reads local Parquet files (`docs/aibc/warehouse.md`) | `warehouse_info`, `monthly_trend`, `category_totals` | No |
 
 ## Using `jonokotha-audit`
 
