@@ -50,8 +50,17 @@ What this says, plainly:
 - The scripted helper names the responsible office for none of the 24 questions today.
 - These figures are the keyword path, used when the AI is unavailable. With the model classifying, today's routing does much better (`eval-latest.md`); the graph was not compared against the model.
 
+## Run in Neo4j
+
+On 11 December the graph was loaded into **Neo4j Community 5.26.30** on a developer's computer (Windows, Java 21):
+
+- Loaded: 58 nodes (39 words, 12 categories, 7 offices) and 51 links.
+- `ROUTE_CYPHER` and the code's `routeText()` picked the same office, or both none, for **all 118** development texts.
+- Median query time 2.7 ms, one query at a time on a graph this small.
+
+This shows the loader and the Cypher query work. It does not make routing any better than the figures above, and the running site does not use Neo4j.
+
 ## Not done, and why
 
-- **Not run against a Neo4j server.** The loader is unit-tested with a stand-in driver only: no instance was available (installing one on the build machine was not permitted, and no hosted account exists). The team needs to provide one.
 - **The helper does not use it yet.** The directory was checked for Dhaka only. Telling someone in another district to go to Dhaka WASA would be wrong; per-area offices come first.
 - **The live routing suggestion is unchanged**, for the reason above. Staff already see counts from the database graph next to a suggestion (`agency_graph_evidence`, migration 0091).
