@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
-import EmptyState from "@/components/ui/EmptyState";
 import Input from "@/components/ui/Input";
 import Photo from "@/components/ui/Photo";
 import Textarea from "@/components/ui/Textarea";
@@ -28,15 +26,17 @@ export default function ProjectCheckins({ refId, signedIn, loginHref }: { refId:
   const q = useQuery({ queryKey: ["checkins", refId], queryFn: () => fetchCheckins(refId), retry: false });
   if (q.data?.kind === "planned") return <PlannedLine />;
   return (
-    <section aria-labelledby="ck-h" className="space-y-3">
+    <section aria-labelledby="ck-h" className="jk-card space-y-3 rounded-2xl p-4 sm:p-5">
       <div className="flex items-center gap-3">
-        <Photo src="/illustrations/spot-checkin.svg" alt="" width={80} height={80} loading="lazy" className="size-16 shrink-0" />
-        <h2 id="ck-h" className="jk-h2">{t.ckTitle}</h2>
+        <Photo src="/illustrations/spot-checkin.svg" alt="" width={80} height={80} loading="lazy" className="size-14 shrink-0" />
+        <div>
+          <h2 id="ck-h" className="jk-h2">{t.ckTitle}</h2>
+          <p className="text-sm text-muted">{t.ckLead}</p>
+        </div>
       </div>
-      <p className="text-sm text-muted">{t.ckLead}</p>
-      <p className="rounded-xl bg-slate-100 p-2 text-sm">{t.ckNotOfficial}</p>
+      <p className="jk-sand rounded-xl px-3 py-2 text-sm">{t.ckNotOfficial}</p>
       <AsyncBlock pending={q.isPending} error={q.error} onRetry={() => void q.refetch()}>
-        {q.data?.kind === "ok" && (q.data.data.length === 0 ? <EmptyState title={t.ckEmpty} body={t.ckEmptyBody} /> : <ul className="space-y-3">{q.data.data.map((c) => <li key={c.id}><Item c={c} /></li>)}</ul>)}
+        {q.data?.kind === "ok" && (q.data.data.length === 0 ? <div className="rounded-xl border-2 border-dashed border-slate-300 p-4 text-center"><p className="font-semibold">{t.ckEmpty}</p><p className="text-sm text-muted">{t.ckEmptyBody}</p></div> : <ul className="space-y-3">{q.data.data.map((c) => <li key={c.id}><Item c={c} /></li>)}</ul>)}
       </AsyncBlock>
       {signedIn ? <AddCheckin refId={refId} /> : <Link href={loginHref} className="inline-flex min-h-11 items-center text-civic underline">{t.ckSignIn}</Link>}
     </section>
@@ -53,7 +53,7 @@ function Item({ c }: { c: Checkin }) {
   const lang = useLang();
   const photo = safeHref(c.photo_url);
   return (
-    <Card as="article" className="space-y-2">
+    <article className="space-y-2 rounded-xl border border-slate-200 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="teal" icon="👤">{t.ckLabel}</Badge>
         <span className="text-sm text-muted">{fillNum(t.ckVisited, { date: fmtDay(c.visited_at, lang) }, lang)}</span>
@@ -66,7 +66,7 @@ function Item({ c }: { c: Checkin }) {
           <p className="whitespace-pre-line break-words">{c.office_response}</p>
         </div>
       )}
-    </Card>
+    </article>
   );
 }
 
@@ -111,10 +111,11 @@ function AddCheckin({ refId }: { refId: string }) {
     if (!e.note && !e.date) send.mutate();
   }
   return (
-    <Card as="section" title={t.ckAddTitle} headingAs="h3">
+    <div className="space-y-2 border-t border-slate-200 pt-3">
+      <h3 className="jk-h3">{t.ckAddTitle}</h3>
       <form noValidate onSubmit={(e) => { e.preventDefault(); submit(); }} className="space-y-3">
         <p className="text-sm text-muted">{t.ckAddLead}</p>
-        <Textarea label={t.ckNote} hint={t.ckNoteHint} rows={4} maxLength={500} value={note} error={err.note} onChange={(e) => setNote(e.target.value)} />
+        <Textarea label={t.ckNote} hint={t.ckNoteHint} rows={2} maxLength={500} value={note} error={err.note} onChange={(e) => setNote(e.target.value)} />
         <Input type="date" label={t.ckDate} hint={t.ckDateHint} optional min={range.min} max={range.max} value={date} error={err.date} onChange={(e) => setDate(e.target.value)} />
         <div className="space-y-2">
           <label htmlFor={file} className="block text-sm font-medium">{t.ckPhoto}</label>
@@ -129,6 +130,6 @@ function AddCheckin({ refId }: { refId: string }) {
         {err.form && <p role="alert" className="text-sm text-danger">{err.form}</p>}
         <Button type="submit" loading={send.isPending}>{send.isPending ? t.ckSending : t.ckSend}</Button>
       </form>
-    </Card>
+    </div>
   );
 }

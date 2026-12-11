@@ -14,9 +14,11 @@ The user wants a 3D sample of a clean Bangladeshi neighbourhood shown in Jonokot
 - Round 2 (five small faults) is written in `docs/vision/fix-prompt-round-2.md`, not applied yet.
 
 **Next**
-1. Swap `SWAP__` pieces for realistic models. Swap table and licence notes: `docs/vision/gemini-base-model.md`. Models are in the local folder `D:\DIU\antigravity_dhaka` (add it to the session; read only). Coconut and banana model licences are unconfirmed; Sketchfab pieces need a credit.
+1. Swap `SWAP__` pieces for realistic models. Swap table and licence notes: `docs/vision/gemini-base-model.md`. Models are in the local folder `D:\DIU\antigravity_dhaka` (add it to the session; read only). Checked 2026-12-11: all swap-table files exist, about 62 MB raw (mostly textures). Coconut is CC-BY-4.0 ("Coconut Palm" by evolveduk, read from the file); banana origin is still unrecorded. Sketchfab pieces (coconut, rickshaw, solar post) need a credit. Approach proposed to the user (re-runnable swap script, one sub session), waiting for their go.
 2. Later: a lazy-loaded `/vision` page in the app (the user has not approved this step yet).
 
 **Advice given:** keep the 100 x 100 m block; instead of more area, zoom to a place when its hotspot is tapped (with a report button for that category), closer start view on phones, still picture before 3D loads, aim under 6 MB after the swap.
+
+**Update 2026-12-11:** round 2 fixes applied and the swap done: `docs/vision/jonokotha_para_swapped.glb` (4.38 MB), `viewer.html`, `CREDITS.md`, script `docs/vision/swap/swap.mjs`, base export `jonokotha_para_base.glb`. Not committed. Banana plants and water lilies stay the base versions. Before publishing: rain tree, krishnachura, jackfruit have no recorded source; three CC BY models need their credit wherever shown.
 
 **To view the HTML from Claude Code:** the browser pane shows files outside the project as still pictures, so serve it over localhost. Another program may already hold port 8765.
