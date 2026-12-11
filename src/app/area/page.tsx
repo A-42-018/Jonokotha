@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AreaAlerts from "@/components/channels/AreaAlerts";
 import DisasterBanner from "@/components/citizen/DisasterBanner";
+import NoticeStrip from "@/components/notices/NoticeStrip";
 import ExploreView from "@/components/explore/ExploreView";
 import Card from "@/components/ui/Card";
 import { getArea, getConstituencyId } from "@/lib/constituency-server";
@@ -28,6 +29,7 @@ export default async function Area() {
   } catch { /* signed out */ }
   return (
     <div className="space-y-4">
+      <NoticeStrip t={dict[lang]} lang={lang} constituency={constituency} />
       {disaster && <DisasterBanner t={dict[lang]} lang={lang} mode={disaster} />}
       {FLAGS.channels && <AreaAlerts constituency={constituency} />}
       {(NOTICE_FLAGS.notices || demo) && (

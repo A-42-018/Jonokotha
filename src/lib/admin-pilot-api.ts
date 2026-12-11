@@ -58,3 +58,23 @@ export const fetchKpiBaselines = (area: string) => api<KpiRow[]>(`/admin/kpi-bas
 export const publishKpi = (area: string, end: string) => api<unknown>("/admin/kpi-baselines/publish", { body: { constituency: area.trim(), period_end: end } });
 export const withdrawKpi = (area: string, end: string, reason: string) => api<unknown>("/admin/kpi-baselines/withdraw", { body: { constituency: area.trim(), period_end: end, reason: reason.trim() } });
 export const kpiAreaOk = (s: string) => AREA_KEY.test(s.trim());
+
+/** A value measured by hand (a study, a survey), entered as a draft. Nothing is public until an admin publishes it. Route: POST /admin/kpi-baselines/manual. */
+export const MANUAL_METRICS = ["accessibility_task_completion_pct", "copilot_time_study_with_minutes", "copilot_time_study_without_minutes", "citizen_satisfaction_pct", "report_completion_rate_pct"] as const;
+export type ManualMetric = (typeof MANUAL_METRICS)[number];
+export type ManualProblem = "area" | "value" | "n" | "method" | "definition" | "dates";
+export interface ManualKpiInput { area: string; metric: ManualMetric; value: string; n: string; method: string; definition: string; start: string; end: string }
+/** The same limits as the route and the database; a percentage cannot pass 100. */
+export function checkManualKpi(i: ManualKpiInput): ManualProblem[] {
+  const p: ManualProblem[] = [], v = num(i.value), n = num(i.n);
+  if (!AREA_KEY.test(i.area.trim())) p.push("area");
+  if (!Number.isFinite(v) || v < 0 || v > (i.metric.endsWith("_pct") ? 100 : 100000)) p.push("value");
+  if (!Number.isInteger(n) || n < 1 || n > 1_000_000) p.push("n");
+  if (i.method.trim().length < 10 || i.method.trim().length > 600) p.push("method");
+  if (i.definition.trim().length < 10 || i.definition.trim().length > 600) p.push("definition");
+  if (!isIsoDate(i.start) || !isIsoDate(i.end) || i.start.trim() > i.end.trim()) p.push("dates");
+  return p;
+}
+export const saveManualKpi = (i: ManualKpiInput) => api<{ id: string; suppressed: boolean; status: string }>("/admin/kpi-baselines/manual", { body: {
+  constituency: i.area.trim(), metric: i.metric, value: Number(i.value), n: Number(i.n), method: i.method.trim(), definition: i.definition.trim(), period_start: i.start.trim(), period_end: i.end.trim(),
+} }).then((r) => r.data);

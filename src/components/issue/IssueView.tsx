@@ -2,6 +2,7 @@ import Link from "next/link";
 import ResolutionFeedback from "@/components/issue/ResolutionFeedback";
 import IssueActions from "@/components/issue/IssueActions";
 import IssueMiniMap from "@/components/issue/IssueMiniMap";
+import PlainSummary from "@/components/PlainSummary";
 import IssueProgress from "@/components/issue/IssueProgress";
 import IssueReplyNote from "@/components/issue/IssueReplyNote";
 import OfficialResponse from "@/components/issue/OfficialResponse";
@@ -69,7 +70,8 @@ export default function IssueView({ c, t, lang, signedIn = false, referral = nul
                 {description}
               </div>
             ) : description}
-            <IssueProgress c={c} t={t} lang={lang} />
+            <IssueProgress c={c} t={t} lang={lang} referral={referral} />
+            <PlainSummary t={t} page="tracking" originalHref="/help" compact />
             {c.status === "received" && <IssueReplyNote t={t} lang={lang} constituencyId={c.constituencyId} category={c.category} />}
           </article>
           <OfficialResponse t={t} lang={lang} />

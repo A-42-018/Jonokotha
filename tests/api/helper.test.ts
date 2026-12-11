@@ -72,15 +72,26 @@ describe("Dadu chat", () => {
 });
 
 describe("Dadu server voice", () => {
-  it("is off until its flag is on, and says it is unavailable without Azure keys", async () => {
+  it("is off until its flag is on, and says it is unavailable without ElevenLabs or Azure keys", async () => {
     await flag("helper_speech", false);
     expect((await call(speechInfo, "GET", "/api/v1/helper/speech")).json.code).toBe("feature_disabled");
     await flag("helper_speech", true);
-    delete process.env.AZURE_SPEECH_KEY;
+    delete process.env.AZURE_SPEECH_KEY; delete process.env.ELEVENLABS_API_KEY; delete process.env.ELEVENLABS_VOICE_ID;
     const info = await call(speechInfo, "GET", "/api/v1/helper/speech");
     expect(info.json.data.available).toBe(false);
+    expect(info.json.data.provider).toBeNull();
     const r = await call(speech, "POST", "/api/v1/helper/speech", { body: { text: "হ্যালো", lang: "bn" } });
     expect(r.status).toBe(503);
+  });
+  it("reports ElevenLabs as the provider when it is set up, and never shows a key or voice id", async () => {
+    await flag("helper_speech", true);
+    process.env.ELEVENLABS_API_KEY = "el-key-for-test"; process.env.ELEVENLABS_VOICE_ID = "voice_for_test1";
+    try {
+      const info = await call(speechInfo, "GET", "/api/v1/helper/speech");
+      expect(info.json.data.available).toBe(true);
+      expect(info.json.data.provider).toBe("elevenlabs");
+      expect(JSON.stringify(info.json)).not.toMatch(/el-key-for-test|voice_for_test1/);
+    } finally { delete process.env.ELEVENLABS_API_KEY; delete process.env.ELEVENLABS_VOICE_ID; }
   });
   it("rejects empty or long text and unknown languages", async () => {
     await flag("helper_speech", true);

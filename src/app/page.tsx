@@ -3,6 +3,7 @@ import AreaNews from "@/components/citizen/AreaNews";
 import FollowedFeed from "@/components/citizen/FollowedFeedLazy";
 import ActionCards from "@/components/citizen/ActionCards";
 import DisasterBanner from "@/components/citizen/DisasterBanner";
+import NoticeStrip from "@/components/notices/NoticeStrip";
 import CategoryGrid from "@/components/citizen/CategoryGrid";
 import HomeHero from "@/components/citizen/HomeHero";
 import BeforeAfter from "@/components/citizen/BeforeAfterLazy";
@@ -11,7 +12,7 @@ import CapabilityLabel from "@/components/ui/CapabilityLabel";
 import VisionCard from "@/components/vision/VisionCard";
 import { ChannelsExplainer, HomeFaq, TrustBand } from "@/components/citizen/TrustBlocks";
 import { AreaRepCard, ExploreLinks, HomeSnapshot, PopularIdeas, SolvedCounter } from "@/components/citizen/HomeBlocks";
-import { getArea } from "@/lib/constituency-server";
+import { getArea, getConstituencyId } from "@/lib/constituency-server";
 import { loadDisasterMode, type DisasterMode } from "@/lib/disaster";
 import { dict, getLang } from "@/lib/i18n";
 import { nowMs } from "@/lib/explore";
@@ -53,6 +54,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="space-y-10 lg:space-y-14">
+      <NoticeStrip t={t} lang={lang} constituency={(await getConstituencyId()) ?? area.id} />
       {disaster && <DisasterBanner t={t} lang={lang} mode={disaster} />}
       <HomeHero t={t} areaName={areaName} />
       {/* The area at a glance comes straight after the hero, then the three other ways to take part (owner's order). */}

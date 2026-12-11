@@ -11,7 +11,7 @@ import Textarea from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/Toast";
 import { useLang } from "@/components/ui/useLang";
 import { useT } from "@/components/ui/useT";
-import { LINES, SITE_STATUSES, checkBudget, checkCost, checkSite, fetchKpiBaselines, fetchPilot, kpiAreaOk, publishKpi, saveBudget, saveCost, saveSite, withdrawKpi, type KpiRow, type PilotSite, type SiteStatus } from "@/lib/admin-pilot-api";
+import { LINES, MANUAL_METRICS, SITE_STATUSES, checkBudget, checkCost, checkManualKpi, checkSite, fetchKpiBaselines, fetchPilot, kpiAreaOk, publishKpi, saveBudget, saveCost, saveManualKpi, saveSite, withdrawKpi, type KpiRow, type ManualMetric, type ManualProblem, type PilotSite, type SiteStatus } from "@/lib/admin-pilot-api";
 import { fetchCategories } from "@/lib/admin-panels-api";
 import { isIsoDate } from "@/lib/admin-console-api";
 import { ApiError } from "@/lib/api-client";
@@ -248,7 +248,46 @@ function KpiBaselineInner() {
           )}
         </>
       )}
+      <ManualKpiForm area={asked} onSaved={() => void qc.invalidateQueries({ queryKey: ["admin", "kpi-baselines"] })} />
       <p className="text-sm text-muted">{t.kbHow}</p>
     </section>
+  );
+}
+
+/** A value measured by hand (webbook g-pilot). It goes in as a draft for the area already looked up; publishing stays a separate, confirmed step. */
+function ManualKpiForm({ area, onSaved }: { area: string; onSaved: () => void }) {
+  const t = useT();
+  const toast = useToast();
+  const blank = { metric: "citizen_satisfaction_pct" as ManualMetric, value: "", n: "", method: "", definition: "", start: "", end: "" };
+  const [f, setF] = useState(blank);
+  const [bad, setBad] = useState<ManualProblem[]>([]);
+  const set = <K extends keyof typeof blank>(k: K, v: (typeof blank)[K]) => setF((o) => ({ ...o, [k]: v }));
+  const err = (p: ManualProblem) => (bad.includes(p) ? get(t, `fpKmBad_${p}`) : undefined);
+  const save = useMutation({
+    mutationFn: () => saveManualKpi({ area, ...f }),
+    onSuccess: (r) => { toast("success", r.suppressed ? `${t.fpKmSaved} ${t.fpKmHidden}` : t.fpKmSaved); setF(blank); onSaved(); },
+    onError: (e) => toast("error", failText(t, e)),
+  });
+  return (
+    <form aria-labelledby="km-h" noValidate className="space-y-3 rounded-2xl border border-line bg-white p-4"
+      onSubmit={(e) => { e.preventDefault(); const p = checkManualKpi({ area, ...f }); setBad(p); if (p.length === 0) save.mutate(); }}>
+      <h3 id="km-h" className="font-medium">{t.fpKmTitle}</h3>
+      <p className="text-sm text-muted">{area ? t.fpKmLead : t.fpKmNeedArea}</p>
+      {area && (
+        <>
+          <Select label={t.fpKmMetric} value={f.metric} onChange={(e) => set("metric", e.target.value as ManualMetric)} options={MANUAL_METRICS.map((m) => ({ value: m, label: get(t, `fpKmMetric_${m}`) }))} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input label={t.fpKmValue} inputMode="decimal" dir="ltr" value={f.value} error={err("value")} onChange={(e) => set("value", e.target.value)} />
+            <Input label={t.fpKmN} inputMode="numeric" dir="ltr" value={f.n} error={err("n")} onChange={(e) => set("n", e.target.value)} />
+            <Input label={t.fpKmStart} dir="ltr" placeholder="2026-01-01" value={f.start} error={err("dates")} onChange={(e) => set("start", e.target.value)} />
+            <Input label={t.fpKmEnd} dir="ltr" placeholder="2026-03-31" value={f.end} onChange={(e) => set("end", e.target.value)} />
+          </div>
+          <Textarea label={t.fpKmMethod} rows={2} maxLength={600} value={f.method} error={err("method")} onChange={(e) => set("method", e.target.value)} />
+          <Textarea label={t.fpKmDefinition} rows={2} maxLength={600} value={f.definition} error={err("definition")} onChange={(e) => set("definition", e.target.value)} />
+          {Number(f.n) >= 1 && Number(f.n) < 5 && <p className="text-sm text-muted">{t.fpKmHidden}</p>}
+          <Button type="submit" loading={save.isPending}>{t.fpKmSave}</Button>
+        </>
+      )}
+    </form>
   );
 }

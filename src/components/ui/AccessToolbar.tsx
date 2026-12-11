@@ -26,7 +26,7 @@ export function BanglaToday({ className = "" }: { className?: string }) {
   return <p lang="bn" className={`min-h-6 ${className}`} aria-label={t.tuBnTitle}>{today}</p>;
 }
 
-/** WP 8: text size (A- A A+) and a contrast switch, kept on this device only. Shown in the footer. */
+/** WP 8: text size (A- A A+), a contrast switch and a language switch. Size and contrast are kept on this device only. Shown in the footer. */
 export function AccessControls() {
   const t = useT();
   const [rawSize, setSize] = useLocalValue<TextSize>(TEXT_SIZE_KEY, INITIAL_SIZE);
@@ -41,6 +41,9 @@ export function AccessControls() {
         <button type="button" className={btn} disabled={size === "xlarge"} onClick={() => setSize(larger(size))}><span aria-hidden>A+</span><span className="sr-only">{t.tuLarger}</span></button>
         <button type="button" className={btn} aria-pressed={contrast === "high"} aria-label={t.tuContrast} title={contrast === "high" ? t.tuContrastOn : t.tuContrast} onClick={() => setContrast(contrast === "high" ? "normal" : "high")}><span aria-hidden>◐</span></button>
       </div>
+      {/* Same route handler as the header switch (sets the language cookie and returns to this page), so a plain anchor works without JavaScript too. */}
+      <span className="text-sm text-white/80">{t.fpTbLang}</span>
+      <a href="/lang" aria-label={t.navLangSwitch} className={btn}>{t.switchLang}</a>
     </section>
   );
 }

@@ -58,6 +58,23 @@ describe("reading check", () => {
   it("does not flag Bangla formal words in an English text", () => expect(readingCheck("Your report was received.", "en").ok).toBe(true));
 });
 
+describe("report, tracking and privacy have a simple version too (f-reader)", () => {
+  it("the privacy page shows the plain card and the original anchor", () => {
+    const src = readFileSync("src/app/privacy/page.tsx", "utf8");
+    expect(src).toContain('<PlainSummary t={t} page="privacy" />');
+    expect(src).toContain('id="original"');
+  });
+  it("the report and tracking pages fold the card away and point to the help page", () => {
+    expect(readFileSync("src/app/report/page.tsx", "utf8")).toContain('page="report" originalHref="/help" compact');
+    expect(readFileSync("src/components/issue/IssueView.tsx", "utf8")).toContain('page="tracking" originalHref="/help" compact');
+  });
+  it("every card says the Bangla wording awaits a native-speaker review", () => {
+    expect(dict.en.fpPlReview).toMatch(/native Bangla speaker has not reviewed/);
+    expect(dict.bn.fpPlReview).toBeTruthy();
+    expect(readFileSync("src/components/PlainSummary.tsx", "utf8")).toContain("t.fpPlReview");
+  });
+});
+
 describe("pages keep the original one tap away", () => {
   for (const [file, page] of [["terms", "terms"], ["about", "about"], ["accessibility", "accessibility"]] as const) {
     it(`${file} page shows the plain card and the original anchor`, () => {

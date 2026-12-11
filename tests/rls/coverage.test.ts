@@ -47,6 +47,9 @@ const NT_VIEWS = ["public_area_coverage", "public_gov_bodies", "public_gov_offic
 NT_TABLES.push("area_events");
 NT_TABLES.push("notices", "notice_areas", "notice_files", "notice_sources", "gov_source_domains");   // NT-N1 (0304): no anonymous read; the public views come with 0307
 NT_VIEWS.push("public_area_events");
+// Finish-planned (0313, 0314): idea links and meeting outcomes. No direct writes; the public sees only the views.
+NT_TABLES.push("idea_links", "area_event_outcomes");
+NT_VIEWS.push("public_idea_links", "public_event_outcomes");
 NT_VIEWS.push("public_notices", "public_notice_files", "public_notice_areas", "public_board_items");   // NT-N2 (0307)
 // Case history, office work and sign-in (migrations 0099-0110). Their rules are tested in tests/db: event-chain, triage-shadow, office-operations, mfa-recovery.
 const OPS_TABLES = ["chain_meta", "issue_chain_heads", "chain_fingerprints", "issue_opens", "triage_shadow", "issue_steps", "mfa_recovery_codes"];
