@@ -27,6 +27,7 @@ import AiSuggestionNote from "./ui/AiSuggestionNote";
 import PaperScan from "./report/PaperScan";
 import TryExample from "./report/TryExample";
 import FailureNote from "./ui/FailureNote";
+import { reviewState, sortReviewRows, type ReviewState, type ReviewWhy } from "@/lib/review-list";
 import { failureKind, type FailureKind } from "@/lib/failure";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
@@ -359,6 +360,35 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
 
   const warn = hasPersonalNumber([quick, values.title, values.description, values.area, ...photos.map((p) => p.caption)].filter(Boolean).join(" "));
   const category = values.category as Category | undefined;
+  // The review list: one row per part of the draft, the ones that need the person's check first (src/lib/review-list.ts).
+  const personalIn = (x: string) => hasPersonalNumber(x);
+  const rowState = (name: ReportField | null, text: string, optional = false) => reviewState({ aiFilled: !!name && ai.includes(name), edited: !!name && edited.includes(name), basis, empty: !text.trim(), optional, personal: personalIn(text) });
+  const reviewRows = sortReviewRows([
+    { key: "category", label: t.fCategory, step: 0, ...rowState("category", category ?? ""), node: category ? (
+      <span className="flex items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img loading="lazy" decoding="async" src={`/illustrations/home/cat-${category}.webp`} alt="" width={40} height={40} className="size-10" />
+        {t.cats[category]}
+      </span>
+    ) : "—" },
+    { key: "title", label: t.fTitle, step: 1, ...rowState("title", getValues("title") ?? ""), node: getValues("title") || "—" },
+    { key: "description", label: t.fDescription, step: 1, ...rowState("description", getValues("description") ?? ""), node: <span className="whitespace-pre-wrap break-words">{getValues("description") || "—"}</span> },
+    { key: "extra", label: t.rxReviewRow, step: 1, ...rowState(null, `${isDuration(duration) ? duration : ""}${isAffected(who) ? who : ""}`, true), node: isDuration(duration) || isAffected(who) ? [isDuration(duration) ? durationLabel(t, duration) : "", isAffected(who) ? affectedLabel(t, who) : ""].filter(Boolean).join(" · ") : <span className="text-muted">—</span> },
+    { key: "area", label: t.fArea, step: 2, ...rowState("area", getValues("area") ?? "", true), node: `${getValues("area") || "—"}${pin ? ` · ${t.lpPinPlaced}` : ""}` },
+    { key: "evidence", label: t.wizSteps.evidence, step: 3, ...rowState(null, photos.length ? "x" : "", true), node: photos.length === 0 ? <span className="text-muted">{t.evNone}</span> : (
+      <div className="space-y-2">
+        <ul className="flex flex-wrap gap-2">
+          {photos.map((p, i) => (
+            <li key={p.id}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.url} alt={fillNum(t.evAlt, { n: i + 1 }, lang)} className="size-20 rounded-lg object-cover" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) },
+  ]);
+
   const steps = [t.wizSteps.category, t.wizSteps.describe, t.wizSteps.location, t.wizSteps.evidence, t.wizSteps.review];
   const titles = [t.stCategory, t.stDescribe, t.stLocation, t.stEvidence, t.stReview];
 
@@ -509,33 +539,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
           <p className="text-muted">{t.reviewHint}</p>
           {warn && <PrivacyWarning t={t} />}
           {ai.length > 0 && <>{draftNote}<AiSuggestionNote t={t} /></>}
-          <ReviewRow t={t} label={t.fCategory} badge={badge("category")} onEdit={() => setStep(0)}>
-            {category ? (
-              <span className="flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img loading="lazy" decoding="async" src={`/illustrations/home/cat-${category}.webp`} alt="" width={40} height={40} className="size-10" />
-                {t.cats[category]}
-              </span>
-            ) : "—"}
-          </ReviewRow>
-          <ReviewRow t={t} label={t.fTitle} badge={badge("title")} onEdit={() => setStep(1)}>{getValues("title") || "—"}</ReviewRow>
-          <ReviewRow t={t} label={t.fDescription} badge={badge("description")} onEdit={() => setStep(1)}><span className="whitespace-pre-wrap break-words">{getValues("description") || "—"}</span></ReviewRow>
-          <ReviewRow t={t} label={t.rxReviewRow} onEdit={() => setStep(1)}>{isDuration(duration) || isAffected(who) ? [isDuration(duration) ? durationLabel(t, duration) : "", isAffected(who) ? affectedLabel(t, who) : ""].filter(Boolean).join(" · ") : <span className="text-muted">—</span>}</ReviewRow>
-          <ReviewRow t={t} label={t.fArea} badge={badge("area")} onEdit={() => setStep(2)}>{getValues("area") || "—"}{pin ? ` · ${t.lpPinPlaced}` : ""}</ReviewRow>
-          <ReviewRow t={t} label={t.wizSteps.evidence} onEdit={() => setStep(3)}>
-            {photos.length === 0 ? <span className="text-muted">{t.evNone}</span> : (
-              <div className="space-y-2">
-                <ul className="flex flex-wrap gap-2">
-                  {photos.map((p, i) => (
-                    <li key={p.id}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.url} alt={fillNum(t.evAlt, { n: i + 1 }, lang)} className="size-20 rounded-lg object-cover" />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </ReviewRow>
+          <p className="text-sm text-muted">{t.fpRvLead}</p>
+          {reviewRows.map((r) => <ReviewRow key={r.key} t={t} label={r.label} badge={<ReviewPill t={t} state={r.state} />} why={r.why} onEdit={() => setStep(r.step)}>{r.node}</ReviewRow>)}
           {!video && <Button variant="secondary" onClick={() => setStep(3)}>{photos.length === 0 ? t.vpReviewAdd : t.vdAdd}</Button>}
           {video && <ReviewRow t={t} label={t.vdTitle} onEdit={() => setStep(3)}>{fillNum(t.vdChosen, { sec: video.seconds, mb: Math.max(0.1, Math.round(video.file.size / 100_000) / 10) }, lang)}</ReviewRow>}
           <ExpectationCard t={t} lang={lang} constituencyId={constituencyId} category={category} />
@@ -599,7 +604,15 @@ function VideoJobNote({ t, lang, job }: { t: Dict; lang: Lang; job: { state: "se
   );
 }
 
-function ReviewRow({ t, label, badge, onEdit, children }: { t: Dict; label: string; badge?: React.ReactNode; onEdit: () => void; children: React.ReactNode }) {
+/** One pill per review row. Amber when it needs a check, blue for an AI suggestion, grey for edited and for not checked: never green, never "safe". */
+function ReviewPill({ t, state }: { t: Dict; state: ReviewState }) {
+  if (state === "check") return <Badge tone="warning" icon="!">{t.fpRvCheck}</Badge>;
+  if (state === "likely") return <Badge tone="info" icon="✨">{t.fpRvLikely}</Badge>;
+  if (state === "edited") return <Badge tone="neutral" icon="✎">{t.fpRvEdited}</Badge>;
+  return <Badge tone="neutral" icon="○">{t.fpRvUnchecked}</Badge>;
+}
+
+function ReviewRow({ t, label, badge, why, onEdit, children }: { t: Dict; label: string; badge?: React.ReactNode; why?: ReviewWhy; onEdit: () => void; children: React.ReactNode }) {
   return (
     <Card as="section" className="space-y-1">
       <div className="flex items-center justify-between gap-2">
@@ -607,6 +620,7 @@ function ReviewRow({ t, label, badge, onEdit, children }: { t: Dict; label: stri
         <Button variant="ghost" onClick={onEdit} aria-label={t.reviewEditFor.replace("{field}", label)}>{t.reviewEdit}</Button>
       </div>
       <div className="text-base">{children}</div>
+      {why && <p className="text-sm text-muted">{t[`fpRvWhy_${why}` as "fpRvWhy_empty"]}</p>}
     </Card>
   );
 }
