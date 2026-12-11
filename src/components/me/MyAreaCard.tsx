@@ -5,12 +5,13 @@ import Dialog from "@/components/ui/Dialog";
 import { useLang } from "@/components/ui/useLang";
 import { useLocalValue } from "@/components/ui/useLocalValue";
 import { useT } from "@/components/ui/useT";
+import type { Area } from "@/lib/constituency";
 import { MY_AREA_KEY, type MyArea } from "@/lib/areas-api";
 import AreaPicker from "@/components/mp/AreaPicker";
 import QueryProvider from "@/components/QueryProvider";
 
 /** Settings: the citizen's own area, chosen with the same picker as Find your MP. Kept on this device until the server can store it (B5.7). */
-export default function MyAreaCard() {
+export default function MyAreaCard({ current }: { current?: Area } = {}) {
   const t = useT();
   const lang = useLang();
   const [mine, setMine] = useLocalValue<MyArea | null>(MY_AREA_KEY, null);
@@ -20,7 +21,7 @@ export default function MyAreaCard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-muted">{t.arMyAreaTitle}</p>
-          <p className="font-bold">{mine ? (lang === "bn" ? mine.name_bn : mine.name_en) : t.arNoneSaved}</p>
+          <p className="font-bold">{mine ? (lang === "bn" ? mine.name_bn : mine.name_en) : current ? (lang === "bn" ? current.nameBn : current.nameEn) : t.arNoneSaved}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" className="rounded-full!" onClick={() => setOpen(true)}>{mine ? t.arMyAreaOpen : t.arMyAreaPick}</Button>
