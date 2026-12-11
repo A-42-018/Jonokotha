@@ -26,7 +26,10 @@ export interface TriageInput {
   category: string;
   area: string | null;
   hasLocation: boolean;
+  /** Photos that are finished and clean. */
   photos: number;
+  /** Videos that are finished and clean (counted apart from photos; either one is evidence). */
+  videos?: number;
   /** People who said "me too" (the reporter is not counted). */
   affectedCount: number;
   durationText: string | null;
@@ -130,7 +133,7 @@ export function triage(i: TriageInput): Triage {
   const checks: SureCheck[] = [
     { id: "text", points: len >= 120 ? 25 : len >= 40 ? 15 : 0, max: 25 },
     { id: "place", points: i.hasLocation ? 25 : (i.area ?? "").trim().length >= 3 ? 15 : 0, max: 25 },
-    { id: "photo", points: i.photos > 0 ? 15 : 0, max: 15 },
+    { id: "photo", points: i.photos > 0 || (i.videos ?? 0) > 0 ? 15 : 0, max: 15 },
     { id: "kind", points: i.category !== "other" ? 15 : 0, max: 15 },
     { id: "duration", points: days !== null ? 10 : 0, max: 10 },
     { id: "people", points: heads >= 1 ? 10 : 0, max: 10 },

@@ -59,3 +59,20 @@ export async function guardAdmin(path: string) {
   const denied = cu.role === "admin" ? null : { email: cu.user.email ?? "", role: cu.role as Role };
   return { ...cu, user: cu.user, denied };
 }
+
+/**
+ * Route guard for publisher pages (NT-G2). Signed out: sign-in that returns here. A signed-in account without an active publisher membership gets `denied`.
+ * Step-up: a publisher who has no two-step (aal2) session goes to /mfa and comes back, while the setting gov_publish_requires_mfa is true. This is asked of
+ * the database (`gov_mfa_ok`), independent of enforce_mfa, so the page never disagrees with the 403 `mfa_required` that publishing answers with.
+ */
+export async function guardGov(path: string) {
+  const cu = await currentUser();
+  if (!cu.user) redirect(loginUrl(path));
+  const memberships = cu.actor?.gov ?? [];
+  if (memberships.length > 0) {
+    const { data } = await cu.sb.rpc("gov_mfa_ok");
+    if (data === false) redirect(mfaUrl(path));
+  }
+  const denied = memberships.length > 0 ? null : { email: cu.user.email ?? "", role: cu.role as Role };
+  return { ...cu, user: cu.user, memberships, denied };
+}

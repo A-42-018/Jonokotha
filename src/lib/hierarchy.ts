@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ApiError, fromDbError, parse, rpc, type Ctx, type Result } from "./api";
 import { Lat, Lng } from "./geo";
 import { checkRef } from "./ideas-questions";
+import { representativesByKey } from "./area-reps";
 
 // Phase 5 / B5.7: administrative hierarchy, uncertain-boundary lookup and reviewed location changes.
 const KEY = z.string().max(60).regex(/^[a-z0-9-]+$/, "invalid");
@@ -56,4 +57,37 @@ export async function decideLocationChange(c: Ctx): Promise<Result> {
   const b = parse(z.strictObject({ decision: z.enum(["approve", "reject"]), target: KEY.optional(), note: z.string().trim().max(300).optional() }), c.body);
   if (!z.uuid().safeParse(c.params.id).success) throw new ApiError("not_found", "Not found.");
   return { data: await rpc(c.sb, "decide_location_change", { p_id: c.params.id, p_decision: b.decision, p_target: b.target ?? null, p_note: b.note ?? null }) };
+}
+
+// NT-A1 (migration 0301): the two routes the area picker in the browser calls (src/lib/areas-api.ts). The answers change once a day at most.
+const CODE = z.string().regex(/^[A-Za-z0-9._-]{1,40}$/, "invalid");
+const COUNTRY = z.string().regex(/^[A-Z]{2}$/).default("BD");
+const DAY = { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600" };
+
+/** GET /areas?parent=<code>: children of one area; no parent = districts. Shape: { level, label_bn, label_en, areas: [{ id, name_bn, name_en }] }. */
+export async function listAreas(c: Ctx): Promise<Result> {
+  const q = parse(z.object({ parent: CODE.optional(), country: COUNTRY }), { parent: c.url.searchParams.get("parent") ?? undefined, country: c.url.searchParams.get("country") ?? undefined });
+  return { data: await rpc(c.sb, "area_children", { p_parent_code: q.parent ?? null, p_country: q.country }), headers: DAY };
+}
+
+/** GET /areas/{id}/constituencies: every constituency the area can belong to, in the /representatives/lookup shape plus `certain` and `relation` per match. An unknown area gives an empty list that asks for a manual choice. */
+export async function areaConstituencies(c: Ctx): Promise<Result> {
+  const id = CODE.safeParse(c.params.id);
+  if (!id.success) throw new ApiError("not_found", "Area not found.");
+  const rows = await rpc<{ key: string; name_bn: string; name_en: string; district: string | null; is_demo: boolean; relation: string; certain: boolean }[]>(c.sb, "area_constituencies", { p_code: id.data, p_country: "BD" });
+  const reps = await representativesByKey(c.sb, rows.map((r) => r.key));
+  const matches = rows.map(({ certain, relation, ...a }) => ({ constituency: a, certain, relation, representatives: reps.get(a.key) ?? [] }));
+  return { data: { matches, needs_manual_choice: matches.length === 0 || matches.length > 1 || !matches[0].certain }, headers: DAY };
+}
+
+const ConstituencyUnits = z.strictObject({
+  source: z.strictObject({ name: z.string().trim().min(3).max(200), url: z.url({ protocol: /^https?$/ }).max(500), license: z.string().trim().min(2).max(200), fetched_at: z.iso.date(),
+    reviewed_by: z.string().trim().min(3).max(120), country: z.string().regex(/^[A-Z]{2}$/).default("BD") }),
+  items: z.array(z.strictObject({ constituency_key: KEY, unit_codes: z.array(CODE).min(1).max(200) })).min(1).max(500),
+});
+/** POST /admin/constituency-units/import: which units each constituency covers, from a sourced and second-person-reviewed file. Admin only (the database checks it too). */
+export async function importConstituencyUnits(c: Ctx): Promise<Result> {
+  if (c.actor?.role !== "admin") throw new ApiError("forbidden", "Administrators only.");
+  const b = parse(ConstituencyUnits, c.body);
+  return { status: 201, data: await rpc(c.sb, "import_constituency_units", { p_source: b.source, p_items: b.items }) };
 }

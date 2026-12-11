@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { ApiError, fromDbError, parse, rpc, type Ctx, type Result } from "./api";
-import { runSource, type DueSource } from "./ingest/run";
+import { SLUG_RE } from "./gov-rules";
+import { NOTICE_PARSERS } from "./ingest/parsers";
+import { COLLECTOR_KINDS, runSource, type DueSource } from "./ingest/run";
+import { NOTICE_KINDS } from "./notice-rules";
 import { redactPii } from "./pii";
 import { serviceClient } from "./supabase/service";
 
@@ -21,17 +24,26 @@ async function list(c: Ctx, table: string, select: string, order: string, limit 
 }
 
 // B6.2 ingestion ---------------------------------------------------------------------------------------------------------------------------
-export async function listIngestionSources(c: Ctx): Promise<Result> {
-  admin(c);
-  return list(c, "ingestion_sources", "key,name,kind,url,license,license_checked_at,license_ok,attribution,refresh_hours,min_interval_ms,max_bytes,is_demo,enabled,last_run_at", "created_at");
-}
-const Source = z.strictObject({ key: KEY.min(3), name: z.string().trim().min(3).max(120), kind: z.enum(["boundaries", "representatives", "osm", "service_directory", "helpline", "grs_link", "other"]),
+const Source = z.strictObject({ key: KEY.min(3), name: z.string().trim().min(3).max(120), kind: z.enum(["boundaries", "representatives", "osm", "service_directory", "helpline", "grs_link", "other", ...COLLECTOR_KINDS]),
   url: HTTPS, license: z.string().trim().min(2).max(200), attribution: z.string().trim().max(300).optional(), refresh_hours: z.number().int().min(1).max(8760).optional(),
-  min_interval_ms: z.number().int().min(1000).max(60000).optional(), max_bytes: z.number().int().min(1024).max(52428800).optional(), is_demo: z.boolean().optional() });
+  min_interval_ms: z.number().int().min(1000).max(60000).optional(), max_bytes: z.number().int().min(1024).max(52428800).optional(), is_demo: z.boolean().optional(),
+  // collector sources (kinds gov_*, migration 0305)
+  parser: z.enum(NOTICE_PARSERS).optional(), issuer: z.string().regex(SLUG_RE, "invalid").max(80).optional(), default_kind: z.enum(NOTICE_KINDS).optional(),
+  priority: z.number().int().min(1).max(9).optional(), max_new_per_run: z.number().int().min(1).max(100).optional(), fetch_detail: z.boolean().optional() });
+const COLLECTOR_ONLY = ["parser", "issuer", "default_kind", "priority", "max_new_per_run", "fetch_detail"] as const;
 export async function registerIngestionSource(c: Ctx): Promise<Result> {
   const b = parse(Source, c.body);
-  const id = await rpc<string>(c.sb, "register_ingestion_source", { p_key: b.key, p_name: b.name, p_kind: b.kind, p_url: b.url, p_license: b.license, p_attribution: b.attribution ?? null,
-    p_refresh_hours: b.refresh_hours ?? 168, p_min_interval_ms: b.min_interval_ms ?? 5000, p_max_bytes: b.max_bytes ?? 5242880, p_is_demo: b.is_demo ?? false });
+  const collector = (COLLECTOR_KINDS as readonly string[]).includes(b.kind);
+  const bad: Record<string, string> = {};
+  if (collector && !b.parser) bad.parser = "required_or_invalid";
+  if (collector && b.kind !== "gov_projects" && !b.issuer) bad.issuer = "required_or_invalid";
+  if (!collector) for (const k of COLLECTOR_ONLY) if (b[k] !== undefined) bad[k] = "only for collector sources";
+  if (Object.keys(bad).length) throw new ApiError("validation_failed", "Some fields are missing or invalid.", bad);
+  const common = { p_key: b.key, p_name: b.name, p_kind: b.kind, p_url: b.url, p_license: b.license, p_attribution: b.attribution ?? null,
+    p_refresh_hours: b.refresh_hours ?? (collector ? 24 : 168), p_min_interval_ms: b.min_interval_ms ?? 5000, p_max_bytes: b.max_bytes ?? 5242880, p_is_demo: b.is_demo ?? false };
+  const id = await rpc<string>(c.sb, "register_ingestion_source", collector
+    ? { ...common, p_parser: b.parser, p_issuer: b.issuer ?? null, p_default_kind: b.default_kind ?? null, p_priority: b.priority ?? 5, p_max_new: b.max_new_per_run ?? 20, p_fetch_detail: b.fetch_detail ?? false }
+    : common);
   return { status: 201, data: { id, enabled: false, note: "Disabled until a person checks the licence (POST .../licence)." } };
 }
 export async function reviewIngestionLicence(c: Ctx): Promise<Result> {
@@ -60,7 +72,7 @@ export async function listStagedRecords(c: Ctx): Promise<Result> {
 export async function runIngestionNow(c: Ctx): Promise<Result> {
   admin(c); noBody(c);
   const key = keyParam(c);
-  const { data: s } = await c.sb.from("ingestion_sources").select("id,key,url,kind,license,min_interval_ms,max_bytes,is_demo,enabled,license_ok").eq("key", key).maybeSingle();
+  const { data: s } = await c.sb.from("ingestion_sources").select("*").eq("key", key).maybeSingle();
   if (!s) throw new ApiError("not_found", "Not found.");
   if (!s.enabled || !s.license_ok) throw new ApiError("rule_not_met", "The source is disabled or its licence has not been checked.", { _: "licence_not_checked" });
   const svc = serviceClient();

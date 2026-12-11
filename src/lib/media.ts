@@ -62,11 +62,16 @@ export async function uploadIssuePhoto(sb: SupabaseClient, issue: { id: string }
   return { id: data.id as string, width: img.width, height: img.height, bytes: img.bytes.length, visibility: "private", moderation_status: "pending" };
 }
 
+export const PHOTO_URL_SECONDS = 300;
+/** Video links last an hour so a paused clip can be resumed (E4); photos stay at five minutes. */
+export const VIDEO_URL_SECONDS = 3600;
+
 /**
- * Photos of an issue with short-lived signed URLs (5 minutes). The reporter and in-scope office see all; everyone else sees
- * only photos the office approved for public display on a publicly visible issue.
+ * Photos and videos of an issue with short-lived signed URLs (photos 5 minutes, videos 1 hour). The reporter and in-scope office see all ready, clean
+ * items; everyone else sees only items the office approved for public display on a publicly visible issue. Items that failed the safety check are
+ * never listed. Posters live in the photo bucket (G2).
  */
-export async function listIssuePhotos(sb: SupabaseClient, ref: string) {
+export async function listIssueMedia(sb: SupabaseClient, ref: string) {
   const svc = serviceClient();
   if (!svc) return [];
   const { data: priv } = await sb.from("issues").select("id").eq("ref", ref).maybeSingle();      // RLS: reporter or office scope only
@@ -77,16 +82,41 @@ export async function listIssuePhotos(sb: SupabaseClient, ref: string) {
     issueId = pub?.id;
   }
   if (!issueId) return [];
-  let q = svc.from("issue_media").select("id,storage_path,caption,width,height,visibility,moderation_status,created_at,media_type,duration_seconds,poster_path").eq("issue_id", issueId).eq("upload_status", "ready").order("created_at");
+  let q = svc.from("issue_media").select("id,storage_path,caption,width,height,visibility,moderation_status,created_at,media_type,duration_seconds,poster_path,bytes,mime_type,has_audio,scan_status").eq("issue_id", issueId).eq("upload_status", "ready").neq("scan_status", "infected").order("created_at");
   if (!all) q = q.eq("visibility", "public").eq("moderation_status", "approved");
   const { data: rows } = await q;
   const ready = (rows ?? []).filter((r) => r.media_type !== "video" || r.moderation_status !== "rejected");
   if (!ready.length) return [];
-  const sign = async (bucket: string, paths: string[]) => new Map(((await svc.storage.from(bucket).createSignedUrls(paths, 300)).data ?? []).map((s) => [s.path, s.signedUrl]));
-  const photoUrls = await sign(BUCKET, ready.filter((r) => r.media_type !== "video").map((r) => r.storage_path));
+  const sign = async (bucket: string, paths: string[], seconds: number) => new Map(paths.length ? ((await svc.storage.from(bucket).createSignedUrls(paths, seconds)).data ?? []).map((s) => [s.path, s.signedUrl]) : []);
   const videos = ready.filter((r) => r.media_type === "video");
-  const videoUrls = videos.length ? await sign("issue-video", videos.flatMap((r) => [r.storage_path, ...(r.poster_path ? [r.poster_path] : [])])) : new Map<string, string>();
-  return ready.map((r) => ({ id: r.id, type: r.media_type === "video" ? "video" : "image", url: (r.media_type === "video" ? videoUrls : photoUrls).get(r.storage_path) ?? null,
-    ...(r.media_type === "video" ? { poster_url: r.poster_path ? videoUrls.get(r.poster_path) ?? null : null, duration_seconds: r.duration_seconds } : {}),
-    caption: r.caption, width: r.width, height: r.height, ...(all ? { visibility: r.visibility, moderation_status: r.moderation_status } : {}) }));
+  const photoPaths = [...ready.filter((r) => r.media_type !== "video").map((r) => r.storage_path), ...videos.flatMap((r) => (r.poster_path?.includes("/posters/") ? [r.poster_path] : []))];
+  const photoUrls = await sign(BUCKET, photoPaths, PHOTO_URL_SECONDS);
+  const videoUrls = await sign("issue-video", videos.map((r) => r.storage_path), VIDEO_URL_SECONDS);
+  return ready.map((r) => r.media_type === "video"
+    ? { id: r.id, type: "video" as const, url: videoUrls.get(r.storage_path) ?? null, poster_url: r.poster_path ? photoUrls.get(r.poster_path) ?? null : null, duration_seconds: r.duration_seconds as number | null,
+        bytes: r.bytes as number | null, mime_type: r.mime_type as string | null, has_audio: r.has_audio as boolean | null, caption: r.caption, width: r.width, height: r.height,
+        ...(all ? { visibility: r.visibility, moderation_status: r.moderation_status } : {}) }
+    : { id: r.id, type: "image" as const, url: photoUrls.get(r.storage_path) ?? null, caption: r.caption, width: r.width, height: r.height, ...(all ? { visibility: r.visibility, moderation_status: r.moderation_status } : {}) });
+}
+
+/** The old name, kept so existing callers keep working: it now returns videos as well, each with `type`. */
+export const listIssuePhotos = listIssueMedia;
+
+/**
+ * Malware scan for a file that is already in storage, by short-lived link (nothing is downloaded here). Fails closed: with a scanner configured,
+ * anything but a clean answer rejects the file. With no scanner it answers "not_scanned" (the `media_scan` job scans it when one appears).
+ * P5-6 plugs the real provider in here: MALWARE_SCAN_URL receives {"url": "..."} and answers {"clean": true|false}.
+ */
+export async function scanForMalwareUrl(url: string): Promise<"clean" | "not_scanned"> {
+  const scanner = process.env.MALWARE_SCAN_URL;
+  if (!scanner) return "not_scanned";
+  try {
+    const res = await fetch(scanner, { method: "POST", headers: { "content-type": "application/json", ...(process.env.MALWARE_SCAN_TOKEN ? { authorization: `Bearer ${process.env.MALWARE_SCAN_TOKEN}` } : {}) }, body: JSON.stringify({ url }), signal: AbortSignal.timeout(15_000) });
+    const j = (await res.json().catch(() => null)) as { clean?: boolean } | null;
+    if (res.ok && j?.clean === true) return "clean";
+    throw new ApiError("validation_failed", "The file was rejected by the safety check.", { file: "rejected" });
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
+    throw new ApiError("unavailable", "The safety check is unavailable. Try again later.");
+  }
 }

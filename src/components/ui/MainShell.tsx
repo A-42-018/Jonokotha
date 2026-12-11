@@ -11,7 +11,7 @@ import { tabBarHidden } from "./nav";
 export default function MainShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const path = usePathname();
   // Workspace and browsing pages use the full desktop width; forms and reading pages keep a centred narrow column.
-  const wide = path === "/" || ["/office", "/dev/screens/office", "/dev/screens/case", "/dev/screens/announcements", "/dev/screens/admin-verification", "/dev/screens/admin-moderation", "/admin", "/area", "/ideas", "/login", "/issue", "/me"].some((p) => path === p || path.startsWith(`${p}/`)) && !path.startsWith("/ideas/new");
+  const wide = path === "/" || ["/office", "/dev/screens/office", "/dev/screens/case", "/dev/screens/announcements", "/dev/screens/admin-verification", "/dev/screens/admin-moderation", "/dev/screens/admin-notices", "/dev/screens/admin-notice-sources", "/dev/screens/admin-gov", "/dev/screens/admin-project-imports", "/dev/screens/office-events", "/admin", "/area", "/ideas", "/login", "/issue", "/me"].some((p) => path === p || path.startsWith(`${p}/`)) && !path.startsWith("/ideas/new");
   const bar = !tabBarHidden(path);
   return (
     <>

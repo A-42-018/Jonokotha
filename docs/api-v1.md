@@ -115,8 +115,8 @@ Everything below needs an `Idempotency-Key` only where stated; POSTs accept one 
 | `POST /issues` | Now also takes `lat, lng` (inside Bangladesh), `locationSource (device\|map\|manual_area)`, `locationAccuracyM`; `constituencyId` is optional when coordinates are sent (derived from the boundary; 422 `constituencyId` if no area contains the point). The exact point is private; `GET /issues*` items carry `location: {lat, lng, approximate: true}` snapped to a grid cell (`app_settings.public_location_precision_m`, default 300 m). |
 | `GET /issues` | New filters: `area` (text), `from`, `to` (dates), `near=lat,lng` with `radius_km` (0.1-50, on the approximate points). |
 | `POST /issues/{ref}/media` (multipart `file`, `caption?`) | Reporter only. Type decided by content (JPEG, PNG, WebP), up to 8 MB; re-encoded as JPEG (longest edge 1600) so all EXIF/GPS is dropped; optional malware-scan hook (`MALWARE_SCAN_URL`, fails closed); max 5 per issue; stored in the private `issue-media` bucket, `private` and `pending` until the office reviews it. Needs `SUPABASE_SERVICE_ROLE_KEY`. |
-| `GET /issues/{ref}/media` | Signed URLs (5 min). Reporter and office: all photos; everyone else: only photos approved for public display. |
-| `POST /office/issues/{ref}/media/{id}` `{visibility, status}` | Office (`update` permission) approves or rejects a photo and sets `private\|office\|public`. Audited. |
+| `GET /issues/{ref}/media` | Photos and videos with signed URLs (photos 5 min, videos 1 hour). Each item has `type: image\|video`; a video adds `poster_url`, `duration_seconds`, `bytes`, `mime_type`, `has_audio`. Reporter and office: all finished, clean items; everyone else: only items approved for public display. Items that failed the safety check are never listed. |
+| `POST /office/issues/{ref}/media/{id}` `{visibility, status, checklist?}` | Office (`update` permission) approves or rejects a photo or video and sets `private\|office\|public`. Only a finished, clean upload can be approved. A public video needs `checklist` `{no_bystanders, no_children, no_plates, sound_ok}` all true (migration 0300). Audited. |
 
 ## Ideas and questions
 | Method and path | Notes |
@@ -265,10 +265,15 @@ An MP can neither alter audit history nor delete reports: no write grant on `aud
 
 ## Report fields and video (B5.6)
 `POST /issues` accepts `duration` (≤100 characters, "how long") and `affectedWho` (≤200, "who or what is affected"); both are office-only (`GET /office/issues/{ref}` returns `duration_text`, `affected_who`) and are not in any public view. Video, one per issue, private and pending review until the office decides:
-1. `POST /issues/{ref}/video` `{mime_type: video/mp4|webm|quicktime, bytes ≤ 20 MB, duration_seconds ≤ 180, caption?}` → `{id, upload: {path, token, signed_url}}` (the reporter only; 409 when a video exists).
+1. `POST /issues/{ref}/video` `{mime_type: video/mp4|webm|quicktime|3gpp, bytes ≤ 50 MB, duration_seconds ≤ 180, caption?}` → `{id, upload: {path, token, signed_url, method, max_bytes, resumable?}}` (the reporter only; 409 when a video exists; 429 with `field_errors.video = daily_limit` and `Retry-After` once the person has started `video_daily_limit` videos in 24 hours).
 2. The client uploads straight to storage on the signed URL (serverless request bodies are too small for video); originals are stored as sent, never transcoded.
 3. `POST /issues/{ref}/video/{id}/complete` → the server checks size and the real container type (not the declared one) and runs the malware hook if configured (fails closed); a bad file is deleted and the row `rejected` (422 `video`).
-4. Optional `POST /issues/{ref}/video/{id}/poster` (multipart `file` ≤ 1 MB): the poster frame captured on the device, re-encoded with metadata removed.
+4. Optional `POST /issues/{ref}/video/{id}/poster` (multipart `file` ≤ 1 MB): the poster frame captured on the device, re-encoded with metadata removed, stored in the photo bucket at `<issue>/posters/<media>.jpg`.
+5. `DELETE /issues/{ref}/video/{id}` (the reporter only): takes back an unfinished, failed or unwanted video (objects and row removed) unless the office already made it public, so a failed upload never blocks a new one. 404 for anyone else; 409 `video_public` when public.
+
+NT-V2 (migration 0309): the limit is 50 MB (was 20 MB) and `video/3gpp` is accepted (a 3GP file still needs a video track, step 3). `upload.resumable` `{endpoint, bucket, object_name, chunk_bytes}` is present only while the server flag `video_resumable` is on (it starts off): the browser may then send the file to `endpoint` as a resumable (TUS 1.0) upload in `chunk_bytes` pieces, authorised by the person's own session and the insert-only storage policy of 0309, and must still call step 3 afterwards. The `signed_url` stays valid as the fallback. The daily-limit check is skipped until 0309 is applied. Written without a database: not run against one.
+
+NT-V1 changes to step 3: the server reads only the start (and, when the index sits at the end, the end) of the stored file with ranged requests; checks the brand (HEIC, AVIF, M4A, M4B, M4P and 3GP are refused), a video track and the duration (above the cap plus 2 s, or more than 20% off the browser's figure, is refused); records `has_audio` and `container_brand`; field errors `size`, `type`, `no_video`, `long`, `duration`.
 `GET /issues/{ref}/media` lists photos and videos (`type`, signed `url`, `poster_url`); only office-approved public items are shown to the public.
 
 ## Hierarchy and location (B5.7)
@@ -277,6 +282,9 @@ An MP can neither alter audit history nor delete reports: no write grant on `aud
 | `GET /admin-units?level=&parent=<code>` | public | division → district → upazila/city → union/ward (imported, sourced, dated) |
 | `POST /admin/admin-units/import` | admin | `{source: {name, url, license, fetched_at}, units[≤500]}` parent first; a union under a division is 422; repeatable |
 | `POST /admin/constituencies/{key}/units` | admin | link units to an area |
+| `GET /areas?parent=<code>` | public | NT-A1: children of one area for the area picker, `{level, label_bn, label_en, areas: [{id, name_bn, name_en}]}`; no parent = districts; unknown parent = empty list. `Cache-Control: public, s-maxage=86400` |
+| `GET /areas/{id}/constituencies` | public | NT-A1: every constituency one area can belong to, in the `/representatives/lookup` shape plus `certain` and `relation` (`covering`, `partial`, `district_fallback`) per match; `needs_manual_choice` unless exactly one covering match; unknown area = empty list; cached for a day |
+| `POST /admin/constituency-units/import` | admin | NT-A1: `{source: {name, url, license, fetched_at, reviewed_by}, items[≤500]: [{constituency_key, unit_codes[]}]}` from the delimitation gazette; second reviewer required; audited; repeatable |
 | `GET /constituencies/lookup?lat=&lng=` | public | `{candidates: [{key, name_*, method, certain}], uncertain, manual_choice_allowed}`: **all** areas that could contain the point |
 | `POST /issues` | citizen | with coordinates but no `constituencyId`, several candidates → 422 `constituencyId: ambiguous` (the person chooses) |
 | `POST /issues/{ref}/location` | reporter, office with `update` | `{lat, lng}`; same area → 200 applied; would move the report or cannot be placed → **202** `{review_id, candidates}` |
@@ -324,14 +332,15 @@ All routes follow the common rules (session identity, strict Zod bodies, rate li
 ### Administrator: data ingestion and helplines (B6.2)
 | Method and path | Body | Notes |
 |---|---|---|
-| `GET\|POST /admin/ingestion/sources` | `{key, name, kind, url (https), license, attribution?, refresh_hours?, min_interval_ms? (>=1000), max_bytes?, is_demo?}` | Register (disabled). Unknown keys such as `personal_data` are 422; robots and personal data rules cannot be switched |
+| `GET\|POST /admin/ingestion/sources` | `{key, name, kind, url (https), license, attribution?, refresh_hours?, min_interval_ms? (>=1000), max_bytes?, is_demo?}`; for the kinds `gov_notices`, `gov_tenders`, `gov_jobs`, `gov_gazette`, `gov_projects` also `{parser: npf_notice_table\|rss\|atom\|link_list_pdf\|json_list\|ckan, issuer (slug of a verified body; optional only for gov_projects), default_kind?, priority? 1..9, max_new_per_run? 1..100, fetch_detail?}` | Register (disabled). Unknown keys such as `personal_data` are 422; robots and personal data rules cannot be switched. A `gov_*` address must be on an official domain (422). Those fields are refused for other kinds. `GET` also returns them, with `issuer` as a slug |
+| `POST /admin/ingestion/sources/{key}/preview` | `{}` | Administrator (3 per minute): fetch the registered page once and parse it. Writes nothing, works while the source and the `notice_collector` flag are off. Returns `{outcome: ok\|blocked_robots\|http_error\|too_large\|error\|parse_failed, http_status, bytes, robots_allowed, total, items[] (20 at most)}`; 409 `no_parser` or `source_domain` |
 | `POST /admin/ingestion/sources/{key}/licence` | `{license_ok, checked_on?, enable?}` | Record the licence reading; only then can the source be enabled. Audited |
 | `POST /admin/ingestion/sources/{key}/toggle` | `{enabled}` | 409 `licence_not_checked` when enabling an unchecked source |
 | `POST /admin/ingestion/sources/{key}/run` | `{}` | Run now (3 per minute): polite fetch, lineage, staging. Returns `{status: ok\|unchanged\|blocked_robots\|http_error\|too_large\|error, staged, rejected}` |
 | `GET /admin/ingestion/runs?source=&limit=`, `GET /admin/ingestion/sources/{key}/records?status=` | | Run history; staged records (payload, status, `pii_flags`) |
 | `GET\|POST /admin/helplines` | `{key, number: 3-6 digits, name_bn, name_en, purpose_*?, source_url? (https), is_demo?}` | Propose (status `pending`, hidden). Changing number, names or source resets to pending |
 | `POST /admin/helplines/{key}/verify` | `{decision: verified\|rejected, method (10+ chars), evidence_checksum?, valid_days: 7..365 = 90}` | A **different** administrator than the proposer (409 `second_person`). Shown publicly until `review_due_at`; then hidden and marked stale by the daily job |
-| `POST\|GET /api/internal/ingest` | | `Authorization: Bearer $CRON_SECRET`. Refresh due sources and expire stale helplines. The daily `/api/internal/maintenance` does the same and reports `ingestion` and `pilot` in its output |
+| `POST\|GET /api/internal/ingest` | | `Authorization: Bearer $CRON_SECRET`. Refresh due sources and expire stale helplines. Works for about 40 seconds; sources not reached are reported as `skipped_budget` and stay due. `.github/workflows/collector.yml` calls it hourly when `SCHEDULES_ON` is `true`. The daily `/api/internal/maintenance` does the same and reports `ingestion` and `pilot` in its output |
 
 ### Administrator: governance, operations, pen-test (B6.3, B6.4, B6.7)
 | Method and path | Body | Notes |
@@ -606,3 +615,115 @@ Office only; the database (`office_can`, `is_admin`) decides. Migrations 0111 to
 | `GET` / `POST /office/projects/{ref}/evidence` | Office-only evidence notes (`note`, optional `url`). Add: manager or MP, audited. Nothing is published. |
 | `GET /office/audit-log?constituency=&before=&limit=` | Audit trail of one office, no before/after values, actors as office roles. Manager, MP, administrator. The read is itself recorded. |
 | `GET /liaison/cases`, `POST /liaison/referrals/{id}/acknowledge \| updates \| reference \| close` | Already existed; the agency liaison screen now uses them. |
+
+## Government structure (NT-G1, migration 0302)
+Public routes read only verified data and sit behind the server flag `gov_directory` (off until switched on: 404 `feature_disabled`). They are cached `public, max-age=60, s-maxage=300, stale-while-revalidate=600`. Admin routes are not behind the flag, so the data can be entered before it is shown. Every write is audited; a body or office holder is only ever public after a DIFFERENT person verified or published it (`rule_not_met` with `self_verification` or `self_review`).
+
+| Method and path | Who | Effect |
+|---|---|---|
+| `GET /gov/bodies?kind=&level=&parent=<slug>&q=&limit=&after=<slug>` | public | verified bodies, ordered by slug; `page.next_cursor` is the last slug; `parent_slug` is set only while the parent is verified |
+| `GET /gov/bodies/{slug}` | public | `{body, children, office_holders: {current, past}, agencies}` for one verified body; unknown or unverified = 404 |
+| `GET /gov/office-holders?body=<slug>&title=&current=1` | public | published and ended holders of verified bodies; `photo_path` only for a holder linked to a verified MP (that MP's existing photo) |
+| `GET /gov/office-holders/{id}` | public | one such holder; draft or withdrawn = 404 |
+| `GET /admin/gov/bodies?status=&q=&limit=&after=` | admin, moderator | every body with `created_by_me` (the signed-in person cannot verify those) |
+| `POST /admin/gov/bodies` | admin | `{slug, kind, level, name_bn, name_en, parent_slug?, admin_unit_code?, short_name?, website_url?, notice_board_url?, official_domains?, source_url?, source_checked_at?}`: create (201) or edit (200); always a draft afterwards; an unchanged repeat keeps `verified`; the website must sit on an official domain; local bodies need a unit at the matching level; cycles refused |
+| `POST /admin/gov/bodies/{slug}/verify` | admin, moderator | `{decision: verify \| reject \| deactivate \| reactivate, note?}`; `verify` is refused for the creator and needs the source link and check date; `reject` and `deactivate` need a note of 5 characters or more |
+| `POST /admin/gov/import` | admin | `{source: {name, url, license, fetched_at}, items[≤500]}`: a sourced list of bodies, parents first; imported bodies are drafts; repeatable |
+| `GET /admin/gov/office-holders?status=&body=` | admin, moderator | every holder with its body and `created_by_me` |
+| `POST /admin/gov/office-holders` | admin | `{id?, body_slug, name_bn, name_en, title, portfolio_note?, term_start, source_url, source_checked_at}`: one source link per person, dates not in the future, no photo field; an edit of a published holder sends it back to draft; an ended or withdrawn one cannot be edited. There is no bulk import of people |
+| `POST /admin/gov/office-holders/{id}/publish` | admin, moderator | a different person than the creator; the body must be verified; a body has one current `minister` and one `head_of_government` (end the earlier term first: `current_holder_exists`) |
+| `POST /admin/gov/office-holders/{id}/end` | admin, moderator | `{term_end, note?}` between the start date and today; the person stays visible as a past holder |
+| `POST /admin/gov/office-holders/{id}/withdraw` | admin, moderator | `{reason}` (5 characters or more); hides the record at once; cannot be reopened |
+| `GET /admin/gov/category-map` | admin, moderator | `{categories, map: [{category, basis, note, body}]}` |
+| `POST /admin/gov/category-map` | admin | `{category, body_slug, basis?: primary \| supporting \| oversight, note?, remove?}`; for statistics only, report routing is unchanged |
+| `POST /admin/gov/agency-link` | admin | `{agency: <agency key>, body_slug: <slug> \| null}` |
+
+The public MCP tool `agency_directory` also returns `gov_body` and `ministry` for an agency linked to a verified body (both null otherwise).
+
+## Verified publisher accounts (NT-G2, migration 0303)
+Invitation only; there is no self sign-up. Everything below is private (`Cache-Control: private, no-store` where a token or a membership is returned). Rules live in the database: single-use token, the invited and confirmed email, a different administrator to verify, a second signature for ministries, and a two-step (aal2) session for publish, withdraw and correct. Refusals use the stable codes: 409 `self_verification` / `self_countersign` / `self_reinstate` / `self_approval` / `already_invited` / `already_member` / `not_staff` / `body_not_verified`; 403 with `field_errors._ = mfa_required` when the second step is missing.
+
+| Method and path | Who | Effect |
+|---|---|---|
+| `GET /office/gov/me` | signed in | `{memberships[], mfa_ok, aal}`: the caller's own memberships (pending and suspended too) with `actions` and `mfa_actions`; reading never needs the second step |
+| `POST /gov-invitations/accept` | signed in | `{token}` (48 hex characters): the invited person, with the invited and confirmed email, becomes a **pending** member; nothing is allowed until verified |
+| `GET /admin/gov/members?body=<slug>` | admin | `{members[], invitations[]}` with the short form of the verification (method, when, who by "me"); no notes, no tokens |
+| `POST /admin/gov/members` | admin | `{body, email, role: editor \| approver \| viewer, exception_reason?}`: the address must be on one of the body's `official_domains`, otherwise a recorded reason of 10 characters or more; the body must be verified; the token (`invite_token`) is returned once and no email is sent |
+| `POST /admin/gov/members/invitations/{id}/revoke` | admin | revoke a pending invitation |
+| `POST /admin/gov/members/{id}/verify` | admin | `{method: official_letter \| callback \| in_person \| other_documented, note (10+)}`: records the out-of-band check; refused for the member and for the administrator who invited; the account must already be an active staff account; for a ministry or a division the member stays pending until a second administrator calls this again with `{note}` (countersign) |
+| `POST /admin/gov/members/{id}/status` | admin | `{status: active \| suspended \| removed, reason (5+)}`: reinstating (`active`) is refused for the administrator who suspended; a removed member must be invited again |
+| `POST /admin/gov/bodies/{slug}/self-publish` | admin | `{value, reason?}`: lets a body publish without a second approver; `true` needs a reason of 10+ characters, a verified body and an administrator other than the creator of the body entry |
+
+## MP works data and area events (NT-W1, migration 0306)
+Nothing here is invented: the migration seeds no project and no event. Server flags `mp_works` and `area_events` are **off** until an administrator switches them on; while off, every route below answers 404 `feature_disabled`. Writes go only through audited database functions, and where an MP's approval is on for the area they wait as approval requests like any other publication (a new event: target type `event`; a change to a published event: `event` with `payload.changes`; a change of project links: `project_change` with `payload.links`; both are checked again when applied).
+
+| Method and path | Who | Effect |
+|---|---|---|
+| `GET /representatives/{id}/works` | public | `{representative_id, constituencies[], ongoing[], upcoming[], recently_completed[], delayed_milestones[], upcoming_events[], commitments_due[], as_of}` for a verified MP; unknown, unverified or malformed id = 404. Works are the projects linked to the MP plus projects of the MP's current areas that name no MP. No ranking, no score. Cached 60 s |
+| `GET /area-events?constituency=&kind=&from=&to=&project=&limit=` | public | published events, and cancelled ones that were published (with `cancel_reason`), soonest first; `from` and `to` are dates (default: from a day ago); `kind` is one of `inauguration, foundation_stone, public_hearing, camp, meeting, distribution, other`; `limit` 1-100. Drafts and waiting events never appear. Cached 60 s |
+| `GET /area-events/ics?` same filters | public | the same list as an iCalendar file (`text/calendar`): CRLF lines folded at 75 octets, text escaped, times in UTC, `STATUS:CANCELLED` for a cancelled event |
+| `GET /office/area-events?constituency=&status=&limit=` | office, administrator | every event of the area in every status, never cached |
+| `POST /office/area-events` | manager, MP, administrator | `{constituency, kind, title (5-150), starts_at, publish?, description?, ends_at?, venue_text?, source_url (https)?, project_ref?, representative_id?}`; answers 201 `{ref, status, approval_required}`; `publish: true` publishes, or sends it to the MP where approval is on; `Idempotency-Key` optional; the time must be between 30 days ago and 2 years ahead; free text goes through the personal-data filter. Audited |
+| `PATCH /office/area-events/{ref}` | same | `{constituency, publish?, ...fields}`: change a draft (and publish it), or a published event (waits for the MP where approval is on); a cancelled event cannot be changed (409); an event waiting for the MP cannot be changed (409). Audited |
+| `POST /office/area-events/{ref}` | same | `{status: cancelled \| draft, reason?}`: `cancelled` needs a public reason of 5-300 characters; `draft` takes a waiting event back. Audited |
+| `POST /office/projects/{ref}/links` | manager, MP, administrator | `{representative_id?, implementing_body_slug?, agency_key?, work_kind?, location_text?, lat?, lng?}`; a key set to `null` clears it; the MP must serve the project's area, the body must be verified, latitude and longitude go together; the place is stored to about 100 m and shown publicly to about 1 km. Answers `{ref, approval_required}` |
+| `GET /projects`, `GET /projects/{ref}` | public | now also carry `representative_id, implementing_body_slug, implementing_body_name_bn/en` (a verified body only), `agency_key, work_kind, location_text, lat, lng, source_kind`; `GET /projects` also filters by `representative=`, `body=`, `kind=` and `phase=ongoing\|upcoming\|completed` |
+
+## Notices core (NT-N1, migration 0304)
+Private routes for the people who post and review notices. The public read routes come with NT-N2 (0307). Everything here answers `Cache-Control: private, no-store`. Every rule (two people, self-publish, the daily cap, the domain allowlist, the state machine, the two-step session) is the database's (`docs/state-machine.md`); each write route calls `requireGovAction` (office) or the reviewer check (admin) before it writes. Refusals: 403 with `field_errors._` = `mfa_required` (start the second step) or `no_permission`; 409 `invalid_transition` (not allowed from this status); 409 `rule_not_met` with `_` = `self_approval`, `self_publish_not_allowed`, `daily_cap`, `duplicate_memo`, `duplicate_source`, `correction_open`, `correction_target_changed`, `body_not_verified`, `draft_limit`, `file_limit` or `duplicate_file`; 422 with the field name (a link off the allowlist is `source_domain`). Written without database access: not run against a database.
+
+The office routes sit behind the server flag `gov_publishers` (404 `feature_disabled` while it is off).
+
+| Method and path | Who | Effect |
+|---|---|---|
+| `GET /office/gov/notices?body=&status=&kind=&limit=&after=` | members of a body, administrator | `{items[], source_suffixes[]}`: notices of the caller's bodies (an administrator names `body`); never collected items; cursor paging; `source_suffixes` lets a form check a link before sending |
+| `POST /office/gov/notices` | editor, approver | `{body: <slug>, kind?, topics?, title_bn?, title_en?, summary_bn?, summary_en?, body_bn?, body_en?, memo_no?, issued_on?, closes_at?, closing_note?, expires_at?, scope_level?, source_url?, source_checked_at?, areas?: [{admin_unit_id} or {constituency_id}]}`: a new draft; answers 201 `{ref, status: draft, ...}`. A plain closing day means the end of that day in the country's time zone. `constituencies?: [<seat key>]` replaces `areas` and makes the notice seat-scoped (also on PATCH; an unknown key is 422) |
+| `GET /office/gov/notices/{ref}` | any member with `view` | the notice with `areas[]` and `files[]` |
+| `PATCH /office/gov/notices/{ref}` | editor, approver | the same fields (only the keys sent; `null` clears a text) and `areas`: change a draft; 409 once it is submitted |
+| `POST /office/gov/notices/{ref}/submit` | editor, approver | draft to submitted; 422 with the first missing field (`issuer`, `title_bn`, `summary_bn`, `areas`) |
+| `POST /office/gov/notices/{ref}/return` | approver | `{note (5+)}`: submitted back to draft |
+| `POST /office/gov/notices/{ref}/publish` | approver, two-step | published; 409 `self_approval` for the person who wrote, changed or submitted it (unless the body may self-publish); 409 `self_publish_not_allowed` for a draft that was never submitted; 10 per minute |
+| `POST /office/gov/notices/{ref}/withdraw` | approver, two-step | `{reason (10+)}`: withdrawn; the page stays as a tombstone with this public reason |
+| `POST /office/gov/notices/{ref}/correct` | approver, two-step | `{note (5+), fields?}`: answers 201 with a new draft (`correction_of`); publishing it supersedes the old notice |
+| `POST /office/gov/notices/{ref}/files` | editor, approver | multipart field `file` (PDF, JPEG or PNG, 10 MB at most: a PDF must start with `%PDF-`, an image is re-encoded; scanned, 503 when a configured scanner is unreachable) or JSON `{url, title?}` for an official link; drafts only; at most 10 |
+| `DELETE /office/gov/notices/{ref}/files/{id}` | editor, approver | remove an attachment from a draft |
+| `GET /admin/notices?status=&origin=&kind=&body=&limit=&after=` | administrator, moderator | the review queue (`status` defaults to `collected`) and every other state |
+| `GET /admin/notices/{ref}` | administrator, moderator | the notice with areas, files and `possible_duplicates[]` (`same_page`, `same_page_other_source`, `same_memo`, `same_title`) |
+| `PATCH /admin/notices/{ref}` | administrator | change a draft the administrator typed from a link |
+| `POST /admin/notices/from-link` | administrator | `{issuer: <slug of a verified body>, source_url (https, allowlisted), fields?, areas?}`: a draft with origin `admin`; 409 `duplicate_source` when the page is already a notice. A different administrator or moderator publishes it |
+| `POST /admin/notices/{ref}/review` | administrator, moderator | `{decision: approve \| reject \| duplicate, note?, duplicate_of?: <ref>, changes?: {issuer?, ...fields, areas?}, constituencies?: [<seat key>]}` (`constituencies` makes it a seat-scoped notice and replaces `areas`; an unknown key is 422): approving needs the second step and publishes; `reject` needs a note of 5+ characters; `duplicate` keeps the other notice and remembers this link on it |
+| `POST /admin/notices/{ref}/publish` | administrator, moderator, two-step | publish a notice typed from a link; 409 `self_approval` for the typist |
+| `POST /admin/notices/{ref}/withdraw` | administrator, moderator, two-step | `{reason (10+)}`: for a collected or typed notice (a body's notice is withdrawn by the body) |
+| `POST /admin/notices/{ref}/hide` | administrator, moderator, two-step | `{reason (10+)}`: published or withdrawn to hidden (not public at all) |
+| `POST /admin/notices/{ref}/unhide` | administrator, two-step | `{reason (10+)}`: back to what it was |
+| `POST /admin/notices/{ref}/files`, `DELETE /admin/notices/{ref}/files/{id}` | administrator, moderator | the same as the office file routes, for a collected item or a typed notice |
+| `POST /admin/notices/{ref}/ai-draft` | administrator, moderator | behind `notice_ai_drafts` (404 `feature_disabled`): reads the official page (robots.txt obeyed) and stores an AI draft on a collected item; answers `{ref, fields, flags[], used_model, original_text, quotes[], action_needed}`. Publishes nothing; 409 `invalid_transition` unless collected; 503 with `_` = `no_key`, `nothing_to_read`, `timeout`, `refused`, `invalid_output`, `error`, `not_logged`, `not_saved` or `not_configured`; 10 a minute |
+| `POST /api/internal/notice-drafts` | internal | `Authorization: Bearer $CRON_SECRET`. Hourly after the collector: one AI draft within `notice_ai_daily_cap` a day; nothing without the flag, the cap or a model provider |
+| `GET /admin/notice-domains` | administrator, moderator | the allowlist of official domain suffixes |
+| `POST /admin/notice-domains` | administrator | `{suffix, reason (10+), active?}`: add an exception or switch one off; the default suffix cannot be switched off (409 `default_domain`). Audited |
+
+### Government notices: public read side (NT-N2, migration 0307, not applied yet)
+
+All routes read only the public views, so a draft, submitted, collected, rejected or hidden notice never appears. All are behind the server flag `gov_notices` (404 `feature_disabled` while off). Public answers carry `Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=600`.
+
+| Method and path | Who | Notes |
+|---|---|---|
+| `GET /notices?kind=&body=<slug>&constituency=<seat key>&national=0&q=&open=1&scope=&limit=&cursor=` | public | published notices and withdrawn tombstones, newest first; `state_label` is `active`, `closed`, `corrected` or `withdrawn`; `constituency` includes national ones unless `national=0`; `open=1` keeps only `active` |
+| `GET /notices/{ref}` | public | `{notice, areas[], files[]}`; a withdrawn notice has no text, link or files, only `withdraw_reason` |
+| `GET /notices/{ref}/files/{id}` | public | 302 to the official link, or to a 10-minute signed link for a stored file; `private, no-store`. A stored PDF that no scanner cleared is not listed and answers 404 |
+| `GET /notices/feed?format=atom\|rss&lang=bn\|en&kind=&body=` | public | the latest 50 notices, withdrawn ones left out; `max-age=900` |
+| `GET /board/{constituency}?kinds=a,b&national=0&limit=&cursor=` | public | one list of `item_type` `notice`, `announcement`, `alert`, `event` for the seat; `kinds` takes item types or kinds |
+| `GET /gov/bodies/{slug}/feed?format=json\|atom\|rss&descendants=1&lang=&limit=&cursor=` | public | the notices of one verified body, with the bodies under it when asked |
+| `GET /gov/bodies/{slug}/stats?months=` | public (flag `gov_directory`) | figures of one body and everything under it: reports by month, referrals, notices, projects, reports by division; counts from 1 to 4 are null |
+| `GET /me/notice-feed?limit=&cursor=` | signed in | notices from followed bodies (and those under them), followed kinds and followed areas; `private, no-store` |
+
+Changes to existing routes: `POST /me/follows` also takes `type: gov_body` (slug of a verified body) and `type: notice_kind` (a notice kind); `GET /search` also returns `kind: notice` (current published notices only); `POST /reports` and the moderation routes accept `type: notice` (hide needs a reason of 10+ characters and the second sign-in step; only an administrator restores); `muted_types` accepts `gov_notice`; `GET /open-data/{slug}` also serves `gov-notices`, `gov-bodies`, `gov-office-holders`, `area-events` (still behind `open_data`). The public MCP server also has `government_notices`, `area_notice_board` and `government_directory`.
+
+## Project import review (NT-W2, migration 0311)
+
+| Route | Body / query | Notes |
+|---|---|---|
+| `GET /admin/project-imports` | `status=staged\|applied` | Administrators. Staged `gov_projects` records |
+| `POST /admin/project-imports/{id}/apply` | `{ref}` or `{constituency, title, status?}`, plus `source_url`, `checked_at` | Never writes a budget |
+| `POST /admin/project-imports/{id}/reject` | `{reason}` (5+) | |
+| `POST /admin/project-imports/{id}/budget` | `{budget, verified_at}` | A different administrator than the one who applied (409 `self_approval`) |

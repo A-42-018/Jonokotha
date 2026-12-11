@@ -13,8 +13,9 @@ Status labels: **configured** = in the repository; **needs you** = something onl
 | Uptime check of `/api/health` | none (public) | `.github/workflows/uptime.yml` | every 15 minutes when switched on |
 | Real-model quality run (weekly, capped calls, result recorded for `/admin/ai-evals`; needs `ANTHROPIC_API_KEY` and `CRON_SECRET` as repository secrets) | `/api/internal/eval-record` | `.github/workflows/eval-real.yml` | weekly Monday 02:17 UTC when switched on; manual run any time (new) |
 | Backup dump | none | `.github/workflows/backup.yml` | daily (unchanged) |
+| Notice collector: official pages due for a refresh (`docs/runbooks/notice-collector.md`) | `/api/internal/ingest` | `.github/workflows/collector.yml` | hourly when switched on; the schedule runs only once the workflow is on the default branch (not yet) |
 
-`/api/internal/ingest` is not scheduled on its own: maintenance already runs the due sources. Call it by hand only to force a refresh.
+Maintenance also runs the due sources once a day, so without the switch they are read daily.
 
 Between schedules, delivery also runs opportunistically: after any write request the app starts a small delivery batch, at most once a minute per instance (`OPPORTUNISTIC_DELIVERY=off` disables it). With real traffic this keeps notices reasonably fresh even on daily crons; with no traffic nothing is sent until the next cron.
 

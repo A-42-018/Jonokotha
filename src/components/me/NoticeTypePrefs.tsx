@@ -13,11 +13,11 @@ import { MUTABLE_R11, MUTABLE_TYPES, toggleMuted, type NoticeType } from "@/lib/
 import { fetchPrefs, savePrefs, type Prefs } from "@/lib/push";
 
 /** Settings: which kinds of notification to receive, saved on the account (`muted_types`). Switching one off is the unsubscribe. `bare` leaves out the card, for use inside another one. */
-export default function NoticeTypePrefs({ signedIn, bare = false }: { signedIn: boolean; bare?: boolean }) {
-  return <QueryProvider><Inner signedIn={signedIn} bare={bare} /></QueryProvider>;
+export default function NoticeTypePrefs({ signedIn, bare = false, govNoticeLabel }: { signedIn: boolean; bare?: boolean; govNoticeLabel?: string }) {
+  return <QueryProvider><Inner signedIn={signedIn} bare={bare} govNoticeLabel={govNoticeLabel} /></QueryProvider>;
 }
 
-function Inner({ signedIn, bare }: { signedIn: boolean; bare: boolean }) {
+function Inner({ signedIn, bare, govNoticeLabel }: { signedIn: boolean; bare: boolean; govNoticeLabel?: string }) {
   const t = useT();
   const toast = useToast();
   const qc = useQueryClient();
@@ -55,6 +55,9 @@ function Inner({ signedIn, bare }: { signedIn: boolean; bare: boolean }) {
           <SwitchRow key={type} label={t[`ntp_${type}` as keyof typeof t] as string} checked={!muted.includes(type)} disabled={save.isPending}
             onChange={(e) => save.mutate(toggleMuted(muted, type, e.target.checked))} />
         ))}
+        {govNoticeLabel && (
+          <SwitchRow label={govNoticeLabel} checked={!muted.includes("gov_notice")} disabled={save.isPending} onChange={(e) => save.mutate(toggleMuted(muted, "gov_notice", e.target.checked))} />
+        )}
       </fieldset>
       <p className="mt-2 text-sm text-muted">{t.ntpNote}</p>
     </>,

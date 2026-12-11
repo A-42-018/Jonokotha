@@ -12,7 +12,8 @@ export function securityHeaders(env: Record<string, string | undefined> = proces
     [enforce ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only"]: csp,
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Permissions-Policy": "camera=(), geolocation=(self), microphone=(self)",
+    // camera=(self): the report form records a short video in the page (NT-V2). Only this site may ask; embedded pages still may not.
+    "Permissions-Policy": "camera=(self), geolocation=(self), microphone=(self)",
     "X-Frame-Options": "DENY",
     "Cross-Origin-Opener-Policy": "same-origin",
   };

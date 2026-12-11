@@ -2,6 +2,7 @@
 // Every answer is built in code from src/lib/demo/*; writes change an in-memory copy that disappears when the page is reloaded.
 import { ApiError, type Page } from "@/lib/api-client";
 import { DEMO_CASES, findCase } from "./demo/cases";
+import { DEMO_GOV_NOTICES, demoBoard, demoNoticeDetail, findDemoNotice } from "./demo/notices";
 import { commitFull, commitRow, DEMO_ANNOUNCEMENTS, DEMO_COMMENTS, DEMO_COMMITMENTS, DEMO_IDEAS, DEMO_IDEA_POINTS, DEMO_POLLS, DEMO_PROJECTS, findCommit, findIdea, findPoll, findProject, ideaRow, pollDetail, pollRow, projectDetail, projectRow } from "./demo/civic";
 import { consultFull, consultReport, consultRow, DEMO_CONSULTS, DEMO_PBS, DEMO_ROUNDS, findConsult, findPb, findRound, pbCycle, pbFull, roundFull, roundResults, roundRow } from "./demo/consult";
 import { DEMO_NOTICES, DEMO_QUESTIONS, demoAreas, demoLookup, demoRepDetail, demoResponsiveness, findQuestion, publicQuestion, questionThread, DEMO_REP_ID } from "./demo/people";
@@ -23,7 +24,7 @@ const S = {
   follows: [{ id: "fl-1", type: "area", target: AREA_KEY, label: "Sample Constituency", created_at: ago(5) }] as { id: string; type: string; target: string; label?: string; created_at: string }[],
   comments: new Map<string, { id: string; body: string; status: string; created_at: string; mine: boolean }[]>(),
   asked: [] as { ref: string; title: string; body: string; at: string; replies: { author_kind: "citizen" | "office"; body: string; created_at: string }[] }[],
-  reported: [] as { ref: string; title: string }[], points: [] as { id: string; side: string; body: string; created_at: string; helpful_count: number }[], read: new Set<string>(), n: 0,
+  videos: new Map<string, { id: string; seconds: number; bytes: number }>(), reported: [] as { ref: string; title: string }[], points: [] as { id: string; side: string; body: string; created_at: string; helpful_count: number }[], read: new Set<string>(), n: 0,
 };
 const nextRef = (prefix: string) => `${prefix}${9001 + S.n++}`;
 
@@ -39,8 +40,18 @@ on("GET", "/issues", (_m, q, _i, l) => { const cat = q.get("category"); return o
 on("GET", "/issues/{ref}", (m, _q, _i, l) => { const c = findCase(m[1]); if (!c) throw notFound(); return ok(issueRow(c, l)); });
 on("POST", "/issues", (_m, _q, i) => { const b = bodyOf(i.body); const ref = nextRef("JKD-2026-"); S.reported.push({ ref, title: String(b.title ?? "") }); return ok({ ref, status: "submitted", pii_removed: [] }); });
 for (const method of ["POST", "DELETE"]) on(method, "/issues/{ref}/affected", (m, _q, i) => { const c = findCase(m[1]); const base = c?.affected ?? 1; if (i.method === "POST") S.affected.add(m[1]); else S.affected.delete(m[1]); return ok({ affected_count: base + (S.affected.has(m[1]) ? 1 : 0) }); });
-on("GET", "/issues/{ref}/media", (m, _q, _i, l) => ok((findCase(m[1])?.photos ?? []).map((p, i) => ({ id: `${m[1]}-p${i + 1}`, url: p.file, caption: tx(p.caption, l), width: 640, height: 400 }))));
+on("GET", "/issues/{ref}/media", (m, _q, _i, l) => {
+  const photos = (findCase(m[1])?.photos ?? []).map((p, i) => ({ id: `${m[1]}-p${i + 1}`, type: "image", url: p.file, caption: tx(p.caption, l), width: 640, height: 400 }));
+  const v = S.videos.get(m[1]);
+  // A video sent in this page view comes back as a labelled sample: no real file exists (url null), the first sample photo stands in as the poster.
+  return ok(v ? [...photos, { id: v.id, type: "video", url: null, poster_url: photos[0]?.url ?? null, duration_seconds: v.seconds, bytes: v.bytes, mime_type: "video/mp4", has_audio: true, caption: tx(bi("নমুনা ভিডিও", "Sample video"), l), width: null, height: null }] : photos);
+});
 on("POST", "/issues/{ref}/media", () => ok({ id: `demo-photo-${S.n++}` }));
+// Video in demo mode (G9): a slot with no real address, a "ready" answer, a labelled sample poster and a cancel. Nothing reaches storage.
+on("POST", "/issues/{ref}/video", (m, _q, i) => { const id = `demo-video-${S.n++}`; S.videos.set(m[1], { id, seconds: Number(bodyOf(i.body).duration_seconds ?? 10), bytes: Number(bodyOf(i.body).bytes ?? 5_000_000) }); return ok({ id, upload: { path: "demo", token: "demo", signed_url: "demo:", method: "PUT", max_bytes: 20_000_000 } }); });
+on("POST", "/issues/{ref}/video/{id}/complete", (m) => ok({ id: m[2], status: "ready", mime_type: "video/mp4", has_audio: true }));
+on("POST", "/issues/{ref}/video/{id}/poster", (m) => ok({ id: m[2], poster: true }));
+on("DELETE", "/issues/{ref}/video/{id}", (m) => { S.videos.delete(m[1]); return ok({ id: m[2], removed: true }); });
 
 // Ideas ---------------------------------------------------------------------------------------------------------------------------------
 const ideaSupport = (ref: string, base: number) => base + (S.support.has(ref) ? 1 : 0);
@@ -109,6 +120,12 @@ on("GET", "/me/feed", (_m, _q, _i, l) => ok(DEMO_CASES.slice(0, 8).map((c, i) =>
 on("GET", "/me/notifications", () => ok(DEMO_NOTICES.map((n) => ({ ...n, read_at: S.read.has(n.id) ? ago(0) : n.read_at })), page(20)));
 on("POST", "/me/notifications/read-all", () => { DEMO_NOTICES.forEach((n) => S.read.add(n.id)); return ok({ updated: DEMO_NOTICES.length }); });
 on("POST", "/me/notifications/{id}/read", (m) => { S.read.add(m[1]); return ok({ id: m[1] }); });
+
+// Government notices (NT-N2): invented samples from a "Sample Ministry".
+on("GET", "/notices", (_m, q) => { const kind = q.get("kind"); return ok(DEMO_GOV_NOTICES.filter((n) => !kind || n.kind === kind), page(20)); });
+on("GET", "/notices/{ref}", (m) => { const n = findDemoNotice(m[1]); if (!n) throw notFound(); return ok(demoNoticeDetail(n)); });
+on("GET", "/board/{key}", () => ok(demoBoard(), page(20)));
+on("GET", "/me/notice-feed", () => ok(DEMO_GOV_NOTICES, page(20)));
 
 // Helpers: AI assistants, feature flags -------------------------------------------------------------------------------------------------
 on("POST", "/ai/translate", (_m, _q, i, l) => { const to = String(bodyOf(i.body).to ?? (l === "bn" ? "en" : "bn")); return ok({ available: true, translation: `${tx(bi("[নমুনা অনুবাদ] ", "[Sample translation] "), to as Lang)}${String(bodyOf(i.body).text ?? "")}`, target: to, machine_translated: true }); });

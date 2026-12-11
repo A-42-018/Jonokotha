@@ -7,8 +7,16 @@ const REF = /^[A-Za-z0-9-]{3,40}$/;
 const ISSUE_COLS = "id,ref,title,description,area,category,constituency_id,assigned_to,lat,duration_text,affected_who";
 type IssueRow = { id: string; ref: string; title: string; description: string; area: string | null; category: string; constituency_id: string | null; assigned_to: string | null; lat: number | null; duration_text: string | null; affected_who: string | null };
 
-const toInput = (i: IssueRow, photos: number, affected: number, modelConfidence: number | null): TriageInput => ({
-  title: i.title, description: i.description, category: i.category, area: i.area, hasLocation: i.lat != null, photos, affectedCount: affected,
+/** Photos and videos of issues that count as evidence: finished uploads that did not fail the safety check (G8). */
+export type MediaCount = { photos: number; videos: number };
+const countOf = (rows: { issue_id?: string; media_type: string }[] | null | undefined): MediaCount => {
+  const n = { photos: 0, videos: 0 };
+  for (const r of rows ?? []) if (r.media_type === "video") n.videos++; else n.photos++;
+  return n;
+};
+
+const toInput = (i: IssueRow, media: MediaCount, affected: number, modelConfidence: number | null): TriageInput => ({
+  title: i.title, description: i.description, category: i.category, area: i.area, hasLocation: i.lat != null, photos: media.photos, videos: media.videos, affectedCount: affected,
   durationText: i.duration_text, affectedWho: i.affected_who, modelConfidence,
 });
 
@@ -30,13 +38,13 @@ export async function triageForIssue(c: Ctx, ref: string): Promise<Triage> {
   const i = data as IssueRow | null;
   if (!i) throw new ApiError("not_found", "Issue not found.");
   if (!can(c.actor, "update", { constituencyId: i.constituency_id, assignedTo: i.assigned_to })) throw new ApiError("forbidden", "You are not allowed to see the gauges for this issue.");
-  const [{ count: photos }, counts, { data: last }] = await Promise.all([
-    c.sb.from("issue_media").select("id", { count: "exact", head: true }).eq("issue_id", i.id),
+  const [{ data: media }, counts, { data: last }] = await Promise.all([
+    c.sb.from("issue_media").select("media_type").eq("issue_id", i.id).eq("upload_status", "ready").neq("scan_status", "infected"),
     affectedCounts(c.sb, [i.ref]),
     c.sb.from("ai_suggestions").select("confidence").eq("target_type", "issue").eq("target_id", i.id).eq("suggestion_type", "copilot_summary").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const conf = last && typeof last.confidence === "number" ? last.confidence : null;
-  return triage(toInput(i, photos ?? 0, counts.get(i.ref) ?? 0, conf));
+  return triage(toInput(i, countOf(media), counts.get(i.ref) ?? 0, conf));
 }
 
 export interface ShadowSummary {
@@ -64,15 +72,15 @@ export async function runShadowBatch(c: Ctx, limit: number): Promise<{ checked: 
   const ids = pending.map((p) => p.issue_id);
   const [{ data: rows }, { data: media }, counts] = await Promise.all([
     c.sb.from("issues").select(ISSUE_COLS).in("id", ids),
-    c.sb.from("issue_media").select("issue_id").in("issue_id", ids),
+    c.sb.from("issue_media").select("issue_id,media_type").in("issue_id", ids).eq("upload_status", "ready").neq("scan_status", "infected"),
     affectedCounts(c.sb, pending.map((p) => p.ref)),
   ]);
-  const photos = new Map<string, number>();
-  for (const m of (media ?? []) as { issue_id: string }[]) photos.set(m.issue_id, (photos.get(m.issue_id) ?? 0) + 1);
+  const byIssue = new Map<string, { issue_id: string; media_type: string }[]>();
+  for (const m of (media ?? []) as { issue_id: string; media_type: string }[]) byIssue.set(m.issue_id, [...(byIssue.get(m.issue_id) ?? []), m]);
   let checked = 0, withheld = 0;
   for (const i of (rows ?? []) as IssueRow[]) {
     // No copilot confidence here: a back-test must not depend on whether someone happened to press the button.
-    const r = triage(toInput(i, photos.get(i.id) ?? 0, counts.get(i.ref) ?? 0, null));
+    const r = triage(toInput(i, countOf(byIssue.get(i.id)), counts.get(i.ref) ?? 0, null));
     await rpc(c.sb, "record_triage_shadow", { p_issue: i.id, p_rule_version: r.version, p_score: r.serious, p_sure: r.sure, p_level: r.level, p_withheld: r.withheld, p_parts: plainParts(r.parts) });
     checked++; if (r.withheld) withheld++;
   }

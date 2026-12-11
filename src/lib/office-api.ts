@@ -50,3 +50,8 @@ export const withdrawAnnouncement = (ref: string) => api<unknown>(`/office/annou
 // Outbox (WP 1b): one honest state per outgoing message of a case. No text, no recipient.
 export interface OutboxRow { channel: string; at: string; mode: "live" | "test" | "simulated" | null; state: "sent" | "failed" | "pending" | "skipped"; reason: string | null }
 export const fetchOutbox = (ref: string) => api<{ available: boolean; rows: OutboxRow[] }>(`/office/issues/${enc(ref)}/deliveries`).then((r) => r.data);
+
+// Photos and videos of a case (NT-V1): the office reviews each one; a public video needs the four-point checklist.
+export interface MediaChecklist { no_bystanders: boolean; no_children: boolean; no_plates: boolean; sound_ok: boolean }
+export const reviewMedia = (ref: string, id: string, visibility: "private" | "office" | "public", status: "approved" | "rejected", checklist?: MediaChecklist) =>
+  api<unknown>(`/office/issues/${enc(ref)}/media/${enc(id)}`, { body: { visibility, status, ...(checklist ? { checklist } : {}) } });

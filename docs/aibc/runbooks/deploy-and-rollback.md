@@ -18,6 +18,18 @@
 
 Local equivalent of steps 3 and 4 (works without GitHub Actions, which may be unavailable on the free budget): `scripts/migrate-env.sh <staging|production>` lints, prints the dry-run, asks you to type the environment name, then applies. It needs `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and the project ref for that environment in the shell. It refuses to run against anything but the project ref you pass for that environment.
 
+## Two tracks, numbers out of order
+
+The master plan uses migration numbers 0140 to 0153 and later tiers 0160 to 0299; the notices track uses 0300 to 0349. Whichever reaches an environment second brings numbers **lower** than the last one applied, and `supabase db push` then refuses without `--include-all`.
+
+1. Before the first time, on a machine with Docker: `npm run check:migration-order -- --yes`. It builds the database in both orders and compares. A difference is fixed with a new migration in 0340 to 0349, never by editing an applied file.
+2. Write down the files you expect to be applied.
+3. Run the plain dry run (`scripts/migrate-env.sh <env> <ref>`, then cancel at the question). If it refuses because of order, run `scripts/migrate-env.sh <env> <ref> --include-all`.
+4. **Type the environment name only when the dry-run list is exactly the list from step 2.** Any other file in it: cancel and find out why.
+5. Record the list in the approval.
+
+The `Migrate` workflow has no `--include-all` option on purpose: an out-of-order apply is done from a laptop with the script.
+
 ## Expand and contract (so rollback of the app is always safe)
 
 - Adding a column, table, function or view: one migration, ship, then ship the app that uses it.

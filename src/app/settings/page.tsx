@@ -1,5 +1,6 @@
 import SettingsPanel from "@/components/me/SettingsPanel";
 import { ResetDisplayButton } from "@/components/me/DeviceChoices";
+import { FLAGS } from "@/lib/flags";
 import { dict, getLang } from "@/lib/i18n";
 import { safeStatusUrl } from "@/lib/notifications-api";
 import { currentUser } from "@/lib/supabase/server";
@@ -21,7 +22,7 @@ export default async function Settings() {
         </div>
         <ResetDisplayButton />
       </div>
-      <SettingsPanel email={email} role={role} statusUrl={safeStatusUrl(process.env.NEXT_PUBLIC_STATUS_URL)} />
+      <SettingsPanel email={email} role={role} statusUrl={safeStatusUrl(process.env.NEXT_PUBLIC_STATUS_URL)} govNoticeLabel={FLAGS.notices ? t.ntcMuteGov : undefined} />
     </div>
   );
 }
