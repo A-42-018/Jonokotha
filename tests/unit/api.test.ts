@@ -5,6 +5,19 @@ import { decodeCursor, encodeCursor, PageQuery, toPage, afterCursor } from "@/li
 import { performOfficeAction } from "@/lib/office-endpoints";
 import { performCitizenAction } from "@/lib/citizen-actions";
 
+describe("null character in input (B5)", () => {
+  it("parse() answers 422 validation_failed for a null character, in query values and nested bodies", () => {
+    const schema = z.object({ q: z.string().min(2) }).passthrough();
+    for (const data of [{ q: "abc\u0000def" }, { q: "ok", nested: { a: ["x\u0000"] } }]) {
+      try { parse(schema, data); throw new Error("should not pass"); } catch (e) {
+        expect(e).toBeInstanceOf(ApiError);
+        expect((e as ApiError).code).toBe("validation_failed");
+      }
+    }
+    expect(parse(schema, { q: "fine" })).toEqual({ q: "fine" });
+  });
+});
+
 describe("error format", () => {
   it("always has code, message, field_errors and request_id, with the right HTTP status", async () => {
     for (const code of Object.keys(ERROR_STATUS) as (keyof typeof ERROR_STATUS)[]) {

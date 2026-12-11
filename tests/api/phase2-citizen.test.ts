@@ -115,6 +115,7 @@ describe("location and maps", () => {
     const s = await call(search, "GET", "/api/v1/constituencies/search?q=Testville");
     expect(s.json.data.map((r: { key: string }) => r.key)).toContain(A.key);
     expect((await call(search, "GET", "/api/v1/constituencies/search?q=a")).status).toBe(422);
+    expect((await call(search, "GET", "/api/v1/constituencies/search?q=a%00b")).status).toBe(422); // B5: null character
   });
   it("lists only verified, current representatives of the area", async () => {
     const mk = async (name: string, status: string, valid_to: string | null) => {
