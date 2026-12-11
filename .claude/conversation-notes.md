@@ -238,3 +238,6 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-11: "live preview", "okey, a lot of implemented functions are disabled or hide, read the webbook". Outcome: hidden pages switched on in the local preview (.env.local); database switches (15 safe to turn on, 8 need outside accounts) wait for the user.
 - 2026-12-11: "yes enable all the features and update the database too". Outcome: all 42 database switches on; public pages checked in the local preview, viewing only.
 - 2026-12-11: "update the webbook based on our current phase, the webbook didnot updated for a long time". Outcome: sent to the building session.
+- 2026-12-11: "Yes, push it" (webbook), a screenshot with "list them", "build the planned and code-fixable partial ones". Outcome: webbook pushed; partial and planned features listed; 16 sent to the building session.
+- 2026-12-11: "lets set the dadu helper text to speech elevenlabs voice api". Outcome: queued to the building session after the 16 features (Dadu voice switches from Azure to ElevenLabs).
+- 2026-12-12: "the key working?", "make dadu speak now", "Yes, merge and push". Outcome: ElevenLabs key checked; Dadu voice built; 16 features merged into main and pushed.
