@@ -109,7 +109,7 @@ Run them with the review page `/dev/video-spike` (`src/components/dev/VideoSpike
 
 ## For the Supabase teammate
 
-Apply `supabase/migrations/0309_video_record.sql` after 0300 and 0032. It is written to be re-run safely and has **not** been applied or run against a database.
+`supabase/migrations/0309_video_record.sql` (after 0300 and 0032) was applied to the production database on 2026-12-11. Nothing below has been tried there.
 
 ```powershell
 npm run lint:migrations

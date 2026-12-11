@@ -1,6 +1,6 @@
 # Notice collector: adding a source, running it, and what to do when it breaks
 
-Status: written with migration `0305_notice_collector.sql`, which has **not** been applied or run against a database yet. No source is registered, and no government address has been checked by anyone. Nothing here has been observed running.
+Status: written with migration `0305_notice_collector.sql`, which was applied to the production database on 2026-12-11 and has **not** been tried there. No source is registered, and no government address has been checked by anyone. Nothing here has been observed running.
 
 ## What it does
 
