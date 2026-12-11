@@ -368,7 +368,7 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | WP A2 | wp/a2 | | Open |
 | BM-5 | wp/bm-5 | | Open |
 | BM-6 | wp/bm-6 | | Open |
-| BM-7 | wp/bm-7 | | Open |
+| BM-7 | plan-build | plan-build session | Drafts done: docs/business/pilot-kit/ (offers per buyer, bn/en pilot agreement, after-pilot terms, donor one-pager, grant budget template) and onboarding-training.md updated. A lawyer and the team must check them before use |
 | SEC-1 | wp/sec-1 | | Open |
 | SEC-2 | wp/sec-2 | | Open |
 | PERF | wp/perf | | Open |
