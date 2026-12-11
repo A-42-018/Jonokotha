@@ -21,6 +21,7 @@
     "check:bundle": "node scripts/check-bundle.mjs",
     "check:env": "node --env-file=.env.local scripts/check-env.mjs",
     "check:flags": "node scripts/check-flags.mjs",
+    "fingerprints": "node scripts/fetch-fingerprints.mjs",
     "check:mps": "node scripts/check-mps.mjs",
     "import:mps": "node --env-file=.env.local scripts/import-mps.mjs",
     "verify:mps": "node --env-file=.env.local scripts/verify-mps.mjs",
