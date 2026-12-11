@@ -35,6 +35,8 @@ const WP11_TABLES = ["voice_themes", "voice_theme_sources"];
 const BM_TABLES = ["pilot_requests"];
 // BM-2 (0140 to 0142): the price list is public; subscriptions have no policy and no grant. Rules are tested in tests/db/plans.test.ts.
 BM_TABLES.push("plans", "plan_features", "office_subscriptions");
+// SEC-1 (0148): no policy and no grant; only the server's service role calls consume_ip_rate_limit.
+BM_TABLES.push("ip_rate_limits");
 const WP11_VIEWS = ["public_themes", "public_theme_sources"];
 // Notices track (migrations 0300-0349); own lines so merges with other work stay trivial. NT-A1 (0301): the coverage view is anonymous-readable.
 // NT-G1 (0302): three private tables (admins and moderators read; no direct writes) and two public views (verified bodies, published or ended holders).

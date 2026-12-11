@@ -5,6 +5,7 @@ import type { ZodType } from "zod";
 import { mfaRequired, type Actor } from "./auth";
 import { clientIp, sameOrigin } from "./http";
 import { rateLimit } from "./rate-limit";
+import { sharedRateLimit } from "./rate-limit-shared";
 import { captureError } from "./monitor";
 import { kickDeliveries } from "./notify/opportunistic";
 import { currentUser } from "./supabase/server";
@@ -125,7 +126,7 @@ export async function run(req: Request, params: Record<string, string>, opts: Op
   try {
     const ip = ip0;
     if (opts.limit?.ip) {
-      const r = rateLimit(`${opts.name}:ip:${ip}`, opts.limit.ip, 60_000);
+      const r = await sharedRateLimit(opts.name, ip, opts.limit.ip);
       if (!r.ok) throw new ApiError("rate_limited", "Too many requests. Try again shortly.", {}, { "Retry-After": String(r.retryAfterSec) });
     }
     if (opts.rawBody && Number(req.headers.get("content-length") ?? 0) > (opts.maxBytes ?? 16 * 1024)) throw new ApiError("payload_too_large", `Body is limited to ${opts.maxBytes} bytes.`);

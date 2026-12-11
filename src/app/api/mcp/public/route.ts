@@ -3,12 +3,12 @@ import { NextResponse } from "next/server";
 import { handlePublicRpc } from "@/lib/mcp-public";
 import type { RpcReq } from "@/lib/mcp";
 import { clientIp } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { sharedRateLimit } from "@/lib/rate-limit-shared";
 
 // Public MCP endpoint (Streamable HTTP, JSON responses, no sign-in). Reads only what a website visitor can read, as the anonymous role.
 // The staff server with private tools is /api/mcp. Rate limited per IP; small bodies and small batches.
 export async function POST(req: Request) {
-  const ip = rateLimit(`mcp-public:ip:${clientIp(req)}`, 60, 60_000);
+  const ip = await sharedRateLimit("mcp-public", clientIp(req), 60);
   if (!ip.ok) return NextResponse.json({ jsonrpc: "2.0", id: null, error: { code: -32029, message: "Too many requests." } }, { status: 429, headers: { "retry-after": String(ip.retryAfterSec) } });
   const raw = await req.text();
   if (raw.length > 16 * 1024) return NextResponse.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Request too large" } }, { status: 413 });
