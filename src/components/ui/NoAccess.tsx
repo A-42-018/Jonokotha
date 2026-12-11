@@ -1,5 +1,6 @@
 import Link from "next/link";
-import State, { btnPrimary } from "./State";
+import { HelpIcon } from "@/components/help/HelpParts";
+import { btnPrimary } from "./State";
 import SwitchAccount from "./SwitchAccount";
 import type { Dict } from "@/lib/i18n";
 import type { Role } from "@/lib/supabase/server";
@@ -8,17 +9,23 @@ export function roleLabel(t: Dict, role: Role) {
   return role === "admin" ? t.roleAdmin : role === "staff" ? t.staffRole : t.roleCitizen;
 }
 
-/** Signed in, wrong role. Says who is signed in and offers a way to switch accounts. */
+/** Signed in, wrong role. One centred card: why the page is closed, who is signed in, and a way to switch accounts. */
 export default function NoAccess({ t, email, role, next = "/office" }: { t: Dict; email?: string; role?: Role; next?: string }) {
+  const admin = next === "/admin" || next.startsWith("/admin/");
   return (
-    <State kind="noAccess" title={t.stNoAccessTitle} body={t.stNoAccessBody}>
+    <section className="jk-card mx-auto my-6 flex max-w-lg flex-col items-center gap-4 p-6 text-center sm:p-8">
+      <span aria-hidden className="jk-amber-soft flex size-16 items-center justify-center rounded-full"><HelpIcon name="lock" className="size-8" /></span>
+      <h1 className="jk-h1">{t.stNoAccessTitle}</h1>
+      <p className="text-muted">{admin ? t.b7NoAccessAdmin : t.stNoAccessBody}</p>
       {email && role && (
-        <p className="text-sm text-muted sm:basis-full">
-          {t.naSignedInAs} <span className="break-all font-medium text-foreground">{email}</span>. {t.naRoleLine} <span className="font-medium text-foreground">{roleLabel(t, role)}</span>
+        <p className="jk-sand w-full rounded-2xl px-4 py-3 text-sm">
+          {t.naSignedInAs} <span className="block break-all font-semibold">{email}</span> {t.naRoleLine} <span className="font-semibold">{roleLabel(t, role)}</span>
         </p>
       )}
-      <Link href="/" className={btnPrimary}>{t.stGoHome}</Link>
-      {email && <SwitchAccount next={next} />}
-    </State>
+      <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
+        <Link href="/" className={btnPrimary}>{t.stGoHome}</Link>
+        {email && <SwitchAccount next={next} />}
+      </div>
+    </section>
   );
 }

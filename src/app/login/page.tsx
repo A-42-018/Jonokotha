@@ -15,8 +15,9 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   const t = dict[lang];
   const sp = await searchParams;
   const next = safeNext(sp.next);
-  // Someone sent here from an office page gets one narrow card that says so, and a way back for people who are not staff.
-  const staff = next === "/office" || next.startsWith("/office/");
+  // Someone sent here from an office or admin page gets one narrow card that says so, and a way back for everyone else.
+  const admin = next === "/admin" || next.startsWith("/admin/");
+  const staff = admin || next === "/office" || next.startsWith("/office/");
   return (
     <div className={staff ? "mx-auto max-w-lg lg:pt-4" : "mx-auto max-w-5xl lg:pt-4"}>
       <div className={staff ? "jk-card overflow-hidden" : "jk-card overflow-hidden lg:grid lg:grid-cols-2 lg:gap-2 lg:p-3"}>
@@ -38,8 +39,9 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
         <div className="flex flex-col p-5 sm:p-8 lg:px-10 lg:py-8">
           {staff && (
             <div className="jk-amber-soft jk-solid mb-5 rounded-2xl px-4 py-3">
-              <p className="flex items-center gap-2 font-semibold"><HelpIcon name="lock" className="size-5" />{t.b6StaffOnly}</p>
-              <p className="mt-1 text-sm">{t.b6StaffBody}</p>
+              <p className="flex items-center gap-2 font-semibold"><HelpIcon name="lock" className="size-5" />{admin ? t.b7AdminOnly : t.b6StaffOnly}</p>
+              <p className="mt-1 text-sm">{admin ? t.b7AdminBody : t.b6StaffBody}</p>
+              {admin && <p className="mt-1 text-sm">{t.b7AdminAudit}</p>}
             </div>
           )}
           <div className="mb-5 space-y-3 empty:hidden">
