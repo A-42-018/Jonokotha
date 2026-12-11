@@ -7,6 +7,7 @@ import { cx, ringOnDark } from "./cx";
 import { isActivePath } from "./nav";
 import MoreMenu from "./MoreMenu";
 import NotificationBell from "./NotificationBell";
+import TrustChip from "./TrustChip";
 import { useLang } from "./useLang";
 import { useT } from "./useT";
 import { primaryNav } from "@/lib/nav-items";
@@ -69,6 +70,7 @@ export default function TopNav({ isStaff, userId = null, picker, account }: { is
           {account}
         </div>
       </div>
+      <TrustChip />
     </header>
   );
 }

@@ -21,7 +21,10 @@ export default async function Privacy() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="jk-h1">{t.pnTitle}</h1>
-        <Link href="/settings" className={`${buttonClass({ variant: "secondary" })} !rounded-full`}>{t.b6PnSettings}</Link>
+        <span className="flex flex-wrap gap-2">
+          <Link href="/trust" className={`${buttonClass({ variant: "secondary" })} !rounded-full`}>{t.fpTrPageTitle}</Link>
+          <Link href="/settings" className={`${buttonClass({ variant: "secondary" })} !rounded-full`}>{t.b6PnSettings}</Link>
+        </span>
       </div>
       <LegalMeta t={t} lang={lang} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
