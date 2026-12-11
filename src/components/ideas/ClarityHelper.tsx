@@ -6,6 +6,7 @@ import { useT } from "@/components/ui/useT";
 import { ApiError } from "@/lib/api-client";
 import { fetchClarity, isNotOn } from "@/lib/ai-helpers-api";
 import { featureStatus } from "@/lib/capability";
+import AiSuggestionNote from "@/components/ui/AiSuggestionNote";
 
 /**
  * Idea Assistant (F5.14, §17.2): clarity suggestions for a draft idea. The citizen decides; nothing here edits the form
@@ -23,6 +24,7 @@ export default function ClarityHelper({ title, text, live = featureStatus("ideaC
     <section aria-labelledby="cl-h" className="space-y-2 rounded-2xl border border-line bg-white p-3">
       <h2 id="cl-h" className="jk-h2">{t.clTitle}</h2>
       <p className="text-sm text-muted">{t.clLead}</p>
+      <AiSuggestionNote t={t} />
       <Button variant="secondary" loading={ask.isPending} disabled={tooShort} onClick={() => ask.mutate()}>{ask.isPending ? t.clWorking : t.clAsk}</Button>
       {tooShort && <p className="text-sm text-muted">{t.clNeedText}</p>}
       <div aria-live="polite">

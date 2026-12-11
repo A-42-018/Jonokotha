@@ -18,6 +18,7 @@ import { fetchClusters } from "@/lib/heatmap-api";
 import { isOff } from "@/lib/r11";
 import { EXPORT_DAYS, fetchBriefs, fetchExport, fetchKpis, KPI_ORDER, narrativeOk, RATE_KPIS, reviewBrief, type Brief, type ExportFormat, type ExportKind } from "@/lib/office-r11-api";
 import Boundary from "./Boundary";
+import AiSuggestionNote from "@/components/ui/AiSuggestionNote";
 
 /** Release 1.1 tools on the office analytics page: weekly briefs (B7.9), report downloads (B7.10), indicators (B7.13). Each says "not switched on" when the server has no route. */
 export default function OfficeR11({ constituency }: { constituency: string }) {
@@ -128,6 +129,7 @@ function BriefCard({ b }: { b: Brief }) {
         <Badge tone={b.status === "approved" ? "success" : b.status === "draft" ? "warning" : "neutral"}>{t[`wbSt_${b.status}` as "wbSt_draft"]}</Badge>
         <span className="text-sm text-muted">{fillNum(t.wbWeek, { date: fmtDay(b.week_start, lang) }, lang)}</span>
       </div>
+      <AiSuggestionNote t={t} />
       <ul className="space-y-0.5 text-sm">
         <li>{p.received === undefined ? "" : p.received === null ? `${fillNum(t.wbReceived, { n: "–" }, lang)} (${t.wbFew})` : fillNum(t.wbReceived, { n: p.received }, lang)}</li>
         {"previous_week_received" in p && <li>{p.previous_week_received === null ? `${fillNum(t.wbPrev, { n: "–" }, lang)} (${t.wbFew})` : fillNum(t.wbPrev, { n: p.previous_week_received ?? 0 }, lang)}</li>}
