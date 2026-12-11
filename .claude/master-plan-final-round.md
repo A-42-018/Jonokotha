@@ -357,19 +357,20 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | BM-3 | plan-build | plan-build session | Done: statement page, admin cost and margin table, migrations 0143 and 0144 (not applied; database tests not run) |
 | WP E | plan-build | plan-build session | Done in code: jonokotha-audit server (scripts/mcp-audit.mjs, 9 tests, real stdio run), docs/aibc/mcp-inventory.md, docs/aibc/tunnel.md. The tunnel is untried (cloudflared not installed); team confirms other MCP servers used |
 | WP A | plan-build | plan-build session | Partly: local provider for LM Studio and llama.cpp built and unit-tested (docs/aibc/local-llm.md). Not done: installing the three programs and models (needs a yes to download), the model comparison, token savings, the paid Claude eval run (needs a yes to spend) |
-| WP G | wp/g | | Open |
-| WP F | wp/f | | Open |
-| WP S | wp/s | | Open |
-| WP 0 | final-round | | Open |
-| WP D | wp/d | | Open |
-| WP C | wp/c | | Open |
-| WP B1 | wp/b1 | | Open |
-| WP B2 | wp/b2 | | Open |
-| WP A2 | wp/a2 | | Open |
-| BM-5 | wp/bm-5 | | Open |
-| BM-6 | wp/bm-6 | | Open |
+| WP G | plan-build | plan-build session | Partly: area report card spec, AI development lifecycle note, skill drafts. The team installs the skill drafts |
+| WP F | plan-build | plan-build session | Not built: needs a Figma login |
+| WP S | plan-build | plan-build session | Partly: AI usage and provenance records updated. Filling the submission form needs the team |
+| WP 0 | plan-build | plan-build session | Done (c6ed4ed) |
+| WP D | plan-build | plan-build session | Done: DuckDB warehouse, static report, analytics MCP server, monthly trend |
+| WP C | plan-build | plan-build session | Built: derived graph, graph MCP server, who-handles-what page; gain over current routing within chance. Neo4j loader never run |
+| WP B1 | plan-build | plan-build session | Partly: office assistant in four agent frameworks, scores too close to rank |
+| WP B2 | plan-build | plan-build session | Partly: with B1; DSPy run made no difference |
+| WP A2 | plan-build | plan-build session | Scripts written; no model trained |
+| BM-5 | plan-build | plan-build session | Done: area report card and QR poster, results page |
+| BM-6 | plan-build | plan-build session | Built; never run against a real SMS or WhatsApp provider |
 | BM-7 | plan-build | plan-build session | Drafts done: docs/business/pilot-kit/ (offers per buyer, bn/en pilot agreement, after-pilot terms, donor one-pager, grant budget template) and onboarding-training.md updated. A lawyer and the team must check them before use |
-| SEC-1 | wp/sec-1 | | Open |
-| SEC-2 | wp/sec-2 | | Open |
-| PERF | wp/perf | | Open |
-| J-1 | wp/j-1 | | Open |
+| SEC-1 | plan-build | plan-build session | Done in code; migration 0148 not applied |
+| SEC-2 | plan-build | plan-build session | Test sheet written; two-step sign-in not tested on a staging database or phone |
+| PERF | plan-build | plan-build session | Partly: Lighthouse 62 to 64, main content 8.6 s to 8.3 s |
+| J-1 | plan-build | plan-build session | Video checks and thumbnail prepared; recording needs the team |
+| P5 | plan-build | plan-build session | Item by item in docs/after-final/README.md |
