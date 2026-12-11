@@ -103,6 +103,7 @@ Everything below needs an `Idempotency-Key` only where stated; POSTs accept one 
 | Method and path | Notes |
 |---|---|
 | `POST /ai/intake` `{text, language?: bn\|en\|auto}` | Draft only; nothing is stored or submitted. Returns `title, category, description, area_hint, urgency (routine\|soon\|urgent), urgency_guidance, language, pii_warnings, source (ai\|fallback), how_sure (likely\|check)` (`likely` only when the model and the keyword rules agree on the category). Banglish accepted; Bangla output unless English was chosen or the text is English. Danger words always force `urgent`, whose guidance is fixed text pointing to 999. |
+| `POST /ai/read-paper` (multipart `file`) | Reads a photo of a written page (JPEG, PNG or WebP, up to 8 MB) into text for the person to check. Returns `{available, text, legible (all\|partly\|none), pii_warnings}`. Neither the photo nor the text is stored; phone and ID numbers are removed. No OCR fallback: without a model it returns `available: false`. |
 | `POST /ai/transcribe` (multipart `audio`, `language`) | Bangla or English speech to text; audio type checked by content, 10 MB, never stored; spoken personal data is redacted. `{available:false, reason}` when no provider is configured. Env: `TRANSCRIBE_BASE_URL`, `TRANSCRIBE_API_KEY`, `TRANSCRIBE_MODEL`. |
 | `POST /ai/translate` `{text, to}` | On demand, always `machine_translated: true`; `available:false` means show the original. |
 
