@@ -20,7 +20,7 @@ What really happens, with where to see it. The longer history of the first phase
 | `CLAUDE.md`, `AGENTS.md` | Standing rules: what it must never do, and that this framework version differs from what it knows |
 | `.claude/memory/` | Short notes carried between sessions: decisions and the state of each task |
 
-Reusable instructions ("skills") for finishing a change, changing the database and checking a page are drafted but not yet added to the repository.
+Reusable instructions ("skills") for finishing a change, changing the database and checking a page are written in [`skills/`](skills/README.md). They are not yet installed where Claude Code loads them, so no session has used them as skills.
 
 ## Guardrails that have mattered
 
