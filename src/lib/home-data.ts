@@ -6,8 +6,8 @@ export type Loaded<T> = { ok: true; data: T } | { ok: false };
 /** Groups smaller than this are not shown as a number (same rule as the public metrics page). */
 export const MIN_GROUP = 5;
 
-const IN_PROGRESS = ["under_review", "needs_information", "acknowledged", "assigned", "referred_to_authority", "in_progress", "reopened"];
-const RESOLVED = ["resolved", "closed"];
+export const IN_PROGRESS = ["under_review", "needs_information", "acknowledged", "assigned", "referred_to_authority", "in_progress", "reopened"];
+export const RESOLVED = ["resolved", "closed"];
 
 export interface Snapshot { reported: number; inProgress: number; resolved: number; from: string; to: string; days: number }
 
