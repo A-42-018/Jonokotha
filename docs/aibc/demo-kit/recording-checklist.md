@@ -19,6 +19,13 @@
 5. `/docs`: scroll to the measured numbers and the "not measured" list (2:15 to 2:45).
 6. `/metrics`: one sentence on what is and is not measured (2:45 to 3:00).
 
+## Upload to YouTube, then check
+- [ ] Length is 3:00 or less (YouTube shows it under the player).
+- [ ] Thumbnail set: `thumbnail.jpg` in this folder (1280 × 720; change `thumbnail.html` and take a new screenshot of it to edit).
+- [ ] Visibility is "Unlisted" or "Public", and the link opens in a private window.
+- [ ] Every screen in the video still looks like the product does today.
+- [ ] The link is written where the submission asks for it and on the last slide of the deck.
+
 ## After recording
 - [ ] Watch it once with sound off: every demo or sample screen carries its label.
 - [ ] Check no real person's data appears; nothing in the video claims more than `one-pager.md`.
