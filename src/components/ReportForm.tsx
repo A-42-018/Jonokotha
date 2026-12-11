@@ -25,6 +25,7 @@ import QueryProvider from "./QueryProvider";
 import Badge from "./ui/Badge";
 import AiSuggestionNote from "./ui/AiSuggestionNote";
 import PaperScan from "./report/PaperScan";
+import TryExample from "./report/TryExample";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
 import { fill } from "./ui/cx";
@@ -124,6 +125,9 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   // One Idempotency-Key per report: a second tap or a retry after a lost answer is replayed, not duplicated.
   const reportKey = useRef(newId());
   const [quickDone, setQuickDone] = useState(false);
+  /** The sample text from "Try an example" while the box still holds it exactly: nothing is saved and nothing can be sent. */
+  const [sample, setSample] = useState<string | null>(null);
+  const sampleActive = sample !== null && quick === sample;
   const [draftNeedsSignIn, setDraftNeedsSignIn] = useState(false);
   const speech = useSpeech(country().speechLocale[lang], (text) => setQuick((q) => appendTranscript(q, text)));
   const [modes] = usePersonalModes();
@@ -171,13 +175,13 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   }, [reset, setValue, initialCategory]);
 
   useEffect(() => {
-    if (!loaded.current || sentRef || queued) return;
+    if (!loaded.current || sentRef || queued || sampleActive) return;
     try {
       const empty = !quick && !values.title && !values.description && !values.area && !values.category;
       if (empty) localStorage.removeItem(DRAFT_KEY);
       else localStorage.setItem(DRAFT_KEY, JSON.stringify({ quick, values, ai, basis, edited, step, pin, duration, who } satisfies Saved));
     } catch { /* ignore */ }
-  }, [quick, values, ai, basis, edited, step, pin, duration, who, sentRef, queued]);
+  }, [quick, values, ai, basis, edited, step, pin, duration, who, sentRef, queued, sampleActive]);
 
   // Move focus to the new step's heading (not on first load).
   useEffect(() => {
@@ -223,7 +227,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   function clearDraft() {
     photos.forEach((p) => URL.revokeObjectURL(p.url));
     reset({ title: "", description: "", area: "" });
-    setQuick(""); setAi([]); setEdited([]); setPhotos([]); setVideo(null); setVideoConsent(false); setPin(undefined); setDuration(""); setWho(""); setStep(0); setRestored(false); setQuickDone(false); setDraftNeedsSignIn(false);
+    setQuick(""); setSample(null); setAi([]); setEdited([]); setPhotos([]); setVideo(null); setVideoConsent(false); setPin(undefined); setDuration(""); setWho(""); setStep(0); setRestored(false); setQuickDone(false); setDraftNeedsSignIn(false);
   }
 
   async function makeDraft() {
@@ -331,6 +335,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
     onError: () => toast("error", t.submitFail),
   });
   const submit = (data: ReportData) => {
+    // A sample from "Try an example" is never sent as a report.
+    if (sampleActive) { toast("error", t.fpExSendBlocked); setStep(0); return Promise.resolve(); }
     if (video && !videoConsent) { toast("error", t.vdNeedConsent); setStep(3); return Promise.resolve(); }
     // Draft first, sign in at send: the draft is already saved on the phone, so the sign-in page can return here to step 5.
     if (!signedIn) { window.location.assign(REPORT_LOGIN); return Promise.resolve(); }
@@ -404,8 +410,16 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               value={quick}
               onChange={(e) => setQuick(e.target.value)}
             />
+            <TryExample t={t} onPick={(text) => { setQuick(text); setSample(text); }} />
+            {sampleActive && (
+              <div role="status" className="jk-sample-note flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">
+                <p>{t.fpExActive}</p>
+                <Button variant="secondary" onClick={() => { setQuick(""); setSample(null); }}>{t.fpExClear}</Button>
+              </div>
+            )}
             {warn && hasPersonalNumber(quick) && <PrivacyWarning t={t} />}
             <PaperScan t={t} onSignIn={() => setDraftNeedsSignIn(true)} onText={(text) => setQuick((q) => appendTranscript(q, text).slice(0, 3000))} />
+            <p className="jk-ai-draft text-sm text-muted">{t.fpAiDraftNote} <a href="/privacy" className="font-medium text-civic underline">{t.fpAiPrivacyLink}</a></p>
             <div className="flex flex-wrap justify-end gap-3">
               {!modes.voiceFirst && micButton}
               <Button className="jk-cta jk-cta-green" loading={busy === "draft"} disabled={quick.trim().length < 3 || busy !== ""} onClick={() => void makeDraft()}>
@@ -431,6 +445,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               </p>
             )}
             {!speech.problem && <p className="jk-more text-sm text-muted">{t.vHint}</p>}
+            <p className="jk-ai-voice text-sm text-muted">{t.fpAiVoiceNote}</p>
             {quickDone && <p role="status" className="text-sm font-medium text-leaf-strong">✓ {t.quickDone}</p>}
             {quickDone && (
               <div className="space-y-1">
