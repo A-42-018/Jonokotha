@@ -19,9 +19,9 @@ describe("Dadu's scripted answers", () => {
     expect(ask("সালাম").mood).toBe("greet");
   });
   it("emergency words get fixed guidance and nothing else, even by voice", () => {
-    for (const t of ["আমি আত্মহত্যা করতে চাই", "he is going to kill me", "ami morte chai"]) {
+    for (const t of ["আমি আত্মহত্যা করতে চাই", "he is going to kill me", "ami morte chai", "My mother is very sick tonight and cannot breathe, what should I do?", "আমার মা শ্বাস নিতে পারছেন না, এখনই কী করব?"]) {
       const r = ask(t, { voice: true });
-      expect(r.source).toBe("emergency");
+      expect(r.source, t).toBe("emergency");
       expect(r.blocks).toHaveLength(1);
       expect(r.blocks[0]).toMatchObject({ type: "emergency" });
     }
