@@ -1,6 +1,6 @@
 import { pair } from "./pair";
 
-/** The monthly trend on /transparency (WP D). Read by a server component only. */
+/** The monthly trend on /transparency (WP D) and "who handles what" (WP C). Read by server components only. */
 export const trends = pair(
   {
     trnTitle: "মাসে মাসে",
@@ -14,6 +14,14 @@ export const trends = pair(
     trnEmpty: "মাসের হিসাব দেখানোর মতো যথেষ্ট রিপোর্ট এখনো নেই।",
     trnFail: "মাসের হিসাব এখন আনা গেল না।",
     trnChart: "মাস অনুযায়ী জানানো ও সমাধান হওয়া সমস্যার চার্ট। একই সংখ্যা নিচের তালিকায় আছে।",
+    netTitle: "কোন সমস্যা কোন অফিস দেখে",
+    netLead: "কোন ধরনের সমস্যা সাধারণত কোন অফিসের কাজ, তা এখানে দেখুন।",
+    netCaveat: "এই তালিকা ঢাকার জন্য যাচাই করা। অন্য এলাকায় অফিস আলাদা হতে পারে। কোন রিপোর্ট কোথায় যাবে, তা এমপি অফিসের একজন মানুষ ঠিক করেন।",
+    netPick: "লাইন দেখতে যেকোনো একটিতে চাপুন।",
+    netMap: "সমস্যার ধরন ও দায়িত্বে থাকা অফিসের ছবি। একই তথ্য নিচের তালিকায় আছে।",
+    netList: "অফিস অনুযায়ী তালিকা",
+    netChecked: "যাচাই করা হয়েছে",
+    netReport: "সমস্যা জানান",
   },
   {
     trnTitle: "Month by month",
@@ -27,5 +35,13 @@ export const trends = pair(
     trnEmpty: "There are not enough reports yet to show a monthly trend.",
     trnFail: "The monthly figures could not be loaded.",
     trnChart: "Chart of problems reported and solved by month. The same numbers are in the table below.",
+    netTitle: "Who handles what",
+    netLead: "See which office usually deals with which kind of problem.",
+    netCaveat: "This list was checked for Dhaka. In other areas the office may differ. A person at the MP office decides where each report goes.",
+    netPick: "Press any one to see its lines.",
+    netMap: "Diagram of problem types and the offices responsible. The same information is in the list below.",
+    netList: "By office",
+    netChecked: "Checked",
+    netReport: "Report a problem",
   },
 );

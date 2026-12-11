@@ -94,6 +94,8 @@ export const GUIDES: Record<string, Guide> = {
   "/mp-records": g(b("এমপির সংসদীয় রেকর্ড", "MP records"), b("সংসদের সরকারি নথি থেকে এমপির কাজ এখানে, কোনো স্কোর ছাড়া।", "The MP's activity from official parliament records, with no score."), []),
   "/rti": g(b("তথ্য অধিকারের সহায়ক", "RTI helper"), b("এখানে তথ্য চেয়ে আবেদনের খসড়া তৈরি করা যায়। আবেদন আপনাকেই নিজে জমা দিতে হয়।", "Draft a request for information here. You have to submit it yourself."), [b("কী তথ্য চান তা লিখুন।", "Write what information you want."), b("খসড়া কপি করে যে সংস্থার কাছে তথ্য চান, সেখানে নিজে জমা দিন।", "Copy the draft and submit it to the agency yourself.")]),
   "/volunteer": g(b("স্বেচ্ছাসেবক", "Volunteers"), b("যিনি নিজে অনলাইনে সমস্যা জানাতে পারেন না, তাঁর সম্মতি নিয়ে স্বেচ্ছাসেবক তাঁর হয়ে জানাতে পারেন।", "A volunteer can report on behalf of someone who cannot, with their consent."), []),
+  "/transparency/network": g(b("কোন সমস্যা কোন অফিস দেখে", "Who handles what"), b("কোন ধরনের সমস্যা কোন অফিসের কাজ, তা এখানে ছবি আর তালিকায় দেখা যায়।", "Which office deals with which kind of problem, as a picture and a list."),
+    [b("ছবির যেকোনো ঘরে চাপলে তার লাইন দেখা যায়।", "Press any box in the picture to see its lines.")]),
   "/transparency": g(b("স্বচ্ছতার পাতা", "Transparency"), b("বাজেট, খোলা তথ্য, এমপির রেকর্ড আর তথ্য অধিকারের পাতাগুলোর তালিকা।", "The list of budget, open data, MP records and RTI pages."), []),
 };
 

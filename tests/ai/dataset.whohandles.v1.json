@@ -1,0 +1,31 @@
+{
+  "version": "v1",
+  "created": "2026-12-11",
+  "description": "Invented 'who deals with this?' questions with the office the directory gives. Written as a person would ask, including words the keyword list does not have. One author; small.",
+  "cases": [
+    { "id": "W01", "lang": "en", "text": "Who fixes a broken road in front of my house?", "agency": "ag-lged" },
+    { "id": "W02", "lang": "en", "text": "Which office looks after the drain that is blocked in our lane?", "agency": "ag-wasa" },
+    { "id": "W03", "lang": "en", "text": "No water has come from the tap for three days. Who do I tell?", "agency": "ag-wasa" },
+    { "id": "W04", "lang": "en", "text": "The street lamp has been dark for a month. Whose job is it?", "agency": "ag-power" },
+    { "id": "W05", "lang": "en", "text": "Who collects the garbage that is piling up at the market?", "agency": "ag-city" },
+    { "id": "W06", "lang": "en", "text": "Our school roof is leaking. Who is responsible?", "agency": "ag-edu" },
+    { "id": "W07", "lang": "en", "text": "There was a theft in our area last night. Who handles that?", "agency": "ag-police" },
+    { "id": "W08", "lang": "en", "text": "Mosquitoes are everywhere and nobody sprays. Who should do it?", "agency": "ag-city" },
+    { "id": "W09", "lang": "en", "text": "Sewage is coming up onto the footpath. Who do we call?", "agency": "ag-wasa" },
+    { "id": "W10", "lang": "en", "text": "Who repairs a collapsed culvert?", "agency": "ag-lged" },
+    { "id": "W11", "lang": "en", "text": "A transformer is sparking near the school gate. Whose responsibility is it?", "agency": "ag-power" },
+    { "id": "W12", "lang": "en", "text": "Who takes care of the children's park?", "agency": "ag-lged" },
+    { "id": "W13", "lang": "bn", "text": "বাড়ির সামনের ভাঙা রাস্তা কে ঠিক করবে?", "agency": "ag-lged" },
+    { "id": "W14", "lang": "bn", "text": "আমাদের গলির ড্রেন বন্ধ হয়ে আছে, কোন অফিস দেখবে?", "agency": "ag-wasa" },
+    { "id": "W15", "lang": "bn", "text": "তিন দিন ধরে কলে পানি নেই, কাকে জানাব?", "agency": "ag-wasa" },
+    { "id": "W16", "lang": "bn", "text": "রাস্তার বাতি এক মাস ধরে জ্বলে না, এটা কার দায়িত্ব?", "agency": "ag-power" },
+    { "id": "W17", "lang": "bn", "text": "বাজারে ময়লার স্তূপ জমে আছে, কে সরাবে?", "agency": "ag-city" },
+    { "id": "W18", "lang": "bn", "text": "স্কুলের ছাদ দিয়ে পানি পড়ে, কে দেখবে?", "agency": "ag-edu" },
+    { "id": "W19", "lang": "bn", "text": "গত রাতে পাড়ায় চুরি হয়েছে, কোথায় যাব?", "agency": "ag-police" },
+    { "id": "W20", "lang": "bn", "text": "মশার উপদ্রব বেড়েছে, ওষুধ ছিটাবে কে?", "agency": "ag-city" },
+    { "id": "W21", "lang": "bn", "text": "বৃষ্টি হলেই এলাকায় জলাবদ্ধতা হয়, কার কাছে যাব?", "agency": "ag-wasa" },
+    { "id": "W22", "lang": "bn", "text": "বিদ্যুতের খুঁটি হেলে পড়েছে, কাকে খবর দেব?", "agency": "ag-power" },
+    { "id": "W23", "lang": "bn", "text": "সরকারি হাসপাতালে ডাক্তার থাকে না, অভিযোগ কোথায় করব?", "agency": "ag-city" },
+    { "id": "W24", "lang": "bn", "text": "খেলার মাঠে আবর্জনা ফেলা হচ্ছে, কে ব্যবস্থা নেবে?", "agency": "ag-city" }
+  ]
+}

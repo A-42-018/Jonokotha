@@ -31,3 +31,7 @@ Keep `with recursive` over `graph_edges`. Revisit when any one of these is true:
 4. The hosting provider offers AGE with row-level security preserved on graph tables.
 
 Cheap steps to try before any engine change, in order: materialise duplicate clusters (refresh in the hourly job), add a partial index on `relation = 'duplicate_of'`, cap per-area traversal. Re-run: `node scripts/graph-bench.mjs --sizes 10000,100000,1000000` (local database only; it writes nothing permanent).
+
+## Update, 11 December 2026: a derived graph for routing
+
+The final-round plan added a second, separate graph: words → problem category → office, built from public data, with a loader for Neo4j (`docs/aibc/graph-rag.md`). It does not change the decision above. The application still reads its own relationships with `with recursive` in PostgreSQL, and nothing in the running site depends on Neo4j.
