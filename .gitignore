@@ -60,3 +60,6 @@ next-env.d.ts
 # Case-history exports read by the audit MCP server (docs/aibc/mcp-inventory.md)
 /audit-exports/
 /warehouse/
+
+# graph built from public data (scripts/graph-build.mjs)
+/graph/

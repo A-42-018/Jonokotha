@@ -22,6 +22,7 @@ export default async function Transparency() {
   const area = (await getConstituencyId()) ?? DEMO_CONSTITUENCY.id;
   const items = [
     { href: "/transparency/decisions", title: t.dlLink, lead: t.dlLinkLead },
+    { href: "/transparency/network", title: t.netTitle, lead: t.netLead },
     R2.budget && { href: "/budget", title: t.r2BgTitle, lead: t.r2BgLead },
     R2.budgeting && { href: "/budgeting", title: t.r2PbTitle, lead: t.r2PbLead },
     R2.openData && { href: "/open-data", title: t.r2OdTitle, lead: t.r2OdLead },
