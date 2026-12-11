@@ -125,7 +125,7 @@ Everything below needs an `Idempotency-Key` only where stated; POSTs accept one 
 | `GET /ideas`, `GET /ideas/{ref}` | Public (published and decided ideas): `constituency, category, status, sort=supported` filters, cursor pagination; `support_count`, never who. The author also sees their own pending idea. |
 | `POST /ideas` `{constituency, category?, title, body}` | Verified account; 5 per day; personal data redacted; starts `pending_review` until a moderator publishes. |
 | `POST/DELETE /ideas/{ref}/support` | One per verified account, not your own; returns the count. |
-| `GET /ideas/{ref}/similar`, `GET /ideas/new/similar?constituency=&text=` | Similar ideas in the same area (trigram similarity); the second form checks a draft before posting. |
+| `GET /ideas/{ref}/similar`, `POST /ideas/new/similar` (body `{constituency, text}`) | Similar ideas in the same area (trigram similarity); the second form checks a draft before posting. The draft text is sent in the body, never in the URL (URLs reach logs); `GET /ideas/new/similar` answers 404. |
 | `POST /office/ideas/{ref}/decision` `{decision: under_consideration\|planned\|declined, note?}` | Office manager (`decide`); a decline needs a note. Audited. |
 | `GET /ideas/{ref}/links` | Public. The consultations, polls and budget options an office linked to this idea (only public ones in the idea's own area). `available: false` while migration 0313 is not applied. |
 | `GET /office/ideas/{ref}/links` | Office (`view`). What can be linked, and what is linked. |
