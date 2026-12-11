@@ -82,6 +82,13 @@ What we do **not** claim yet: legal review, an independent security test, access
 
 Country settings (locale, currency, administrative levels, helplines, channels) sit in one adapter per country (`src/lib/country/`). The same model, citizens free and the answering office pays, carries over; prices are re-set locally. USD equivalents are in `pricing.md`.
 
+## Decided
+
+On 11 December 2026 the team confirmed:
+
+- **Prices:** the monthly figures in `pricing.md` are our launch prices, to be tested. They are not final.
+- **Funding today:** Jonokotha is self-funded by the team. There are no grants and no sponsors.
+
 ## Open decisions (team)
 
-Final prices; the utility price; setup and training fees; who funds the team today; company or trade licence status.
+The utility price; setup and training fees; company or trade licence status.

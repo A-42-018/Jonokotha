@@ -36,29 +36,36 @@ export default async function Funding() {
 
       <Card title={t.whfFundersTitle}>
         {f.sources.length === 0 ? pending(t.whfNone) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[36rem] text-start text-[0.9375rem]">
-              <thead>
-                <tr className="border-b border-slate-200 text-start">
-                  {[t.whfColSource, t.whfColType, t.whfColAmount, t.whfColPeriod, t.whfColTerms].map((h) => <th key={h} scope="col" className="py-2 pe-3 text-start font-semibold">{h}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {f.sources.map((s) => {
-                  const url = safeHttps(s.url);
-                  return (
-                    <tr key={s.name.en} className="border-b border-slate-100 align-top">
-                      <th scope="row" className="py-2 pe-3 text-start font-medium">{url ? <a href={url} className="text-civic underline" rel="noopener noreferrer">{s.name[lang]}</a> : s.name[lang]}</th>
-                      <td className="py-2 pe-3">{t[TYPE_KEY[s.type]] as string}</td>
-                      <td className="py-2 pe-3">{s.amount}</td>
-                      <td className="py-2 pe-3">{s.period[lang]}</td>
-                      <td className="py-2 pe-3">{s.conditions[lang]}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          // On a phone each source stacks into labelled lines, so no column (the conditions above all) hides off screen.
+          <table className="w-full text-start text-[0.9375rem]">
+            <thead className="max-sm:sr-only">
+              <tr className="border-b border-slate-200 text-start">
+                {[t.whfColSource, t.whfColType, t.whfColAmount, t.whfColPeriod, t.whfColTerms].map((h) => <th key={h} scope="col" className="py-2 pe-3 text-start font-semibold">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {f.sources.map((s) => {
+                const url = safeHttps(s.url);
+                const cells: [string, React.ReactNode][] = [
+                  [t.whfColType, t[TYPE_KEY[s.type]] as string],
+                  [t.whfColAmount, s.amount ?? <span className="text-muted">{t.whfAmountNone}</span>],
+                  [t.whfColPeriod, s.period[lang]],
+                  [t.whfColTerms, s.conditions[lang]],
+                ];
+                return (
+                  <tr key={s.name.en} className="border-b border-slate-100 align-top max-sm:block max-sm:py-2">
+                    <th scope="row" className="py-2 pe-3 text-start font-medium max-sm:block max-sm:pt-0">{url ? <a href={url} className="text-civic underline" rel="noopener noreferrer">{s.name[lang]}</a> : s.name[lang]}</th>
+                    {cells.map(([label, value]) => (
+                      <td key={label} className="py-2 pe-3 max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:py-1 max-sm:pe-0">
+                        <span aria-hidden className="text-muted sm:hidden">{label}</span>
+                        <span className="max-sm:text-end">{value}</span>
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
       </Card>
 

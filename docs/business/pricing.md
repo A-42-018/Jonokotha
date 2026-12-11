@@ -50,4 +50,4 @@ Safety features are never a paid extra: emergency detection and the 999 notice, 
 
 ## To decide (team)
 
-The final figures in the first table, every "To be decided" row, and whether a yearly payment earns a discount.
+The first table holds our launch prices, confirmed by the team on 11 December 2026 to be tested with real offices; they will be revised after the pilots. Still to decide: every "To be decided" row, and whether a yearly payment earns a discount.
