@@ -351,7 +351,7 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | J-6 | wp/j-6 | | Open |
 | BM-2 | plan-build | plan-build session | Done: migrations 0140 to 0142 (NOT applied: out-of-order procedure), /admin/plans, /office/plan; db tests written, not run (no Docker) |
 | J-4 | plan-build | plan-build session | Done: docs/aibc/impact.md, bias.md, safeguards.md; AI per-category numbers need one model run (cost) |
-| J-3 | wp/j-3 | | Open |
+| J-3 | plan-build | plan-build session | Done: West Bengal draft pack (not switchable on), docs/global-readiness.md with Open311 and the hardcoded-Bangladesh list; English public pages checked |
 | BM-8 | wp/bm-8 | | Open |
 | J-5 | wp/j-5 | | Open |
 | BM-3 | wp/bm-3 | | Open |
