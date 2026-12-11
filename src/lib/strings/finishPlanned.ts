@@ -50,6 +50,14 @@ export const finishPlanned = pair(
     fpIsStepSkipped: "এই ধাপ হয়নি",
     fpIsStepUntracked: "এখানে এখনো দেখা যায় না",
     fpIsPrivacy: "এই পাতায় শুধু ধাপ আর তারিখ দেখানো হয়। কে জানিয়েছেন, তাঁর ফোন নম্বর বা ইমেইল কখনো দেখানো হয় না।",
+    // Notice strip (b-strip)
+    fpNsRegion: "এখনকার নোটিশ",
+    fpNsPrev: "আগের নোটিশ",
+    fpNsNext: "পরের নোটিশ",
+    fpNsPause: "থামান",
+    fpNsPlay: "চালান",
+    fpNsCount: "{total}টির মধ্যে {n} নম্বর নোটিশ",
+    fpNsAll: "সব নোটিশ",
   },
   {
     fpExTitle: "Try an example",
@@ -92,5 +100,12 @@ export const finishPlanned = pair(
     fpIsStepSkipped: "Skipped",
     fpIsStepUntracked: "Not tracked here yet",
     fpIsPrivacy: "This page shows steps and dates only. It never shows who reported the problem, or a phone number or email.",
+    fpNsRegion: "Current notices",
+    fpNsPrev: "Previous notice",
+    fpNsNext: "Next notice",
+    fpNsPause: "Pause",
+    fpNsPlay: "Play",
+    fpNsCount: "Notice {n} of {total}",
+    fpNsAll: "All notices",
   },
 );
