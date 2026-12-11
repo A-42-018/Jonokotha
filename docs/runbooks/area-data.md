@@ -1,7 +1,7 @@
 # Area data runbook (NT-A1)
 
 Who is this for: the person who loads the administrative units and the constituency-to-unit links into staging and production.
-Migration 0301 gives the database the functions and the coverage view. It was written without database access and has **not been applied or tested against a database**. The data files do not exist yet: nobody has fetched or transcribed them, and nothing in this repository invents them.
+Migration 0301 gives the database the functions and the coverage view. It was applied to the production database on 2026-12-11 and has **not been tried there**. The data files do not exist yet: nobody has fetched or transcribed them, and nothing in this repository invents them.
 
 ## What is loaded, and from where
 

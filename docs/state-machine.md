@@ -68,7 +68,7 @@ The former `POST /api/cases/[ref]/approve` (acknowledge or refer; removed in WP 
 
 ## Notices (NT-N1, migration 0304)
 
-A different machine from the issue one above: an official notice (a notice, circular, tender, job circular, awareness message and so on) has its own life cycle. Authority: the `security definer` functions of `supabase/migrations/0304_notices_core.sql`, each of which writes an `audit_write` row. Mirrors: `TRANSITIONS`, `canMove` and `twoPersonOk` in `src/lib/notice-rules.ts` (checked against this table by `tests/unit/notice-rules.test.ts`). Written without database access: not applied, not run against a database.
+A different machine from the issue one above: an official notice (a notice, circular, tender, job circular, awareness message and so on) has its own life cycle. Authority: the `security definer` functions of `supabase/migrations/0304_notices_core.sql`, each of which writes an `audit_write` row. Mirrors: `TRANSITIONS`, `canMove` and `twoPersonOk` in `src/lib/notice-rules.ts` (checked against this table by `tests/unit/notice-rules.test.ts`). The migration was applied to production on 2026-12-11; not tried there.
 
 **Statuses (7):** `collected` (found by the collector, not public), `draft`, `submitted`, `published`, `withdrawn` (a visible tombstone), `rejected`, `hidden` (not public at all). **Expired is not a status:** a notice is expired when `now() > expires_at`; the public read model (0307) moves it to the archive and the status stays `published`. **Origins:** `collector` (found on an official site), `office` (a verified body's publisher), `admin` (an administrator typed it from an official link when robots.txt blocks collection).
 
@@ -103,7 +103,7 @@ Everything else is refused: `JK001` (not allowed from this status), `JK003` (a r
 
 ## Government structure, area events and project imports (migrations 0302, 0306, 0311)
 
-Written without database access: not applied, not run.
+The migrations were applied to production on 2026-12-11; not tried there.
 
 | Record | Moves | Who | Rule |
 |---|---|---|---|

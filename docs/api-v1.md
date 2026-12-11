@@ -670,7 +670,7 @@ Nothing here is invented: the migration seeds no project and no event. Server fl
 | `GET /projects`, `GET /projects/{ref}` | public | now also carry `representative_id, implementing_body_slug, implementing_body_name_bn/en` (a verified body only), `agency_key, work_kind, location_text, lat, lng, source_kind`; `GET /projects` also filters by `representative=`, `body=`, `kind=` and `phase=ongoing\|upcoming\|completed` |
 
 ## Notices core (NT-N1, migration 0304)
-Private routes for the people who post and review notices. The public read routes come with NT-N2 (0307). Everything here answers `Cache-Control: private, no-store`. Every rule (two people, self-publish, the daily cap, the domain allowlist, the state machine, the two-step session) is the database's (`docs/state-machine.md`); each write route calls `requireGovAction` (office) or the reviewer check (admin) before it writes. Refusals: 403 with `field_errors._` = `mfa_required` (start the second step) or `no_permission`; 409 `invalid_transition` (not allowed from this status); 409 `rule_not_met` with `_` = `self_approval`, `self_publish_not_allowed`, `daily_cap`, `duplicate_memo`, `duplicate_source`, `correction_open`, `correction_target_changed`, `body_not_verified`, `draft_limit`, `file_limit` or `duplicate_file`; 422 with the field name (a link off the allowlist is `source_domain`). Written without database access: not run against a database.
+Private routes for the people who post and review notices. The public read routes come with NT-N2 (0307). Everything here answers `Cache-Control: private, no-store`. Every rule (two people, self-publish, the daily cap, the domain allowlist, the state machine, the two-step session) is the database's (`docs/state-machine.md`); each write route calls `requireGovAction` (office) or the reviewer check (admin) before it writes. Refusals: 403 with `field_errors._` = `mfa_required` (start the second step) or `no_permission`; 409 `invalid_transition` (not allowed from this status); 409 `rule_not_met` with `_` = `self_approval`, `self_publish_not_allowed`, `daily_cap`, `duplicate_memo`, `duplicate_source`, `correction_open`, `correction_target_changed`, `body_not_verified`, `draft_limit`, `file_limit` or `duplicate_file`; 422 with the field name (a link off the allowlist is `source_domain`). The migration was applied to production on 2026-12-11; these routes have not been tried there.
 
 The office routes sit behind the server flag `gov_publishers` (404 `feature_disabled` while it is off).
 
@@ -702,7 +702,7 @@ The office routes sit behind the server flag `gov_publishers` (404 `feature_disa
 | `GET /admin/notice-domains` | administrator, moderator | the allowlist of official domain suffixes |
 | `POST /admin/notice-domains` | administrator | `{suffix, reason (10+), active?}`: add an exception or switch one off; the default suffix cannot be switched off (409 `default_domain`). Audited |
 
-### Government notices: public read side (NT-N2, migration 0307, not applied yet)
+### Government notices: public read side (NT-N2, migration 0307)
 
 All routes read only the public views, so a draft, submitted, collected, rejected or hidden notice never appears. All are behind the server flag `gov_notices` (404 `feature_disabled` while off). Public answers carry `Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=600`.
 
