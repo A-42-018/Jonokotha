@@ -28,7 +28,7 @@ An office that fixes things needs a way to show it to people who never open the 
 
 ## Rules
 
-1. A count under 5 is not shown as a number (the same rule as the home page). If any of the three in a row is hidden, the others in that row must not let a reader work it out by subtraction.
+1. A count under 5 is not shown as a number (the same rule as the home page). If any of the three in a row is hidden, the others in that row must not let a reader work it out by subtraction. A number that is hidden only to protect another may be large: label it "not shown", never "fewer than 5".
 2. Sample reports are never counted. A sample area is marked as sample on the sheet.
 3. Public data only. No sign-in needed. No names.
 4. Bangla first; English when the reader chose English.

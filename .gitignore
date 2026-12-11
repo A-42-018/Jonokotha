@@ -59,3 +59,4 @@ next-env.d.ts
 
 # Case-history exports read by the audit MCP server (docs/aibc/mcp-inventory.md)
 /audit-exports/
+/warehouse/
