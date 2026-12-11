@@ -1,0 +1,5 @@
+# ollama create jonokotha-intake -f Modelfile
+# FROM points at the GGUF file made from out/merged (docs/aibc/fine-tuning.md).
+FROM ./out/jonokotha-intake-q4_k_m.gguf
+PARAMETER temperature 0
+PARAMETER num_ctx 4096

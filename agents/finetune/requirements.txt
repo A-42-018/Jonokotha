@@ -1,0 +1,9 @@
+# Large downloads (several GB with the CUDA build of torch). Install in a virtual environment on a drive with room.
+# Python 3.12 is the safest choice for these libraries.
+torch
+transformers
+peft
+trl
+bitsandbytes
+datasets
+accelerate

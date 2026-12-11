@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "public/vendor/**",
     ".claude/**",   // Claude Code worktrees and settings are not project code
+    "agents/**",    // separate packages with their own dependencies (agents/README.md)
   ]),
 ]);
 
