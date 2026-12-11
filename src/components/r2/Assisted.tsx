@@ -2,11 +2,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { HelpIcon } from "@/components/help/HelpParts";
 import QueryProvider from "@/components/QueryProvider";
 import Boundary from "@/components/office/ws/Boundary";
 import AsyncBlock from "@/components/ui/AsyncBlock";
 import Badge from "@/components/ui/Badge";
-import Button from "@/components/ui/Button";
+import Button, { buttonClass } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Checkbox } from "@/components/ui/Choice";
 import ConfirmAction from "@/components/ui/ConfirmAction";
@@ -47,15 +48,18 @@ function Hub({ constituency, signedIn }: { constituency: string; signedIn: boole
       <Gate data={rules.data}>
         {(r) => (
           <div className="space-y-4">
-            {!r.reviewed && <p role="note" className="rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">{t.r2AsDraft}</p>}
-            <Card title={t.r2AsConduct} headingAs="h2"><ul className="list-disc space-y-1 ps-5">{r.conduct[lang].map((x) => <li key={x}>{x}</li>)}</ul></Card>
-            {!signedIn ? <p>{t.r2AsNeedLogin} <a href="/login?next=/volunteer" className="text-civic underline">{t.r2SignIn}</a></p> : (
+            {!r.reviewed && <p role="note" className="jk-amber-soft jk-solid flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm"><HelpIcon name="alert" className="mt-0.5 size-5" /><span>{t.r2AsDraft}</span></p>}
+            <section aria-labelledby="vol-rules" className="jk-card rounded-2xl border-s-4 border-amber p-4">
+              <h2 id="vol-rules" className="jk-h3 mb-2 flex items-center gap-2"><HelpIcon name="shield" className="size-5" />{t.r2AsConduct}</h2>
+              <ul className="list-disc space-y-1 ps-5">{r.conduct[lang].map((x) => <li key={x}>{x}</li>)}</ul>
+            </section>
+            {!signedIn ? <p className="jk-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"><span>{t.r2AsNeedLogin}</span> <a href="/login?next=/volunteer" className={`${buttonClass()} !rounded-full`}>{t.r2SignIn}</a></p> : (
               <>
                 {records.length > 0 && (
                   <section aria-labelledby="vol-mine" className="space-y-2">
                     <h2 id="vol-mine" className="jk-h2">{t.r2AsMine}</h2>
                     <ul className="space-y-2">{records.map((v) => (
-                      <li key={v.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white p-3">
+                      <li key={v.id} className="jk-card flex flex-wrap items-center gap-2 rounded-2xl p-3">
                         <Badge tone={v.status === "active" ? "success" : v.status === "pending" ? "warning" : "neutral"}>{t[`r2AsSt_${v.status}`]}</Badge>
                         <span className="flex-1 text-sm">{v.constituency} · {fmtDay(v.created_at, lang)}</span>
                         {(v.status === "pending" || v.status === "active") && <ConfirmAction label={t.r2AsWithdraw} variant="secondary" body={t.r2AsWithdrawBody} loading={leave.isPending} onConfirm={() => leave.mutateAsync(v.id)} />}
@@ -64,11 +68,11 @@ function Hub({ constituency, signedIn }: { constituency: string; signedIn: boole
                   </section>
                 )}
                 {!open && (
-                  <form noValidate onSubmit={(e) => { e.preventDefault(); if (accept) apply.mutate(r.conduct_version); }} className="space-y-3 rounded-2xl border border-line bg-white p-4">
+                  <form noValidate onSubmit={(e) => { e.preventDefault(); if (accept) apply.mutate(r.conduct_version); }} className="jk-card space-y-3 rounded-2xl p-4">
                     <h2 className="jk-h2">{t.r2AsApply}</h2>
                     <p className="text-sm text-muted">{t.r2AsApplyNote}</p>
                     <Checkbox label={t.r2AsAccept} checked={accept} onChange={(e) => setAccept(e.target.checked)} />
-                    <Button type="submit" disabled={!accept} loading={apply.isPending}>{t.r2AsApply}</Button>
+                    <Button type="submit" className="w-full !rounded-full sm:w-auto" disabled={!accept} loading={apply.isPending}>{t.r2AsApply}</Button>
                   </form>
                 )}
                 {active ? <AssistedForm constituency={constituency} consentText={r.consent[lang]} consentVersion={r.consent_version} /> : open && <p className="text-muted">{t.r2AsNotActive}</p>}
@@ -106,7 +110,7 @@ function AssistedForm({ constituency, consentText, consentVersion }: { constitue
   const big = kioskMode ? "text-lg" : "";
   if (sent) {
     return (
-      <section role="status" className={`space-y-3 rounded-2xl border border-leaf/50 bg-leaf/10 p-4 ${big}`}>
+      <section role="status" className={`jk-mint space-y-3 rounded-2xl p-4 ${big}`}>
         <h2 className="jk-h2">{t.r2AsSentTitle}</h2>
         <p>{t.r2AsSentRef} <strong className="text-2xl tracking-wide">{sent.ref}</strong></p>
         <p className="text-sm">{t.r2AsSentNote}</p>
@@ -118,7 +122,7 @@ function AssistedForm({ constituency, consentText, consentVersion }: { constitue
   }
   const consentErr = err === "consent" ? t.r2AsErr_consent : undefined;
   return (
-    <form noValidate onSubmit={(e) => { e.preventDefault(); const p = assistedProblem(f, c); setErr(p); if (!p) m.mutate(); }} className={`space-y-3 rounded-2xl border border-line bg-white p-4 ${big}`}>
+    <form noValidate onSubmit={(e) => { e.preventDefault(); const p = assistedProblem(f, c); setErr(p); if (!p) m.mutate(); }} className={`jk-card space-y-3 rounded-2xl p-4 ${big}`}>
       <h2 className="jk-h2">{t.r2AsReportTitle}</h2>
       <p className="text-sm text-muted">{t.r2AsReportLead}</p>
       <Checkbox label={t.r2AsKioskMode} checked={kioskMode} onChange={(e) => setKioskMode(e.target.checked)} />
@@ -143,7 +147,7 @@ function AssistedForm({ constituency, consentText, consentVersion }: { constitue
       <Textarea label={t.r2AsDesc} rows={5} maxLength={2000} value={f.description} onChange={(e) => { setF((s) => ({ ...s, description: e.target.value })); setErr(null); }} error={err === "description" ? t.r2AsErr_description : undefined} />
       <Input label={t.r2AsArea} optional value={f.area} onChange={(e) => setF((s) => ({ ...s, area: e.target.value }))} />
       <p className="text-sm font-medium">{t.r2AsEmergency}</p>
-      <Button type="submit" size={kioskMode ? "lg" : "md"} loading={m.isPending}>{t.r2AsSubmit}</Button>
+      <Button type="submit" size={kioskMode ? "lg" : "md"} className="w-full !rounded-full sm:w-auto" loading={m.isPending}>{t.r2AsSubmit}</Button>
     </form>
   );
 }

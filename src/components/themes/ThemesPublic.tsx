@@ -2,9 +2,8 @@
 import { useQuery } from "@tanstack/react-query";
 import QueryProvider from "@/components/QueryProvider";
 import AsyncBlock from "@/components/ui/AsyncBlock";
-import Badge from "@/components/ui/Badge";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
-import Card from "@/components/ui/Card";
+import Chip from "@/components/ui/Chip";
 import EmptyState from "@/components/ui/EmptyState";
 import PlannedPanel from "@/components/ui/PlannedPanel";
 import { useLang } from "@/components/ui/useLang";
@@ -28,23 +27,24 @@ function Inner({ constituency }: { constituency: string }) {
   return (
     <AsyncBlock pending={q.isPending} error={q.error} onRetry={() => void q.refetch()}>
       {q.data && q.data.themes.length === 0 ? <EmptyState title={t.vtEmptyTitle} body={t.vtEmptyBody} /> : q.data && (
-        <ul className="space-y-4">
+        <ul className="grid items-start gap-4 sm:grid-cols-2">
           {q.data.themes.map((th) => (
             <li key={th.ref}>
-              <Card as="article" title={th.title} headingAs="h2">
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <Badge tone="info" icon="◇">{th.method === "ai" ? t.vtAiLabel : t.vtBaselineLabel}</Badge>
+              <article className="jk-card space-y-3 rounded-2xl p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Chip tint="jk-chip-progress" icon="spark">{th.method === "ai" ? t.vtAiLabel : t.vtBaselineLabel}</Chip>
                   {q.data.is_sample && <CapabilityLabel status="sample" />}
-                  {th.edited && <Badge tone="neutral">{t.vtEdited}</Badge>}
+                  {th.edited && <Chip tint="jk-chip-off">{t.vtEdited}</Chip>}
                 </div>
-                <p className="mb-2 break-words" lang={th.lang}>{th.summary}</p>
-                <p className="mb-3 text-sm text-muted">
-                  {th.source_count === null ? t.vtCountFew : fillNum(t.vtCount, { n: th.source_count }, lang)}
+                <h2 className="jk-h3 break-words">{th.title}</h2>
+                <p className="break-words" lang={th.lang}>{th.summary}</p>
+                <p className="border-t border-line pt-2 text-sm text-muted">
+                  <strong>{th.source_count === null ? t.vtCountFew : fillNum(t.vtCount, { n: th.source_count }, lang)}</strong>
                   {" · "}{fillNum(t.vtMade, { date: fmtDay(th.generated_at, lang) }, lang)}
                   {th.reviewed_at && <>{" · "}{fillNum(t.vtApprovedOn, { date: fmtDay(th.reviewed_at, lang) }, lang)}</>}
                 </p>
                 <SourceList sources={th.sources} />
-              </Card>
+              </article>
             </li>
           ))}
         </ul>
