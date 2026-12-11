@@ -220,3 +220,10 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-11: "is there any plan file named final round?". Outcome: pointed to .claude/master-plan-final-round.md.
 - 2026-12-11: "you dont need to follow the deadlines or any dates". Outcome: saved as a standing preference.
 - 2026-12-11: "start implementing the plan in a new branch". Outcome: branch plan-build created from final-round; a sub session started on the master plan, tier 1 first.
+- 2026-12-11: "i think you can implement the full task without me?". Outcome: the building session was told to run the whole plan without waiting.
+- 2026-12-11: "keep the computer awake". Outcome: keep-awake turned on.
+- 2026-12-11: "E:\Hackathon\jonokotha\.claude\master-plan-final-round.md be continue doing this whole implementation, if you need anything then ask me now". Answers: use the plan's launch prices; funding shown as self-funded by the team; paid Claude API up to $5; installing Ollama, LM Studio, llama.cpp and Docker is allowed. Outcome: passed to the building session.
+- 2026-12-11: "live preview". Outcome: app opened in the browser pane.
+- 2026-12-11: "stucked?". Outcome: the app had closed mid-work; building session, preview and keep-awake restarted.
+- 2026-12-11: "set your hearbeat 45 mins". Outcome: a check on the building session every 45 minutes.
+- 2026-12-11: "I hit my usage limit while you were working, but it has reset now. Please continue from where you left off." Outcome: plan-build checked up to f6bb9bf (type check and 1914 tests pass) and resumed.
