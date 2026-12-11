@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jonokotha: pitch deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Arial, "Nirmala UI", "Noto Sans Bengali", sans-serif; color: #14241d; }
+section { width: 1280px; height: 720px; padding: 56px 72px 64px; position: relative; overflow: hidden; background: #fbf7ec; break-after: page; display: flex; flex-direction: column; }
+section.dark { background: #0f3d2e; color: #fbf7ec; justify-content: center; }
+.kicker { font-size: 17px; letter-spacing: .08em; text-transform: uppercase; color: #b4531f; font-weight: 700; }
+.dark .kicker { color: #f0b44c; }
+h1 { font-size: 76px; line-height: 1.1; margin: 8px 0 20px; }
+h2 { font-size: 40px; line-height: 1.2; margin: 8px 0 26px; color: #0f4d3a; max-width: 1080px; }
+p, li { font-size: 21px; line-height: 1.45; }
+.lead { font-size: 29px; line-height: 1.4; max-width: 960px; }
+ul { padding-left: 24px; } li { margin-bottom: 10px; }
+.cols { display: flex; gap: 28px; align-items: stretch; }
+.cols > * { flex: 1; }
+.card { background: #fff; border-radius: 18px; padding: 22px 24px; box-shadow: 0 6px 18px rgba(15,61,46,.08); }
+.card h3 { font-size: 22px; color: #0f4d3a; margin-bottom: 10px; }
+.card p, .card li { font-size: 18px; }
+.card p.big { font-size: 52px; font-weight: 800; color: #0f4d3a; line-height: 1.1; }
+table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 12px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 16px; font-size: 18px; border-bottom: 1px solid #e3ebe6; vertical-align: top; }
+th { background: #0f4d3a; color: #fff; font-weight: 600; }
+.flow { display: flex; gap: 10px; align-items: stretch; margin-bottom: 24px; }
+.step { flex: 1; background: #fff; border-radius: 14px; padding: 14px 16px; border-top: 6px solid #0f4d3a; }
+.step b { display: block; font-size: 19px; margin-bottom: 4px; } .step span { font-size: 15.5px; line-height: 1.35; display: block; }
+.step.person { border-top-color: #b4531f; }
+.note { font-size: 17px; margin-top: 18px; }
+.src { position: absolute; left: 72px; right: 120px; bottom: 22px; font-size: 12.5px; color: #5b6b63; }
+.dark .src { color: #b9cbc2; }
+.num { position: absolute; right: 40px; bottom: 22px; font-size: 13px; color: #5b6b63; }
+.fill { background: #ffe9a8; border: 2px dashed #b98900; border-radius: 10px; padding: 3px 8px; color: #3d2f00; }
+.shots { display: flex; gap: 18px; justify-content: center; }
+.shots img { height: 440px; border-radius: 22px; border: 6px solid #14241d; }
+</style>
+</head>
+<body>
+
+<section class="dark">
+  <div class="kicker">Civic technology · Bangladesh</div>
+  <h1>জনকথা · Jonokotha</h1>
+  <p class="lead">A citizen says what is wrong, in Bangla. Their representative's office gets it sorted and answers. Everyone can see what happened.</p>
+  <p class="note">AI helps. People decide.</p>
+</section>
+
+<section>
+  <div class="kicker">The problem</div>
+  <h2>A local problem is easy to see and hard to get heard</h2>
+  <div class="cols">
+    <div class="card"><h3>The citizen</h3><p>Tells someone by phone, in person or on social media. No number, no status, no answer. Typing a formal complaint in the right words is a barrier of its own.</p></div>
+    <div class="card"><h3>The office</h3><p>Gets the same drain reported many times through many channels, with no list, no owner and no way to show what it did.</p></div>
+    <div class="card"><h3>The public</h3><p>Cannot tell which problems were fixed, which were ignored, or where the money went.</p></div>
+  </div>
+  <p class="note"><span class="fill">Team to add: one sourced figure on the size of the problem, and what people said in interviews.</span></p>
+  <div class="src">Problem statement: docs/aibc/problem.md (qualitative; no statistic is claimed until a source is added).</div>
+  <div class="num">2</div>
+</section>
+
+<section>
+  <div class="kicker">The product</div>
+  <h2>One line in Bangla becomes a report the office can act on</h2>
+  <div class="shots"><img src="img/home.jpg" alt="Home screen"><img src="img/report.jpg" alt="Report screen"><img src="img/results.jpg" alt="Results screen"></div>
+  <div class="src">Screens from the running app with sample data. Installable web app: no store download.</div>
+  <div class="num">3</div>
+</section>
+
+<section>
+  <div class="kicker">Innovation</div>
+  <h2>Needs to proof: a closed loop, not a complaint box</h2>
+  <div class="flow">
+    <div class="step person"><b>1. Say it</b><span>Citizen types or speaks, in Bangla, English or Banglish.</span></div>
+    <div class="step"><b>2. Draft it</b><span>AI writes title, category and place. Personal details are removed first.</span></div>
+    <div class="step person"><b>3. Decide</b><span>Citizen checks and sends. Staff check the summary and reply.</span></div>
+    <div class="step"><b>4. Group it</b><span>Public voices become themes, each linked to its sources.</span></div>
+    <div class="step person"><b>5. Promise it</b><span>The office makes a commitment with a date.</span></div>
+    <div class="step"><b>6. Prove it</b><span>Before and after photos; the case history is chained by hashes.</span></div>
+  </div>
+  <ul>
+    <li><b>A claim the AI cannot support is dropped:</b> numbers, dates and places must occur in the source text.</li>
+    <li><b>History that cannot be quietly rewritten:</b> anyone can check the hash chain of a case.</li>
+    <li><b>Open to other tools:</b> public MCP server and the Open311 standard.</li>
+  </ul>
+  <div class="src">src/lib/themes/core.ts · src/lib/ai/support-check.ts · docs/aibc/tamper-evident-history.md · docs/aibc/themes-with-sources.md · src/lib/open311.ts</div>
+  <div class="num">4</div>
+</section>
+
+<section>
+  <div class="kicker">Technical execution</div>
+  <h2>AI inside a system that still works when the AI does not</h2>
+  <div class="flow">
+    <div class="step"><b>Input</b><span>Text, voice or photo</span></div>
+    <div class="step"><b>Redact</b><span>Phone, email, ID numbers removed</span></div>
+    <div class="step"><b>Model</b><span>Fixed output shape; every run logged with cost</span></div>
+    <div class="step"><b>Check</b><span>Rules verify; keyword fallback if it fails</span></div>
+    <div class="step person"><b>Person</b><span>Approves before anything is sent</span></div>
+    <div class="step"><b>Database</b><span>Row-level security and audited functions</span></div>
+  </div>
+  <div class="cols">
+    <table>
+      <tr><th>Category accuracy (118 test cases)</th><th>Result</th></tr>
+      <tr><td>AI draft</td><td><b>96.6%</b> (114 of 118)</td></tr>
+      <tr><td>Keyword fallback, no AI</td><td>61.0% (72 of 118)</td></tr>
+      <tr><td>Invented numbers in drafts</td><td>0 of 118</td></tr>
+    </table>
+    <div class="card"><h3>Why these choices</h3><p>A large model for Bangla and Banglish: the small local model we tried reached 41.5%, so it stays off. Rules for urgency, so staff can see why. One app and one database, so a small team can run it.</p></div>
+  </div>
+  <div class="src">Synthetic cases written by the team, not real citizen reports: docs/aibc/eval-results.md (model claude-sonnet-5-5, run 2026-11-16) · docs/aibc/local-llm.md · docs/aibc/ai-architecture.md</div>
+  <div class="num">5</div>
+</section>
+
+<section>
+  <div class="kicker">Business model</div>
+  <h2>Free for citizens, forever. Offices pay for the tools to answer them.</h2>
+  <div class="cols">
+    <table>
+      <tr><th>Plan</th><th>BDT a month</th><th>Margin (assumed)</th></tr>
+      <tr><td>Union Parishad</td><td>3,000</td><td>40%</td></tr>
+      <tr><td>Pourashava / Upazila</td><td>15,000</td><td>63%</td></tr>
+      <tr><td>MP office (never paid by the MP)</td><td>20,000</td><td>61%</td></tr>
+      <tr><td>City Corporation</td><td>150,000 to 300,000</td><td>70%</td></tr>
+    </table>
+    <div class="card"><h3>How offices come in</h3><ul><li>Free three-month pilot</li><li>Monthly plan, then public procurement</li><li>Donor programmes fund pilots</li></ul><p><b>Never:</b> advertising, selling data, party money, or a paid way to hide a report.</p></div>
+  </div>
+  <p class="note">Break-even is about 48 offices. Launch prices, still to be tested. <b>No office pays today.</b></p>
+  <div class="src">docs/business/pricing.md · unit-economics.md (all costs are assumptions unless sourced there) · go-to-market.md · business-model.md</div>
+  <div class="num">6</div>
+</section>
+
+<section>
+  <div class="kicker">Evidence of demand</div>
+  <h2>What we know, and what we still have to find out</h2>
+  <div class="cols">
+    <div class="card"><h3>Built and ready to test</h3><ul><li>Pricing and offer pages</li><li>A "request a pilot" form</li><li>Interview guide, citizen survey, letter of intent</li><li>Usage statement showing what each office costs to serve</li></ul></div>
+    <div class="card"><h3>Not yet known</h3><ul><li>Whether an office will pay, and how much</li><li>How many reports a real office gets</li><li>Whether people who rarely type will use voice</li></ul></div>
+  </div>
+  <p class="note"><span class="fill">Team to add: interviews held, survey answers and letters of intent, with real counts only.</span></p>
+  <div class="src">docs/business/validation-kit/ · /pricing · /for-offices · /office/plan/statement</div>
+  <div class="num">7</div>
+</section>
+
+<section>
+  <div class="kicker">Real-world impact</div>
+  <h2>Targets we set before having any data, so we cannot bend them later</h2>
+  <table>
+    <tr><th>What should change</th><th>Target in a pilot</th><th>How we measure it</th></tr>
+    <tr><td>Citizens get an answer</td><td>80% answered within the office's own goal</td><td>Reply-time records in the product</td></tr>
+    <tr><td>Fixes are visible</td><td>Half of solved reports have before and after photos</td><td>Public results page</td></tr>
+    <tr><td>People who struggle to type can report</td><td>8 of 10 testers finish unaided</td><td>Task test with consent</td></tr>
+    <tr><td>Bangla is served as well as English</td><td>Gap of 5 points or less</td><td>Evaluation run (today 1.8 points, on synthetic text)</td></tr>
+    <tr><td>Offices keep using it</td><td>Week 6 not lower than week 2</td><td>Cases handled per week</td></tr>
+  </table>
+  <p class="note"><b>No impact has been measured yet.</b> Supports UN goal targets 16.6 and 16.7 as a direction, not a claim.</p>
+  <div class="src">docs/aibc/impact.md · docs/aibc/bias.md</div>
+  <div class="num">8</div>
+</section>
+
+<section>
+  <div class="kicker">Ethical AI</div>
+  <h2>People decide, and we say where the AI is weak</h2>
+  <div class="cols">
+    <div class="card"><h3>Safeguards in the code</h3><ul><li>No AI step changes a case on its own</li><li>Danger to life shows fixed emergency guidance; no model is asked</li><li>Personal numbers removed before any model call</li><li>Row-level security on every table</li><li>Public counts under five are hidden</li></ul></div>
+    <div class="card"><h3>Weak spots we publish</h3><ul><li>Without AI, Banglish is right only 40% of the time</li><li>Pollution and public-facility reports are the weakest categories</li><li>Names and addresses are not removed</li><li>Speech and dialects are not measured</li></ul></div>
+    <div class="card"><h3>Never done with AI</h3><p>Rejecting reports, ranking citizens, guessing political opinion, judging who is believable, recognising faces, deciding who is eligible.</p></div>
+  </div>
+  <div class="src">docs/aibc/safeguards.md · docs/aibc/bias.md · docs/aibc/ethics.md</div>
+  <div class="num">9</div>
+</section>
+
+<section>
+  <div class="kicker">Scalability and global readiness</div>
+  <h2>A new country is configuration, not a rewrite</h2>
+  <div class="cols">
+    <div class="card"><h3>Scales</h3><ul><li>Stateless web app; one Postgres database that enforces access</li><li>Modules switch on and off without new code</li><li>Paid features controlled per office</li><li>No load test yet</li></ul></div>
+    <div class="card"><h3>Crosses borders</h3><ul><li>Country settings in one pack</li><li>Draft pack for West Bengal, India: same language, different government</li><li>Open311, the international standard for city reports</li><li>Prices shown in taka and dollars</li></ul></div>
+    <div class="card"><h3>Before a second country</h3><ul><li>Sourced emergency numbers and areas</li><li>Legal review there</li><li>A local organisation</li><li>A few Bangladesh-specific lines of code to move into the pack</li></ul></div>
+  </div>
+  <div class="src">docs/global-readiness.md · docs/aibc/scalability.md</div>
+  <div class="num">10</div>
+</section>
+
+<section>
+  <div class="kicker">Team and NRB collaboration</div>
+  <h2>Who is building it</h2>
+  <table>
+    <tr><th>Role</th><th>Name</th><th>Built</th></tr>
+    <tr><td>Team leader</td><td><span class="fill">name</span></td><td><span class="fill">their part</span></td></tr>
+    <tr><td>Business and data</td><td><span class="fill">name</span></td><td><span class="fill">their part</span></td></tr>
+    <tr><td>Interface</td><td><span class="fill">name</span></td><td><span class="fill">their part</span></td></tr>
+    <tr><td>Backend and AI</td><td><span class="fill">name</span></td><td><span class="fill">their part</span></td></tr>
+    <tr><td>Non-resident Bangladeshi member</td><td><span class="fill">name and country</span></td><td><span class="fill">what they contribute</span></td></tr>
+  </table>
+  <p class="note">Built with AI coding tools; how they were used is written down.</p>
+  <div class="src">docs/aibc/team.md · docs/aibc/ai-usage.md</div>
+  <div class="num">11</div>
+</section>
+
+<section>
+  <div class="kicker">The ask</div>
+  <h2>One office to try it, and a partner to carry the first three years</h2>
+  <div class="cols">
+    <div class="card"><h3>A pilot office</h3><p class="big">3 months</p><p>Free. One member of staff who reads and answers. We measure the targets and publish the result, good or bad.</p></div>
+    <div class="card"><h3>A programme partner</h3><p class="big">≈ $83,000</p><p>The gap between subscription income and cost over three years, in our model. An assumption, not a quote.</p></div>
+    <div class="card"><h3>Introductions</h3><p class="big">5</p><p>Office staff who will give us twenty minutes to tell us how complaints work today.</p></div>
+  </div>
+  <p class="note">Subscriptions alone do not cover a team within three years under our assumptions. We would rather say so.</p>
+  <div class="src">docs/business/projection.md (every number there is an assumption) · docs/business/validation-kit/</div>
+  <div class="num">12</div>
+</section>
+
+<section class="dark">
+  <div class="kicker">জনকথা · Jonokotha</div>
+  <h1>Heard. Answered. Shown.</h1>
+  <p class="lead">A guided demo with sample data is ready to try.</p>
+  <p class="note"><span class="fill">Team to add: demo address, video link, contact.</span></p>
+</section>
+
+</body>
+</html>

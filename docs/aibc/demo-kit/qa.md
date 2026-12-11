@@ -25,3 +25,9 @@ Short answers a presenter can give. Each points to a file or page. If a question
 **What if the AI is down or wrong?** The form still works without AI (keyword fallback); the citizen can type everything; staff can ignore the copilot. Every state change is an audited transition, so a wrong AI suggestion leaves no automatic effect.
 
 **Could an MP or staff member change the record silently?** Status changes are audited state-machine transitions shown on the public timeline (`docs/state-machine.md`, `docs/audit.md`). Each case's history is also hash-chained, so a changed or removed step can be detected (`docs/aibc/tamper-evident-history.md`). Limit: until someone outside publishes the daily fingerprint, the database owner is not covered. We do not use the word "blockchain".
+
+**Does it work outside Bangladesh?** Not today. Country settings are one pack, and we drafted one for West Bengal in India, which shares the language. It cannot be switched on until emergency numbers and areas are sourced, the law is reviewed and a local organisation takes it on. A few Bangladesh-specific lines of code also have to move into the pack (`docs/global-readiness.md`). Public reports can be read in the Open311 standard.
+
+**How do you know it is fair?** We only partly know. On invented test cases the AI draft is within two points between Bangla and English. The no-AI fallback is much weaker, worst for Banglish (40%) and for pollution and public-facility reports. Speech and dialects are not measured at all. The gaps and what we will do are written down (`docs/aibc/bias.md`).
+
+**What will you measure in a pilot?** Whether citizens get an answer within the office's own goal, whether fixes can be seen, whether people who rarely type can report, and whether the office still uses it in week six. The targets were written before any data existed (`docs/aibc/impact.md`).

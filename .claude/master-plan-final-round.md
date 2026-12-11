@@ -346,9 +346,9 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | Package | Branch | Owner (developer or session) | Status |
 |---|---|---|---|
 | BM-1 | plan-build | plan-build session | Done (docs, PDF v2); open for the team: final prices, add-on prices, funders, licence |
-| J-2 | wp/j-2 | | Open |
+| J-2 | plan-build | plan-build session | Prep done: docs/business/validation-kit/ (interview guide, Bangla survey, letter of intent, results template). Interviews and write-up need the team |
 | BM-4 | plan-build | plan-build session | Done: /pricing, /for-offices (estimator, pilot request), /funding; migration 0145 written, NOT applied (below 0312: out-of-order procedure); form not tried against a database |
-| J-6 | wp/j-6 | | Open |
+| J-6 | plan-build | plan-build session | Draft done: docs/pitch/ (13 slides, PDF). Team fills the highlighted boxes; rehearsals need the team |
 | BM-2 | plan-build | plan-build session | Done: migrations 0140 to 0142 (NOT applied: out-of-order procedure), /admin/plans, /office/plan; db tests written, not run (no Docker) |
 | J-4 | plan-build | plan-build session | Done: docs/aibc/impact.md, bias.md, safeguards.md; AI per-category numbers need one model run (cost) |
 | J-3 | plan-build | plan-build session | Done: West Bengal draft pack (not switchable on), docs/global-readiness.md with Open311 and the hardcoded-Bangladesh list; English public pages checked |
