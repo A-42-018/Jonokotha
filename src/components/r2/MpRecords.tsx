@@ -1,13 +1,14 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { HelpIcon } from "@/components/help/HelpParts";
 import QueryProvider from "@/components/QueryProvider";
 import Boundary from "@/components/office/ws/Boundary";
 import AsyncBlock from "@/components/ui/AsyncBlock";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
-import Card from "@/components/ui/Card";
+import Chip from "@/components/ui/Chip";
 import ConfirmAction from "@/components/ui/ConfirmAction";
 import EmptyState from "@/components/ui/EmptyState";
 import Input from "@/components/ui/Input";
@@ -38,23 +39,26 @@ function List({ representativeId, name }: { representativeId?: string; name?: st
       <Gate data={q.data}>
         {(d) => (
           <div className="space-y-4">
-            <p role="note" className="rounded-xl border border-civic/30 bg-civic/5 p-3 text-sm">{t.r2MrNeutral}</p>
-            <Select label={t.r2MrKind} value={kind} onChange={(e) => setKind(e.target.value)} options={[{ value: "", label: t.r2MrAll }, ...MP_KINDS.map((k) => ({ value: k, label: t[`r2MrKind_${k}`] }))]} />
+            <p role="note" className="jk-mint flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm"><HelpIcon name="shield" className="mt-0.5 size-5" /><span>{t.r2MrNeutral}</span></p>
+            <div className="sm:max-w-sm"><Select label={t.r2MrKind} value={kind} onChange={(e) => setKind(e.target.value)} options={[{ value: "", label: t.r2MrAll }, ...MP_KINDS.map((k) => ({ value: k, label: t[`r2MrKind_${k}`] }))]} /></div>
             {name && <h2 className="jk-h2">{fillNum(t.r2MrFor, { name }, lang)}</h2>}
             {d.records.length === 0 ? <EmptyState title={t.r2MrEmpty} body={t.r2MrEmptyBody} /> : (
-              <ul className="space-y-3">{d.records.map((r) => (
+              <ul className="grid gap-4 sm:grid-cols-2">{d.records.map((r) => (
                 <li key={r.ref}>
-                  <Card as="article" title={r.title} headingAs="h3">
-                    <div className="mb-1 flex flex-wrap items-center gap-2">
-                      <Badge tone="teal">{t[`r2MrKind_${r.kind}`]}</Badge>
+                  <article className="jk-card flex h-full flex-col gap-2 rounded-2xl p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Chip tint="jk-chip-progress">{t[`r2MrKind_${r.kind}`]}</Chip>
                       {r.is_sample && <CapabilityLabel status="sample" />}
-                      {!representativeId && <span className="text-sm text-muted">{r.representative_name}</span>}
                     </div>
+                    {!representativeId && <p className="flex items-center gap-2 font-semibold"><span aria-hidden className="jk-mint grid size-9 shrink-0 place-items-center rounded-full"><HelpIcon name="user" className="size-5" /></span><span className="min-w-0 break-words">{r.representative_name}</span></p>}
+                    <h3 className="jk-h3 break-words">{r.title}</h3>
                     <p className="text-sm text-muted">{fillNum(t.r2MrOn, { date: fmtDay(r.occurred_on, lang) }, lang)}{r.session_label ? ` · ${fillNum(t.r2MrSession, { s: r.session_label }, lang)}` : ""}</p>
-                    {r.summary_bn && <div className="mt-2"><p className="text-sm font-medium">{t.r2MrSummary}</p><p className="break-words">{r.summary_bn}</p></div>}
-                    <p className="mt-2 text-sm text-muted">{fillNum(t.r2MrSourceName, { name: r.source_name }, lang)} · {fillNum(t.r2MrCheckedOn, { date: fmtDay(r.source_checked_at, lang) }, lang)}</p>
-                    <p className="text-sm"><Ext href={r.source_url}>{t.r2MrOpenSource}</Ext></p>
-                  </Card>
+                    {r.summary_bn && <div><p className="text-sm font-medium">{t.r2MrSummary}</p><p className="break-words">{r.summary_bn}</p></div>}
+                    <div className="jk-sand mt-auto space-y-1 rounded-xl p-3 text-sm">
+                      <p className="break-words">{fillNum(t.r2MrSourceName, { name: r.source_name }, lang)} · {fillNum(t.r2MrCheckedOn, { date: fmtDay(r.source_checked_at, lang) }, lang)}</p>
+                      <p><Ext href={r.source_url}>{t.r2MrOpenSource}</Ext></p>
+                    </div>
+                  </article>
                 </li>
               ))}</ul>
             )}

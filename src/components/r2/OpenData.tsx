@@ -1,11 +1,12 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { HelpIcon } from "@/components/help/HelpParts";
 import QueryProvider from "@/components/QueryProvider";
 import AsyncBlock from "@/components/ui/AsyncBlock";
-import Badge from "@/components/ui/Badge";
 import { buttonClass } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import Chip from "@/components/ui/Chip";
 import EmptyState from "@/components/ui/EmptyState";
 import { useLang } from "@/components/ui/useLang";
 import { useT } from "@/components/ui/useT";
@@ -37,9 +38,16 @@ function List() {
       <Gate data={q.data}>
         {(c) => (
           <div className="space-y-4">
-            <Card><Licence licence={c.licence} /><p className="mt-2 text-sm">{t.r2OdAttribution}</p><p className="mt-1 text-sm text-muted">{t.r2OdMin}</p></Card>
+            <div className="jk-mint flex items-start gap-2.5 rounded-2xl px-4 py-3">
+              <HelpIcon name="shield" className="mt-0.5 size-5" />
+              <div className="min-w-0 space-y-1 text-sm">
+                <p>{t.r2OdMin}</p>
+                <Licence licence={c.licence} />
+                <p>{t.r2OdAttribution}</p>
+              </div>
+            </div>
             {c.datasets.length === 0 ? <EmptyState title={t.r2OdEmpty} /> : (
-              <ul className="space-y-3">
+              <ul className="grid gap-4 sm:grid-cols-2">
                 {c.datasets.map((d) => <DatasetCard key={d.slug} d={d} />)}
               </ul>
             )}
@@ -53,13 +61,21 @@ function List() {
 function DatasetCard({ d }: { d: { slug: string; title_en: string; title_bn: string; description_en: string; update_frequency: "live" | "daily" | "monthly" } }) {
   const t = useT();
   const lang = useLang();
+  const title = lang === "bn" ? d.title_bn || d.title_en : d.title_en;
   return (
     <li>
-      <Card as="article" title={lang === "bn" ? d.title_bn || d.title_en : d.title_en} headingAs="h2">
-        <Badge tone="teal">{t[`r2OdUpdate_${d.update_frequency}`]}</Badge>
-        <p className="mt-2 text-muted">{d.description_en}</p>
-        <Link href={`/open-data/${encodeURIComponent(d.slug)}`} className={`${buttonClass({ variant: "secondary" })} mt-3`}>{t.r2OdOpen}</Link>
-      </Card>
+      <article className="jk-card flex h-full flex-col gap-2 rounded-2xl p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Chip tint="jk-chip-progress" icon="download">CSV · JSON</Chip>
+          <Chip tint="jk-chip-off" icon="clock">{t[`r2OdUpdate_${d.update_frequency}`]}</Chip>
+        </div>
+        <h2 className="jk-h3 break-words">{title}</h2>
+        <p className="text-sm text-muted" lang="en">{d.description_en}</p>
+        <div className="mt-auto flex flex-wrap gap-2 pt-2">
+          <a href={datasetUrl(d.slug, "csv")} download aria-label={`${t.r2OdDownloadCsv}: ${title}`} className={`${buttonClass()} flex-1 !rounded-full`}>{t.r2OdDownloadCsv}</a>
+          <Link href={`/open-data/${encodeURIComponent(d.slug)}`} aria-label={`${t.r2OdOpen}: ${title}`} className={`${buttonClass({ variant: "secondary" })} !rounded-full`}>{t.r2OdOpen}</Link>
+        </div>
+      </article>
     </li>
   );
 }
