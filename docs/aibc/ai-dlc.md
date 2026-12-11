@@ -20,7 +20,7 @@ What really happens, with where to see it. The longer history of the first phase
 | `CLAUDE.md`, `AGENTS.md` | Standing rules: what it must never do, and that this framework version differs from what it knows |
 | `.claude/memory/` | Short notes carried between sessions: decisions and the state of each task |
 
-Reusable instructions ("skills") for finishing a change, changing the database and checking a page are written in [`skills/`](skills/README.md). They are not yet installed where Claude Code loads them, so no session has used them as skills.
+Reusable instructions ("skills") for finishing a change, changing the database and checking a page are written in [`skills/`](skills/README.md). They were installed in `.claude/skills/` on 11 December 2026. **No session has used one yet:** the session that was already open when they were installed was asked to load `finish-a-change`, and Claude Code answered `Unknown skill`. It committed the files by hand instead, which is not a use of the skill.
 
 ## Spec-Kit, as used
 

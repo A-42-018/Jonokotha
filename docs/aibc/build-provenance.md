@@ -158,6 +158,6 @@ Built by Claude Code sessions. **Not merged and not deployed** when this was wri
 | Lakehouse: the public counts as Delta Lake tables, each build a version, read with DuckDB | `scripts/lakehouse.mjs`, `docs/aibc/warehouse.md` | Built from invented rows on a developer machine only |
 | A QLoRA fine-tune of a 1.5B open model for the report category: 67 of 118 right, against 64 untouched and 72 for the keyword rule | `agents/finetune/`, `docs/aibc/fine-tuning.md` | Not good enough to use; never run inside the app |
 | Cheap-model routing (off unless `AI_CHEAP_MODEL` is set) | `docs/aibc/token-savings.md` | Never switched on for real traffic |
-| Three skills for the coding agent | `docs/aibc/skills/` | Written, not installed or used |
+| Three skills for the coding agent | `.claude/skills/`, `docs/aibc/skills/` | Installed; no session has used one yet |
 | Database tests on a real PostgreSQL 16 (all migrations, 529 tests passing) | `tests/db/`, `tests/rls/` | Not a Supabase stack: sign-in and storage are stand-ins |
 
