@@ -9,6 +9,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import PlannedPanel from "@/components/ui/PlannedPanel";
 import ReadAloud from "@/components/ui/ReadAloud";
 import FollowProject from "@/components/projects/FollowProject";
+import ProjectBudgetLines from "@/components/projects/ProjectBudgetLines";
 import QuestionsAbout from "@/components/ask/QuestionsAbout";
 import ProjectFeedback from "@/components/projects/ProjectFeedback";
 import ProjectCheckins from "@/components/projects/ProjectCheckins";
@@ -94,6 +95,7 @@ function Inner({ refId, signedIn = false, loginHref = "/login", budgetHref }: { 
               {" · "}
               {p.source_checked_at ? <span>{t.pdChecked} {fmtDay(p.source_checked_at, lang)}</span> : <span className="text-muted">{t.pdUnchecked}</span>}
             </p>
+            {budgetHref && <ProjectBudgetLines refId={refId} />}
             {budgetHref && <p><Link href={budgetHref} className="inline-flex min-h-11 items-center text-civic underline">{t.r2BgTitle}</Link></p>}
             <div className="flex flex-col gap-2 border-t border-slate-200 pt-3">
               <FollowProject refId={refId} signedIn={signedIn} loginHref={loginHref} />
