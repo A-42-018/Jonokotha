@@ -727,3 +727,14 @@ Changes to existing routes: `POST /me/follows` also takes `type: gov_body` (slug
 | `POST /admin/project-imports/{id}/apply` | `{ref}` or `{constituency, title, status?}`, plus `source_url`, `checked_at` | Never writes a budget |
 | `POST /admin/project-imports/{id}/reject` | `{reason}` (5+) | |
 | `POST /admin/project-imports/{id}/budget` | `{budget, verified_at}` | A different administrator than the one who applied (409 `self_approval`) |
+
+## Pilot requests (BM-4, migration 0145)
+
+An office asks for a free pilot from `/for-offices`. The contact details are personal data: administrators only, every read recorded, kept one year at most.
+
+| Method and path | Body | Notes |
+|---|---|---|
+| `POST /pilot-requests` | `{organisation, buyer_type: union\|municipal\|mp_office\|city\|utility\|ngo\|other, contact_name, contact, consent: true, area?, message?, lang?}` | No sign-in. `contact` is an email or a phone number. 201 `{received: true}`. 5 a minute per address; the database also stops at 3 a day per contact and 100 a day in all (429). 503 where migration 0145 is not applied. A filled `website` field (hidden from people) is answered 201 and thrown away |
+| `GET /admin/pilot-requests` | | Newest 200 |
+| `POST /admin/pilot-requests/{id}` | `{status: new\|contacted\|closed}` | |
+| `DELETE /admin/pilot-requests/{id}` | | Removes it for good (the person asked) |

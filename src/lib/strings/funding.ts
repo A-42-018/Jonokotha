@@ -36,6 +36,8 @@ export const funding = pair(
     whfUpdated: "সর্বশেষ হালনাগাদ",
     whfContact: "অর্থায়ন নিয়ে প্রশ্ন থাকলে লিখুন:",
     footFunding: "কারা অর্থ দেয়",
+    footForOffices: "অফিসের জন্য",
+    footPricing: "দাম",
   },
   {
     whfTitle: "Who funds us",
@@ -71,5 +73,7 @@ export const funding = pair(
     whfUpdated: "Last updated",
     whfContact: "Questions about our funding? Write to",
     footFunding: "Who funds us",
+    footForOffices: "For offices",
+    footPricing: "Prices",
   },
 );

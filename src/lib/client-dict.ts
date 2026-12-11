@@ -17,6 +17,7 @@ import { officeMedia } from "./strings/officeMedia";
 import { officeOps } from "./strings/officeOps";
 import { officeWs } from "./strings/officeWs";
 import { referral } from "./strings/referral";
+import { sales } from "./strings/sales";
 import { mpWorks } from "./strings/mpWorks";
 import { publisher } from "./strings/publisher";
 import { triageStrings } from "./strings/triage";
@@ -28,7 +29,7 @@ import { videoPlus } from "./strings/videoPlus";
  * and admin groups out, and `app/office/layout.tsx` / `app/admin/layout.tsx` add their own group back (nested providers
  * merge). tests/unit/client-dict.test.ts guards the split: no client file outside the workspaces may use a group key.
  */
-export type DictGroup = "office" | "admin" | "notices" | "publisher" | "reportMedia";
+export type DictGroup = "office" | "admin" | "notices" | "publisher" | "reportMedia" | "sales";
 
 export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
   office: [office, office11, office15, officeOps, officeWs, officeMedia, officeEvents, liaison, referral, triageStrings],
@@ -37,6 +38,8 @@ export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
   notices: [notices, govPages, mpWorks],
   publisher: [publisher],
   reportMedia: [mediaGallery, videoPlus],
+  // /for-offices only (BM-4).
+  sales: [sales],
 };
 
 /** Group keys that a client component outside the workspaces still reads (ui/ConfirmAction). They stay in the root. */
@@ -49,6 +52,7 @@ const KEYS: Record<DictGroup, Set<string>> = {
   notices: keysOf("notices"),
   publisher: keysOf("publisher"),
   reportMedia: keysOf("reportMedia"),
+  sales: keysOf("sales"),
 };
 const ROOT_LEFT_OUT = new Set((Object.keys(KEYS) as DictGroup[]).flatMap((g) => [...KEYS[g]]));
 
