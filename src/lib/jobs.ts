@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deliverDue } from "./notify/deliver";
 import { scanForMalware } from "./media";
+import { purgeStorage } from "./storage-purge";
 import { runRelease11Maintenance, runWeeklyBriefs } from "./briefs";
 
 /**
@@ -23,9 +24,10 @@ export const HANDLERS: Record<JobKind, Handler> = {
   purge: async (sb) => {
     const ret = await sb.rpc("run_retention"); if (ret.error) throw ret.error;
     const sec = await sb.rpc("purge_security_events"); if (sec.error) throw sec.error;
-    const paths = ((ret.data as { storage_paths?: string[] } | null)?.storage_paths) ?? [];
-    if (paths.length) await sb.storage.from("issue-media").remove(paths);
-    return { security_events_purged: sec.data, photos_removed: paths.length };
+    const gone = await purgeStorage(sb, ret.data as { storage_paths?: string[]; video_paths?: string[] } | null);
+    const stale = await sb.rpc("sweep_stale_video_uploads");        // migration 0300: never-finished video slots older than a day
+    const stalePurged = stale.error ? { videos_removed: 0 } : await purgeStorage(sb, stale.data as { video_paths?: string[] });
+    return { security_events_purged: sec.data, ...gone, stale_videos_removed: stalePurged.videos_removed };
   },
   release11_maintenance: async (sb) => runRelease11Maintenance(sb),
   weekly_briefs: async (sb) => runWeeklyBriefs(sb),

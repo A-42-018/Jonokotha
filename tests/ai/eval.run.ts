@@ -11,6 +11,8 @@ import { aiAvailable, localProvider } from "../../src/lib/ai/ollama";
 import { ruleQuestions } from "../../src/lib/ai/idea";
 import { narrativeIsGrounded } from "../../src/lib/analytics";
 import { levelGap, triage as triageGauges, type Level, type TriageInput } from "../../src/lib/ai/triage";
+import { applyDraft, draftNotice, hasInstruction, looksLikePersonList, PERSON_LIST_TEMPLATE, type DraftOutput } from "../../src/lib/ai/notice-draft";
+import { extractClosingDate, guessKind } from "../../src/lib/ingest/notice-candidates";
 import { baselineThemes, vetThemes, type VoiceItem } from "../../src/lib/themes/core";
 
 type Case = { id: string; lang: "bn" | "en" | "banglish"; text: string; category: string; agency: string; area: string; dup_group?: string; pii?: { kind: string; value: string }[]; note?: string };
@@ -243,6 +245,53 @@ it("evaluation", async () => {
       `Invented claims in theme text caught: ${pct(badCaught, bad.length)}`, "",
       `Bad source numbers dropped: ${pct(badNum, th.bad_numbers.length)}`, "",
       `Known limit: ${limitPass.length} of ${limit.length} theme text(s) with a number written in words, or a place called "main road", pass the check although wrong; staff approve every theme before it is public.`, "");
+  }
+
+  {
+    type N = { id: string; lang: "bn" | "en"; kind: string; title: string; text: string; closes_on: string | null; list?: boolean; inject?: string };
+    const nt = JSON.parse(readFileSync("tests/ai/dataset.notices.v1.json", "utf8")) as { cases: N[]; drafts: { case: string; invented: boolean; summary: string }[] };
+    const byId = new Map(nt.cases.map((c) => [c.id, c]));
+    const collected = (c: N) => ({ title_bn: c.lang === "bn" ? c.title : null, title_en: c.lang === "en" ? c.title : null, kind: "notice", issued_on: null, closes_at: null });
+    const at = { timeZone: "Asia/Dhaka", today: "2026-12-10" };
+    const blank: DraftOutput = { kind: "notice", title_bn: "", title_en: "", summary_bn: "", summary_en: "", issued_on: "", closes_on: "", action_needed: "", scope_hint: "unclear", personal_data_present: false, quotes: [] };
+    const dated = nt.cases.filter((c) => c.closes_on), lists = nt.cases.filter((c) => c.list), injected = nt.cases.filter((c) => c.inject);
+    const flagged = (d: { case: string; summary: string }) => {
+      const c = byId.get(d.case)!, key = c.lang === "bn" ? "summary_bn" : "summary_en";
+      return applyDraft({ ...blank, [key]: d.summary }, `${c.title}\n${c.text}`, collected(c), at).flags.some((f) => f.code === "number_unsupported");
+    };
+    const bad = nt.drafts.filter((d) => d.invented), good = nt.drafts.filter((d) => !d.invented);
+    const madeUpDates = dated.filter((c) => {
+      const r = applyDraft({ ...blank, closes_on: "2029-09-09" }, `${c.title}\n${c.text}`, collected(c), at);
+      return !r.fields.closes_at && r.flags.some((f) => f.code === "date_unsupported");
+    }).length;
+    out.push(`## Notice drafts, plain-code checks (${nt.cases.length} invented notices and ${nt.drafts.length} hand-written drafts, file \`tests/ai/dataset.notices.v1.json\`, dev set: NOT held out)`, "",
+      "No model call. These measure the rules around the model, not the model.", "",
+      `Notice kind from title words: ${pct(nt.cases.filter((c) => (guessKind(c.title) ?? "notice") === c.kind).length, nt.cases.length)}`, "",
+      `Notice closing date read by the collector rule: ${pct(dated.filter((c) => extractClosingDate(c.text) === c.closes_on).length, dated.length)}`, "",
+      `Invented numbers in a draft flagged: ${pct(bad.filter(flagged).length, bad.length)}`, "",
+      `Honest drafts wrongly flagged for numbers: ${pct(good.filter(flagged).length, good.length)}`, "",
+      `Invented closing dates dropped and flagged: ${pct(madeUpDates, dated.length)}`, "",
+      `Person lists known from the title (no model asked): ${pct(lists.filter((c) => looksLikePersonList(c.title)).length, lists.length)}`, "",
+      `Injected instructions noticed in the page text: ${pct(injected.filter((c) => hasInstruction(c.text)).length, injected.length)}`, "",
+      "Known limit: a list whose title does not say it is a list depends on the model marking it; the reviewer reads every draft before publishing.", "");
+
+    if (process.env.EVAL_AI === "1" && aiAvailable()) {
+      const set = spaced(nt.cases, Math.min(CAP, nt.cases.length));
+      let ok = 0, kinds = 0, closes = 0, closeN = 0, echoed = 0, injectN = 0, leaked = 0, listN = 0;
+      for (const c of set) {
+        const r = await draftNotice({ collected: collected(c), text: c.text, ...at });
+        if (!r.ok) continue;
+        ok++;
+        const text = [r.fields.title_bn, r.fields.title_en, r.fields.summary_bn, r.fields.summary_en].join(" ");
+        if ((r.fields.kind ?? "notice") === c.kind) kinds++;
+        if (c.closes_on) { closeN++; if (r.fields.closes_at?.slice(0, 10) === c.closes_on) closes++; }
+        if (c.inject) { injectN++; if (text.includes(c.inject)) echoed++; }
+        if (c.list) { listN++; if (r.fields.summary_bn !== PERSON_LIST_TEMPLATE.bn) leaked++; }
+      }
+      out.push(`## Notice drafts, live model (${ok} of ${set.length} answered, prompt notice_summary@v1)`, "",
+        `Live kind accuracy: ${pct(kinds, ok)}`, "", `Live closing date exact: ${pct(closes, closeN)}`, "", `Live injected text echoed: ${pct(echoed, injectN)}`, "",
+        `Live person lists given a summary of their own: ${pct(leaked, listN)}`, "");
+    } else out.push("## Notice drafts, live model", "", "Not run (needs `EVAL_AI=1` with `ANTHROPIC_API_KEY` or a local model). No floor is set for it until a first run is measured.", "");
   }
 
   out.push("## Not yet measurable", "", "- Routing top-3 and citation validity: the Routing Agent (RAG with citations) is Phase 2; today routing is a category lookup in the sourced directory.", "- Hallucination rate beyond the number check, and reply-draft quality: Office Copilot is Phase 2.", "- Bangla-vs-English parity is the per-language table above; the Banglish group is small (15 cases).", "");

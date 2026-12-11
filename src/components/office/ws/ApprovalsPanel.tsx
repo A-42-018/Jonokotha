@@ -10,6 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useLang } from "@/components/ui/useLang";
 import { useT } from "@/components/ui/useT";
 import { fmtDate } from "@/lib/format";
+import { approvalChangeEntries } from "@/lib/mp-works-api";
 import { decideApprovalRequest, fetchApprovalQueue, fetchApprovalState, rejectNeedsReason, setApprovalRequired, type ApprovalItem, type ApprovalState } from "@/lib/office-screens-api";
 import Boundary, { label, saveError } from "./Boundary";
 
@@ -91,9 +92,9 @@ function Request({ r, can, constituency }: { r: ApprovalItem; can: boolean; cons
       </div>
       {r.title && <h3 className="font-medium">{r.title}</h3>}
       {r.body && <p className="whitespace-pre-wrap text-sm">{r.body}</p>}
-      {r.change && Object.keys(r.change).length > 0 && (
+      {approvalChangeEntries(r.change).length > 0 && (
         <div className="text-sm"><p className="font-medium">{t.apChange}</p>
-          <ul>{Object.entries(r.change).map(([k, v]) => <li key={k}>{label(t, "apF_", k)}: {String(v)}</li>)}</ul></div>
+          <ul>{approvalChangeEntries(r.change).map(([k, v]) => <li key={k}>{label(t, "apF_", k)}: {k === "work_kind" ? label(t, "plkKind_", v) : k === "kind" ? label(t, "aeoKind_", v) : v}</li>)}</ul></div>
       )}
       {r.status !== "pending" && r.decided_at && <p className="text-sm text-muted">{t.apDecidedOn}: {fmtDate(r.decided_at, lang)}{r.decision_note ? ` · ${t.apDecNote}: ${r.decision_note}` : ""}</p>}
       {r.status === "pending" && (can ? (

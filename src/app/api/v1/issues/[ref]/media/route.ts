@@ -1,5 +1,5 @@
 import { ApiError, run } from "@/lib/api";
-import { listIssuePhotos, MAX_UPLOAD_BYTES, uploadIssuePhoto } from "@/lib/media";
+import { listIssueMedia, MAX_UPLOAD_BYTES, uploadIssuePhoto } from "@/lib/media";
 
 const REF = /^[A-Za-z0-9-]{3,40}$/;
 
@@ -8,7 +8,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/v1/issues/[ref]/
   const params = await ctx.params;
   return run(req, params, { name: "GET /api/v1/issues/{ref}/media", auth: "optional", limit: { ip: 60 } }, async (c) => {
     if (!REF.test(params.ref)) throw new ApiError("not_found", "Issue not found.");
-    return { data: await listIssuePhotos(c.sb, params.ref) };
+    return { data: await listIssueMedia(c.sb, params.ref) };
   });
 }
 

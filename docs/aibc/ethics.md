@@ -41,6 +41,9 @@ Required by the submission guide (masterplan §2.4, §2.8.5). Each safeguard say
 - A non-AI path exists for every AI step (manual typing, rule-based fallback).
 - Appeal and correction paths for rejected or closed reports are specified in the product plan; check each screen's actual state before quoting it.
 
+- Government notices: AI only summarises fetched official text, a person approves every collected item, a corrected or withdrawn notice stays visible as such, and ministry figures are shown for one body at a time with small numbers hidden and no ranking (`docs/notices.md`, `docs/aibc/security-review-notices.md`). Following a ministry or a kind of notice is the person's own choice; views of notices are not tracked.
+- Public-service listings are free and cannot be bought: no sponsor, priority or payment field exists, and the order is only by date (`docs/notices-public-service-listings.md`).
+
 ## 6. Not done (stated plainly)
 
 No independent security test, no counsel sign-off, no native-Bangla review of the interface and emergency text, no screen-reader test with real users, no real-user evaluation. These are tracked in `docs/aibc/signoffs.md` (when present) and `docs/aibc/pilot/open-items.md`. Until a row there is filled, none of these is claimed.

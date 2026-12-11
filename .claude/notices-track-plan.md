@@ -67,7 +67,8 @@ A separate plan from `.claude/master-plan-final-round.md`, written 2026-12-09 at
 | 0307 | NT-N2 | Public views, board functions, search, follows, notifications, open data |
 | 0308 | NT-M1 | Statistics for one body, with suppression |
 | 0309 | NT-V2 | 50 MB cap, 3GP, daily limit, storage policy fallback for resumable upload |
-| 0310 to 0339 | spare | Forward fixes |
+| 0310 | NT-C2 | AI draft switch, daily cap and claim function |
+| 0311 to 0339 | spare | Forward fixes |
 | 0340 to 0349 | reconcile | Migrations needed when merging with master-plan packages |
 
 - A migration may depend only on lower numbers, so packages merge in the order of section 6. Every file can be re-run safely (`if not exists`, `create or replace`, guarded blocks).
@@ -364,42 +365,28 @@ expired:    computed (now() > expires_at); moves to the archive, status unchange
   - the closing steps: merge each package into `notices-track` with `--no-ff` after its checks, update Appendix A and Appendix B statuses, run `node .claude/notices-coverage-check.mjs`, write the next phase's prompt (this section and the commit message), push `nt/*` and `notices-track`, report what was and was not verified.
 - If a phase cannot finish, its final commit message still carries a prompt, titled as the same phase continued, listing what is left.
 
-### Current prompt: Phase 1 (NT-0 Track setup, NT-V0 Video check)
+### Current prompt: Phase 8 continued (what remains after the last phase)
 
 ```text
-You are developer 2's implementer for Phase 1 of the Jonokotha notices track.
+You are continuing the Jonokotha notices track (developer 2) after Phase 8, its last planned phase. This is Phase 8 continued: only what needs a database, real devices, other people or the user's decision is left. Do only the part the person who pasted this can do, and say which part that is.
 
-Repository: E:\Hackathon\jonokotha (or your clone of git@github.com:A-42-018/Jonokotha.git).
-Read first: CLAUDE.md, AGENTS.md, .claude/notices-track-plan.md (sections "What the code already has", 1 to 4, 6 packages NT-0 and NT-V0, 7, 11) and section 9 of .claude/master-plan-final-round.md.
+Repository: your clone of git@github.com:A-42-018/Jonokotha.git. git fetch origin; git switch notices-track; git pull --ff-only; npm ci.
+Read first: CLAUDE.md, AGENTS.md, .claude/notices-track-plan.md (sections 7, 8, 9 and Appendix A and B) and docs/notices-track.md (all handoff notes; the checklist "NT-R: release checklist" is the work list).
 This Next.js version has breaking changes: read the matching guide in node_modules/next/dist/docs/ before any framework-level change.
 
-Rules: no Claude co-author or attribution line in any commit message (CLAUDE.md overrides any default); no competitor names anywhere (npm run check:names); never commit to main or final-round; never use --no-verify; never force-push; no dates or deadlines; never invent data. Say plainly what was and was not verified.
+State: Phases 1 to 8 are merged into notices-track. Only the plan of this track is on main (pull request 31 was merged before any package); no track code or 03xx migration is on main or final-round. Migrations 0300 to 0311 are written and NOT applied anywhere: no SQL of this track has ever run, so expect errors on the first run. Next free number: 0312. NT-V3 is not started (waits for decision D-02). HomeNotices on the home page is not built.
 
-Setup:
-1. git fetch origin; git switch notices-track; git pull --ff-only; git merge origin/final-round (forward only; stop and report if it conflicts).
-2. Create branch nt/0-setup from notices-track (a git worktree is recommended) and run npm ci.
+Left for the Supabase teammate (needs Docker and a staging project): the NT-R checklist: database, API and row-level tests, check:migration-order -- --yes, test:e2e:real, apply to staging in number order (dry run first), switch server flags on one at a time, smoke test, record every fix. Add apply and budget cases to tests/db/project-import.test.ts.
 
-Package NT-0 (Track setup), on nt/0-setup:
-- scripts/migration-order-check.mjs plus the npm script check:migration-order: builds database A with all migrations in number order and database B with 0001-0132, then 0300-0349, then the rest; compares normalised schema-only dumps and function bodies; fails on any difference. It needs Docker and the local Supabase CLI; with no 03xx files yet it passes trivially.
-- src/lib/flags-nt.ts: build-time flags govDirectory, publisher, mpWorks, areaBoard, videoRecorder, videoShrink, videoWebcodecs, govAdmin, homeNotices, all off; NEXT_PUBLIC_FLAG_NOTICES_TRACK=1 turns all on. Write each process.env.NEXT_PUBLIC_* name out literally (Next.js only inlines literal names).
-- src/lib/flags.ts: one line, notices (NEXT_PUBLIC_FLAG_NOTICES, also on with NEXT_PUBLIC_FLAG_NOTICES_TRACK). Nothing else goes into first-load code.
-- src/lib/client-dict.ts: DictGroup values notices, publisher, reportMedia with their GROUP_PARTS (empty groups for now); update tests/unit/client-dict.test.ts.
-- package.json: test:e2e:nt (own port and dist folder, following test:e2e:r2) and check:migration-order.
-- docs/notices-track.md: architecture summary, the shared-object registry and never-touch list from plan section 4, and the file-owner list.
-Checks: npm run typecheck, npm run lint, npm test, npm run build, npm run check:bundle, npm run check:names, npm run lint:migrations, npm run check:migration-order (if Docker is not available, say so and do not claim it passed). Then merge nt/0-setup into notices-track with --no-ff.
+Known failing on final-round, not caused by the track: 16 Playwright tests with CI's settings (list in docs/notices-track.md, NT-X1, checks). CI on a pull request from notices-track would fail on them until their owners fix them.
 
-Package NT-V0 (why the user sees no video option), no code:
-1. Ask the user which address they opened; read that deployment's commit (Vercel, read-only) and check git merge-base --is-ancestor 77d35d4 <sha>.
-2. GET /api/v1/features on that host: is video_reports on?
-3. On a 375 px phone viewport, follow the quick path ("AI draft", then "Check the draft"): does it skip the Evidence step where the video button is (E7)?
-4. Check demo mode (gap G9) and the file picker in in-app browsers.
-Write the causes found as a section "Video: why the option is not seen" in docs/notices-track.md (commit on an nt/v0-video-check branch, merge into notices-track with --no-ff).
+Left for people: a native review of the new Bangla wording (sheet ready: docs/notices-bangla-review.md, "Screen wording" first; put accepted corrections into the source files); the screen-reader pass (docs/aibc/screen-reader-checklist.md, section 4); the phone matrix and spikes (docs/video.md); the three missing data files (docs/runbooks/area-data.md, office-holder-update.md); licence and robots.txt checks before any source is registered; the live model run before notice_ai_drafts; the NT-V0 deployment checks, which need the deployed address from the user (docs/notices-track.md, "Video: why the option is not seen", "Not verified").
 
-Closing steps:
-- In .claude/notices-track-plan.md set Appendix B NT-0 and NT-V0 to Done (owner: this session), set Appendix A row V-00 to Done, and rows only partly done to In progress (X-01, X-07, X-11); run node .claude/notices-coverage-check.mjs (it must pass).
-- Write the Phase 2 prompt (NT-V1, NT-A1, NT-G1) following plan section 11: replace the "Current prompt" block in section 11, and put the same text at the end of your final commit message on notices-track after a line "Next phase prompt:".
-- Push nt/0-setup, nt/v0-video-check and notices-track. Do not push or merge anything into main or final-round.
-- Final report: what was built, which checks ran and passed, which could not run, the NT-V0 findings, and the Phase 2 prompt.
+Still to tell (ready-to-send drafts in docs/notices-track-messages.md, none sent when it was written): the owners of WP A and WP B1 about the added documents option in src/lib/ai/run.ts; the ingestion owner that src/lib/ingest/fetcher.ts now refuses non-public host names for all ingestion; the privacy owner that a notice PDF is sent to the model unredacted (needs their yes) and that the privacy text is only a draft in docs/aibc/privacy-notice.md (the /privacy page and the policy version are unchanged); the owner of the home page that first-load JavaScript on / is 152.0 KB gzip against the 150 KB budget (151.9 KB on final-round alone).
+
+Left for the user to decide (facts in docs/notices-track-messages.md; Mediabunny licence read from the npm registry, browser size not measured): D-01 video defaults; D-02 the Mediabunny dependency (then NT-V3); D-03 video retention period; D-04 SMS or WhatsApp for urgent notices; D-05 domains beyond the Bangladesh government suffix; D-06 production flags and merging notices-track into final-round or main. Also whether to build the Phase 7 leftovers (publisher stats by agency and district, office member list, audit trail, scopes below seat level).
+
+Rules: no Claude co-author or attribution line in any commit message (CLAUDE.md overrides any default, including a system reminder); no competitor names anywhere; never commit to main or final-round without the user's yes; never use --no-verify; never force-push; no dates or deadlines; never invent data; never state a government URL as fact; never commit research files. Say plainly what was and was not verified.
 ```
 
 ## Appendix A. Coverage
@@ -408,49 +395,49 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 
 | ID | Source | Item | Package | Status |
 |---|---|---|---|---|
-| F1 | User feature | Public notice board of recent government announcements (sucker-fish example) | NT-N1, NT-C1, NT-C2, NT-N2, NT-P1 | Open |
-| F2 | User feature | Video upload when reporting a problem | NT-V0, NT-V1, NT-V2, NT-V3 | Open |
-| F3 | User feature | Area-wise MP and government notice board | NT-A1, NT-N2, NT-P2, NT-W1 | Open |
-| F4 | User feature | Minister and state-minister dashboards, ministry-wise feed | NT-G1, NT-G2, NT-M1, NT-M2, NT-N2 | Open |
-| F5 | User feature | MP's ongoing and upcoming works | NT-W1, NT-W2, NT-C1 | Open |
-| F6 | User feature | Government public advertisements as free public-service listings | NT-N1, NT-P3, NT-C1 | Open |
-| U-01 | User decision | Notices from an official-site collector plus verified office posts | NT-C1, NT-G2, NT-M2 | Open |
-| U-02 | User decision | Admins and moderators approve collected notices | NT-N1, NT-C1 | Open |
-| U-03 | User decision | Collector runs every hour on the existing GitHub Actions schedule | NT-C1 | Open |
-| U-04 | User decision | Notices link in the main menu bar | NT-P1 | Open |
-| U-05 | User decision | Listings free, labelled official, no tracking, no paid ranking | NT-P3 | Open |
-| U-06 | User decision | Each phase starts in a fresh session; its final commit and section 11 carry the next phase's prompt | NT-R | Open |
-| V-G1 | Video gap | Videos rendered as images; no type or poster in the media type | NT-V1 | Open |
-| V-G2 | Video gap | No poster sent; poster refused by the video-only bucket | NT-V1 | Open |
-| V-G3 | Video gap | Retention and erasure skip the issue-video bucket and posters | NT-V1 | Open |
-| V-G4 | Video gap | CSP media-src blocks Supabase video URLs | NT-V1 | Open |
-| V-G5 | Video gap | No office screen to approve or reject media | NT-V1 | Open |
-| V-G6 | Video gap | Any ftyp box accepted as MP4 (HEIC, M4A, 3GP) | NT-V1 | Open |
-| V-G7 | Video gap | Offline queue drops photos and video; no progress, retry or cancel | NT-V2 | Open |
-| V-G8 | Video gap | AI and triage counts include videos that are not ready | NT-V1 | Open |
-| V-G9 | Video gap | Demo mode video always fails | NT-V1 | Open |
-| V-E1 | Video problem | Upload sends the raw file type, often empty on Android | NT-V1 | Open |
-| V-E2 | Video problem | Failed upload leaves a row that blocks any retry | NT-V1 | Open |
-| V-E3 | Video problem | Completion downloads the whole video into memory | NT-V1 | Open |
-| V-E4 | Video problem | Video links expire after 300 s; paused clips cannot resume | NT-V1 | Open |
-| V-E5 | Video problem | Review can approve a video that is not ready or infected | NT-V1 | Open |
-| V-E6 | Video problem | Office case page shows no media at all | NT-V1 | Open |
-| V-E7 | Video problem | Quick path skips the evidence step; phone-size videos rejected | NT-V2 | Open |
-| V-00 | Video problem | Find out why the user sees no video option | NT-V0 | Open |
-| X-01 | Cross-cutting | Flags and first-load budget | NT-0, NT-X1 | Open |
-| X-02 | Cross-cutting | Notifications and follows | NT-N2 | Open |
-| X-03 | Cross-cutting | Search | NT-N2 | Open |
-| X-04 | Cross-cutting | Public MCP tools | NT-N2, NT-G1 | Open |
-| X-05 | Cross-cutting | Open data datasets | NT-N2 | Open |
-| X-06 | Cross-cutting | Print sheets and QR codes | NT-P1, NT-P2 | Open |
-| X-07 | Cross-cutting | Strings in Bangla and English, page-scoped | NT-0, NT-P1, NT-M2 | Open |
-| X-08 | Cross-cutting | Accessibility | NT-X1 | Open |
-| X-09 | Cross-cutting | Security review and mitigations | NT-X1 | Open |
-| X-10 | Cross-cutting | Global readiness (country adapter) | NT-X1 | Open |
-| X-11 | Cross-cutting | Migration-order check and out-of-order runbook | NT-0, NT-R | Open |
-| X-12 | Cross-cutting | AI draft eval and gate floors | NT-C2 | Open |
-| X-13 | Cross-cutting | Real area units and constituency coverage | NT-A1 | Open |
-| X-14 | Cross-cutting | Docs, runbooks and webbook status | NT-X1 | Open |
+| F1 | User feature | Public notice board of recent government announcements (sucker-fish example) | NT-N1, NT-C1, NT-C2, NT-N2, NT-P1 | In progress |
+| F2 | User feature | Video upload when reporting a problem | NT-V0, NT-V1, NT-V2, NT-V3 | In progress |
+| F3 | User feature | Area-wise MP and government notice board | NT-A1, NT-N2, NT-P2, NT-W1 | In progress |
+| F4 | User feature | Minister and state-minister dashboards, ministry-wise feed | NT-G1, NT-G2, NT-M1, NT-M2, NT-N2 | In progress |
+| F5 | User feature | MP's ongoing and upcoming works | NT-W1, NT-W2, NT-C1 | In progress |
+| F6 | User feature | Government public advertisements as free public-service listings | NT-N1, NT-P3, NT-C1 | In progress |
+| U-01 | User decision | Notices from an official-site collector plus verified office posts | NT-C1, NT-G2, NT-M2 | In progress |
+| U-02 | User decision | Admins and moderators approve collected notices | NT-N1, NT-C1 | In progress |
+| U-03 | User decision | Collector runs every hour on the existing GitHub Actions schedule | NT-C1 | In progress |
+| U-04 | User decision | Notices link in the main menu bar | NT-P1 | Done |
+| U-05 | User decision | Listings free, labelled official, no tracking, no paid ranking | NT-P3 | In progress |
+| U-06 | User decision | Each phase starts in a fresh session; its final commit and section 11 carry the next phase's prompt | NT-R | Done |
+| V-G1 | Video gap | Videos rendered as images; no type or poster in the media type | NT-V1 | Done |
+| V-G2 | Video gap | No poster sent; poster refused by the video-only bucket | NT-V1 | In progress |
+| V-G3 | Video gap | Retention and erasure skip the issue-video bucket and posters | NT-V1 | In progress |
+| V-G4 | Video gap | CSP media-src blocks Supabase video URLs | NT-V1 | Done |
+| V-G5 | Video gap | No office screen to approve or reject media | NT-V1 | In progress |
+| V-G6 | Video gap | Any ftyp box accepted as MP4 (HEIC, M4A, 3GP) | NT-V1 | Done |
+| V-G7 | Video gap | Offline queue drops photos and video; no progress, retry or cancel | NT-V2 | In progress |
+| V-G8 | Video gap | AI and triage counts include videos that are not ready | NT-V1 | Done |
+| V-G9 | Video gap | Demo mode video always fails | NT-V1 | Done |
+| V-E1 | Video problem | Upload sends the raw file type, often empty on Android | NT-V1 | Done |
+| V-E2 | Video problem | Failed upload leaves a row that blocks any retry | NT-V1 | In progress |
+| V-E3 | Video problem | Completion downloads the whole video into memory | NT-V1 | In progress |
+| V-E4 | Video problem | Video links expire after 300 s; paused clips cannot resume | NT-V1 | In progress |
+| V-E5 | Video problem | Review can approve a video that is not ready or infected | NT-V1 | In progress |
+| V-E6 | Video problem | Office case page shows no media at all | NT-V1 | In progress |
+| V-E7 | Video problem | Quick path skips the evidence step; phone-size videos rejected | NT-V2 | In progress |
+| V-00 | Video problem | Find out why the user sees no video option | NT-V0 | Done |
+| X-01 | Cross-cutting | Flags and first-load budget | NT-0, NT-X1 | In progress |
+| X-02 | Cross-cutting | Notifications and follows | NT-N2 | In progress |
+| X-03 | Cross-cutting | Search | NT-N2 | In progress |
+| X-04 | Cross-cutting | Public MCP tools | NT-N2, NT-G1 | In progress |
+| X-05 | Cross-cutting | Open data datasets | NT-N2 | In progress |
+| X-06 | Cross-cutting | Print sheets and QR codes | NT-P1, NT-P2 | In progress |
+| X-07 | Cross-cutting | Strings in Bangla and English, page-scoped | NT-0, NT-P1, NT-M2 | In progress |
+| X-08 | Cross-cutting | Accessibility | NT-X1 | In progress |
+| X-09 | Cross-cutting | Security review and mitigations | NT-X1 | In progress |
+| X-10 | Cross-cutting | Global readiness (country adapter) | NT-X1 | Done |
+| X-11 | Cross-cutting | Migration-order check and out-of-order runbook | NT-0, NT-R | In progress |
+| X-12 | Cross-cutting | AI draft eval and gate floors | NT-C2 | In progress |
+| X-13 | Cross-cutting | Real area units and constituency coverage | NT-A1 | In progress |
+| X-14 | Cross-cutting | Docs, runbooks and webbook status | NT-X1 | Done |
 | X-15 | Cross-cutting | Integration, staging smoke test | NT-R | Open |
 | D-01 | Open decision | Video defaults (50 MB, 180 s, sound off by default) | USER | Open |
 | D-02 | Open decision | Mediabunny dependency for fast compression | USER | Open |
@@ -459,28 +446,30 @@ Status values: Open, In progress, Done. Package is one or more package IDs from 
 | D-05 | Open decision | Domain exceptions beyond .gov.bd | USER | Open |
 | D-06 | Open decision | Production flags and merging the track | USER | Open |
 
+Reading the statuses (Phases 2 to 8): **Done** means the code is merged into `notices-track`, its unit tests pass and nothing in it needs a database or real device. **In progress** means the code is merged but a database migration (0300 to 0311, all written and NOT applied), a real-Storage check, a real-phone check (NT-V2: the spikes in `docs/video.md` were not run), a data file that does not exist yet, a live-model run (NT-C2), the Home strip (NT-P1) or a later package is still needed. Details per package are in `docs/notices-track.md`, section "Handoff notes". Phase 8: X-01 stays In progress because first-load JavaScript on `/` is over the 150 KB budget (also on `final-round` alone); X-08 waits for a screen-reader pass and real signed-in pages; X-09 for the database rules to run; X-11 and X-15 for the Supabase teammate.
+
 ## Appendix B. Package status
 
 | Package | Branch | Owner | Status |
 |---|---|---|---|
-| NT-0 | nt/0-setup | | Open |
-| NT-V0 | nt/v0-video-check | | Open |
-| NT-V1 | nt/v1-video-fixes | | Open |
-| NT-V2 | nt/v2-video-record | | Open |
+| NT-0 | nt/0-setup | developer 2 session | Done |
+| NT-V0 | nt/v0-video-check | developer 2 session | Done |
+| NT-V1 | nt/v1-video-fixes | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-V2 | nt/v2-video-record | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
 | NT-V3 | nt/v3-video-webcodecs | | Open |
-| NT-A1 | nt/a1-areas | | Open |
-| NT-G1 | nt/g1-gov-structure | | Open |
-| NT-G2 | nt/g2-publishers | | Open |
-| NT-N1 | nt/n1-notices-core | | Open |
-| NT-C1 | nt/c1-collector | | Open |
-| NT-C2 | nt/c2-ai-drafts | | Open |
-| NT-W1 | nt/w1-mp-works-data | | Open |
-| NT-N2 | nt/n2-public-read | | Open |
-| NT-P1 | nt/p1-notice-board | | Open |
-| NT-P3 | nt/p3-listings | | Open |
-| NT-P2 | nt/p2-area-board | | Open |
-| NT-M1 | nt/m1-ministries | | Open |
-| NT-M2 | nt/m2-publisher-workspace | | Open |
-| NT-W2 | nt/w2-mp-works-pages | | Open |
-| NT-X1 | nt/x1-cross-cutting | | Open |
-| NT-R | notices-track | | Open |
+| NT-A1 | nt/a1-areas | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-G1 | nt/g1-gov-structure | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-G2 | nt/g2-publishers | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-N1 | nt/n1-notices-core | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-C1 | nt/c1-collector | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-C2 | nt/c2-ai-drafts | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-W1 | nt/w1-mp-works-data | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-N2 | nt/n2-public-read | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-P1 | nt/p1-notice-board | developer 2 session (code) | In progress |
+| NT-P3 | nt/p3-listings | developer 2 session (code); Supabase teammate (database checks) | In progress |
+| NT-P2 | nt/p2-area-board | developer 2 session (code); Supabase teammate (database checks) | In progress |
+| NT-M1 | nt/m1-ministries | developer 2 session (code); Supabase teammate (migration, database tests) | In progress |
+| NT-M2 | nt/m2-publisher-workspace | developer 2 session (code); Supabase teammate (database checks) | In progress |
+| NT-W2 | nt/w2-mp-works-pages | developer 2 session (code); Supabase teammate (database checks) | In progress |
+| NT-X1 | nt/x1-cross-cutting | developer 2 session (code); people (screen reader, devices, budget decision) | In progress |
+| NT-R | notices-track | developer 2 session (merges, checklist); Supabase teammate (staging); user (production) | In progress |

@@ -126,3 +126,43 @@ New office permissions (kept identical in `src/lib/auth.ts`; `tests/db/roles.tes
 ## Changing staff roles (WP 15, migration 0112)
 
 Nobody changes their own role or status, administrators included. An office manager moves a member between case officer and agency liaison (a liaison needs an agency) and suspends or reactivates those two roles. Only an administrator changes a manager or an MP, or makes someone a manager or an MP. The last active manager cannot be demoted or suspended. A reason of 5 characters is required and is written to the audit log (`staff.role_change`, `staff.status_change`).
+
+## Notices (NT-N1, migration 0304)
+
+Who may do what with a notice. A body's role comes from `gov_members` (0303); the actions are `gov_permissions` rows, mirrored in `GOV_PERMISSIONS` in `src/lib/auth.ts` (`tests/db/roles.test.ts` fails if they differ). Written without database access: not run.
+
+| Action | editor | approver | viewer | administrator | moderator | needs a two-step session |
+|---|---|---|---|---|---|---|
+| read a body's notices (`view`) | yes | yes | yes | all notices (read only) | all notices | no |
+| create or change a draft (`draft`) | yes | yes | no | only an `admin`-origin draft they typed | no | no |
+| submit (`submit`) | yes | yes | no | no | no | no |
+| return to draft (`return`) | no | yes | no | no | no | no |
+| publish (`publish`) | no | yes (not their own work, unless the body may self-publish) | no | an `admin`-origin draft that someone else typed | the same | **yes** |
+| withdraw (`withdraw`) | no | yes | no | collected or typed notices only | the same | **yes** |
+| correct (`correct`) | no | yes | no | no | no | **yes** |
+| review a collected item (approve, reject, duplicate) | no | no | no | yes | yes | approve: **yes** |
+| type a notice from a link (`notice_from_link`) | no | no | no | yes | no | no |
+| hide | no | no | no | yes | yes | **yes** |
+| unhide | no | no | no | yes | no | **yes** |
+| mark urgent (`is_urgent`) | no | no | no | yes | no | no |
+| add or switch off an allowlisted domain (`notice_domain_set`) | no | no | no | yes (a reason is recorded) | no | no |
+| attach a file (draft; collected for reviewers) | `draft` right | `draft` right | no | typed or collected | collected | no |
+
+**Table access (RLS).** `notices`, `notice_areas`, `notice_files`, `notice_sources`: a select policy only, for administrators, moderators and active members of the issuing body (`gov_can(issuer_body_id, 'view')`); a draft or a collected item is invisible to the public and to every other body; no grant of any write to anyone. `gov_source_domains`: administrators and moderators read; writes only through `notice_domain_set`. The public reads views only (0307). The bucket `notice-files` has no storage policy: only the server (service role) writes, and a download is a short-lived signed link.
+
+**Routes.** `/api/v1/office/gov/notices/**` (members; the existing two-step gate applies; each write calls `requireGovAction` before it writes; server flag `gov_publishers`) and `/api/v1/admin/notices/**`, `/api/v1/admin/notice-domains` (administrators and moderators). Rows are in `docs/api-v1.md`.
+
+## Government structure, publishers and area events (migrations 0302, 0303, 0306, 0311)
+
+Written without database access: not run.
+
+| Action | Who | Second person |
+|---|---|---|
+| Add or change a government body, import a sourced list, link agencies and categories | administrator | verification is by someone else (administrator or moderator) |
+| Add an office holder | administrator | publishing is by someone else |
+| Invite a publisher, set their status | administrator | the verifier is not the member or the inviter; ministries and divisions need a second signature; reinstating is by someone else |
+| Allow a body to publish alone | administrator | not the person who created the body entry |
+| Create, change, publish or cancel an area event | the MP office's members with `publish` for that seat | the MP, where approval is required |
+| Apply or reject a staged project record | administrator | the budget text is confirmed by another administrator |
+
+`gov_members` and `gov_invitations` are readable by administrators and by members for their own body; `gov_permissions` is readable by everyone; none is writable directly.

@@ -31,7 +31,7 @@ function Group({ icon, title, children }: { icon: HelpIconName; title: string; c
 }
 
 /** Settings: four everyday groups first (language and area, display, notifications, privacy), then the rest. */
-export default function SettingsPanel({ email, role, statusUrl = null }: { email: string | null; role: string | null; statusUrl?: string | null }) {
+export default function SettingsPanel({ email, role, statusUrl = null, govNoticeLabel }: { email: string | null; role: string | null; statusUrl?: string | null; govNoticeLabel?: string }) {
   const t = useT();
   const toast = useToast();
   const [prefs, setPrefs] = useLocalValue(NOTIF_PREFS_KEY, NOTIF_PREFS);
@@ -53,7 +53,7 @@ export default function SettingsPanel({ email, role, statusUrl = null }: { email
         </Group>
 
         <Group icon="bell" title={t.seNotifEasy}>
-          {email ? <NoticeTypePrefs signedIn bare /> : (
+          {email ? <NoticeTypePrefs signedIn bare govNoticeLabel={govNoticeLabel} /> : (
             <fieldset className="min-w-0 border-0 p-0">
               <legend className="sr-only">{t.stNotif}</legend>
               <SwitchRow label={t.stNotifStatus} checked={prefs.status} onChange={(e) => setPrefs({ ...prefs, status: e.target.checked })} />

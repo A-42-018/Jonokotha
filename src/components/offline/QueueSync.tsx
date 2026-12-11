@@ -16,8 +16,9 @@ export default function QueueSync() {
   useEffect(() => {
     async function run() {
       if (!navigator.onLine) return;
-      const { flushNow, readQueue } = await import("./queue-store");
-      if (!readQueue().some((q) => q.state === "queued")) return;
+      const { flushNow, flushWaitingVideos, readQueue } = await import("./queue-store");
+      // Videos kept on the phone (NT-V2) go quietly: the page that lists them (my reports) shows any that were refused.
+      if (!readQueue().some((q) => q.state === "queued")) { await flushWaitingVideos(); return; }
       const { sent } = await flushNow();
       const { t: tt, lang: l, toast: show } = latest.current;
       for (const s of sent) show("success", fillNum(tt.qSentToast, { ref: s.ref }, l));

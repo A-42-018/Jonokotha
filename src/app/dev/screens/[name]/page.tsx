@@ -1,5 +1,16 @@
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import AdminShell from "@/components/admin/AdminShell";
+import GovAdmin from "@/components/gov-admin/GovAdmin";
+import ReviewQueue from "@/components/notices-admin/CollectedQueue";
+import ProjectImports from "@/components/notices-admin/ProjectImports";
+import SourceAdmin from "@/components/notices-admin/SourceForm";
+import EventsOffice from "@/components/office/ws/EventsOffice";
+import NoticeWork from "@/components/publisher/NoticeWork";
+import { MyRoles, NewNotice, OfficeFigures } from "@/components/publisher/Pages";
+import PublisherHome from "@/components/publisher/PublisherHome";
+import QueryProvider from "@/components/QueryProvider";
+import GroupDict from "@/components/ui/GroupDict";
 import ModerationQueue from "@/components/admin/ModerationQueue";
 import VerifyForm from "@/components/admin/VerifyForm";
 import IssueView from "@/components/issue/IssueView";
@@ -49,6 +60,12 @@ export default async function DevScreen({ params }: PageProps<"/dev/screens/[nam
   const lang = await getLang();
   const t = dict[lang];
   const c = DEMO_CASES[0];
+  // The publisher workspace (NT-M2) as app/publish/layout.tsx frames it, without its sign-in check. The data comes from the browser calls, which a test answers.
+  const publisher = (body: ReactNode) => (
+    <GroupDict groups={["office", "admin", "reportMedia", "publisher", "notices"]}>
+      <div className="space-y-4"><h1 className="jk-h1">{t.gpbTitle}</h1><QueryProvider>{body}</QueryProvider></div>
+    </GroupDict>
+  );
   switch (name) {
     case "report":
       return <ReportForm t={t} lang={lang} constituencyId={DEMO_CONSTITUENCY.id} />;
@@ -108,6 +125,27 @@ export default async function DevScreen({ params }: PageProps<"/dev/screens/[nam
       return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.adVerifyTitle} lead={t.adVerifyLead} current="/admin/verification"><VerifyForm /></AdminShell></AdminLayout>;
     case "admin-moderation":
       return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.adModTitle} lead={t.adModLead} current="/admin/moderation"><ModerationQueue /></AdminShell></AdminLayout>;
+    // The signed-in screens of the notices track (NT-X1 accessibility pass).
+    case "publisher":
+      return publisher(<PublisherHome />);
+    case "publisher-new":
+      return publisher(<NewNotice />);
+    case "publisher-notice":
+      return publisher(<NoticeWork noticeRef="NT-2026-9001" />);
+    case "publisher-stats":
+      return publisher(<OfficeFigures />);
+    case "publisher-team":
+      return publisher(<MyRoles />);
+    case "admin-notices":
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.ncaQueueTitle} lead={t.ncaQueueLead} current="/admin/notices"><ReviewQueue /></AdminShell></AdminLayout>;
+    case "admin-notice-sources":
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.ncaSourcesTitle} lead={t.ncaSourcesLead} current="/admin/notice-sources"><SourceAdmin /></AdminShell></AdminLayout>;
+    case "admin-gov":
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.gvaTitle} lead={t.gvaLead} current="/admin/gov"><GovAdmin /></AdminShell></AdminLayout>;
+    case "admin-project-imports":
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.wimTitle} lead={t.wimLead} current="/admin/project-imports"><ProjectImports /></AdminShell></AdminLayout>;
+    case "office-events":
+      return <OfficeLayout params={Promise.resolve({})}><div className="space-y-4"><h1 className="jk-h1">{t.aeoTitle}</h1><EventsOffice constituency="demo-1" /></div></OfficeLayout>;
     case "no-access-citizen":
       return <NoAccess t={t} email="citizen@example.test" role="citizen" next="/office" />;
     case "no-access-staff-admin":

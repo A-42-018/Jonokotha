@@ -25,6 +25,11 @@ export interface RunOptions<T> {
   schema: ZodType<T>;
   /** Redacted user content. */
   input: string;
+  /**
+   * PDF files sent with the input (base64). They cannot be redacted, so pass only a file that is already public and does not list people.
+   * A local model gets the text only.
+   */
+  documents?: { mediaType: "application/pdf"; data: string }[];
   maxTokens?: number;
   timeoutMs?: number;
   issueId?: string | null;
@@ -95,7 +100,9 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
       system: buildSystem(o.prompt, o.simpleLanguage),
       tools: [{ name: o.tool.name, description: o.tool.description, input_schema: z.toJSONSchema(o.schema) as { type: "object" } }],
       tool_choice: { type: "tool", name: o.tool.name },
-      messages: [{ role: "user", content: o.input }],
+      messages: [{ role: "user", content: o.documents?.length
+        ? [...o.documents.map((d) => ({ type: "document" as const, source: { type: "base64" as const, media_type: d.mediaType, data: d.data } })), { type: "text" as const, text: o.input }]
+        : o.input }],
     }, { timeout: o.timeoutMs ?? 20_000 });
     const latencyMs = Date.now() - started;
     usage = { input: res.usage?.input_tokens ?? 0, output: res.usage?.output_tokens ?? 0 };
