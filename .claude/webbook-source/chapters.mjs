@@ -25,7 +25,7 @@ export function chapters(x) {
   const cover = `<section class="cover" aria-labelledby="cover-h">
   <h1 id="cover-h" class="t"><span class="en" lang="en">Jonokotha Webbook</span><span class="bn" lang="bn">জনকথা ওয়েববুক</span></h1>
   ${P("Every function of the final Jonokotha website, how it helps, and whether it is built, partial or planned.", "জনকথার চূড়ান্ত ওয়েবসাইটের প্রতিটি সুবিধা, তা কীভাবে সাহায্য করে, আর সেটি তৈরি আছে, আংশিক না পরিকল্পিত।", "sub")}
-  ${P("Updated on 11 December 2026 from the files in the project folder. The live website was not opened.", `${bn(11)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইল দেখে হালনাগাদ করা। চালু ওয়েবসাইট খোলা হয়নি।`, "stamp")}
+  ${P("Updated on 12 December 2026 from the files in the project folder. The live website was not opened.", `${bn(12)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইল দেখে হালনাগাদ করা। চালু ওয়েবসাইট খোলা হয়নি।`, "stamp")}
 </section>
 <section class="honest" aria-labelledby="honest-h">
   <h2 id="honest-h" class="t"><span class="en" lang="en">Please read this first</span><span class="bn" lang="bn">আগে এটি পড়ুন</span></h2>
@@ -174,6 +174,7 @@ export function chapters(x) {
     ["The judge address, and whether the test site is running. The plan says the test site is paused and answers “unavailable”. This book could not open the live site.", "বিচারকদের জন্য ঠিকানা এবং পরীক্ষামূলক সাইট চালু আছে কি না। পরিকল্পনায় বলা আছে সাইটটি বিরতিতে এবং “অনুপলব্ধ” উত্তর দিচ্ছে। এই বই চালু সাইট খুলে দেখতে পারেনি।"],
     ["Whether the page settings will be added to the live host and the site turned back on. All feature switches are on in the database (11 December), but the page settings are set only on a team computer.", "চালু হোস্টে পাতার সেটিং যোগ করে সাইট আবার চালু করা হবে কি না। ডাটাবেসে সব সুবিধা-সুইচ চালু (১১ ডিসেম্বর), কিন্তু পাতার সেটিং আছে শুধু দলের একটি কম্পিউটারে।"],
     ["Whether the features work on the live database. The database changes are applied, but no full test of the app has been run against it; video upload has not been tried from a phone, no malware scanner is set up, and no daily history fingerprint has been recorded.", "চালু ডাটাবেসে সুবিধাগুলো কাজ করে কি না। ডাটাবেসের বদল প্রয়োগ হয়েছে, কিন্তু পুরো অ্যাপের পরীক্ষা সেখানে হয়নি; ফোন থেকে ভিডিও আপলোড পরখ হয়নি, ক্ষতিকর-ফাইল স্ক্যানার বসানো নেই, ইতিহাসের দৈনিক ফিঙ্গারপ্রিন্টও জমা হয়নি।"],
+    ["Three database changes (0313 idea links, 0314 meeting decisions, 0315 staff reminders) are written but not applied to the live database; the features that need them stay Partial until the team applies them.", "তিনটি ডাটাবেসের বদল (০৩১৩ প্রস্তাবের লিংক, ০৩১৪ সভার সিদ্ধান্ত, ০৩১৫ কর্মীদের স্মরণ) লেখা আছে, কিন্তু চালু ডাটাবেসে প্রয়োগ হয়নি; যে সুবিধাগুলো এগুলো চায় তারা দল প্রয়োগ না করা পর্যন্ত “আংশিক” থাকবে।"],
     ["Whether one-click demo logins are on at judging. The code says to turn them off and delete the demo accounts before real users arrive.", "বিচারের সময় এক ক্লিকের ডেমো লগইন চালু থাকবে কি না। কোডে বলা আছে, প্রকৃত ব্যবহারকারী আসার আগে তা বন্ধ করে ডেমো অ্যাকাউন্ট মুছতে হবে।"],
     ["Where the data lives and where the AI provider processes text. The draft document names a Sydney data region; the AI provider’s processing location is not confirmed.", "তথ্য কোথায় থাকে এবং এআই-সেবাদাতা কোথায় লেখা প্রক্রিয়া করে। খসড়া নথিতে সিডনির একটি ডেটা-অঞ্চলের কথা আছে; এআই-সেবাদাতার প্রক্রিয়ার জায়গা নিশ্চিত নয়।"],
     ["Retention periods (several are marked “proposed”), and whether voice recordings or transcripts are stored.", "তথ্য রাখার মেয়াদ (কয়েকটি “প্রস্তাবিত” চিহ্নিত) এবং কণ্ঠের রেকর্ডিং বা লিখিত রূপ সংরক্ষিত হয় কি না।"],
@@ -234,8 +235,8 @@ export function chapters(x) {
   const ch9 = sec("ch9", 9, "Glossary", "শব্দের তালিকা", `
   <dl class="gloss">${gloss.map(([ten, tbn, den, dbn]) => `<dt>${bi(ten, tbn)}</dt><dd>${P(den, dbn)}</dd>`).join("")}</dl>`);
 
-  const footer = `${bi("Jonokotha is not an official government system. The data in the demo is sample data. Built chips were checked against files in the project folder on 11 December 2026.",
-      `জনকথা কোনো সরকারি ব্যবস্থা নয়। ডেমোর তথ্য নমুনা তথ্য। “তৈরি আছে” চিহ্নগুলো ${bn(11)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইলের সঙ্গে মিলিয়ে দেখা।`)} <a class="toplink" href="#top">${bi("Back to top", "ওপরে ফিরুন")}</a>`;
+  const footer = `${bi("Jonokotha is not an official government system. The data in the demo is sample data. Built chips were checked against files in the project folder on 12 December 2026.",
+      `জনকথা কোনো সরকারি ব্যবস্থা নয়। ডেমোর তথ্য নমুনা তথ্য। “তৈরি আছে” চিহ্নগুলো ${bn(12)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইলের সঙ্গে মিলিয়ে দেখা।`)} <a class="toplink" href="#top">${bi("Back to top", "ওপরে ফিরুন")}</a>`;
 
   return { nav, cover, ch1, ch2, ch3, ch4intro, ch5, ch6, ch7, ch8, ch9, footer };
 }

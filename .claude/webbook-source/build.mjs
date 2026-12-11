@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import a from "./data/a.mjs"; import b from "./data/b.mjs"; import c from "./data/c.mjs"; import d from "./data/d.mjs";
 import e from "./data/e.mjs"; import f from "./data/f.mjs"; import g from "./data/g.mjs";
-import "./data/update-2026-12-11.mjs";
+import "./data/update-2026-12-12.mjs";
 import { chapters } from "./chapters.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
