@@ -54,3 +54,32 @@ export async function issueOpeners(sb: SupabaseClient, ref: string): Promise<Ope
 export async function noteCaseOpen(sb: SupabaseClient, ref: string): Promise<void> {
   try { await sb.rpc("record_case_open", { p_ref: ref }); } catch { /* the log is a courtesy to the citizen, not a gate */ }
 }
+
+export interface RecordedFingerprint { day: string; case_count: number; event_count: number; fingerprint: string }
+const dayStr = (d: Date) => d.toISOString().slice(0, 10);
+const addDays = (day: string, n: number) => dayStr(new Date(Date.parse(day + "T00:00:00Z") + n * 86_400_000));
+
+/**
+ * The scheduled job: records the fingerprint of every finished UTC day that is missing, oldest first, up to yesterday. A host that was paused or
+ * a missed cron used to leave those days out for good, because only "yesterday" was ever asked for. A day recorded late is computed from the
+ * history as it is then (its `computed_at` says when), so a late fingerprint is weaker evidence than one recorded the next morning.
+ * At most `maxDays` days are written per call; older gaps stay and are reported in `skipped`. Recording a day twice changes nothing.
+ */
+export async function recordMissingFingerprints(sb: SupabaseClient, now = new Date(), maxDays = 14): Promise<{ recorded: RecordedFingerprint[]; skipped: number }> {
+  const yesterday = addDays(dayStr(now), -1);
+  const last = await sb.from("chain_fingerprints").select("day").order("day", { ascending: false }).limit(1).maybeSingle();
+  if (last.error) throw last.error;
+  const latest = (last.data as { day: string } | null)?.day ?? null;
+  let first = latest ? addDays(latest, 1) : yesterday;
+  if (first > yesterday) first = yesterday;   // already up to date: asking again for yesterday returns its row and writes nothing
+  const earliest = addDays(yesterday, -(Math.max(maxDays, 1) - 1));
+  const skipped = first < earliest ? Math.round((Date.parse(earliest) - Date.parse(first)) / 86_400_000) : 0;
+  const recorded: RecordedFingerprint[] = [];
+  for (let day = first < earliest ? earliest : first; day <= yesterday; day = addDays(day, 1)) {
+    const { data, error } = await sb.rpc("record_chain_fingerprint", { p_day: day });
+    if (error) throw error;
+    const r = data as RecordedFingerprint;
+    recorded.push({ day: r.day, case_count: r.case_count, event_count: r.event_count, fingerprint: r.fingerprint });
+  }
+  return { recorded, skipped };
+}
