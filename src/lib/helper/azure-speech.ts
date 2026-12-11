@@ -34,7 +34,9 @@ export function ssml(text: string, lang: Lang): string {
 
 const cache = new Map<string, Uint8Array>();
 let day = "", used = 0;
-const cap = () => Number(process.env.DADU_SPEECH_DAILY_CHARS) || Number(process.env.AZURE_SPEECH_DAILY_CHARS) || 15000;
+/** Daily characters. DADU_SPEECH_DAILY_CHARS wins for either provider; otherwise 1000 for ElevenLabs (the plan is a small monthly allowance, so a day must not use it up) and AZURE_SPEECH_DAILY_CHARS or 15000 for Azure. */
+export const ELEVENLABS_DEFAULT_DAILY = 1000;
+const cap = () => Number(process.env.DADU_SPEECH_DAILY_CHARS) || (speechProvider() === "elevenlabs" ? ELEVENLABS_DEFAULT_DAILY : Number(process.env.AZURE_SPEECH_DAILY_CHARS) || 15000);
 
 export type Speech = { ok: true; audio: Uint8Array; cached: boolean } | { ok: false; reason: "not_configured" | "empty" | "daily_cap" | "provider_error" | "timeout" };
 

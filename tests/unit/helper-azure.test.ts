@@ -89,6 +89,19 @@ describe("Dadu's server voice through ElevenLabs", () => {
     process.env.DADU_SPEECH_DAILY_CHARS = "10";
     expect(await synthesize("অনেক লম্বা একটি নতুন বাক্য", "bn", f as never)).toEqual({ ok: false, reason: "daily_cap" });
   });
+  it("defaults to 1000 characters a day for ElevenLabs (Azure keeps 15000), and DADU_SPEECH_DAILY_CHARS overrides", async () => {
+    on();
+    const f = vi.fn().mockImplementation(async () => new Response(new Uint8Array(500), { status: 200 }));
+    await synthesize("ক".repeat(600), "bn", f as never);
+    expect((await synthesize("খ".repeat(500), "bn", f as never))).toEqual({ ok: false, reason: "daily_cap" });   // 600 + 500 > 1000
+    process.env.DADU_SPEECH_DAILY_CHARS = "5000";
+    expect((await synthesize("খ".repeat(500), "bn", f as never)).ok).toBe(true);
+    delete process.env.DADU_SPEECH_DAILY_CHARS;
+    for (const k of EL) delete process.env[k];                                                                    // Azure again
+    resetSpeechForTests();
+    await synthesize("ক".repeat(600), "bn", f as never);
+    expect((await synthesize("খ".repeat(500), "bn", f as never)).ok).toBe(true);                                  // 1100 < 15000
+  });
   it("reports failures without throwing and never returns the provider's message", async () => {
     on();
     expect(await synthesize("ক", "bn", (async () => new Response("secret-detail", { status: 401 })) as never)).toEqual({ ok: false, reason: "provider_error" });
