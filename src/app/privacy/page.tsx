@@ -11,6 +11,7 @@ export default async function Privacy() {
   const parts = [
     { id: "collect", title: t.pnCollectTitle, body: t.pnCollect },
     { id: "who", title: t.pnWhoTitle, body: t.pnWho },
+    { id: "paper", title: t.pnPaperTitle, body: t.pnPaper },
     { id: "keep", title: t.pnKeepTitle, body: t.pnKeep },
     { id: "rights", title: t.pnRightsTitle, body: t.pnRights },
     { id: "children", title: t.pnChildrenTitle, body: t.pnChildren },
@@ -28,7 +29,7 @@ export default async function Privacy() {
         <div className="min-w-0 space-y-4">
           <section id="summary" aria-labelledby="summary-h" className="jk-mint scroll-mt-20 rounded-2xl p-4 sm:p-5">
             <h2 id="summary-h" className="jk-h3 mb-2 flex items-center gap-2"><HelpIcon name="shield" className="size-5" />{t.pnSummaryTitle}</h2>
-            <ul className="list-disc space-y-1 ps-5">{[t.pnS1, t.pnS2, t.pnS3, t.pnS4, t.pnS5, t.pnS6].map((x) => <li key={x}>{x}</li>)}</ul>
+            <ul className="list-disc space-y-1 ps-5">{[t.pnS1, t.pnS2, t.pnS3, t.pnSPaper, t.pnS4, t.pnS5, t.pnS6].map((x) => <li key={x}>{x}</li>)}</ul>
           </section>
           <h2 className="jk-h2">{t.pnDetailTitle}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
