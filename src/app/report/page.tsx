@@ -1,5 +1,6 @@
 import Link from "next/link";
 import EmergencyNote from "@/components/EmergencyNote";
+import PlainSummary from "@/components/PlainSummary";
 import ReportForm from "@/components/ReportForm";
 import { getConstituencyId } from "@/lib/constituency-server";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
@@ -20,6 +21,7 @@ export default async function Report({ searchParams }: PageProps<"/report">) {
   return (
     <>
       {FLAGS.channels && <p className="mb-2 text-sm"><Link href="/help/channels" className="inline-flex min-h-11 items-center text-civic underline">{dict[lang].chnNavLink}</Link></p>}
+      <div className="mb-3"><PlainSummary t={dict[lang]} page="report" originalHref="/help" compact /></div>
       <ReportForm lang={lang} constituencyId={(await getConstituencyId()) ?? DEMO_CONSTITUENCY.id} initialCategory={category} signedIn={signedIn} aside={<EmergencyNote t={dict[lang]} pill />} />
     </>
   );

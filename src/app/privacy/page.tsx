@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HelpIcon } from "@/components/help/HelpParts";
 import LegalMeta from "@/components/LegalMeta";
+import PlainSummary from "@/components/PlainSummary";
 import { buttonClass } from "@/components/ui/Button";
 import Toc from "@/components/ui/Toc";
 import { dict, getLang } from "@/lib/i18n";
@@ -28,13 +29,14 @@ export default async function Privacy() {
       </div>
       <LegalMeta t={t} lang={lang} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
-        <Toc label={t.b6Toc} items={[{ id: "summary", label: t.pnSummaryTitle }, ...parts.map((p) => ({ id: p.id, label: p.title }))]} />
+        <Toc label={t.b6Toc} items={[{ id: "plain", label: t.plainTitle }, { id: "summary", label: t.pnSummaryTitle }, ...parts.map((p) => ({ id: p.id, label: p.title }))]} />
         <div className="min-w-0 space-y-4">
+          <div id="plain" className="scroll-mt-20"><PlainSummary t={t} page="privacy" /></div>
           <section id="summary" aria-labelledby="summary-h" className="jk-mint scroll-mt-20 rounded-2xl p-4 sm:p-5">
             <h2 id="summary-h" className="jk-h3 mb-2 flex items-center gap-2"><HelpIcon name="shield" className="size-5" />{t.pnSummaryTitle}</h2>
             <ul className="list-disc space-y-1 ps-5">{[t.pnS1, t.pnS2, t.pnS3, t.pnSPaper, t.pnS4, t.pnS5, t.pnS6].map((x) => <li key={x}>{x}</li>)}</ul>
           </section>
-          <h2 className="jk-h2">{t.pnDetailTitle}</h2>
+          <h2 id="original" className="jk-h2 scroll-mt-20">{t.pnDetailTitle}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {parts.map((p) => (
               <section key={p.id} id={p.id} aria-labelledby={`${p.id}-h`} className="jk-card scroll-mt-20 rounded-2xl p-4">
