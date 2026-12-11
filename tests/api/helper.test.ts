@@ -1,10 +1,11 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { POST as chat } from "../../src/app/api/v1/helper/chat/route";
 import { GET as speechInfo, POST as speech } from "../../src/app/api/v1/helper/speech/route";
+import { clearFlagCache } from "../../src/lib/capabilities";
 import { admin, as, call, cleanup, makeUser } from "./harness";
 
 /** Dadu (migration 0090): the three switches, the public chat route, and the server voice's refusals. Runs against the LOCAL Supabase only (npm run test:api). */
-async function flag(key: string, enabled: boolean) { await admin.from("feature_flags").update({ enabled }).eq("key", key).throwOnError(); }
+async function flag(key: string, enabled: boolean) { await admin.from("feature_flags").update({ enabled }).eq("key", key).throwOnError(); clearFlagCache(); /* the server keeps flags for 15 seconds */ }
 const say = (text: string, o: { voice?: boolean; page?: string } = {}) => ({ body: { messages: [{ role: "user", text }], lang: "bn", page: o.page ?? "/", voice: o.voice ?? false } });
 
 afterAll(async () => { for (const k of ["helper", "helper_ai", "helper_speech"]) await flag(k, false); await cleanup(); });
