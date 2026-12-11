@@ -1,10 +1,26 @@
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import AdminShell from "@/components/admin/AdminShell";
+import GovAdmin from "@/components/gov-admin/GovAdmin";
+import ReviewQueue from "@/components/notices-admin/CollectedQueue";
+import ProjectImports from "@/components/notices-admin/ProjectImports";
+import SourceAdmin from "@/components/notices-admin/SourceForm";
+import EventsOffice from "@/components/office/ws/EventsOffice";
+import NoticeWork from "@/components/publisher/NoticeWork";
+import { MyRoles, NewNotice, OfficeFigures } from "@/components/publisher/Pages";
+import PublisherHome from "@/components/publisher/PublisherHome";
+import QueryProvider from "@/components/QueryProvider";
+import GroupDict from "@/components/ui/GroupDict";
 import ModerationQueue from "@/components/admin/ModerationQueue";
 import VerifyForm from "@/components/admin/VerifyForm";
 import IssueView from "@/components/issue/IssueView";
 import AnnouncementComposer from "@/components/office/AnnouncementComposer";
 import AuditList from "@/components/office/AuditList";
+import CaseFrame from "@/components/office/CaseFrame";
+import AdminLayout from "@/app/admin/layout";
+import OfficeLayout from "@/app/office/layout";
+import Rti from "@/components/r2/Rti";
+import NoticeSheet from "@/components/receipt/NoticeSheet";
 import CaseTable from "@/components/office/CaseTable";
 import Copilot from "@/components/office/Copilot";
 import NotesAndAssign from "@/components/office/NotesAndAssign";
@@ -14,6 +30,7 @@ import OfficeCharts from "@/components/office/OfficeCharts";
 import Overview from "@/components/office/Overview";
 import ReportForm from "@/components/ReportForm";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
+import { fmtDay, fmtNum } from "@/lib/format";
 import { dict, getLang } from "@/lib/i18n";
 import { auditFromTimeline } from "@/lib/office-actions";
 import { overviewStats } from "@/lib/office";
@@ -43,6 +60,12 @@ export default async function DevScreen({ params }: PageProps<"/dev/screens/[nam
   const lang = await getLang();
   const t = dict[lang];
   const c = DEMO_CASES[0];
+  // The publisher workspace (NT-M2) as app/publish/layout.tsx frames it, without its sign-in check. The data comes from the browser calls, which a test answers.
+  const publisher = (body: ReactNode) => (
+    <GroupDict groups={["office", "admin", "reportMedia", "publisher", "notices"]}>
+      <div className="space-y-4"><h1 className="jk-h1">{t.gpbTitle}</h1><QueryProvider>{body}</QueryProvider></div>
+    </GroupDict>
+  );
   switch (name) {
     case "report":
       return <ReportForm t={t} lang={lang} constituencyId={DEMO_CONSTITUENCY.id} />;
@@ -64,29 +87,65 @@ export default async function DevScreen({ params }: PageProps<"/dev/screens/[nam
       );
     case "office":
       return (
-        <div className="space-y-4">
-          <h1 className="jk-h1">{t.odOverview}</h1>
-          <Overview o={overviewStats(DEMO_CASES, Date.UTC(2026, 10, 16))} t={t} lang={lang} />
-          <OfficeCharts cases={DEMO_CASES} t={t} lang={lang} />
-          <CaseTable cases={[...DEMO_CASES, LONG_CASE]} />
-        </div>
+        <OfficeLayout params={Promise.resolve({})}>
+          <div className="space-y-4">
+            <h1 className="jk-h1">{t.odOverview}</h1>
+            <Overview o={overviewStats(DEMO_CASES, Date.UTC(2026, 10, 16))} t={t} lang={lang} />
+            <OfficeCharts cases={DEMO_CASES} t={t} lang={lang} />
+            <CaseTable cases={[...DEMO_CASES, LONG_CASE]} />
+          </div>
+        </OfficeLayout>
       );
     case "case":
       return (
-        <div className="space-y-4">
-          <h1 className="jk-h1">{c.title}</h1>
-          <AuditList entries={auditFromTimeline(c.timeline)} t={t} lang={lang} />
-          <NotesAndAssign cref={c.ref} />
-          <Copilot c={c} agency={undefined} />
-          <OfficeActions cref={c.ref} status={c.status} enabled={["acknowledge", "refer"]} />
-        </div>
+        <OfficeLayout params={Promise.resolve({})}>
+          <CaseFrame
+            t={t}
+            header={<h1 className="break-words jk-h1">{c.title}</h1>}
+            actions={<OfficeActions cref={c.ref} status={c.status} enabled={["acknowledge", "refer"]} />}
+            aside={<Copilot c={c} agency={undefined} />}
+          >
+            <NotesAndAssign cref={c.ref} />
+            <AuditList entries={auditFromTimeline(c.timeline)} t={t} lang={lang} />
+          </CaseFrame>
+        </OfficeLayout>
       );
+    // The two screens below show parts that the app only reaches with a feature flag or a database record.
+    case "rti":
+      return <div className="space-y-4"><h1 className="jk-h1">{t.r2RtTitle}</h1><Rti signedIn={false} /></div>;
+    case "notice":
+      return <NoticeSheet t={t} kind={t.nbIdea} title="স্কুলের সামনে জেব্রা ক্রসিং (নমুনা)" text="নমুনা বিবরণ: স্কুল ছুটির সময় বাচ্চাদের রাস্তা পার হতে অসুবিধা হয়।" reference="JK-DEMO-IDEA" date={fmtDay(at(3), lang)} extra={`${t.nbSupport}: ${fmtNum(12, lang)}`} url="https://example.com/ideas/JK-DEMO-IDEA" />;
     case "announcements":
-      return <div className="space-y-4"><h1 className="jk-h1">{t.anTitle}</h1><AnnouncementComposer constituency="demo-1" /></div>;
+      return (
+        <OfficeLayout params={Promise.resolve({})}>
+          <div className="space-y-4"><h1 className="jk-h1">{t.anTitle}</h1><p className="text-muted">{t.anLead}</p><AnnouncementComposer constituency="demo-1" /></div>
+        </OfficeLayout>
+      );
     case "admin-verification":
-      return <AdminShell t={t} title={t.adVerifyTitle} lead={t.adVerifyLead} current="/admin/verification"><VerifyForm /></AdminShell>;
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.adVerifyTitle} lead={t.adVerifyLead} current="/admin/verification"><VerifyForm /></AdminShell></AdminLayout>;
     case "admin-moderation":
-      return <AdminShell t={t} title={t.adModTitle} lead={t.adModLead} current="/admin/moderation"><ModerationQueue /></AdminShell>;
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.adModTitle} lead={t.adModLead} current="/admin/moderation"><ModerationQueue /></AdminShell></AdminLayout>;
+    // The signed-in screens of the notices track (NT-X1 accessibility pass).
+    case "publisher":
+      return publisher(<PublisherHome />);
+    case "publisher-new":
+      return publisher(<NewNotice />);
+    case "publisher-notice":
+      return publisher(<NoticeWork noticeRef="NT-2026-9001" />);
+    case "publisher-stats":
+      return publisher(<OfficeFigures />);
+    case "publisher-team":
+      return publisher(<MyRoles />);
+    case "admin-notices":
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.ncaQueueTitle} lead={t.ncaQueueLead} current="/admin/notices"><ReviewQueue /></AdminShell></AdminLayout>;
+    case "admin-notice-sources":
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.ncaSourcesTitle} lead={t.ncaSourcesLead} current="/admin/notice-sources"><SourceAdmin /></AdminShell></AdminLayout>;
+    case "admin-gov":
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.gvaTitle} lead={t.gvaLead} current="/admin/gov"><GovAdmin /></AdminShell></AdminLayout>;
+    case "admin-project-imports":
+      return <AdminLayout params={Promise.resolve({})}><AdminShell t={t} title={t.wimTitle} lead={t.wimLead} current="/admin/project-imports"><ProjectImports /></AdminShell></AdminLayout>;
+    case "office-events":
+      return <OfficeLayout params={Promise.resolve({})}><div className="space-y-4"><h1 className="jk-h1">{t.aeoTitle}</h1><EventsOffice constituency="demo-1" /></div></OfficeLayout>;
     case "no-access-citizen":
       return <NoAccess t={t} email="citizen@example.test" role="citizen" next="/office" />;
     case "no-access-staff-admin":

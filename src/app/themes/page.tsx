@@ -1,3 +1,4 @@
+import { HelpIcon } from "@/components/help/HelpParts";
 import ThemesPublic from "@/components/themes/ThemesPublic";
 import { getConstituencyId } from "@/lib/constituency-server";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
@@ -10,9 +11,14 @@ export default async function Themes() {
   const t = dict[await getLang()];
   return (
     <div className="space-y-4">
-      <h1 className="jk-h1">{t.vtTitle}</h1>
-      <p className="text-muted">{t.vtLead}</p>
-      <p className="text-sm text-muted">{t.vtHow}</p>
+      <div className="space-y-1">
+        <h1 className="jk-h1">{t.vtTitle}</h1>
+        <p className="text-muted">{t.vtLead}</p>
+      </div>
+      <p className="jk-mint flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm">
+        <HelpIcon name="spark" className="mt-0.5 size-5" />
+        <span><strong>{t.b5VtRule}</strong> {t.vtHow}</span>
+      </p>
       <ThemesPublic constituency={(await getConstituencyId()) ?? DEMO_CONSTITUENCY.id} />
     </div>
   );

@@ -3,4 +3,6 @@
 - [Project backlog](project-backlog.md) — proposed work items with status; update whenever a task changes state
 - [Research and plans live locally](research-and-plans.md) — where the competitor research, master roadmap and UI/UX plan are kept, and the standing rules about them
 - [No Claude co-author line](no-claude-coauthor.md) — commit messages carry no Claude co-author or attribution line (user rule, 2026-12-09)
+- [3D vision model](vision-3d-model.md) — handover for the "neighbourhood we want" model: files, checks done, next step is swapping in realistic models
 - [Developer 2 phase prompts](dev2-phase-prompts.md) — always give the next notices-track phase as a ready-to-paste prompt for a fresh session; it also goes in the phase's commit message
+- [Overnight redesign run](redesign-overnight-run.md) — from 7 AM 2026-12-11: finish batch 3, then batches 4 to 7 one by one, check each; user away

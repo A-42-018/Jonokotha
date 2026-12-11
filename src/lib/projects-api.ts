@@ -8,6 +8,9 @@ export interface ProjectItem {
   ref: string; constituency_key: string; title: string; description: string | null; status: ProjectStatus;
   budget_text: string | null; start_date: string | null; expected_end_date: string | null;
   source_url: string | null; source_checked_at: string | null; updated_at: string; is_sample?: boolean; data_status?: DataStatus; image_url?: string | null;
+  /** NT-W1 (migration 0306). Absent until that migration is applied. The place is rounded to about 1 km; only a verified body is named. */
+  representative_id?: string | null; implementing_body_slug?: string | null; implementing_body_name_bn?: string | null; implementing_body_name_en?: string | null;
+  agency_key?: string | null; work_kind?: string | null; location_text?: string | null; lat?: number | null; lng?: number | null; source_kind?: string | null;
 }
 
 /** Public projects of one area (`GET /api/v1/projects`). Budget text is the office's own wording with its source, never a citizen estimate. */

@@ -14,6 +14,8 @@
     "test:e2e:r11": "PW_RELEASE11=1 PW_REUSE_SERVER=0 PW_PORT=3100 playwright test tests/e2e/release11.spec.ts tests/e2e/release-gates.spec.ts",
     "test:e2e:dadu": "PW_DADU=1 PW_REUSE_SERVER=0 PW_PORT=3300 playwright test tests/e2e/dadu.spec.ts",
     "test:e2e:r2": "PW_RELEASE2=1 PW_REUSE_SERVER=0 PW_PORT=3200 playwright test tests/e2e/release2.spec.ts",
+    "test:e2e:nt": "PW_NT=1 PW_REUSE_SERVER=0 PW_PORT=3400 playwright test tests/e2e/notices.spec.ts tests/e2e/publisher.spec.ts tests/e2e/video.spec.ts --pass-with-no-tests",
+    "check:migration-order": "node scripts/migration-order-check.mjs",
     "test:e2e:real": "node scripts/e2e-real.mjs",
     "audit:ui": "node scripts/ui-audit.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
@@ -48,6 +50,7 @@
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",
     "sharp": "^0.35.5",
+    "three": "^0.170.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -61,6 +64,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.170.0",
     "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",

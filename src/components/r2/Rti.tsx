@@ -1,10 +1,11 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { HelpIcon } from "@/components/help/HelpParts";
 import QueryProvider from "@/components/QueryProvider";
 import AsyncBlock from "@/components/ui/AsyncBlock";
 import Badge from "@/components/ui/Badge";
-import Button from "@/components/ui/Button";
+import Button, { buttonClass } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import ConfirmAction from "@/components/ui/ConfirmAction";
 import Input from "@/components/ui/Input";
@@ -15,7 +16,7 @@ import { useLang } from "@/components/ui/useLang";
 import { useT } from "@/components/ui/useT";
 import { ApiError } from "@/lib/api-client";
 import { printLetter } from "@/components/receipt/printLetter";
-import { fillNum, fmtDay } from "@/lib/format";
+import { fillNum, fmtDay, fmtNum } from "@/lib/format";
 import { createRti, deleteRti, fetchRtiDrafts, fetchRtiGuide, patchRti, rtiProblem, type RtiInput } from "@/lib/r2-api";
 import type { RtiDraft } from "@/lib/types";
 import { Ext, Gate, useR2Fail } from "./bits";
@@ -33,25 +34,43 @@ function Inner({ signedIn }: { signedIn: boolean }) {
     <AsyncBlock pending={g.isPending} error={g.error} onRetry={() => void g.refetch()}>
       <Gate data={g.data}>
         {(guide) => (
-          <div className="space-y-4">
-            <div className="rounded-xl border border-civic/30 bg-civic/5 p-3 text-sm"><p className="font-medium">{t.r2RtNever}</p><p>{t.r2RtNotLegal}</p></div>
-            {!guide.reviewed && <p role="note" className="rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">{t.r2RtUnreviewed}</p>}
-            <Card title={t.r2RtSteps} headingAs="h2"><ol className="list-decimal space-y-1 ps-5">{(lang === "bn" ? guide.steps_bn : guide.steps_en).map((s) => <li key={s}>{s}</li>)}</ol></Card>
-            <Card title={t.r2RtDeadlines} headingAs="h2">
-              <p>{fillNum(t.r2RtRespond, { n: guide.respond_working_days, m: guide.respond_working_days_multiple_units }, lang)}</p>
-              <p>{fillNum(t.r2RtAppeal, { n: guide.appeal_days_after_decision }, lang)}</p>
-            </Card>
-            {guide.official_channels.length > 0 && (
-              <Card title={t.r2RtChannels} headingAs="h2">
-                <ul className="space-y-1">{guide.official_channels.map((c, i) => (
-                  <li key={i} className="flex flex-wrap items-center gap-2">
-                    {c.url ? <Ext href={c.url}>{(lang === "bn" ? c.name_bn : c.name_en) ?? c.name ?? c.url}</Ext> : <span>{(lang === "bn" ? c.name_bn : c.name_en) ?? c.name}</span>}
-                    <Badge tone={c.verified ? "success" : "warning"}>{c.verified ? t.r2RtVerifiedChannel : t.r2RtUnverifiedChannel}</Badge>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+            {/* First in reading order, so on a phone the limits come before the steps; on a wide screen it sits at the side. */}
+            <aside className="space-y-4 lg:order-2">
+              <div className="jk-amber-soft jk-solid space-y-2 rounded-2xl p-4 text-sm">
+                <h2 className="jk-h3 flex items-center gap-2"><HelpIcon name="alert" className="size-5" />{t.b6Know}</h2>
+                <p className="font-medium">{t.r2RtNever}</p>
+                <p>{t.r2RtNotLegal}</p>
+                {!guide.reviewed && <p role="note">{t.r2RtUnreviewed}</p>}
+              </div>
+              {guide.official_channels.length > 0 && (
+                <Card title={t.r2RtChannels} headingAs="h2">
+                  <ul className="space-y-2">{guide.official_channels.map((c, i) => (
+                    <li key={i} className="flex flex-wrap items-center gap-2">
+                      {c.url ? <Ext href={c.url}>{(lang === "bn" ? c.name_bn : c.name_en) ?? c.name ?? c.url}</Ext> : <span>{(lang === "bn" ? c.name_bn : c.name_en) ?? c.name}</span>}
+                      <Badge tone={c.verified ? "success" : "warning"}>{c.verified ? t.r2RtVerifiedChannel : t.r2RtUnverifiedChannel}</Badge>
+                    </li>
+                  ))}</ul>
+                </Card>
+              )}
+            </aside>
+            <div className="min-w-0 space-y-4">
+              <section aria-labelledby="rti-steps" className="space-y-3">
+                <h2 id="rti-steps" className="jk-h2">{t.r2RtSteps}</h2>
+                <ol className="space-y-3">{(lang === "bn" ? guide.steps_bn : guide.steps_en).map((s, i) => (
+                  <li key={s} className="jk-card flex items-start gap-3 rounded-2xl p-4">
+                    <span aria-hidden className="jk-chip jk-chip-done grid size-9 shrink-0 place-items-center rounded-full font-semibold">{fmtNum(i + 1, lang)}</span>
+                    <span className="min-w-0 pt-1">{s}</span>
                   </li>
-                ))}</ul>
-              </Card>
-            )}
-            {signedIn ? <><NewDraft /><Mine /></> : <p><a href="/login?next=/rti" className="text-civic underline">{t.r2SignIn}</a> · {t.r2RtSignIn}</p>}
+                ))}</ol>
+              </section>
+              <section aria-labelledby="rti-days" className="jk-sand rounded-2xl p-4">
+                <h2 id="rti-days" className="jk-h3 mb-2 flex items-center gap-2"><HelpIcon name="clock" className="size-5" />{t.r2RtDeadlines}</h2>
+                <p>{fillNum(t.r2RtRespond, { n: guide.respond_working_days, m: guide.respond_working_days_multiple_units }, lang)}</p>
+                <p>{fillNum(t.r2RtAppeal, { n: guide.appeal_days_after_decision }, lang)}</p>
+              </section>
+              {signedIn ? <><NewDraft /><Mine /></> : <p className="jk-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"><span>{t.r2RtSignIn}</span> <a href="/login?next=/rti" className={`${buttonClass()} !rounded-full`}>{t.r2SignIn}</a></p>}
+            </div>
           </div>
         )}
       </Gate>
@@ -78,7 +97,7 @@ function NewDraft() {
   });
   return (
     <div className="space-y-3">
-      <form noValidate onSubmit={(e) => { e.preventDefault(); const p = rtiProblem(f); setErr(p); if (!p) m.mutate(); }} className="space-y-3 rounded-2xl border border-line bg-white p-4">
+      <form noValidate onSubmit={(e) => { e.preventDefault(); const p = rtiProblem(f); setErr(p); if (!p) m.mutate(); }} className="jk-card space-y-3 rounded-2xl p-4">
         <h2 className="jk-h2">{t.r2RtNew}</h2>
         <Input label={t.r2RtAgency} maxLength={150} value={f.agency} onChange={set("agency")} error={err === "agency" ? t.r2RtErr_agency : undefined} />
         <Input label={t.r2RtSubject} maxLength={150} value={f.subject} onChange={set("subject")} error={err === "subject" ? t.r2RtErr_subject : undefined} />
@@ -88,13 +107,13 @@ function NewDraft() {
           <Select label={t.r2RtFormat} value={f.format} onChange={(e) => setF((s) => ({ ...s, format: e.target.value as RtiInput["format"] }))} options={(["electronic", "paper_copy", "inspection"] as const).map((k) => ({ value: k, label: t[`r2RtFormat_${k}`] }))} />
           <Select label={t.r2RtLang} value={f.language} onChange={(e) => setF((s) => ({ ...s, language: e.target.value as "bn" | "en" }))} options={[{ value: "bn", label: "বাংলা" }, { value: "en", label: "English" }]} />
         </div>
-        <Button type="submit" loading={m.isPending}>{t.r2RtMake}</Button>
+        <Button type="submit" className="w-full !rounded-full sm:w-auto" loading={m.isPending}>{t.r2RtMake}</Button>
       </form>
       {made && (
-        <section role="status" className="space-y-2 rounded-2xl border border-leaf/50 bg-leaf/10 p-4">
+        <section role="status" className="jk-mint space-y-2 rounded-2xl p-4">
           <h3 className="font-semibold">{t.r2RtDraftReady}</h3>
           {made.removed && <p className="text-sm">{t.r2RtRemoved}</p>}
-          <pre className="whitespace-pre-wrap break-words rounded-xl bg-white p-3 text-sm">{made.text}</pre>
+          <pre className="jk-card whitespace-pre-wrap break-words rounded-xl p-3 text-sm">{made.text}</pre>
           <p className="text-sm">{t.r2RtPlaceholders}</p>
           <p className="text-sm font-medium">{t.r2RtNothingSent}</p>
           <Button variant="secondary" onClick={() => { void navigator.clipboard?.writeText(made.text).then(() => setCopied(true)).catch(() => {}); }}>{copied ? t.r2RtCopied : t.r2RtCopy}</Button>
@@ -146,7 +165,7 @@ function Draft({ d }: { d: RtiDraft }) {
       </div>
       {open && (
         <div className="mt-2 space-y-3">
-          <pre className="whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3 text-sm">{d.draft_text}</pre>
+          <pre className="jk-sand whitespace-pre-wrap break-words rounded-xl p-3 text-sm">{d.draft_text}</pre>
           <Button variant="secondary" onClick={() => { void printLetter({ lang, title: t.r2RtTitle, dateText: `${t.prDate}: ${fmtDay(new Date().toISOString(), lang)}`, refLabel: t.prDraftNo, ref: d.id.slice(0, 8), body: d.draft_text, note: `${t.prLetterNote} ${t.prRtiNotFiled}` }); }}>{t.prPrint}</Button>
           {d.status === "draft" && (
             <div className="space-y-2">

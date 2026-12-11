@@ -10,8 +10,24 @@ export default async function Challenge({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-4">
       <h1 className="jk-h1">{t.chTitle}</h1>
-      <ChallengeForm supportEmail={SUPPORT_EMAIL} defaultRef={ref} />
-      <LegalMeta t={t} lang={lang} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+        <div className="min-w-0">
+          <ChallengeForm supportEmail={SUPPORT_EMAIL} defaultRef={ref} />
+        </div>
+        <aside className="space-y-4">
+          <section aria-labelledby="ch-how" className="jk-card rounded-2xl p-4">
+            <h2 id="ch-how" className="jk-h3">{t.b5ChHow}</h2>
+            <ol className="mt-2 list-decimal space-y-2 ps-5 text-sm">
+              <li>{t.b5ChStep1}</li>
+              <li>{t.b5ChStep2}</li>
+              <li>{t.b5ChStep3}</li>
+            </ol>
+          </section>
+          <div className="jk-sand rounded-2xl p-4">
+            <LegalMeta t={t} lang={lang} />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

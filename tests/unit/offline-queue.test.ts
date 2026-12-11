@@ -14,6 +14,25 @@ describe("enqueue", () => {
   });
 });
 
+describe("enqueue with a video (NT-V2)", () => {
+  it("records the video's facts on the queued report, and nothing when there is no video; the file itself is not in the queue", () => {
+    const [a] = enqueue([], body, NOW, "a", { seconds: 20, bytes: 4_000_000 });
+    expect(a.video).toEqual({ seconds: 20, bytes: 4_000_000 });
+    expect(JSON.stringify(a)).not.toContain("blob");
+    const [b] = enqueue([], body, NOW, "b");
+    expect("video" in b).toBe(false);
+  });
+  it("a report with a video is sent like any other, and keeps its id so the video can be found by it", async () => {
+    const withVideo = enqueue([], body, NOW, "k7", { seconds: 5, bytes: 1000 });
+    const out = await flushQueue(withVideo, async () => ({ kind: "sent", ref: "JK-7" }));
+    expect(out.sent).toEqual([{ id: "k7", title: "রাস্তায় গর্ত", ref: "JK-7" }]);
+  });
+  it("a report that has to wait keeps its video facts", async () => {
+    const out = await flushQueue(enqueue([], body, NOW, "k8", { seconds: 5, bytes: 1000 }), async () => ({ kind: "network" }));
+    expect(out.list[0]).toMatchObject({ id: "k8", state: "queued", video: { seconds: 5, bytes: 1000 } });
+  });
+});
+
 describe("sendReport", () => {
   const item = { id: "k1", body };
   const reply = (status: number, json: unknown = {}) => vi.fn().mockResolvedValue(new Response(JSON.stringify(json), { status })) as unknown as typeof fetch;

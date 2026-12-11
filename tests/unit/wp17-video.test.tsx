@@ -43,14 +43,14 @@ describe("video limits and checks (WP 17a)", () => {
     }));
     const r = await checkVideo(file(MP4), async () => 20);
     if (!("video" in r)) throw new Error("expected a video");
-    await uploadVideo("JK-1", r.video, "road");
+    await uploadVideo("JK-1", r.video, "road", fetch, async () => null);
     expect(calls).toEqual(["POST /api/v1/issues/JK-1/video", "PUT https://storage.test/up?token=t", "POST /api/v1/issues/JK-1/video/m1/complete"]);
   });
   it("a failed storage upload throws, so the form can say the video did not go", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => (url.startsWith("/api/v1") ? new Response(JSON.stringify({ data: { id: "m1", upload: { signed_url: "https://storage.test/up" } } }), { status: 201 }) : new Response("no", { status: 500 }))));
     const r = await checkVideo(file(MP4), async () => 20);
     if (!("video" in r)) throw new Error("expected a video");
-    await expect(uploadVideo("JK-1", r.video)).rejects.toBeTruthy();
+    await expect(uploadVideo("JK-1", r.video, "", fetch, async () => null)).rejects.toBeTruthy();
   });
 });
 

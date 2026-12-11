@@ -1,4 +1,5 @@
 import type { Category, CaseRecord, IssueStatus, Status } from "../types";
+import { SAMPLE_CASES } from "./samples";
 import { ago, bi, tx, type Bi, type Lang } from "./util";
 
 /** Example reports (cases). Refs start with JKD- so they can never be confused with a real JK-YYYY-NNNN case. */
@@ -65,6 +66,7 @@ export const DEMO_CASES: DemoCase[] = [
     title: bi("ফুটপাত দখল করে দোকান বসানো হয়েছে", "Shops occupy the footpath"),
     description: bi("ফুটপাত দখলের কারণে মানুষ রাস্তায় নেমে হাঁটতে বাধ্য হচ্ছে।", "Because the footpath is blocked, people have to walk on the road."),
     photos: [], steps: [{ status: "received", after: 0 }] },
+  ...SAMPLE_CASES,   // the rest of each category, in samples.ts
 ];
 
 const NEW_CASE = (ref: string): DemoCase => ({ ref, category: "other", detail: "submitted", days: 0, affected: 1, lat: B.lat, lng: B.lng, area: bi("আপনার এলাকা", "Your area"),

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import IssueView from "@/components/issue/IssueView";
+import GroupDict from "@/components/ui/GroupDict";
 import type { Metadata } from "next";
 import { dict, getLang } from "@/lib/i18n";
 import { issueMetadata } from "@/lib/share";
@@ -32,5 +33,6 @@ export default async function Issue({ params }: PageProps<"/issue/[ref]">) {
   // The public point is already approximate (grid cell centre); the exact spot stays private.
   const pt = demo ? null : (await sb.from("public_cases").select("public_lat,public_lng").eq("ref", ref).maybeSingle()).data as { public_lat: number | null; public_lng: number | null } | null;
   const place = pt?.public_lat != null && pt.public_lng != null ? { lat: pt.public_lat, lng: pt.public_lng, sample: false } : null;
-  return <IssueView c={c} t={dict[lang]} lang={lang} signedIn={signedIn} place={place} referral={signedIn && !demo ? await readReferral(sb, ref) : null} />;
+  // The photo and video strings are page-scoped (see lib/client-dict.ts), so they ride with this page only.
+  return <GroupDict groups={["reportMedia"]}><IssueView c={c} t={dict[lang]} lang={lang} signedIn={signedIn} place={place} referral={signedIn && !demo ? await readReferral(sb, ref) : null} /></GroupDict>;
 }

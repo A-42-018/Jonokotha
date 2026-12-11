@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LoginForm from "@/components/LoginForm";
-import PersonalizationPanel from "@/components/me/PersonalizationPanel";
+import { NumeralsChoice } from "@/components/me/DeviceChoices";
 import { fmtMoney, groupDigits } from "@/lib/country";
 import { filterIssues } from "@/lib/explore";
 import { fmtDay, fmtNum } from "@/lib/format";
@@ -102,7 +102,7 @@ describe("sign-in code", () => {
 describe("Settings numerals", () => {
   it("choosing Latin digits is stored on this device and changes formatting at once", async () => {
     const user = userEvent.setup();
-    render(<PersonalizationPanel signedIn={false} />);
+    render(<NumeralsChoice />);
     expect(screen.getByRole("radio", { name: new RegExp(dict.bn.pzNumAuto.slice(0, 8)) })).toBeChecked();
     await user.click(screen.getByRole("radio", { name: new RegExp(dict.bn.pzNumLatin.slice(0, 10)) }));
     expect(JSON.parse(localStorage.getItem(NUMERALS_KEY) ?? "null")).toBe("latin");

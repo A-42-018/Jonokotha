@@ -6,7 +6,7 @@ import Card from "@/components/ui/Card";
 import { useLang } from "@/components/ui/useLang";
 import { useT } from "@/components/ui/useT";
 import { fmtDate } from "@/lib/format";
-import { fetchSearch, hitHref, SEARCH_MIN, type SearchHit } from "@/lib/search-api";
+import { fetchSearch, hitHref, NOTICE_HIT_LABEL, SEARCH_MIN, type SearchHit } from "@/lib/search-api";
 
 /**
  * Server-side search over every public record of the area (WP 17 b), shown under the search box once the person has typed enough.
@@ -21,7 +21,7 @@ export default function SearchAllResults({ q, constituency, skip }: { q: string;
   const on = typed.length >= SEARCH_MIN && q.trim().length >= SEARCH_MIN;
   const res = useQuery({ queryKey: ["search-all", constituency, typed], queryFn: ({ signal }) => fetchSearch(typed, constituency, signal), enabled: on, staleTime: 30_000 });
   if (!on) return null;
-  const kindLabel: Record<SearchHit["kind"], string> = { issue: t.ssKindIssue, idea: t.ssKindIdea, question: t.ssKindQuestion, announcement: t.ssKindAnnouncement, project: t.ssKindProject };
+  const kindLabel: Record<SearchHit["kind"], string> = { issue: t.ssKindIssue, idea: t.ssKindIdea, question: t.ssKindQuestion, announcement: t.ssKindAnnouncement, project: t.ssKindProject, notice: NOTICE_HIT_LABEL[lang] };
   const hits = (res.data ?? []).filter((h) => !(h.kind === "issue" && skip.has(h.ref)));
   return (
     <section aria-label={t.ssTitle} className="space-y-2">

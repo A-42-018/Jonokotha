@@ -5,6 +5,7 @@ import IssueMiniMap from "@/components/issue/IssueMiniMap";
 import IssueProgress from "@/components/issue/IssueProgress";
 import IssueReplyNote from "@/components/issue/IssueReplyNote";
 import OfficialResponse from "@/components/issue/OfficialResponse";
+import AddEvidence from "@/components/issue/AddEvidence";
 import MoreInfo from "@/components/issue/MoreInfo";
 import ProgressEvidence from "@/components/issue/ProgressEvidence";
 import ReferralStatus from "@/components/issue/ReferralStatus";
@@ -74,6 +75,7 @@ export default function IssueView({ c, t, lang, signedIn = false, referral = nul
           <OfficialResponse t={t} lang={lang} />
           <ReferralStatus timeline={c.timeline} referral={referral} t={t} lang={lang} />
           <ProgressEvidence refId={c.ref} signedIn={signedIn} />
+          {signedIn && c.status !== "resolved" && <AddEvidence refId={c.ref} signedIn={signedIn} />}
           {c.statusDetail === "needs_information" && <MoreInfo refId={c.ref} signedIn={signedIn} />}
           {c.status === "referred" && <p role="note" className="rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">{t.isReferredNote}</p>}
           {c.status === "resolved" && signedIn && <ResolutionFeedback refId={c.ref} />}

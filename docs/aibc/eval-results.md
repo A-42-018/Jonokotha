@@ -92,3 +92,9 @@ No regression against the baseline in any language. Bangla (95.5%) is slightly b
 1. Set the embeddings key and re-run to validate the duplicate threshold.
 2. Have two Bangla-speaking reviewers score copilot replies and routing citations on a 50-case sample.
 3. Collect a consented real-report sample; re-run before the demo with prompt and model versions pinned.
+
+## Notice drafts (NT-C2, prompt notice_summary@v1)
+
+Plain-code checks only, measured 2026-12-10 on `tests/ai/dataset.notices.v1.json` (40 invented notices, 12 hand-written drafts; a dev set, not held out): kind from title words 77.5% (31/40), closing date by the collector rule 100% (9/9), invented numbers flagged 100% (7/7), invented closing dates dropped 100% (9/9), honest drafts wrongly flagged 0% (0/5), person lists known from the title 83.3% (5/6), injected instructions noticed 100% (3/3).
+
+**The live model was not run** (no API key or local model on the machine that wrote it), so kind accuracy, closing date, injection echo and personal-data behaviour of the model itself are not measured. To measure: `EVAL_AI=1 npm run eval` with a key, record the result here, then set floors a few points below it.

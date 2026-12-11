@@ -1,0 +1,43 @@
+import { pair } from "./pair";
+
+/** Words added by the redesigned Settings page. */
+export const settingsRedesign = pair(
+  {
+    seLead: "ভাষা, লেখার আকার, থিম, নোটিফিকেশন ও আপনার তথ্যের নিয়ন্ত্রণ।",
+    seResetDisplay: "লেখা ও থিম আগের মতো করুন",
+    seResetDone: "লেখার আকার ও থিম আগের মতো করা হয়েছে।",
+    seLangArea: "ভাষা ও এলাকা",
+    seAppLang: "অ্যাপের ভাষা",
+    seNumAuto: "ভাষা অনুযায়ী",
+    seNumBn: "সবসময় বাংলা (১২৩)",
+    seNumLatin: "সবসময় ইংরেজি",
+    seTextTheme: "লেখার আকার ও থিম",
+    seSizeNormal: "স্বাভাবিক",
+    seSizeLarge: "বড়",
+    seSizeXl: "আরও বড়",
+    seThemeSystem: "ফোনের মতো",
+    seNotifEasy: "নোটিফিকেশন ও সহজ ব্যবহার",
+    sePrivacy: "গোপনীয়তা ও আপনার তথ্য",
+    seExport: "আমার তথ্য ডাউনলোড করুন",
+    seA11yLink: "অ্যাক্সেসিবিলিটি",
+  },
+  {
+    seLead: "Language, text size, theme, notifications and control of your data.",
+    seResetDisplay: "Reset text and theme",
+    seResetDone: "Text size and theme are back to normal.",
+    seLangArea: "Language and area",
+    seAppLang: "App language",
+    seNumAuto: "Match the language",
+    seNumBn: "Always Bangla (১২৩)",
+    seNumLatin: "Always English (123)",
+    seTextTheme: "Text size and theme",
+    seSizeNormal: "Normal",
+    seSizeLarge: "Large",
+    seSizeXl: "Larger",
+    seThemeSystem: "Like the phone",
+    seNotifEasy: "Notifications and easy use",
+    sePrivacy: "Privacy and your data",
+    seExport: "Download my data",
+    seA11yLink: "Accessibility",
+  },
+);

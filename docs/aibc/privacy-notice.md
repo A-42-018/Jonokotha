@@ -35,6 +35,18 @@ Draft for counsel and native-Bangla review. **Not yet reviewed by counsel.** Ban
 
 **What we collect and why, who sees it, how long, your rights, children, changes:** as in the Bangla text above; the full tables are in `docs/aibc/pia.md`. Processors: [Supabase, Vercel, AI provider and region, email provider].
 
+## ভিডিও ও সরকারি নোটিশ (খসড়া; অ্যাপের পাতায় এখনও যোগ হয়নি)
+
+- ভিডিওতে শব্দ থাকতে পারে। অ্যাপে রেকর্ড করলে শব্দ শুরুতে বন্ধ থাকে। আপনি চাইলে চালু করতে পারেন।
+- ভিডিও থেকে একটি স্থির ছবি রাখা হয়। ভিডিওর মতোই সেটি যাচাই ছাড়া জনসমক্ষে আসে না।
+- ইন্টারনেট না থাকলে ভিডিওটি আপনার ফোনে জমা থাকে। পরে নিজে থেকেই পাঠানো হয়।
+- ভিডিও কত দিন রাখা হবে তা এখনও ঠিক হয়নি।
+- আপনি কোনো দপ্তর বা কোনো ধরনের নোটিশের খবর রাখতে চাইলে সেই পছন্দ আমরা রাখি। কে কোন নোটিশ পড়ল তা আমরা রাখি না।
+
+**Video and government notices (draft; not yet on the app's privacy page).** A video may carry sound; recording in the app starts with sound off. A still frame is kept from each video and is reviewed like the video before it can be public. With no signal the video is kept on your phone and sent later. How long videos are kept is not decided yet. If you follow an office or a kind of notice we store that choice; we do not record who read which notice.
+
+When this is added to `/privacy`, raise the policy version in `src/lib/legal.ts` so consent is asked again.
+
 ## For the frontend
 
 Show the Bangla summary first, then "বিস্তারিত". Record acceptance with `POST /api/v1/me/consents` (`consent_type: "privacy_notice"`, current `policy_version`); withdrawal is the same call with `granted: false`. "আমার তথ্য" calls `GET /api/v1/me/export`; "অ্যাকাউন্ট মুছুন" calls `POST /api/v1/me/deletion-request`, and shows the date from `GET /api/v1/me/profile` (`deletion_requested_at`) with a cancel button (`DELETE` on the same path).

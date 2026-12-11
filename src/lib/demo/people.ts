@@ -19,7 +19,7 @@ export const DEMO_QUESTIONS: DemoQuestion[] = [
 export const findQuestion = (ref: string) => DEMO_QUESTIONS.find((q) => q.ref === ref);
 
 export const publicQuestion = (q: DemoQuestion, lang: Lang) => ({ ref: q.ref, constituency_key: AREA_KEY, title: tx(q.title, lang), body: tx(q.body, lang), status: q.status, created_at: ago(q.days), last_message_at: ago(q.replyDays ?? q.days), message_count: q.reply ? 2 : 1, is_sample: true });
-export const questionThread = (q: DemoQuestion, lang: Lang) => ({ ...publicQuestion(q, lang), visibility: "public" as const, messages: [{ author_kind: "citizen" as const, body: tx(q.body, lang), created_at: ago(q.days) }, ...(q.reply ? [{ author_kind: "office" as const, body: tx(q.reply, lang), created_at: ago(q.replyDays ?? 1) }] : [])] });
+export const questionThread = (q: DemoQuestion, lang: Lang) => ({ ...publicQuestion(q, lang), visibility: "public" as const, messages: q.reply ? [{ author_kind: "office" as const, body: tx(q.reply, lang), created_at: ago(q.replyDays ?? 1) }] : [] });
 
 export const DEMO_FAQ_NOTE = bi("এই প্রশ্নগুলো নমুনা; বাস্তব উত্তর নয়।", "These questions are examples, not real answers.");
 

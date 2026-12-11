@@ -14,13 +14,15 @@ export interface QueuedReport {
   body: Record<string, unknown>;
   queuedAt: string;
   state: QueueState;
+  /** A video saved with this report (NT-V2). The file itself is in IndexedDB under the same `id` (lib/media-queue.ts); only these facts are kept here, so the list can say it is there. */
+  video?: { seconds: number; bytes: number };
 }
 export type SendResult = { kind: "sent"; ref: string; emergency?: Emergency } | { kind: "network" } | { kind: "unauth" } | { kind: "rejected" } | { kind: "server" };
 
 export const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `q-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
 
-export function enqueue(list: QueuedReport[], body: Record<string, unknown>, now = new Date(), id = newId()): QueuedReport[] {
-  return [...list, { id, title: String(body.title ?? ""), body, queuedAt: now.toISOString(), state: "queued" }];
+export function enqueue(list: QueuedReport[], body: Record<string, unknown>, now = new Date(), id = newId(), video?: QueuedReport["video"]): QueuedReport[] {
+  return [...list, { id, title: String(body.title ?? ""), body, queuedAt: now.toISOString(), state: "queued", ...(video ? { video } : {}) }];
 }
 
 /** POSTs one report and says what happened, without throwing. */

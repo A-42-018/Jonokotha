@@ -24,7 +24,7 @@ describe("public MCP server", () => {
     expect(init.result.serverInfo.name).toBe("jonokotha-public");
     expect(init.result.instructions).toMatch(/999/);
     const list = (await handlePublicRpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }, sb)) as { result: { tools: { name: string; annotations: { readOnlyHint: boolean } }[] } };
-    expect(list.result.tools.map((t) => t.name)).toEqual(["list_categories", "agency_directory", "helplines", "search_public_cases", "public_case_status"]);
+    expect(list.result.tools.map((t) => t.name)).toEqual(["list_categories", "agency_directory", "helplines", "search_public_cases", "public_case_status", "government_notices", "area_notice_board", "government_directory"]);
     expect(list.result.tools.every((t) => t.annotations.readOnlyHint)).toBe(true);
   });
 

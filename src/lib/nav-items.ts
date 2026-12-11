@@ -1,12 +1,13 @@
 import { FLAGS } from "./flags";
 
 /** One place for citizen navigation (masterplan 6.1 and 6.2), used by the desktop top bar and the "more" lists. */
-export interface NavItem { href: string; key: "navHome" | "navArea" | "navProjects" | "navIdeas" | "navAskMp" | "navFindMp" | "navPolls" | "navHelp" | "navConsult" | "navTerms" | "navAbout" | "navCommit" | "navPriority" }
+export interface NavItem { href: string; key: "navHome" | "navArea" | "navProjects" | "navIdeas" | "navAskMp" | "navFindMp" | "navPolls" | "navHelp" | "navConsult" | "navTerms" | "navAbout" | "navCommit" | "navPriority" | "navNotices" }
 
-export function primaryNav(flags: { consultations: boolean } = FLAGS): NavItem[] {
+export function primaryNav(flags: { consultations: boolean; notices?: boolean } = FLAGS): NavItem[] {
   return [
     { href: "/", key: "navHome" },
     { href: "/area", key: "navArea" },
+    ...(flags.notices ? [{ href: "/notices", key: "navNotices" } as NavItem] : []),
     { href: "/projects", key: "navProjects" },
     { href: "/ideas", key: "navIdeas" },
     { href: "/ask", key: "navAskMp" },

@@ -2,7 +2,9 @@ import Link from "next/link";
 import AskForm from "@/components/ask/AskForm";
 import PublicQuestions from "@/components/ask/PublicQuestions";
 import EmergencyNote from "@/components/EmergencyNote";
+import { buttonClass } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import { cx } from "@/components/ui/cx";
 import { getConstituencyId } from "@/lib/constituency-server";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { SAMPLE_FAQ } from "@/lib/ask";
@@ -24,16 +26,19 @@ export default async function Ask(props: PageProps<"/ask">) {
   const constituency = (await getConstituencyId()) ?? DEMO_CONSTITUENCY.id;
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img loading="lazy" decoding="async" src="/illustrations/spot-ask-mp.svg" alt="" className="hidden size-24 sm:block" />
-        <div className="space-y-1">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
           <h1 className="jk-h1">{t.askTitle}</h1>
           <p className="text-muted">{t.askLead}</p>
-          <Link href="/ask/inbox" className="inline-flex min-h-11 items-center text-civic underline">{t.askInbox}</Link>
         </div>
+        <Link href="/ask/inbox" className={cx(buttonClass({ variant: "secondary" }), "!rounded-full")}>
+          <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 13l2.5-7h11L20 13v6H4zM4 13h5l1 2h4l1-2h5" /></svg>
+          {t.askInbox}
+        </Link>
       </div>
-      <EmergencyNote t={t} />
+      <div className="rounded-2xl border border-danger/30 bg-danger/10 px-4 py-1">
+        <EmergencyNote t={t} />
+      </div>
       <AskForm signedIn={signedIn} constituency={constituency} about={about} aboutLabel={about ? aboutLabel : undefined} />
       <PublicQuestions constituency={constituency} signedIn={signedIn} />
       <section aria-labelledby="faq" className="space-y-2">

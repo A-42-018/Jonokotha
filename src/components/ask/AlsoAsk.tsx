@@ -24,7 +24,7 @@ export default function AlsoAsk({ refId, constituency, signedIn, info }: { refId
   return (
     <div className="flex flex-wrap items-center gap-2">
       {signedIn
-        ? <Button variant={mine ? "success" : "secondary"} aria-pressed={mine} loading={m.isPending} onClick={() => m.mutate(!mine)}>{mine ? t.iaAsked : t.iaAsk}</Button>
+        ? <Button variant={mine ? "success" : "secondary"} aria-pressed={mine} className="!rounded-full" loading={m.isPending} onClick={() => m.mutate(!mine)}>{mine ? t.iaAsked : t.iaAsk}</Button>
         : <Link href={`/login?need=1&next=${encodeURIComponent("/ask")}`} className="inline-flex min-h-11 items-center text-civic underline">{t.iaSignIn}</Link>}
       {count && <span className="text-sm text-muted">{count}</span>}
     </div>

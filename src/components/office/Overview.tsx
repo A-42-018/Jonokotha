@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import Card from "@/components/ui/Card";
 import { buttonClass } from "@/components/ui/Button";
+import { cx } from "@/components/ui/cx";
 import { IdeasIcon, IssuesIcon, ProgressIcon, ResolvedIcon, AlertIcon } from "@/components/ui/TileIcons";
 import { fmtNum } from "@/lib/format";
 import type { Dict, Lang } from "@/lib/i18n";
@@ -14,7 +14,13 @@ import { NO_SIGNALS, queueTiles, type QueueSignals, type Tile } from "@/lib/offi
  * Reply-time goals are the office's own targets: the note says they are not promises to citizens.
  */
 export default function Overview({ o, t, lang, signals = NO_SIGNALS }: { o: O; t: Dict; lang: Lang; signals?: QueueSignals }) {
-  const real: [string, number, ReactNode][] = [[t.odNew, o.newReports, <AlertIcon key="a" className="size-9" />], [t.odWaiting, o.waiting, <ProgressIcon key="b" className="size-9" />], [t.odForwarded, o.forwarded, <IdeasIcon key="c" className="size-9" />], [t.odResolvedMonth, o.resolvedThisMonth, <ResolvedIcon key="d" className="size-9" />], [t.odTotal, o.total, <IssuesIcon key="e" className="size-9" />]];
+  const real: [string, number, ReactNode, string][] = [
+    [t.odNew, o.newReports, <AlertIcon key="a" className="size-8 shrink-0" />, "jk-rose"],
+    [t.odWaiting, o.waiting, <ProgressIcon key="b" className="size-8 shrink-0" />, "jk-chip jk-chip-new"],
+    [t.odForwarded, o.forwarded, <IdeasIcon key="c" className="size-8 shrink-0" />, "jk-chip jk-chip-progress"],
+    [t.odResolvedMonth, o.resolvedThisMonth, <ResolvedIcon key="d" className="size-8 shrink-0" />, "jk-chip jk-chip-done"],
+    [t.odTotal, o.total, <IssuesIcon key="e" className="size-8 shrink-0" />, "jk-chip jk-chip-off"],
+  ];
   const tiles = queueTiles(signals);
   const extra: [string, string, Tile][] = [
     [t.odUnassigned, t.q15TileUnassigned, tiles.unassigned], [t.odHighPriority, t.q15TileHigh, tiles.highPriority],
@@ -33,19 +39,21 @@ export default function Overview({ o, t, lang, signals = NO_SIGNALS }: { o: O; t
       </div>
       <p className="text-sm text-muted">{t.odOverviewNote}</p>
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        {real.map(([k, v, icon]) => (
-          <Card key={k} padded={false} className="p-3">
-            <dt className="flex items-center gap-2 text-sm text-muted">{icon}{k}</dt>
-            <dd className="text-3xl font-semibold text-civic">{fmtNum(v, lang)}</dd>
-          </Card>
+        {real.map(([k, v, icon, tint]) => (
+          <div key={k} className={cx("rounded-2xl p-3", tint)}>
+            <dt className="flex items-center gap-2 text-sm font-medium">{icon}{k}</dt>
+            <dd className="text-3xl font-bold">{fmtNum(v, lang)}</dd>
+          </div>
         ))}
+      </dl>
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {extra.map(([k, note, tile]) => (
-          <Card key={k} padded={false} className={tile.kind === "none" ? "border-dashed p-3" : "p-3"}>
+          <div key={k} className={cx("jk-card rounded-2xl p-3", tile.kind === "none" && "border border-dashed border-line")}>
             <dt className="text-sm text-muted">{k}</dt>
-            {tile.kind === "count" && <dd className="text-3xl font-semibold text-civic">{fmtNum(tile.value, lang)}<span className="block text-xs font-normal text-muted">{note}</span></dd>}
-            {tile.kind === "rating" && <dd className="text-3xl font-semibold text-civic">{fmtNum(Math.round(tile.average * 10) / 10, lang)}<span className="block text-xs font-normal text-muted">{fillNum(t.q15TileSat, { avg: fmtNum(Math.round(tile.average * 10) / 10, lang), n: tile.n }, lang)}</span></dd>}
-            {tile.kind === "none" && <dd className="text-3xl font-semibold text-muted" aria-label={noneText(tile.why)}>—<span className="block text-xs font-normal">{noneText(tile.why)}</span></dd>}
-          </Card>
+            {tile.kind === "count" && <dd className="text-2xl font-semibold text-civic">{fmtNum(tile.value, lang)}<span className="block text-xs font-normal text-muted">{note}</span></dd>}
+            {tile.kind === "rating" && <dd className="text-2xl font-semibold text-civic">{fmtNum(Math.round(tile.average * 10) / 10, lang)}<span className="block text-xs font-normal text-muted">{fillNum(t.q15TileSat, { avg: fmtNum(Math.round(tile.average * 10) / 10, lang), n: tile.n }, lang)}</span></dd>}
+            {tile.kind === "none" && <dd className="text-2xl font-semibold text-muted" aria-label={noneText(tile.why)}>—<span className="block text-xs font-normal">{noneText(tile.why)}</span></dd>}
+          </div>
         ))}
       </dl>
       <p className="text-xs text-muted">{t.q15TargetsNote}</p>

@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import QueryProvider from "@/components/QueryProvider";
 import AsyncBlock from "@/components/ui/AsyncBlock";
-import Badge from "@/components/ui/Badge";
 import Button, { buttonClass } from "@/components/ui/Button";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
 import Card from "@/components/ui/Card";
+import Chip from "@/components/ui/Chip";
+import { cx } from "@/components/ui/cx";
+import { HelpIcon, type HelpIconName } from "@/components/help/HelpParts";
 import EmptyState from "@/components/ui/EmptyState";
 import ReadAloud from "@/components/ui/ReadAloud";
 import Textarea from "@/components/ui/Textarea";
@@ -18,8 +20,10 @@ import { addStatement, answered, fetchConsultation, isNotFound, nextStatement, v
 import { fillNum, fmtDay } from "@/lib/format";
 import { writeProblem } from "@/lib/r11";
 import { ApiError } from "@/lib/api-client";
+import { CONSULT_LOOK } from "./ConsultationsList";
 
 const KINDS: VoteKind[] = ["agree", "disagree", "pass"];
+const LOOK: Record<VoteKind, { tint: string; icon: HelpIconName }> = { agree: { tint: "jk-chip-done", icon: "check" }, disagree: { tint: "jk-rose text-danger", icon: "cross" }, pass: { tint: "jk-chip-off", icon: "circle" } };
 
 /** One consultation: one statement at a time, three answers, an optional statement of your own (F7.1, masterplan 7.14). No replies, no counts before the report. */
 export default function ConsultationView(props: { refId: string; signedIn: boolean; loginHref: string }) {
@@ -37,19 +41,37 @@ function Inner({ refId, signedIn, loginHref }: { refId: string; signedIn: boolea
       {back}
       <AsyncBlock pending={q.isPending} error={q.error} onRetry={() => void q.refetch()}>
         {q.data && (
-          <>
-            <header className="space-y-2">
-              <h1 className="jk-h1">{q.data.question}</h1>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone={q.data.status === "open" ? "success" : "neutral"} icon={q.data.status === "open" ? "●" : "○"}>{q.data.status === "open" ? t.csTabOpen : q.data.status === "reported" ? t.csTabReported : t.csTabClosed}</Badge>
-                {q.data.is_sample && <CapabilityLabel status="sample" />}
-                {q.data.closes_at && <span className="text-sm text-muted">{fillNum(q.data.status === "open" ? t.r1Closes : t.r1Closed, { date: fmtDay(q.data.closes_at, lang) }, lang)}</span>}
-              </div>
-              {q.data.description && <p className="break-words">{q.data.description}</p>}
-              <p className="text-sm text-muted">{t.csScope}</p>
-            </header>
-            <Body c={q.data} refId={refId} signedIn={signedIn} loginHref={loginHref} />
-          </>
+          <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+            <div className="min-w-0 space-y-4">
+              <header className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Chip tint={CONSULT_LOOK[q.data.status].tint} icon={CONSULT_LOOK[q.data.status].icon}>{q.data.status === "open" ? t.csTabOpen : q.data.status === "reported" ? t.csTabReported : t.csTabClosed}</Chip>
+                  {q.data.is_sample && <CapabilityLabel status="sample" />}
+                  {q.data.closes_at && <span className="text-sm text-muted">{fillNum(q.data.status === "open" ? t.r1Closes : t.r1Closed, { date: fmtDay(q.data.closes_at, lang) }, lang)}</span>}
+                </div>
+                <h1 className="jk-h1 break-words">{q.data.question}</h1>
+                {q.data.description && <p className="break-words">{q.data.description}</p>}
+                <p className="text-sm text-muted">{t.csScope}</p>
+              </header>
+              <Body c={q.data} refId={refId} signedIn={signedIn} loginHref={loginHref} />
+            </div>
+            <aside className="space-y-4">
+              <section aria-labelledby="cs-how" className="jk-card space-y-2 rounded-2xl p-4">
+                <h2 id="cs-how" className="jk-h3">{t.b4CsHowTitle}</h2>
+                <ul className="list-disc space-y-1 ps-5 text-sm">
+                  <li>{t.b4CsHowOne}</li>
+                  <li>{t.csChangeNote}</li>
+                  <li>{t.csNoCounts}</li>
+                  <li>{t.b4CsNoTalk}</li>
+                </ul>
+              </section>
+              <section aria-labelledby="cs-part" className="jk-sand rounded-2xl p-4">
+                <h2 id="cs-part" className="text-sm">{t.b4CsTakingPart}</h2>
+                <p className="text-lg font-bold">{q.data.participant_count === null ? t.csPeopleFew : fillNum(t.csPeople, { n: q.data.participant_count }, lang)}</p>
+                {q.data.statement_count !== null && <p className="text-sm text-muted">{fillNum(t.csStatements, { n: q.data.statement_count }, lang)}</p>}
+              </section>
+            </aside>
+          </div>
         )}
       </AsyncBlock>
     </div>
@@ -81,12 +103,16 @@ function Open({ c, refId }: { c: ConsultationFull; refId: string }) {
   return (
     <div className="space-y-4">
       {next && !changing ? (
-        <Card as="section">
-          <p className="text-sm text-muted" aria-live="polite">{fillNum(t.csStatementOf, { i: done + 1, n: c.statements.length }, lang)}</p>
-          <p className="my-3 break-words text-xl font-medium" data-testid="statement">{next.statement.text}</p>
-          <div className="mb-3"><ReadAloud text={next.statement.text} what={t.raWhatStatement} /></div>
+        <section className="jk-card space-y-3 rounded-2xl border-2 border-civic p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold" aria-live="polite">{fillNum(t.csStatementOf, { i: done + 1, n: c.statements.length }, lang)}</p>
+            <Chip tint="jk-chip-off" icon="lock">{t.b4VoteSecret}</Chip>
+          </div>
+          <div aria-hidden className="jk-track h-2 overflow-hidden rounded-full"><div className="h-full bg-civic" style={{ width: `${Math.round(((done + 1) / c.statements.length) * 100)}%` }} /></div>
+          <p className="break-words text-xl font-semibold" data-testid="statement">{next.statement.text}</p>
+          <ReadAloud text={next.statement.text} what={t.raWhatStatement} />
           <VoteButtons current={null} busy={vote.isPending} onVote={(v) => vote.mutate({ id: next.statement.id, vote: v })} />
-        </Card>
+        </section>
       ) : !next && !changing ? (
         <Card tone="info"><h2 className="jk-h2">{t.csDoneTitle}</h2><p>{t.csDoneBody}</p></Card>
       ) : null}
@@ -98,7 +124,7 @@ function Open({ c, refId }: { c: ConsultationFull; refId: string }) {
               <p className="text-sm text-muted">{t.csChangeNote}</p>
               <ul className="space-y-3">
                 {c.statements.filter((s) => s.my_vote).map((s) => (
-                  <li key={s.id} className="rounded-xl border border-line bg-white p-3">
+                  <li key={s.id} className="jk-card rounded-2xl p-3">
                     <p className="break-words">{s.text}</p>
                     <p className="mb-2 text-sm text-muted">{t.csYouSaid} <strong>{t[`csVoted_${s.my_vote}` as "csVoted_agree"]}</strong></p>
                     <VoteButtons current={s.my_vote} busy={vote.isPending} onVote={(v) => vote.mutate({ id: s.id, vote: v })} />
@@ -109,7 +135,6 @@ function Open({ c, refId }: { c: ConsultationFull; refId: string }) {
           )}
         </section>
       )}
-      <p className="text-sm text-muted">{t.csNoCounts}</p>
       <AddStatement refId={refId} />
     </div>
   );
@@ -121,7 +146,11 @@ function VoteButtons({ current, busy, onVote }: { current: VoteKind | null; busy
   return (
     <div role="group" aria-label={t.csYouSaid} className="grid gap-2 sm:grid-cols-3">
       {KINDS.map((k) => (
-        <Button key={k} variant={current === k ? "primary" : "secondary"} aria-pressed={current === k} disabled={busy} onClick={() => onVote(k)} className="w-full">{label[k]}</Button>
+        <button key={k} type="button" aria-pressed={current === k} disabled={busy} onClick={() => onVote(k)}
+          className={cx("jk-chip flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic disabled:opacity-60", LOOK[k].tint, current === k ? "jk-seg-on border-current ring-2 ring-current" : "border-current/40")}>
+          <HelpIcon name={LOOK[k].icon} className="size-5" />
+          {label[k]}
+        </button>
       ))}
     </div>
   );

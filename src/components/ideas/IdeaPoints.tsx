@@ -15,9 +15,9 @@ import { writeProblem } from "@/lib/r11";
 import { useLang } from "@/components/ui/useLang";
 
 /** For / against points under one idea (F7.4). Two plain lists, a helpful mark, one short point per entry; no replies. Loaded only when opened. */
-export default function IdeaPoints({ refId, signedIn }: { refId: string; signedIn: boolean }) {
+export default function IdeaPoints({ refId, signedIn, defaultOpen = false }: { refId: string; signedIn: boolean; defaultOpen?: boolean }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const panel = useId();
   return (
     <div>

@@ -15,9 +15,9 @@ import { commentsUnavailable, fetchComments, postComment, validComment, type Ide
 import { fmtDate } from "@/lib/format";
 
 /** Comments under one idea. Loaded only when opened. A new comment waits for a moderator, and the author sees it as "waiting for review". */
-export default function IdeaComments({ refId, signedIn }: { refId: string; signedIn: boolean }) {
+export default function IdeaComments({ refId, signedIn, defaultOpen = false }: { refId: string; signedIn: boolean; defaultOpen?: boolean }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const panel = useId();
   return (
     <div>

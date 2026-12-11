@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import Badge from "@/components/ui/Badge";
+import { HelpIcon } from "@/components/help/HelpParts";
 import { buttonClass } from "@/components/ui/Button";
+import CentreCard from "@/components/ui/CentreCard";
+import { cx } from "@/components/ui/cx";
+import { controlClass } from "@/components/ui/Field";
 import { dict, getLang } from "@/lib/i18n";
 import { fmtDay } from "@/lib/format";
 import { normaliseRef } from "@/lib/issue-ref";
@@ -19,40 +22,52 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verify">)
   const lang = await getLang(), t = dict[lang];
   const asked = !!(one(sp.ref) || sig);
   const r = asked ? (ref && sig ? await verifyReceipt(await supabaseServer(), ref, sig) : { state: "cannot_verify" as const }) : null;
-  const tone = r?.state === "authentic" ? "success" : r?.state === "withdrawn" ? "warning" : "danger";
+  // Each answer has its own tint, icon and words, so it never rests on colour alone.
+  const look = r?.state === "authentic" ? { box: "jk-mint border-civic", icon: "check" as const }
+    : r?.state === "withdrawn" ? { box: "jk-amber-soft border-amber", icon: "clock" as const }
+    : { box: "bg-danger/10 border-danger", icon: "cross" as const };
   const title = r?.state === "authentic" ? t.rvAuthentic : r?.state === "withdrawn" ? t.rvWithdrawn : t.rvCannot;
   const body = r?.state === "authentic" ? t.rvAuthenticBody : r?.state === "withdrawn" ? t.rvWithdrawnBody : t.rvCannotBody;
+  const rows = !r || r.state === "cannot_verify" ? [] : [
+    { name: t.rcRef, value: r.ref },
+    { name: t.rcDate, value: fmtDay(r.filed_on!, lang) },
+    ...(r.is_public && r.area ? [{ name: t.rcArea, value: r.area }] : []),
+    ...(r.is_public && r.category ? [{ name: t.rcCategory, value: (t.cats as Record<string, string>)[r.category] ?? r.category }] : []),
+    ...(r.is_public && r.status ? [{ name: t.rcStatus, value: (t.statuses as Record<string, string>)[r.status] ?? r.status }] : []),
+  ];
+  const input = cx(controlClass(false), "mt-1 min-h-12");
   return (
-    <div className="mx-auto max-w-xl space-y-4">
-      <h1 className="jk-h1">{t.rvTitle}</h1>
-      <p className="text-muted">{t.rvLead}</p>
+    <CentreCard icon="qr" title={t.rvTitle} lead={t.auVerifyLead}>
+      {/* The answer comes first: a person who scanned a receipt should not have to scroll to it. */}
       {r && (
-        <section role="status" aria-live="polite" className="space-y-2 rounded-2xl border border-slate-300 bg-white p-4">
-          <Badge tone={tone}>{title}</Badge>
-          <p>{body}</p>
-          {r.state !== "cannot_verify" && (
+        <section role="status" aria-live="polite" className="space-y-3">
+          <div className={cx("space-y-1 rounded-xl border-s-4 p-4", look.box)}>
+            <p className="flex items-center gap-2 text-lg font-bold"><HelpIcon name={look.icon} className="size-6" />{title}</p>
+            <p>{body}</p>
+          </div>
+          {rows.length > 0 && (
             <dl className="text-sm">
-              <div className="flex justify-between gap-3 border-b border-slate-200 py-1.5"><dt className="text-muted">{t.rcRef}</dt><dd className="font-medium">{r.ref}</dd></div>
-              <div className="flex justify-between gap-3 border-b border-slate-200 py-1.5"><dt className="text-muted">{t.rcDate}</dt><dd className="font-medium">{fmtDay(r.filed_on!, lang)}</dd></div>
-              {r.is_public && r.area && <div className="flex justify-between gap-3 border-b border-slate-200 py-1.5"><dt className="text-muted">{t.rcArea}</dt><dd className="font-medium">{r.area}</dd></div>}
-              {r.is_public && r.category && <div className="flex justify-between gap-3 border-b border-slate-200 py-1.5"><dt className="text-muted">{t.rcCategory}</dt><dd className="font-medium">{(t.cats as Record<string, string>)[r.category] ?? r.category}</dd></div>}
-              {r.is_public && r.status && <div className="flex justify-between gap-3 border-b border-slate-200 py-1.5"><dt className="text-muted">{t.rcStatus}</dt><dd className="font-medium">{(t.statuses as Record<string, string>)[r.status] ?? r.status}</dd></div>}
+              {rows.map((row) => (
+                <div key={row.name} className="flex justify-between gap-3 border-b border-slate-200 py-1.5"><dt className="text-muted">{row.name}</dt><dd className="text-end font-medium">{row.value}</dd></div>
+              ))}
             </dl>
           )}
           {r.state !== "cannot_verify" && r.is_public === false && <p className="text-sm">{t.rvPrivate}</p>}
-          {r.state !== "cannot_verify" && r.is_public && <a className={buttonClass({ variant: "secondary" })} href={`/issue/${r.ref}`}>{t.rvSeeCase}</a>}
+          {r.state !== "cannot_verify" && r.is_public && <a className={cx(buttonClass({ variant: "secondary", full: true }), "!rounded-full")} href={`/issue/${r.ref}`}>{t.rvSeeCase}</a>}
           <p className="text-sm font-medium">{t.rvProves}</p>
           <p className="text-sm text-muted">{t.rcNoPersonal}</p>
         </section>
       )}
-      <details open={!r} className="rounded-2xl border border-slate-300 bg-white p-4">
-        <summary className="cursor-pointer font-medium">{t.rvManual}</summary>
-        <form method="get" action="/verify" className="mt-3 space-y-3">
-          <label className="block text-sm font-medium">{t.rcRef}<input name="ref" defaultValue={one(sp.ref)} maxLength={40} autoComplete="off" className="mt-1 block min-h-11 w-full rounded-xl border border-slate-400 px-3" placeholder="JK-2026-1" /></label>
-          <label className="block text-sm font-medium">{t.rvCode}<input name="sig" defaultValue={sig} maxLength={80} autoComplete="off" className="mt-1 block min-h-11 w-full rounded-xl border border-slate-400 px-3 font-mono" /></label>
-          <button type="submit" className={buttonClass()}>{t.rvCheck}</button>
-        </form>
-      </details>
-    </div>
+      <form method="get" action="/verify" className={cx("space-y-3", r && "border-t border-slate-200 pt-4")}>
+        {r && <h2 className="font-semibold">{t.rvManual}</h2>}
+        <label className="block text-sm font-medium">{t.rcRef}<input name="ref" defaultValue={one(sp.ref)} maxLength={40} autoComplete="off" className={input} placeholder="JK-2026-1" /></label>
+        <label className="block text-sm font-medium">{t.rvCode}<input name="sig" defaultValue={sig} maxLength={80} autoComplete="off" className={cx(input, "font-mono")} /></label>
+        <button type="submit" className={cx(buttonClass({ size: "lg", full: true }), "jk-cta jk-cta-green !rounded-full")}>
+          <HelpIcon name="shield" />
+          {t.rvCheck}
+        </button>
+      </form>
+      <p className="jk-sand rounded-xl p-3 text-center text-sm">{t.auQrHint}</p>
+    </CentreCard>
   );
 }

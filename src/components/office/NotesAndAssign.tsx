@@ -1,9 +1,11 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { HelpIcon } from "@/components/help/HelpParts";
 import QueryProvider from "@/components/QueryProvider";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import Chip from "@/components/ui/Chip";
 import Dialog from "@/components/ui/Dialog";
 import Textarea from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/Toast";
@@ -54,21 +56,22 @@ function NotesInner({ cref }: { cref: string }) {
         </div>
       </Card>
 
-      <Card tone="warning" title={<><span aria-hidden>🔒 </span>{t.cpNotesTitle}</>}>
+      <Card id="case-reply" className="scroll-mt-20 border-s-4 border-civic" title={t.cpPublicTitle}>
+        <p className="mb-2"><Chip tint="jk-chip-done" icon="globe">{t.b6PublicSeen}</Chip></p>
+        {publicReplies.length === 0 ? <p className="text-sm text-muted">{t.cpPublicEmpty}</p> : (
+          <ul className="mb-3 space-y-2">{publicReplies.map((r) => <li key={r.created_at}><p className="whitespace-pre-wrap break-words">{r.public_message}</p><p className="text-xs text-muted">{fmtDate(r.created_at, lang)}</p></li>)}</ul>
+        )}
+        <Textarea label={t.cpReplyLabel} rows={4} maxLength={1000} hint={t.cpPublicWarn} value={reply} onChange={(e) => setReply(e.target.value)} />
+        <div className="mt-2"><Button disabled={reply.trim().length < 10} onClick={() => setConfirmReply(true)}>{t.cpReplySend}</Button></div>
+      </Card>
+
+      <Card id="case-notes" tone="warning" className="scroll-mt-20" title={<span className="flex items-center gap-2"><HelpIcon name="lock" className="size-5" />{t.cpNotesTitle}</span>}>
         <p className="mb-2 text-sm">{t.cpNotesHint}</p>
         {internal.length === 0 ? <p className="text-sm text-muted">{t.cpNoteEmpty}</p> : (
           <ul className="mb-3 space-y-2">{internal.map((n) => <li key={n.created_at} className="rounded-lg bg-white p-2"><p className="whitespace-pre-wrap break-words">{n.internal_note}</p><p className="text-xs text-muted">{fmtDate(n.created_at, lang)}</p></li>)}</ul>
         )}
         <Textarea label={t.cpNoteLabel} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
         <div className="mt-2"><Button variant="secondary" loading={addNote.isPending} disabled={note.trim().length < 3} onClick={() => addNote.mutate()}>{t.cpNoteAdd}</Button></div>
-      </Card>
-
-      <Card title={t.cpPublicTitle}>
-        {publicReplies.length === 0 ? <p className="text-sm text-muted">{t.cpPublicEmpty}</p> : (
-          <ul className="mb-3 space-y-2">{publicReplies.map((r) => <li key={r.created_at}><p className="whitespace-pre-wrap break-words">{r.public_message}</p><p className="text-xs text-muted">{fmtDate(r.created_at, lang)}</p></li>)}</ul>
-        )}
-        <Textarea label={t.cpReplyLabel} rows={4} maxLength={1000} hint={t.cpPublicWarn} value={reply} onChange={(e) => setReply(e.target.value)} />
-        <div className="mt-2"><Button disabled={reply.trim().length < 10} onClick={() => setConfirmReply(true)}>{t.cpReplySend}</Button></div>
       </Card>
 
       <Dialog open={confirmReply} onClose={() => setConfirmReply(false)} title={t.cpReplyConfirmTitle} description={t.cpReplyConfirmBody}

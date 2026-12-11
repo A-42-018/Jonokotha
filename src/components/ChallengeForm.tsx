@@ -3,7 +3,7 @@ import { useState } from "react";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import Segmented from "@/components/ui/Segmented";
 import Textarea from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/components/ui/useT";
@@ -27,7 +27,7 @@ export default function ChallengeForm({ supportEmail, defaultRef = "" }: { suppo
       try { await navigator.clipboard.writeText(text); toast("success", t.chCopied); } catch { /* the text is visible; the person can select it */ }
     };
     return (
-      <Card title={t.chTitle}>
+      <Card>
         <div className="space-y-3">
           <p role="status">{t.chReady}</p>
           <pre className="whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3 text-sm">{text}</pre>
@@ -43,14 +43,14 @@ export default function ChallengeForm({ supportEmail, defaultRef = "" }: { suppo
     );
   }
   return (
-    <Card title={t.chTitle}>
+    <Card>
       <form noValidate className="space-y-4" onSubmit={(e) => { e.preventDefault(); const er = validateChallenge(v); setErrs(er); if (!er.ref && !er.why) setReady(true); }}>
         <p className="text-muted">{t.chLead}</p>
-        <Select label={t.chType} value={v.type} onChange={(e) => setV({ ...v, type: e.target.value as ChallengeType })}
+        <Segmented fit legend={t.chType} value={v.type} onChange={(type) => setV({ ...v, type: type as ChallengeType })}
           options={[{ value: "issue", label: t.chTypeIssue }, { value: "idea", label: t.chTypeIdea }, { value: "question", label: t.chTypeQuestion }]} />
         <Input label={t.chRef} hint={t.chRefHint} value={v.ref} maxLength={41} autoComplete="off" error={errs.ref && t[errs.ref]} onChange={(e) => setV({ ...v, ref: e.target.value })} />
         <Textarea label={t.chWhy} hint={t.chWhyHint} value={v.why} maxLength={1500} rows={6} error={errs.why && t[errs.why]} onChange={(e) => setV({ ...v, why: e.target.value })} />
-        <Button type="submit">{t.chPrepare}</Button>
+        <Button type="submit" className="w-full !rounded-full sm:w-auto">{t.chPrepare}</Button>
       </form>
     </Card>
   );
