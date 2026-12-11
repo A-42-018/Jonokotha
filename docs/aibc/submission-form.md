@@ -41,7 +41,7 @@ Tick only these. Each is backed by code or a measured run in the repository.
 
 | Form line | Why not | What would make it true |
 |---|---|---|
-| AI-DLC: Claude Skills | Three skills are written in `skills/` but not installed, so none was used | Run the install command in `skills/README.md`, then use one |
+| AI-DLC: Claude Skills | Three skills are installed in `.claude/skills/`, but no session has loaded and used one yet | Start a new Claude Code session in the project, use `/finish-a-change` on a real change, and record it in `ai-dlc.md` |
 | A fifth frontend AI builder | None really used. Figma's AI helped copy the design into Figma after it was built; it did not build the app | |
 | An OCR tool | Reading a photo of a page is the language model looking at the picture, not an OCR product | |
 
