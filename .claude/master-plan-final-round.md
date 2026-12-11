@@ -357,7 +357,7 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | BM-3 | plan-build | plan-build session | Done: statement page, admin cost and margin table, migrations 0143 and 0144 (not applied; database tests not run) |
 | WP E | plan-build | plan-build session | Done in code: jonokotha-audit server (scripts/mcp-audit.mjs, 9 tests, real stdio run), docs/aibc/mcp-inventory.md, docs/aibc/tunnel.md. The tunnel is untried (cloudflared not installed); team confirms other MCP servers used |
 | WP A | plan-build | plan-build session | Partly: local provider for LM Studio and llama.cpp built and unit-tested (docs/aibc/local-llm.md). Not done: installing the three programs and models (needs a yes to download), the model comparison, token savings, the paid Claude eval run (needs a yes to spend) |
-| WP G | plan-build | plan-build session | Partly: area report card spec, AI development lifecycle note, skill drafts. The team installs the skill drafts |
+| WP G | plan-build | plan-build session | Done: Spec-Kit used for the helper's office answers; three skills installed, `finish-a-change` used on 11 December |
 | WP F | plan-build | plan-build session | Not built: needs a Figma login |
 | WP S | plan-build | plan-build session | Partly: AI usage and provenance records updated. Filling the submission form needs the team |
 | WP 0 | plan-build | plan-build session | Done (c6ed4ed) |

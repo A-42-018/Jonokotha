@@ -228,3 +228,9 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-11: "set your hearbeat 45 mins". Outcome: a check on the building session every 45 minutes.
 - 2026-12-11: "I hit my usage limit while you were working, but it has reset now. Please continue from where you left off." Outcome: plan-build checked up to f6bb9bf (type check and 1914 tests pass) and resumed.
 - 2026-12-11: the user sent back the two open points ("The new database changes need applying..." and the photo privacy point). Answer: do both. Outcome: 12 migrations applied to production and verified; privacy notice updated (1d77efa).
+- 2026-12-11: Figma follow-ups ("WHY YOU DESIGNING THE PREVIOUS VERSION IN FIGMA?", "HOW TO DO IT I DONT KNOW", "YOU USE MY COMPUTER AND DO IT", "Done"). Outcome: home page redrawn from the current design, pasted in by the user, file tidied and checked.
+- 2026-12-11: "now lets fillup the submission draft", "open the cloudcampbd.com in your browser pane", "its still 355/425", "Yes, fill it". Outcome: new proven items entered in the form (preview score 392/425); Save Final Updates left for the user. Local model and fine-tuning fields still to add.
+- 2026-12-11: "why not 425???", "Yes, get all 33". Outcome: building session built the missing items; each entered in the form once real.
+- 2026-12-11: "not clicked yet! finish the rest points work first", "i logged in , you use one and fill up". Outcome: v0 used for one screen design and ticked.
+- 2026-12-11: heartbeat asked for 10:01pm; "done!" and pasted save time. Outcome: form saved at 397.
+- 2026-12-11: "continue", "I've signed in". Outcome: building session resumed; skills installed; new items entered in the form.
