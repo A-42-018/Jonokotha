@@ -27,6 +27,26 @@ describe("flood and cyclone mode (0161)", () => {
     await actAsOwner(c);
   })));
 
+  it("keeps the table to the area's own office, and lets nobody write it or the public view directly", () => withClient((c) => tx(c, async () => {
+    const o = await office(c), other = await office(c), citizen = await createUser(c);
+    await actAs(c, o.manager);
+    await c.query(ON, [o.key, "flood", null, 3]);
+    const rows = () => scalar<number>(c, "select count(*)::int from disaster_modes d join constituencies k on k.id = d.constituency_id where k.key = $1", [o.key]);
+    expect(await rows()).toBe(1);
+    expect((await attempt(c, "update disaster_modes set ends_at = now() + interval '1 year'", [])).ok).toBe(false);
+    for (const who of [citizen, other.manager]) {
+      await actAsOwner(c);
+      await actAs(c, who);
+      expect(await rows()).toBe(0);
+    }
+    await actAsOwner(c);
+    await actAs(c, null);
+    expect((await attempt(c, "select 1 from disaster_modes", [])).ok).toBe(false);
+    await actAsOwner(c);
+    expect(await scalar<string>(c, "select string_agg(grantee || ':' || privilege_type, ',' order by grantee) from information_schema.role_table_grants where table_name = 'public_disaster_modes' and grantee in ('anon','authenticated')"))
+      .toBe("anon:SELECT,authenticated:SELECT");
+  })));
+
   it("turns itself off when the time is up", () => withClient((c) => tx(c, async () => {
     const o = await office(c);
     await actAs(c, o.manager);

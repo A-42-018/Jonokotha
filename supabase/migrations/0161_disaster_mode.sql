@@ -22,7 +22,7 @@ create or replace view public_disaster_modes with (security_invoker = false) as
   select c.key as constituency_key, d.kind, d.note, d.started_at, d.ends_at
   from disaster_modes d join constituencies c on c.id = d.constituency_id
   where d.ended_at is null and d.ends_at > now();
-revoke all on public_disaster_modes from public;
+revoke all on public_disaster_modes from public, anon, authenticated;
 grant select on public_disaster_modes to anon, authenticated;
 
 create or replace function set_disaster_mode(p_constituency text, p_kind text, p_note text default null, p_days integer default 3) returns jsonb
