@@ -17,7 +17,7 @@ Live app: https://jonokotha.vercel.app/ (checked 2026-11-16: the Bangla home pag
 | Embeddings | BAAI/bge-m3 through any OpenAI-compatible `/embeddings` endpoint | `src/lib/ai/embeddings.ts` |
 | Testing | Vitest, Testing Library, Playwright, axe-core, Lighthouse, a local-Supabase database suite (RLS, state machine, audit, API) | `package.json` scripts, `tests/`, `.github/workflows/ci.yml` |
 | CI/CD | GitHub Actions (lint, typecheck, unit, build, bundle secret scan, e2e, database suite); schedules for uptime, jobs and backup are defined but paused in favour of free alternatives | `.github/workflows/`, commit `206fd35` |
-| Design | Design tokens and primitives in code. **No Figma file** was used. | `docs/design-system.md`, `src/components/ui` |
+| Design | Design tokens and primitives in code. **No Figma file was used to build it.** On 11 December 2026 a Figma file of the tokens and the home page was made from the finished code, as documentation | `docs/design-system.md`, `src/components/ui` |
 | Illustration art | Recraft (Basic plan): Recraft V4.1 Vector for the homepage scenes, cards and category tiles; Nano Banana 2.1 (Google, run inside Recraft) only for the two layout mockup images. Prompts are in the plan; the scenes are checked against a Bangladesh-accuracy list (dress, rickshaw, flag, Jatiya Sangsad) before use. Final art ships as AVIF/WebP because the traced SVGs were 100 KB to 1.6 MB each. | `docs/HOMEPAGE_REDESIGN_PLAN.md` §6, `docs/mockups/`, `public/illustrations/home/` |
 | Navbar logo art | Recraft V4.1 Vector, one prompt (street scene drawn for the deep green header, no text); the জনকথা wordmark is live text in the site heading font. Background rect removed and viewBox cropped by hand. | `public/brand/jonokotha-scene.svg`, `src/components/ui/TopNav.tsx` |
 | Desktop hero background | Recraft V4.1 Pro (raster, 3072x1536, 2:1), one detailed prompt (continuous golden-hour sky across the full width, calm empty left half for the headline, Bangladesh scene on the right). Recraft "Erase area" was used on an earlier variant; the chosen variant needed no edit beyond a warm light lift behind the copy, added with sharp so dark text keeps at least 4.7:1 contrast. The Sangsad-style building is AI-drawn and stylised, not an exact copy of the real Jatiya Sangsad. Shipped as AVIF/WebP at 1600, 2400 and 3072 px wide. | `src/components/citizen/HomeHero.tsx`, `public/illustrations/home/hero-bg-*` |
@@ -96,7 +96,7 @@ Measured quality exists only for `intake@v1` drafting (96.6% category accuracy, 
 |---|---|
 | `CLAUDE.md` | Instructions Claude Code loads in every session: the working rules and where the notes are |
 | `.claude/memory/`, `.claude/conversation-notes.md` | Notes carried between sessions, kept in the repository |
-| `specs/` | A written spec, plan and task list for a feature before it is built (`specs/001-area-report-card/`) |
+| `specs/`, `.specify/` | A written spec, plan and task list for a feature before it is built. The second one (`specs/002-graph-helper-answers/`) was made with GitHub Spec-Kit 1.5.0 |
 | `AGENTS.md` | Project instruction file read by the coding agent. It warns that this Next.js version has breaking changes and tells the agent to read `node_modules/next/dist/docs/` first. It is re-added by `next dev`. |
 | `docs/masterplan_JONOKOTHA.md` | Product source of truth, shared by the team and the agent |
 | `docs/masterplan-coverage.md` | Section-by-section status, the agent's map of what is done |
@@ -110,11 +110,11 @@ There is no `.mcp.json` in the repo.
 
 ## 6. Data and AI provenance summary
 
-- **Models:** Claude through the Anthropic API (model chosen by `ANTHROPIC_MODEL`; `claude-opus-5-5` default, `claude-sonnet-5-5` used for the recorded evaluation); BGE-M3 for embeddings. No model is fine-tuned. The live site uses no local model and no workflow-automation tool; a local open-weight model option and one n8n workflow exist and were tried on a developer's laptop (section 7).
+- **Models:** Claude through the Anthropic API (model chosen by `ANTHROPIC_MODEL`; `claude-opus-5-5` default, `claude-sonnet-5-5` used for the recorded evaluation); BGE-M3 for embeddings. The app uses no fine-tuned model (one experiment is in `fine-tuning.md`). The live site uses no local model and no workflow-automation tool; a local open-weight model option and one n8n workflow exist and were tried on a developer's laptop (section 7).
 - **Data in the product:** citizen reports (redacted before any model call and before storage), a sourced agency directory with source URL and checked date per row, and clearly labelled sample data (`is_demo`, shown as "নমুনা"). No real person, MP or statistic is invented.
 - **Data sent to model providers:** report text is redacted first (`src/lib/pii.ts`; phone, email and ID-number recall 100% on the synthetic set, names and addresses not detected). One exception on branch `plan-build`: a photo of a written page, which the person chooses to send, cannot be redacted before the model reads it. Details in `docs/aibc/data-sovereignty.md`.
 - **Evaluation data:** 118 synthetic cases written by the team, not real citizen reports.
-- **Retrieval:** pgvector with HNSW indexes, 1024-dimension embeddings, checksummed chunks re-ingested only when changed (`src/lib/ai/knowledge.ts`). Graph relations are Postgres edges (`graph_edges`), not a graph database.
+- **Retrieval:** pgvector with HNSW indexes, 1024-dimension embeddings, checksummed chunks re-ingested only when changed (`src/lib/ai/knowledge.ts`). In the live app, graph relations are Postgres edges (`graph_edges`); a derived graph of public data can also be loaded into Neo4j (section 8).
 - **Boundary data:** district outlines for "find my seat from my location" come from geoBoundaries gbOpen BGD ADM2 (build 12 Dec 2023, CC BY 3.0 IGO, https://www.geoboundaries.org/), simplified to about 330 m and bundled as `src/lib/data/bd-districts.json` (server only). Seat boundaries are not bundled; the person chooses the seat within the district.
 
 ## 7. Additions of 2026-11-20 (branch `ai-depth-features`)
@@ -133,17 +133,17 @@ Tools used for this work: Claude Code (Anthropic) in the Claude desktop app, the
 
 ## 8. Additions of 2026-12-11 (branch `plan-build`)
 
-Built by Claude Code sessions. **Not merged and not deployed** when this was written; new migrations have not been applied to any database.
+Built by Claude Code sessions. **Not merged and not deployed** when this was written. Migrations 0140 to 0148 and 0160 to 0163 were applied to the live database later the same day.
 
 | Item | Where | Not checked |
 |---|---|---|
-| Business pages and documents: pricing, for-offices page with a pilot request form, plans and entitlements, usage metering and monthly statement | `docs/business/`, migrations 0140 to 0145 | SQL tested only on an in-memory Postgres (PGlite), not on Supabase; the form was never submitted |
+| Business pages and documents: pricing, for-offices page with a pilot request form, plans and entitlements, usage metering and monthly statement | `docs/business/`, migrations 0140 to 0145 | The pilot request form was never submitted |
 | Impact measures, bias check, safeguards, a second country's settings | `docs/global-readiness.md` | |
-| MCP server `jonokotha-audit` | `scripts/mcp-audit.mjs` | Never run on a real case export; the tunnel was not tried |
-| Local model through LM Studio or llama.cpp | `docs/aibc/local-llm.md` | Never run against either program |
+| MCP server `jonokotha-audit`, reached once through a temporary public tunnel with its token | `scripts/mcp-audit.mjs`, `docs/aibc/tunnel.md` | Never run on a real case export |
+| Local models: four families on Ollama, and one of them also on llama.cpp and LM Studio, each over the 118-case evaluation | `docs/aibc/local-llm.md` | None is good enough for citizens; the live site uses no local model |
 | Monthly trend chart, DuckDB warehouse, Vega-Lite report, MCP server `jonokotha-analytics` | `docs/aibc/warehouse.md` | `jonokotha-analytics` not connected to an AI client |
 | Area report card and QR poster | `specs/001-area-report-card/` | Not printed on paper or scanned with a phone |
-| Shared rate limit | `docs/runbooks/rate-limits.md` | SQL applied only on PGlite |
+| Shared rate limit | `docs/runbooks/rate-limits.md` | Not seen under real traffic |
 | SMS and WhatsApp announcements | migration 0147 | No message was sent: there is no provider account |
 | Malware scanner adapter; "Is it still fixed?" reminder | `docs/runbooks/malware-scanner.md`, migration 0160 | Not run against a real ClamAV; no reminder sent |
 | Flood and cyclone mode; live questions for a meeting | migrations 0161, 0162; `/live/{ref}` | The office control and the meeting page with real data |
@@ -152,4 +152,12 @@ Built by Claude Code sessions. **Not merged and not deployed** when this was wri
 | Reading a photo of a written complaint | `src/lib/paper-scan.ts` | One real run on a printed Bangla page, read word for word; **not tried on handwriting** |
 | Spatial index for nearby reports | migration 0163 | The PostGIS part has never run |
 | Plans for later work | `docs/after-final/` | Documents only |
+| The office assistant in four agent frameworks, and DSPy on the report category | `agents/`, `docs/aibc/agent-frameworks.md` | Invented cases only; not part of the app |
+| Knowledge graph, loaded and queried in a real Neo4j 5.26 on a developer machine | `docs/aibc/graph-rag.md` | The site does not use Neo4j at run time |
+| The helper answers "who deals with this?" from the graph: right office in 16 of 24 test questions, against 0 without it | `src/lib/helper/offices.ts`, `docs/aibc/graph-rag.md` | Not deployed; the directory covers Dhaka only |
+| Lakehouse: the public counts as Delta Lake tables, each build a version, read with DuckDB | `scripts/lakehouse.mjs`, `docs/aibc/warehouse.md` | Built from invented rows on a developer machine only |
+| A QLoRA fine-tune of a 1.5B open model for the report category: 67 of 118 right, against 64 untouched and 72 for the keyword rule | `agents/finetune/`, `docs/aibc/fine-tuning.md` | Not good enough to use; never run inside the app |
+| Cheap-model routing (off unless `AI_CHEAP_MODEL` is set) | `docs/aibc/token-savings.md` | Never switched on for real traffic |
+| Three skills for the coding agent | `docs/aibc/skills/` | Written, not installed or used |
+| Database tests on a real PostgreSQL 16 (all migrations, 529 tests passing) | `tests/db/`, `tests/rls/` | Not a Supabase stack: sign-in and storage are stand-ins |
 
