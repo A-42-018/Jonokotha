@@ -29,6 +29,10 @@ Working files the coding agent reads (`AGENTS.md`, `docs/masterplan_JONOKOTHA.md
 | Duplicates | Embeddings (BGE-M3 via an OpenAI-compatible endpoint) | Candidate duplicates with reasons | Staff decide; embedding quality **not measured** |
 | Translation, transcription | Provider optional | Machine translation, speech to text | Labelled; typing always works; keys not set in every environment |
 | Insight | Same as intake | Short note on aggregate numbers | Dropped if it contains a number not in the data |
+| Site helper (Dadu), off by default | Same as intake | Answer questions about the site from its own text | Says when it is not sure; people not signed in get fixed answers |
+| Themes and plain summaries (consultations, weekly note, parliament records) | Same | Describe public texts and totals | Only numbers present in the data; no judgement of people |
+| Notice summaries | Same | Draft a summary of an official notice | A reviewer checks it against the original before it is published |
+| Page reading (branch `plan-build`) | Same | Copy the words from a photo of a written complaint | The citizen checks the text; neither photo nor text is stored; the photo is sent unredacted, and the screen says it goes to the AI |
 
 Model and prompt versions are written to `ai_runs` on every call (`src/lib/ai/run.ts`). Quality figures and their limits: `docs/aibc/eval-results.md`. Safeguards: `docs/aibc/ethics.md`.
 

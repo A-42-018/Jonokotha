@@ -11,7 +11,7 @@ Live app: https://jonokotha.vercel.app/ (checked 2026-11-16: the Bangla home pag
 | AI coding agent | Claude Code (Anthropic), used in the Claude desktop app | `CLAUDE.md` and the notes under `.claude/` are in the repository; `video-script.md` scene A2 shows the Claude Code session. Commit messages carried a Claude co-author line until 9 December 2026, when the team removed those lines and rewrote the history; commit ids here are the new ones |
 | Editor / IDE | **TO CONFIRM** (the team's editor; Claude Code ran alongside it) | not recorded in the repo |
 | Framework | Next.js 16 App Router, React 19, TypeScript, Tailwind 4 | `package.json` |
-| Database and auth | Supabase (Postgres, Row Level Security, email OTP), local stack via the Supabase CLI | `supabase/`, 89 migration files, `package.json` |
+| Database and auth | Supabase (Postgres, Row Level Security, email OTP), local stack via the Supabase CLI | `supabase/`, 94 migration files, `package.json` |
 | Hosting | Vercel (production deploy, two daily crons) | `vercel.json`; first deploy commit `ec56765` |
 | Model SDK | `@anthropic-ai/sdk`, optional gateway base URL `AI_BASE_URL` | `src/lib/anthropic.ts`, commit `2950166` |
 | Embeddings | BAAI/bge-m3 through any OpenAI-compatible `/embeddings` endpoint | `src/lib/ai/embeddings.ts` |
@@ -60,7 +60,7 @@ The loop used for every feature, as seen in the commit history and docs:
 
 ### 4.1 Product prompts (in code, versioned)
 
-All in `src/lib/ai/prompts/index.ts`. The prompt id and version are written to `ai_runs` on every call, and a text change means a version bump noted in `eval-baseline.md`. Every call goes through `runAgent` (`src/lib/ai/run.ts`): a forced tool call, output validated with Zod, a typed fallback, and a logged outcome.
+All in `src/lib/ai/prompts/index.ts`, except `themes` (`src/lib/ai/themes.ts`). The prompt id and version are written to `ai_runs` on every call, and a text change means a version bump noted in `eval-baseline.md`. Every call goes through `runAgent` (`src/lib/ai/run.ts`): a forced tool call, output validated with Zod, a typed fallback, and a logged outcome.
 
 | Prompt | Version | Agent | Job | Built-in safeguards |
 |---|---|---|---|---|
@@ -70,6 +70,15 @@ All in `src/lib/ai/prompts/index.ts`. The prompt id and version are written to `
 | `copilot` | v1 | Office Copilot | Summary, missing information, Bangla reply draft, confidence | Uses only numbered facts and must cite fact ids; invalid citations fall back to a rule-based answer |
 | `routing` | v1 | Routing | Choose an agency from retrieved sources | Only agencies in the retrieved sources; empty citation list means no confident suggestion |
 | `insight` | v1 | Insight | Three-sentence note from aggregate statistics | Dropped if it contains a number not in the data |
+| `idea` | v1 | Idea helper | A clearer title and questions before a citizen posts an idea | Never rewrites it or adds facts |
+| `consultation` | v1 | Consultation summary | Where groups agree and differ, from totals | Only numbers in the data; never says who is in a group |
+| `weekly-brief` | v1 | Office weekly note | Four sentences from weekly totals | Only numbers in the data; nothing about individuals |
+| `mp-record` | v1 | Parliament record summary | Two sentences about one official record | No praise, criticism or comparison |
+| `helper` | v1 | Dadu, the site helper | Answers from the site's own text | Says it is not sure when the text does not cover it; no legal advice or promises |
+| `chunk-context` | v1 | Retrieval | A context line for a passage of a public document | Only facts in the document; no new phone numbers or addresses |
+| `notice_summary` | v1 | Notice collector | Drafts a summary of an official notice for a reviewer | Reviewer approves before publishing; flags notices that name private people |
+| `themes` | v1 | Public themes | Groups public texts into themes | Each theme cites at least two texts; no counts, causes or blame |
+| `paper_read` | v1 | Page reading | Copies the words from a photo of a written complaint | Marks unreadable words, never guesses; the citizen checks the text |
 | (no prompt) | n/a | Duplicate | Embedding similarity with reasons | Scoped to office and category |
 
 Measured quality exists only for `intake@v1` drafting (96.6% category accuracy, 114/118) and the keyword fallback; the other prompts are not yet measured (`eval-results.md`).
@@ -103,7 +112,7 @@ There is no `.mcp.json` in the repo.
 
 - **Models:** Claude through the Anthropic API (model chosen by `ANTHROPIC_MODEL`; `claude-opus-5-5` default, `claude-sonnet-5-5` used for the recorded evaluation); BGE-M3 for embeddings. No model is fine-tuned. The live site uses no local model and no workflow-automation tool; a local open-weight model option and one n8n workflow exist and were tried on a developer's laptop (section 7).
 - **Data in the product:** citizen reports (redacted before any model call and before storage), a sourced agency directory with source URL and checked date per row, and clearly labelled sample data (`is_demo`, shown as "নমুনা"). No real person, MP or statistic is invented.
-- **Data sent to model providers:** redacted report text only (`src/lib/pii.ts`; phone, email and ID-number recall 100% on the synthetic set, names and addresses not detected). Details in `docs/aibc/data-sovereignty.md`.
+- **Data sent to model providers:** report text is redacted first (`src/lib/pii.ts`; phone, email and ID-number recall 100% on the synthetic set, names and addresses not detected). One exception on branch `plan-build`: a photo of a written page, which the person chooses to send, cannot be redacted before the model reads it. Details in `docs/aibc/data-sovereignty.md`.
 - **Evaluation data:** 118 synthetic cases written by the team, not real citizen reports.
 - **Retrieval:** pgvector with HNSW indexes, 1024-dimension embeddings, checksummed chunks re-ingested only when changed (`src/lib/ai/knowledge.ts`). Graph relations are Postgres edges (`graph_edges`), not a graph database.
 - **Boundary data:** district outlines for "find my seat from my location" come from geoBoundaries gbOpen BGD ADM2 (build 12 Dec 2023, CC BY 3.0 IGO, https://www.geoboundaries.org/), simplified to about 330 m and bundled as `src/lib/data/bd-districts.json` (server only). Seat boundaries are not bundled; the person chooses the seat within the district.
@@ -128,11 +137,19 @@ Built by Claude Code sessions. **Not merged and not deployed** when this was wri
 
 | Item | Where | Not checked |
 |---|---|---|
-| Business pages and documents: pricing, for-offices page with a pilot request form, plans and entitlements, usage metering and monthly statement | `docs/business/`, migrations 0140 to 0145 | The database tests and the SQL itself; the form was never submitted |
+| Business pages and documents: pricing, for-offices page with a pilot request form, plans and entitlements, usage metering and monthly statement | `docs/business/`, migrations 0140 to 0145 | SQL tested only on an in-memory Postgres (PGlite), not on Supabase; the form was never submitted |
 | Impact measures, bias check, safeguards, a second country's settings | `docs/global-readiness.md` | |
 | MCP server `jonokotha-audit` | `scripts/mcp-audit.mjs` | Never run on a real case export; the tunnel was not tried |
 | Local model through LM Studio or llama.cpp | `docs/aibc/local-llm.md` | Never run against either program |
 | Monthly trend chart, DuckDB warehouse, Vega-Lite report, MCP server `jonokotha-analytics` | `docs/aibc/warehouse.md` | `jonokotha-analytics` not connected to an AI client |
 | Area report card and QR poster | `specs/001-area-report-card/` | Not printed on paper or scanned with a phone |
-| Shared rate limit | `docs/runbooks/rate-limits.md` | The SQL has not been run |
+| Shared rate limit | `docs/runbooks/rate-limits.md` | SQL applied only on PGlite |
+| SMS and WhatsApp announcements | migration 0147 | No message was sent: there is no provider account |
+| Malware scanner adapter; "Is it still fixed?" reminder | `docs/runbooks/malware-scanner.md`, migration 0160 | Not run against a real ClamAV; no reminder sent |
+| Flood and cyclone mode; live questions for a meeting | migrations 0161, 0162; `/live/{ref}` | The office control and the meeting page with real data |
+| Area widget for other websites | `docs/widget.md` | Not tried inside another site |
+| Report draft says what it was based on; budget lines on a project | `src/components/ReportForm.tsx`, `src/components/projects/ProjectBudgetLines.tsx` | Budget lines not seen with real data |
+| Reading a photo of a written complaint | `src/lib/paper-scan.ts` | One real run on a printed Bangla page, read word for word; **not tried on handwriting** |
+| Spatial index for nearby reports | migration 0163 | The PostGIS part has never run |
+| Plans for later work | `docs/after-final/` | Documents only |
 
