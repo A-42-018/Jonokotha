@@ -31,7 +31,7 @@ Reports are also redacted before they are stored, because case pages are public.
 **One exception (branch `plan-build`):** when a citizen chooses to add a photo of a written page, the photo is sent to the model as it is, because
 a picture cannot be redacted before it is read. The screen says it goes to the AI and suggests covering names and ID numbers. Location and camera data are
 removed from the file first, neither the photo nor the model's reading is stored, and phone, email and ID numbers are removed from the text that comes back.
-This feature has no off switch, so the privacy notice should mention it before the branch is deployed: part of the legal review.
+The privacy notice says this (version 0.2). The feature has no off switch, and the wording is still part of the legal review.
 
 ## What is public
 Public pages read only the views `public_cases` and `public_case_events`
