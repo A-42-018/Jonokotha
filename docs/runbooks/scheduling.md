@@ -29,7 +29,7 @@ Vercel Hobby crons run at most once a day, so the 5-minute and 15-minute runs us
 To switch on for judging or a pilot:
 1. Add the repository secret `CRON_SECRET` (same value as in Vercel; 16+ characters) and, if the address is not the default, the variable `APP_URL`.
 2. Set `SCHEDULES_ON` to `true`. To stop: delete it or set it to anything else.
-3. Cost cap: the calls are plain HTTP posts with a 60 s timeout and a 5 minute job limit. The two schedules above make no model calls. The real-model quality run is separate: it is capped by `EVAL_MAX_CALLS` (repository variable, default 60 short drafts per run, invented text only) and fails the run when a metric falls below its floor (`src/lib/eval-floors.ts`).
+3. Cost cap: the calls are plain HTTP posts with a 60 s timeout and a 5 minute job limit. The two schedules above make no model calls. The real-model quality run is separate: it is capped by `EVAL_MAX_CALLS` (repository variable, 1 to 200, **no default: unset means the run is skipped**; invented text only; never runs on a fork; see `docs/runbooks/real-model-run.md`) and fails the run when a metric falls below its floor (`src/lib/eval-floors.ts`).
 
 ## How a failure becomes visible
 
