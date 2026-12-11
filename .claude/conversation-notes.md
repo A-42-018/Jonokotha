@@ -216,3 +216,7 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - User (to the pending-items session, 2026-12-11): "i paused the vercel deploy,skip it". Outcome: Vercel not investigated further; the blocked deployment is the owner's own pause.
 - User (to the coordinating session, 2026-12-11): "i have logged in the supabase in the browser pane, apply all the pending migrations". Outcome: migrations 0300 to 0312 applied to the production database and verified (versions and objects; no tests or smoke test against production).
 - User (to the coordinating session, 2026-12-11): "In my another team developer commits there was some migrations were pending, check them all applied or not! ensure it all the migration are run and up to date, dont wait for me or any permission. I am going outside so do it yourself". Outcome: 0300 to 0312 applied to production and verified; all 82 migration files are recorded as applied.
+- 2026-12-11: "push it and merge into main". Outcome: final-round pushed and merged into main (7839f74); CI result not seen.
+- 2026-12-11: "is there any plan file named final round?". Outcome: pointed to .claude/master-plan-final-round.md.
+- 2026-12-11: "you dont need to follow the deadlines or any dates". Outcome: saved as a standing preference.
+- 2026-12-11: "start implementing the plan in a new branch". Outcome: branch plan-build created from final-round; a sub session started on the master plan, tier 1 first.
