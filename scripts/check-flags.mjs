@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 const root = process.cwd(), args = new Set(process.argv.slice(2));
 const env = { ...process.env };
-for (const f of [".env", ".env.local"]) {
+for (const f of process.env.CHECK_FLAGS_NO_FILES === "1" ? [] : [".env", ".env.local"]) {
   const p = join(root, f); if (!existsSync(p)) continue;
   for (const line of readFileSync(p, "utf8").split(/\r?\n/)) {
     const m = /^\s*(NEXT_PUBLIC_FLAG_[A-Z0-9_]+)\s*=\s*"?([^"#\s]*)"?/.exec(line);
