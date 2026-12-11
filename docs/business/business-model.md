@@ -53,7 +53,7 @@ Add-ons: Dadu voice helper, API and MCP integration, setup, training, SMS and Wh
 
 | Stream | How it is charged | When it can start | What is ready today |
 |---|---|---|---|
-| Office subscription | Monthly per office | After a first pilot (months 4 to 9) | The product; plans and entitlements are being added; no payment collection |
+| Office subscription | Monthly per office | After a first pilot (months 4 to 9) | The product, with plans and entitlements (migrations 0140 to 0142, not yet applied to production); no payment collection |
 | Donor-funded pilots and programmes | A grant or contract for a set of offices and a set time | Months 1 to 6 | Product, privacy controls and measurement tooling; legal review still needed |
 | Setup and training | One-time fee per office | With the first paying office | Training plan and practice scenarios |
 | SMS and WhatsApp | Per message | When a gateway account and Meta verification exist | Sending code built, not connected |

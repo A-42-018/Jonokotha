@@ -33,6 +33,8 @@ const WP15_TABLES = ["project_evidence"];
 const WP11_TABLES = ["voice_themes", "voice_theme_sources"];
 // BM-4 (0145): no policy and no grant on purpose; every read and write goes through a function.
 const BM_TABLES = ["pilot_requests"];
+// BM-2 (0140 to 0142): the price list is public; subscriptions have no policy and no grant. Rules are tested in tests/db/plans.test.ts.
+BM_TABLES.push("plans", "plan_features", "office_subscriptions");
 const WP11_VIEWS = ["public_themes", "public_theme_sources"];
 // Notices track (migrations 0300-0349); own lines so merges with other work stay trivial. NT-A1 (0301): the coverage view is anonymous-readable.
 // NT-G1 (0302): three private tables (admins and moderators read; no direct writes) and two public views (verified bodies, published or ended holders).
@@ -54,6 +56,7 @@ COVERED.push("admin_units", "agency_integrations", "approval_requests", "backgro
   "office_inbox_counts", "office_tasks", "platform_invitations", "poll_options", "poll_votes", "polls", "product_events", "project_feedback", "security_events");
 PUBLIC_VIEWS.push("public_case_referrals", "public_idea_comments", "public_open311_requests", "public_open311_services", "public_poll_options", "public_polls", "public_project_feedback");
 ANON_READABLE.push("admin_units", "constituency_units", "country_adapters", "gov_permissions");
+ANON_READABLE.push("plans", "plan_features");   // public on purpose: the price list (0140)
 ANON_READABLE.push("chain_meta", "chain_fingerprints");   // public on purpose: anyone can check the history chain (0099, 0100)
 
 describe("RLS coverage guard", () => {

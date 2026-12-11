@@ -349,7 +349,7 @@ Status values: Open, In progress, Done. The PM updates the status. `node .claude
 | J-2 | wp/j-2 | | Open |
 | BM-4 | plan-build | plan-build session | Done: /pricing, /for-offices (estimator, pilot request), /funding; migration 0145 written, NOT applied (below 0312: out-of-order procedure); form not tried against a database |
 | J-6 | wp/j-6 | | Open |
-| BM-2 | wp/bm-2 | | Open |
+| BM-2 | plan-build | plan-build session | Done: migrations 0140 to 0142 (NOT applied: out-of-order procedure), /admin/plans, /office/plan; db tests written, not run (no Docker) |
 | J-4 | wp/j-4 | | Open |
 | J-3 | wp/j-3 | | Open |
 | BM-8 | wp/bm-8 | | Open |
