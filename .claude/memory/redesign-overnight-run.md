@@ -20,3 +20,5 @@ User, 2026-12-11 (night): "in the morning 7am you auto start the work and after 
 4. Update backlog item 22 and this file; start the next batch.
 
 Do not push, deploy, delete, or touch notices-track. Leave open questions in the final report.
+
+**Progress 2026-12-11 morning:** batch 3 checked and committed (d9cd7fb). Batch 4 checked (typecheck, lint, 1287 tests, screenshots) and sent for commit; batch 5 sent. The session saves headless screenshots in `.claude/research-local/redesign-shots/batch-N/` (the PM's hidden browser pane cannot render the pages).

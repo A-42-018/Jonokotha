@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { flagOrDemo } from "@/lib/demo-mode-server";
 import { notFound } from "next/navigation";
 import { PbList } from "@/components/r2/Pb";
+import { buttonClass } from "@/components/ui/Button";
 import { getConstituencyId } from "@/lib/constituency-server";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { R2 } from "@/lib/flags-r2";
@@ -14,8 +16,13 @@ export default async function Budgeting() {
   const t = dict[await getLang()];
   return (
     <div className="space-y-4">
-      <h1 className="jk-h1">{t.r2PbTitle}</h1>
-      <p className="text-muted">{t.r2PbLead}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-72 space-y-1">
+          <h1 className="jk-h1">{t.r2PbTitle}</h1>
+          <p className="text-muted">{t.r2PbLead}</p>
+        </div>
+        {R2.budget && <Link href="/budget" className={`${buttonClass({ variant: "secondary" })} !rounded-full`}>{t.b4PbBudgetLink}</Link>}
+      </div>
       <PbList constituency={(await getConstituencyId()) ?? DEMO_CONSTITUENCY.id} />
     </div>
   );
