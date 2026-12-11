@@ -32,6 +32,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/office">)
     { href: "/office/agency", label: t.lsNav },
     { href: "/office/staff", label: t.owNavStaff },
     { href: "/office/audit", label: t.owNavAudit },
+    { href: "/office/plan", label: t.plnNav },
     { href: "/office/settings", label: t.owNavSettings },
     { href: "/office/help", label: t.otOpen },
   ];

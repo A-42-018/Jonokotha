@@ -31,6 +31,12 @@ const WP3_VIEWS = ["public_answer_check_summary", "public_question_supports", "p
 const WP15_TABLES = ["project_evidence"];
 // WP 11 (migrations 0106-0108); own lines so merges with other work stay trivial. public_voice_items is for signed-in users only, so it is not an anonymous view.
 const WP11_TABLES = ["voice_themes", "voice_theme_sources"];
+// BM-4 (0145): no policy and no grant on purpose; every read and write goes through a function.
+const BM_TABLES = ["pilot_requests"];
+// BM-2 (0140 to 0142): the price list is public; subscriptions have no policy and no grant. Rules are tested in tests/db/plans.test.ts.
+BM_TABLES.push("plans", "plan_features", "office_subscriptions");
+// SEC-1 (0148): no policy and no grant; only the server's service role calls consume_ip_rate_limit.
+BM_TABLES.push("ip_rate_limits");
 const WP11_VIEWS = ["public_themes", "public_theme_sources"];
 // Notices track (migrations 0300-0349); own lines so merges with other work stay trivial. NT-A1 (0301): the coverage view is anonymous-readable.
 // NT-G1 (0302): three private tables (admins and moderators read; no direct writes) and two public views (verified bodies, published or ended holders).
@@ -52,12 +58,16 @@ COVERED.push("admin_units", "agency_integrations", "approval_requests", "backgro
   "office_inbox_counts", "office_tasks", "platform_invitations", "poll_options", "poll_votes", "polls", "product_events", "project_feedback", "security_events");
 PUBLIC_VIEWS.push("public_case_referrals", "public_idea_comments", "public_open311_requests", "public_open311_services", "public_poll_options", "public_polls", "public_project_feedback");
 ANON_READABLE.push("admin_units", "constituency_units", "country_adapters", "gov_permissions");
+ANON_READABLE.push("plans", "plan_features");   // public on purpose: the price list (0140)
 ANON_READABLE.push("chain_meta", "chain_fingerprints");   // public on purpose: anyone can check the history chain (0099, 0100)
+// P5-7 (0161): the area's office and administrators read the table, nobody writes it directly. The view shows only open warnings. Tested in tests/db/disaster-mode.test.ts.
+COVERED.push("disaster_modes");
+PUBLIC_VIEWS.push("public_disaster_modes");
 
 describe("RLS coverage guard", () => {
   it("every public table has RLS enabled and RLS tests", () => withClient(async (c) => {
     const { rows } = await c.query("select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'");
-    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES, ...OPS_TABLES, ...NT_TABLES].sort());
+    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES, ...OPS_TABLES, ...NT_TABLES, ...BM_TABLES].sort());
     expect(rows.filter((r) => !r.relrowsecurity).map((r) => r.relname)).toEqual([]);
   }));
 

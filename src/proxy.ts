@@ -20,4 +20,5 @@ export async function proxy(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|illustrations|sw.js|.*\\.svg$).*)"] };
+// /embed is left out: it is the widget other sites put in a frame, so it sets its own headers and reads no session (src/lib/widget.ts).
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|illustrations|sw.js|embed/|.*\\.svg$).*)"] };

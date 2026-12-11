@@ -88,7 +88,7 @@ export async function decideIdea(c: Ctx): Promise<Result> {
 }
 
 // Questions -----------------------------------------------------------------------------------------------------------
-const Ask = z.strictObject({ constituency: KEY, visibility: z.enum(["private", "public"]).default("private"), title: text(5, 150), body: text(10, 2000), about: z.strictObject({ kind: z.enum(["project", "budget_entry"]), ref: z.string().trim().min(3).max(60) }).optional() });
+const Ask = z.strictObject({ constituency: KEY, visibility: z.enum(["private", "public"]).default("private"), title: text(5, 150), body: text(10, 2000), about: z.strictObject({ kind: z.enum(["project", "budget_entry", "event"]), ref: z.string().trim().min(3).max(60) }).optional() });
 export async function askQuestion(c: Ctx): Promise<Result> {
   const b = parse(Ask, c.body);
   const t = clean(b.title), d = clean(b.body);

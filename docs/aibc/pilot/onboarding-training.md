@@ -14,6 +14,16 @@ Draft for the pilot office. Bangla versions of the screens' own text come from t
 | 10 | Small groups and metrics: why counts under 5 are hidden | Office KPIs |
 | 10 | Getting help: support contact, escalation, what to send (reference code, time, what happened; never a password) | `support-escalation.md` |
 
+## The manager's extra 15 minutes
+
+| Min | Topic | Show |
+|---|---|---|
+| 5 | The plan: what it includes, that no money is taken in the app, and that citizens' reports are never refused | `/office/plan` |
+| 5 | The monthly statement: what was used, how to print it, why it is not a bill | `/office/plan/statement` |
+| 5 | After the pilot: the three choices at week 12, agreed before the start | `docs/business/pilot-kit/pilot-to-plan.md` |
+
+The plan and statement screens need migrations 0140 to 0144 on the database used for training.
+
 ## Practice scenarios (on staging, with the demo seed)
 
 1. A pothole report arrives. Acknowledge it, assign it to a case officer, and add a public update.
@@ -26,6 +36,13 @@ Draft for the pilot office. Bangla versions of the screens' own text come from t
 8. A report mentions danger to a person. What the system does (fixed guidance, moderator flag) and what the office does next (`runbooks/imminent-harm.md`).
 
 Done when the manager completes all eight without help and can explain statuses to a colleague.
+
+## Before the session
+
+- [ ] The agreement is signed (`docs/business/pilot-kit/pilot-agreement.md`).
+- [ ] Each person has an account and has signed in once.
+- [ ] The office has chosen 3 to 5 kinds of problem it can really act on.
+- [ ] Someone at the office is named to answer reports when the main person is away.
 
 ## Citizen tester guide (one page, Bangla first)
 

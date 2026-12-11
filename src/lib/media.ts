@@ -34,6 +34,8 @@ export async function scanForMalware(bytes: Uint8Array): Promise<"clean" | "not_
     const res = await fetch(url, { method: "POST", headers: { "content-type": "application/octet-stream", ...(process.env.MALWARE_SCAN_TOKEN ? { authorization: `Bearer ${process.env.MALWARE_SCAN_TOKEN}` } : {}) }, body: bytes as BodyInit, signal: AbortSignal.timeout(10_000) });
     const j = (await res.json().catch(() => null)) as { clean?: boolean } | null;
     if (res.ok && j?.clean === true) return "clean";
+    // An error status means the scanner could not look: still refused, but it is not a verdict on the file.
+    if (!res.ok) throw new ApiError("unavailable", "The safety check is unavailable. Try again later.");
     throw new ApiError("validation_failed", "The file was rejected by the safety check.", { file: "rejected" });
   } catch (e) {
     if (e instanceof ApiError) throw e;
@@ -114,6 +116,8 @@ export async function scanForMalwareUrl(url: string): Promise<"clean" | "not_sca
     const res = await fetch(scanner, { method: "POST", headers: { "content-type": "application/json", ...(process.env.MALWARE_SCAN_TOKEN ? { authorization: `Bearer ${process.env.MALWARE_SCAN_TOKEN}` } : {}) }, body: JSON.stringify({ url }), signal: AbortSignal.timeout(15_000) });
     const j = (await res.json().catch(() => null)) as { clean?: boolean } | null;
     if (res.ok && j?.clean === true) return "clean";
+    // An error status means the scanner could not look: still refused, but it is not a verdict on the file.
+    if (!res.ok) throw new ApiError("unavailable", "The safety check is unavailable. Try again later.");
     throw new ApiError("validation_failed", "The file was rejected by the safety check.", { file: "rejected" });
   } catch (e) {
     if (e instanceof ApiError) throw e;

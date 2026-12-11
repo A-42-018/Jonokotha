@@ -40,7 +40,7 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
   } catch (e) { return { ok: false, error: (e as Error)?.name ?? "error" }; }
 }
 
-interface Claimed { id: string; channel: "push" | "email" | "sms" | "whatsapp"; attempts: number; user_id: string; ref: string | null; type?: string; title: string; body: string | null; data: { en?: { title: string; body: string } } }
+interface Claimed { id: string; channel: "push" | "email" | "sms" | "whatsapp"; attempts: number; user_id: string; ref: string | null; type?: string; title: string; body: string | null; data: { en?: { title: string; body: string }; headline?: string; constituency?: string } }
 
 async function deliverOne(svc: SupabaseClient, d: Claimed): Promise<"sent" | "failed" | "skipped"> {
   const finish = async (ok: boolean, error?: string, skip = false) => { await svc.rpc("finish_delivery", { p_id: d.id, p_ok: ok, p_error: error ?? null, p_skip: skip }); };
@@ -62,11 +62,16 @@ async function deliverOne(svc: SupabaseClient, d: Claimed): Promise<"sent" | "fa
   }
   if (d.channel === "sms" || d.channel === "whatsapp") {
     // B7.4: own-case updates and area alerts by SMS or WhatsApp. Generic title and reference only; destination from the person's confirmed link.
+    // BM-6: an announcement is public text, so its headline is sent.
     const { data: to } = await svc.rpc("channel_destination", { p_user: d.user_id, p_channel: d.channel });
     if (!to) { await finish(false, "no_link", true); return "skipped"; }
     const en = d.data?.en;
-    const text = [d.title, d.body, en ? `/ ${en.title}` : ""].filter(Boolean).join(" ");
-    const r = await sendChannelText(svc, { channel: d.channel, linkId: null, to: to as string, text, issueRef: d.ref, essential: isEssential(d.type ?? "") });
+    const headline = d.type === "announcement" ? d.data?.headline : undefined;
+    const text = headline ? `ঘোষণা: ${headline} (${d.ref})` : [d.title, d.body, en ? `/ ${en.title}` : ""].filter(Boolean).join(" ");
+    const template = headline && d.channel === "whatsapp" ? process.env.WHATSAPP_ANNOUNCEMENT_TEMPLATE : undefined;
+    // What the message was about, so it is counted for the right office (0147): a case or announcement number, or the area of an alert.
+    const about = d.ref ?? (d.data?.constituency ? `area:${d.data.constituency}` : null);
+    const r = await sendChannelText(svc, { channel: d.channel, linkId: null, to: to as string, text, issueRef: about, essential: isEssential(d.type ?? ""), template });
     if (r === "sent") { await finish(true); return "sent"; }
     if (r === "failed") { await finish(false, "provider_error"); return "failed"; }
     await finish(false, r === "skipped_budget" ? "budget_reached" : "not_configured", true); return "skipped";

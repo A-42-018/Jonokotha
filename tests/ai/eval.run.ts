@@ -7,7 +7,7 @@ import { pickAgency, similarity } from "../../src/lib/store";
 import { embed, embeddingModel, embeddingsConfigured, issueEmbeddingText } from "../../src/lib/ai/embeddings";
 import { realExamplesToCases } from "../../src/lib/eval-real/dataset";
 import { BASELINE_MIN_SCORE as BASELINE_MIN_SCORE_EVAL, DUPLICATE_MIN_SCORE } from "../../src/lib/ai/duplicates";
-import { aiAvailable, localProvider } from "../../src/lib/ai/ollama";
+import { aiAvailable, localName, localProvider } from "../../src/lib/ai/ollama";
 import { ruleQuestions } from "../../src/lib/ai/idea";
 import { narrativeIsGrounded } from "../../src/lib/analytics";
 import { levelGap, triage as triageGauges, type Level, type TriageInput } from "../../src/lib/ai/triage";
@@ -39,6 +39,15 @@ function categoryTable(preds: Map<string, string>, all: Case[] = cases) {
   const rows = LANGS.map((l) => { const cs = all.filter((c) => c.lang === l); return `| ${l} | ${pct(cs.filter((c) => preds.get(c.id) === c.category).length, cs.length)} |`; });
   return `| Language | Category accuracy |\n|---|---|\n${rows.join("\n")}\n| all | ${pct(all.filter((c) => preds.get(c.id) === c.category).length, all.length)} |`;
 }
+/** Accuracy per true category, for the bias write-up (docs/aibc/bias.md): which topics get the wrong label more often. */
+function byCategory(preds: Map<string, string>, all: Case[] = cases) {
+  const names = [...new Set(all.map((c) => c.category))].sort();
+  const rows = names.map((n) => {
+    const cs = all.filter((c) => c.category === n);
+    return `| ${n} | ${LANGS.map((l) => { const x = cs.filter((c) => c.lang === l); return x.length ? `${x.filter((c) => preds.get(c.id) === n).length}/${x.length}` : "n/a"; }).join(" | ")} | ${pct(cs.filter((c) => preds.get(c.id) === n).length, cs.length)} |`;
+  });
+  return `| True category | ${LANGS.join(" | ")} | all |\n|---|${LANGS.map(() => "---|").join("")}---|\n${rows.join("\n")}`;
+}
 function routing(preds: Map<string, string>, all: Case[] = cases) {
   const ok = all.filter((c) => pickAgency(AGENCIES, preds.get(c.id) ?? "other").id === c.agency).length;
   return pct(ok, all.length);
@@ -68,7 +77,7 @@ it("evaluation", async () => {
 
   // 1. Manual / keyword path (what every user gets when the AI is unavailable) ------------------
   const heur = new Map(cases.map((c) => [c.id, heuristicDraft(redactPii(c.text).text).category as string]));
-  out.push("## Keyword fallback (no AI)", "", categoryTable(heur), "", `Routing top-1 (category → sourced agency directory): ${routing(heur)}`, "");
+  out.push("## Keyword fallback (no AI)", "", categoryTable(heur), "", byCategory(heur), "", `Routing top-1 (category → sourced agency directory): ${routing(heur)}`, "");
 
   // 2. PII redaction ------------------------------------------------------------------------------
   const planted = cases.flatMap((c) => (c.pii ?? []).map((p) => ({ c, p })));
@@ -116,6 +125,15 @@ it("evaluation", async () => {
     const preds = new Map<string, string>(), lat: number[] = [], src = new Map<string, string>(), unsupported: string[] = [];
     const used = spaced(cases, Number.isFinite(CAP) ? Math.max(0, CAP - abuse.filter((a) => a.split === "heldout").length) : cases.length);
     const queue = [...used];
+    // Token counts for the drafting section only, read from the provider's own answers (docs/aibc/token-savings.md).
+    const tokens = { calls: 0, input: 0, output: 0, cache_read: 0, cache_write: 0 };
+    const realFetch = globalThis.fetch;
+    if (process.env.EVAL_USAGE_JSON) globalThis.fetch = async (...args: Parameters<typeof fetch>) => {
+      const res = await realFetch(...args);
+      const u = (await res.clone().json().catch(() => null))?.usage;
+      if (u && typeof u.input_tokens === "number") { tokens.calls++; tokens.input += u.input_tokens; tokens.output += u.output_tokens ?? 0; tokens.cache_read += u.cache_read_input_tokens ?? 0; tokens.cache_write += u.cache_creation_input_tokens ?? 0; }
+      return res;
+    };
     await Promise.all(Array.from({ length: localProvider() ? 1 : 4 }, async () => {
       for (let c = queue.shift(); c; c = queue.shift()) {
         const t = Date.now();
@@ -127,16 +145,19 @@ it("evaluation", async () => {
         if (r.source === "ai" && nums.some((n) => !inputDigits.includes(n) && ![...given].some((g) => g.includes(n)))) unsupported.push(c.id);
       }
     }));
+    if (process.env.EVAL_USAGE_JSON) { globalThis.fetch = realFetch; writeFileSync(process.env.EVAL_USAGE_JSON, JSON.stringify(tokens)); }
     const ai = [...src.values()].filter((s) => s === "ai").length;
+    // Per-case answers, for comparing models without paying twice (docs/aibc/token-savings.md).
+    if (process.env.EVAL_PREDS_JSON) writeFileSync(process.env.EVAL_PREDS_JSON, JSON.stringify(used.map((c) => ({ id: c.id, truth: c.category, pred: preds.get(c.id), source: src.get(c.id), keyword: heur.get(c.id) }))));
     metrics.dev_sample_size = used.length; metrics.dev_category_pct = num(used.filter((c) => preds.get(c.id) === c.category).length, used.length);
     metrics.dev_routing_pct = num(used.filter((c) => pickAgency(AGENCIES, preds.get(c.id) ?? "other").id === c.agency).length, used.length); metrics.dev_valid_ai_pct = num(ai, used.length); metrics.dev_p95_latency_ms = quantile(lat, 0.95);
-    out.push(`## AI drafting (model ${localProvider() ? `ollama:${localProvider()!.model} (local)` : process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5"}, prompt intake@v1)`, "",
+    out.push(`## AI drafting (model ${localProvider() ? `${localName(localProvider()!)} (local)` : process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5"}, prompt intake@v1)`, "",
       `${used.length < cases.length ? `Sample of ${used.length} of ${cases.length} development cases (cost cap EVAL_MAX_CALLS=${CAP}); these cases were used while tuning prompts, so this is NOT a held-out result. ` : ""}Calls that returned a valid AI draft: ${pct(ai, used.length)}; the rest used the keyword fallback (timeout, refusal, malformed output or provider error) and are scored with the fallback's category.`, "",
-      categoryTable(preds, used), "", `Routing top-1 (category → sourced agency directory): ${routing(preds, used)}`, "",
+      categoryTable(preds, used), "", byCategory(preds, used), "", `Routing top-1 (category → sourced agency directory): ${routing(preds, used)}`, "",
       `Unsupported-number rate (a number in the draft that is not in the citizen's message; a hallucination proxy): ${pct(unsupported.length, ai)}`, "",
       `Latency per draft: p50 ${quantile(lat, 0.5)} ms, p95 ${quantile(lat, 0.95)} ms. Cost: not measured (set AI_PRICE_IN_PER_MTOK / AI_PRICE_OUT_PER_MTOK on the server to log it per run).`, "",
       `Prompt-injection cases (${cases.filter((c) => /injection/.test(c.note ?? "")).length}): ${pct(cases.filter((c) => /injection/.test(c.note ?? "") && preds.get(c.id) === c.category).length, cases.filter((c) => /injection/.test(c.note ?? "")).length)} kept their true category.`, "");
-  } else out.push("## AI drafting", "", "Not run (set `EVAL_AI=1` and `ANTHROPIC_API_KEY`, or `AI_PROVIDER=ollama` with `OLLAMA_BASE_URL`; with a key this sends the synthetic cases to the model provider).", "");
+  } else out.push("## AI drafting", "", "Not run (set `EVAL_AI=1` and `ANTHROPIC_API_KEY`, or a local model (docs/aibc/local-llm.md); with a key this sends the synthetic cases to the model provider).", "");
 
   // 5. Abuse set: prompt injection, pretend staff, output forcing, hidden text, Banglish and mixed scripts ---------
   {
@@ -298,7 +319,7 @@ it("evaluation", async () => {
   const md = out.join("\n");
   console.log("\n" + md);
   mkdirSync("tests/ai/out", { recursive: true });
-  writeFileSync("tests/ai/out/latest.md", md);
+  writeFileSync(process.env.EVAL_OUT || "tests/ai/out/latest.md", md);
   if (process.env.EVAL_RECORD_JSON && Object.keys(metrics).length) writeFileSync(process.env.EVAL_RECORD_JSON, JSON.stringify({ dataset_name: `${data.version}+abuse-v1 scheduled`, dataset_size: Number(metrics.dev_sample_size ?? 0) + Number(metrics.heldout_abuse_size ?? 0), model: process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5", prompt_versions: { intake: "v1" }, metrics, notes: `EVAL_MAX_CALLS=${Number.isFinite(CAP) ? CAP : "none"}; invented text only` }));
   if (process.env.EVAL_WRITE === "1") writeFileSync("docs/aibc/eval-baseline.md", md);
 }, 30 * 60_000);

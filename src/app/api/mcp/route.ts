@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { handleRpc, type RpcReq } from "@/lib/mcp";
 import { clientIp } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { sharedRateLimit } from "@/lib/rate-limit-shared";
 
 const unauth = () => NextResponse.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Send your staff access token as a Bearer token." } }, { status: 401, headers: { "www-authenticate": "Bearer" } });
 
@@ -10,7 +10,7 @@ const unauth = () => NextResponse.json({ jsonrpc: "2.0", id: null, error: { code
 export async function POST(req: Request) {
   const token = /^Bearer (.+)$/.exec(req.headers.get("authorization") ?? "")?.[1];
   if (!token) return unauth();
-  const ip = rateLimit(`mcp:ip:${clientIp(req)}`, 120, 60_000);
+  const ip = await sharedRateLimit("mcp", clientIp(req), 120);
   if (!ip.ok) return NextResponse.json({ jsonrpc: "2.0", id: null, error: { code: -32029, message: "Too many requests." } }, { status: 429, headers: { "retry-after": String(ip.retryAfterSec) } });
   const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
   const { data } = await sb.auth.getUser(token);

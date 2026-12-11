@@ -2,7 +2,7 @@ import { z } from "zod";
 import { redactPii } from "../pii";
 import { baselineThemes, MAX_CHARS, MAX_THEMES, promptList, vetThemes, type ThemeDraft, type ThemeMethod, type VoiceItem } from "../themes/core";
 import { defaultModel, runAgent } from "./run";
-import { localProvider } from "./ollama";
+import { localName, localProvider } from "./ollama";
 import type { Prompt } from "./prompts";
 
 /**
@@ -37,7 +37,7 @@ export async function proposeThemes(items: VoiceItem[], ctx: { actorId?: string 
     tool: { name: "submit_themes", description: "Return the themes with the numbers of the texts each one is based on." } });
   if (out.ok) {
     const vet = vetThemes(out.data.themes, items);
-    if (vet.themes.length > 0) return { themes: vet.themes, method: "ai", model: localProvider() ? `ollama:${localProvider()!.model}` : defaultModel(), dropped: vet.dropped.length };
+    if (vet.themes.length > 0) return { themes: vet.themes, method: "ai", model: localProvider() ? localName(localProvider()!) : defaultModel(), dropped: vet.dropped.length };
     return { themes: baselineThemes(items), method: "baseline", model: null, reason: out.data.themes.length ? "unsupported" : "no_themes", dropped: vet.dropped.length };
   }
   return { themes: baselineThemes(items), method: "baseline", model: null, reason: out.reason, dropped: 0 };

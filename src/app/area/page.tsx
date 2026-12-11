@@ -1,8 +1,10 @@
 import Link from "next/link";
 import AreaAlerts from "@/components/channels/AreaAlerts";
+import DisasterBanner from "@/components/citizen/DisasterBanner";
 import ExploreView from "@/components/explore/ExploreView";
 import Card from "@/components/ui/Card";
 import { getArea, getConstituencyId } from "@/lib/constituency-server";
+import { loadDisasterMode, type DisasterMode } from "@/lib/disaster";
 import { dict, getLang } from "@/lib/i18n";
 import { FLAGS as NOTICE_FLAGS } from "@/lib/flags";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
@@ -17,10 +19,16 @@ export default async function Area() {
   const constituency = (await getConstituencyId()) ?? DEMO_CONSTITUENCY.id;
   const [area, lang] = await Promise.all([getArea(), getLang()]);
   let signedIn = false;
+  let disaster: DisasterMode | null = null;
   const demo = await demoOn();
-  try { signedIn = !!(await currentUser()).user || demo; } catch { /* signed out */ }
+  try {
+    const { sb, user } = await currentUser();
+    signedIn = !!user || demo;
+    disaster = await loadDisasterMode(sb, constituency);
+  } catch { /* signed out */ }
   return (
     <div className="space-y-4">
+      {disaster && <DisasterBanner t={dict[lang]} lang={lang} mode={disaster} />}
       {FLAGS.channels && <AreaAlerts constituency={constituency} />}
       {(NOTICE_FLAGS.notices || demo) && (
         <Card title={dict[lang].ntcAreaTitle}>

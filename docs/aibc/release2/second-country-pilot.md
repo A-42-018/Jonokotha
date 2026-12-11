@@ -17,6 +17,6 @@ Status: **not started on purpose.** No country has been chosen. This page is the
 3. Admin units from a **sourced** file (`POST /admin/admin-units/import`), constituency data, the agency directory and categories, helplines (`/admin/helplines`), per-locale prompts, glossary and evaluation set.
 4. Sourced emergency numbers and legal notices, reviewed locally.
 
-A made-up **sample country** (code `XX`, `src/lib/country/sample.ts`) is shown on `/admin/countries` with the label "Sample". It exists only to show that a country is configuration. It is not in the adapter registry, cannot be activated, and holds no emergency numbers or data. The user chooses the real second country.
+A **draft pack for West Bengal, India** (`src/lib/country/west-bengal.ts`) is shown on `/admin/countries`, labelled as not yet available. It holds the shape of the place (languages, currency, time zone, level names, phone format) and no emergency numbers, areas or offices. It is not in the adapter registry and cannot be activated. What it still needs: `docs/global-readiness.md`. No partner there is claimed.
 
 Not built and not claimed: any second-country data, a pilot partner, hosting in another region, local-language AI evaluation numbers.

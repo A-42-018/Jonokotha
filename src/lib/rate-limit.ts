@@ -1,5 +1,5 @@
 // Fixed-window rate limiter (backend plan 0.6).
-// In-memory: counts are per server instance, so on serverless it is best effort. Phase 3 moves it to a shared store.
+// In-memory: counts are per server instance. rate-limit-shared.ts adds a count shared through the database (SEC-1).
 
 type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();

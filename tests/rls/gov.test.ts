@@ -1,5 +1,5 @@
 // NT-G1 (migration 0302): who can read the government-structure tables and views, and that no session can write them directly.
-// WRITTEN WITHOUT DATABASE ACCESS: not run. Needs Docker and a local Supabase (npm run test:rls).
+// Needs a local database (npm run test:rls).
 import { describe, expect, it } from "vitest";
 import { actAs, actAsOwner, attempt, createUser, tx } from "../db/fixtures";
 import { withClient } from "../db/helpers";
@@ -9,7 +9,8 @@ const VIEWS = ["public_gov_bodies", "public_gov_office_holders"] as const;
 
 async function seed(c: import("pg").Client) {
   const s = `rls-${Date.now().toString(36)}`;
-  await c.query("insert into gov_bodies (slug, kind, level, name_bn, name_en, status, verified_by, verified_at, source_url, source_checked_at, created_by) values ($1,'ministry','national','নাম','Verified','verified',(select id from profiles limit 1),now(),'https://e.test','2026-12-01',null)", [`${s}-v`]);
+  const checker = await createUser(c, "admin"); // a verified record needs a checker; a fresh database has no profile to borrow
+  await c.query("insert into gov_bodies (slug, kind, level, name_bn, name_en, status, verified_by, verified_at, source_url, source_checked_at, created_by) values ($1,'ministry','national','নাম','Verified','verified',$2,now(),'https://e.test','2026-12-01',null)", [`${s}-v`, checker]);
   await c.query("insert into gov_bodies (slug, kind, level, name_bn, name_en) values ($1,'ministry','national','নাম','Draft')", [`${s}-d`]);
   await c.query("insert into gov_office_holders (gov_body_id, name_bn, name_en, title, term_start, source_url, source_checked_at) values ((select id from gov_bodies where slug=$1),'নাম','Draft Holder','minister','2026-01-01','https://e.test/p','2026-12-01')", [`${s}-v`]);
   await c.query("insert into category_gov_bodies (category, gov_body_id, basis) values ('roads',(select id from gov_bodies where slug=$1),'primary')", [`${s}-v`]);

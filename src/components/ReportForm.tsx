@@ -24,6 +24,7 @@ import { AFFECTED, DURATIONS, REPORT_DESC_MAX, affectedLabel, durationLabel, isA
 import QueryProvider from "./QueryProvider";
 import Badge from "./ui/Badge";
 import AiSuggestionNote from "./ui/AiSuggestionNote";
+import PaperScan from "./report/PaperScan";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
 import { fill } from "./ui/cx";
@@ -51,7 +52,8 @@ import { demoDraft } from "@/lib/demo/intake";
 
 export { hasPersonalNumber };
 
-type Saved = { quick?: string; values?: Partial<ReportValues>; ai?: ReportField[]; edited?: ReportField[]; step?: number; pin?: Pin; duration?: string; who?: string };
+type Basis = "" | "likely" | "check" | "rules";
+type Saved = { quick?: string; values?: Partial<ReportValues>; ai?: ReportField[]; basis?: Basis; edited?: ReportField[]; step?: number; pin?: Pin; duration?: string; who?: string };
 
 const LAST = 4;
 const isCategory = (v: unknown): v is Category => typeof v === "string" && (CATEGORIES as readonly string[]).includes(v);
@@ -97,6 +99,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
   const [step, setStep] = useState(0);
   const [quick, setQuick] = useState("");
   const [ai, setAi] = useState<ReportField[]>([]);
+  /** What the draft was based on and how sure it is; empty when the server did not say (demo mode). */
+  const [basis, setBasis] = useState<Basis>("");
   const [edited, setEdited] = useState<ReportField[]>([]);
   const [pin, setPin] = useState<Pin>();
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -148,6 +152,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
           reset({ title: v.title ?? "", description: v.description ?? "", area: v.area ?? "", ...(isCategory(v.category) ? { category: v.category } : {}) });
           setQuick(d.quick ?? "");
           setAi(d.ai ?? []);
+          setBasis(d.basis ?? "");
           setEdited(d.edited ?? []);
           setPin(d.pin);
           setDuration(isDuration(d.duration) ? d.duration : "");
@@ -170,9 +175,9 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
     try {
       const empty = !quick && !values.title && !values.description && !values.area && !values.category;
       if (empty) localStorage.removeItem(DRAFT_KEY);
-      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ quick, values, ai, edited, step, pin, duration, who } satisfies Saved));
+      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ quick, values, ai, basis, edited, step, pin, duration, who } satisfies Saved));
     } catch { /* ignore */ }
-  }, [quick, values, ai, edited, step, pin, duration, who, sentRef, queued]);
+  }, [quick, values, ai, basis, edited, step, pin, duration, who, sentRef, queued]);
 
   // Move focus to the new step's heading (not on first load).
   useEffect(() => {
@@ -201,8 +206,13 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
     if (!ai.includes(name)) return null;
     return edited.includes(name)
       ? <Badge tone="neutral" icon="✎">{t.editedBadge}</Badge>
-      : <Badge tone="warning" icon="✨">{t.aiBadge}</Badge>;
+      : <Badge tone="warning" icon="✨">{basis === "rules" ? t.aiRulesBadge : t.aiBadge}</Badge>;
   }
+  const draftNote = (
+    <p className="text-sm text-muted">
+      {basis === "rules" ? t.aiRulesNote : <>{t.aiNote}{basis && <> {basis === "likely" ? t.aiSureLikely : t.aiSureCheck}</>}</>}
+    </p>
+  );
   const withBadge = (name: ReportField, node: React.ReactNode) => (
     <div className="relative">
       {node}
@@ -225,7 +235,9 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
       const res = demoOnBrowser() ? new Response(JSON.stringify({ draft: demoDraft(quick) })) : await fetch("/api/v1/ai/intake", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: quick }) });
       if (res.status === 401) { setDraftNeedsSignIn(true); setBusy(""); return; }
       if (!res.ok) throw new Error("draft failed");
-      const body = (await res.json()) as { draft?: Partial<ReportValues>; data?: Partial<ReportValues> & { area_hint?: string } };
+      const body = (await res.json()) as { draft?: Partial<ReportValues>; data?: Partial<ReportValues> & { area_hint?: string; source?: string; how_sure?: string } };
+      const from = body.data?.source;
+      setBasis(!from ? "" : from !== "ai" ? "rules" : body.data?.how_sure === "likely" ? "likely" : "check");
       // /api/v1 wraps the draft in `data` and names the place `area_hint`; the demo mode returns a bare `draft`.
       const draft: Partial<ReportValues> = body.draft ?? { ...body.data, area: body.data?.area ?? body.data?.area_hint };
       for (const f of ["title", "description", "area"] as const) setValue(f, draft[f] ?? "", { shouldDirty: true });
@@ -393,6 +405,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               onChange={(e) => setQuick(e.target.value)}
             />
             {warn && hasPersonalNumber(quick) && <PrivacyWarning t={t} />}
+            <PaperScan t={t} onSignIn={() => setDraftNeedsSignIn(true)} onText={(text) => setQuick((q) => appendTranscript(q, text).slice(0, 3000))} />
             <div className="flex flex-wrap justify-end gap-3">
               {!modes.voiceFirst && micButton}
               <Button className="jk-cta jk-cta-green" loading={busy === "draft"} disabled={quick.trim().length < 3 || busy !== ""} onClick={() => void makeDraft()}>
@@ -425,7 +438,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
                 <p className="text-sm text-muted">{t.rfToReviewHint}</p>
               </div>
             )}
-            {ai.length > 0 && <p className="text-sm text-muted">{t.aiNote}</p>}
+            {ai.length > 0 && draftNote}
           </section>
           <div className="flex items-center gap-4 text-sm font-medium uppercase tracking-wide text-muted">
             <span aria-hidden className="h-px flex-1 bg-line" />
@@ -472,7 +485,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
         <div className="space-y-4">
           <p className="text-muted">{t.reviewHint}</p>
           {warn && <PrivacyWarning t={t} />}
-          {ai.length > 0 && <><p className="text-sm text-muted">{t.aiNote}</p><AiSuggestionNote t={t} /></>}
+          {ai.length > 0 && <>{draftNote}<AiSuggestionNote t={t} /></>}
           <ReviewRow t={t} label={t.fCategory} badge={badge("category")} onEdit={() => setStep(0)}>
             {category ? (
               <span className="flex items-center gap-3">

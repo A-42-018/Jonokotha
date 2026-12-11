@@ -20,6 +20,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
         { href: "/projects", label: t.navProjects },
         { href: "/ideas", label: t.navIdeas },
         { href: "/polls", label: t.navPolls },
+        { href: "/results", label: t.footResults },
       ],
     },
     {
@@ -28,12 +29,15 @@ export default function SiteFooter({ t }: { t: Dict }) {
         { href: "/report", label: t.reportCta },
         { href: "/ask", label: t.navAskMp },
         { href: "/mp", label: t.navFindMp },
+        { href: "/for-offices", label: t.footForOffices },
+        { href: "/pricing", label: t.footPricing },
       ],
     },
     {
       head: t.footColTrust,
       links: [
         { href: "/about", label: t.footAbout },
+        { href: "/funding", label: t.footFunding },
         { href: "/help", label: t.footHelp },
         { href: "/privacy", label: t.footPrivacy },
         { href: "/terms", label: t.navTerms },

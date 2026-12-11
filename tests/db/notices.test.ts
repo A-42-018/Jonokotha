@@ -365,7 +365,7 @@ describe("correct and supersede", () => {
     await actAs(c, w.approver2, "aal2");
     await ok(c, "select notice_publish($1)", [fix]);
     await actAsOwner(c);
-    const rows = (await c.query("select ref, status, superseded_by is not null as superseded, correction_of is not null as corrects from notices where ref = any($1) order by created_at", [[old, fix]])).rows;
+    const rows = (await c.query("select ref, status, superseded_by is not null as superseded, correction_of is not null as corrects from notices where ref = any($1) order by correction_of is not null", [[old, fix]])).rows;
     expect(rows).toEqual([{ ref: old, status: "published", superseded: true, corrects: false }, { ref: fix, status: "published", superseded: false, corrects: true }]);
     await actAs(c, w.approver, "aal2");
     await refused(c, "JK001", null, "select notice_withdraw($1, $2)", [old, REASON]);

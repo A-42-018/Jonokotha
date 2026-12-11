@@ -102,7 +102,8 @@ Everything below needs an `Idempotency-Key` only where stated; POSTs accept one 
 ## AI helpers (signed in)
 | Method and path | Notes |
 |---|---|
-| `POST /ai/intake` `{text, language?: bn\|en\|auto}` | Draft only; nothing is stored or submitted. Returns `title, category, description, area_hint, urgency (routine\|soon\|urgent), urgency_guidance, language, pii_warnings, source (ai\|fallback)`. Banglish accepted; Bangla output unless English was chosen or the text is English. Danger words always force `urgent`, whose guidance is fixed text pointing to 999. |
+| `POST /ai/intake` `{text, language?: bn\|en\|auto}` | Draft only; nothing is stored or submitted. Returns `title, category, description, area_hint, urgency (routine\|soon\|urgent), urgency_guidance, language, pii_warnings, source (ai\|fallback), how_sure (likely\|check)` (`likely` only when the model and the keyword rules agree on the category). Banglish accepted; Bangla output unless English was chosen or the text is English. Danger words always force `urgent`, whose guidance is fixed text pointing to 999. |
+| `POST /ai/read-paper` (multipart `file`) | Reads a photo of a written page (JPEG, PNG or WebP, up to 8 MB) into text for the person to check. Returns `{available, text, legible (all\|partly\|none), pii_warnings}`. Neither the photo nor the text is stored; phone and ID numbers are removed. No OCR fallback: without a model it returns `available: false`. |
 | `POST /ai/transcribe` (multipart `audio`, `language`) | Bangla or English speech to text; audio type checked by content, 10 MB, never stored; spoken personal data is redacted. `{available:false, reason}` when no provider is configured. Env: `TRANSCRIBE_BASE_URL`, `TRANSCRIBE_API_KEY`, `TRANSCRIBE_MODEL`. |
 | `POST /ai/translate` `{text, to}` | On demand, always `machine_translated: true`; `available:false` means show the original. |
 
@@ -419,6 +420,7 @@ A phone number is linked from the app first (so every message maps to a real acc
 | `GET /admin/channels/costs` | | Messages, segments and spend this month per channel; spend counts only messages whose price the operator configured (`messages_without_known_cost`) |
 | `PUT /admin/channels/budget` | `{channel, month?, budget_usd}` | Alert to administrators at 80 % and 100 %; non-essential sends pause at 100 % |
 | `POST /office/area-alerts`, `GET /area-alerts?constituency=` | `{constituency, title_bn, title_en?, body?}` | Office with `publish`; 2 a day per area. Goes to followers of the area in-app and on the channels they switched on |
+| `GET /office/disaster-mode?constituency=`, `POST /office/disaster-mode`, `DELETE /office/disaster-mode?constituency=` | `{constituency, kind: flood\|cyclone, days: 1-14, note?}` | Office with `publish`. While on, the home and area pages show a warning with 999 and safety steps; it ends by itself (migration 0161) |
 
 Inbound conversation (fixed texts, Bangla first): unknown number → "link your account" (nothing stored); a message with a valid code from the claimed number → link and privacy notice; text → emergency guidance if imminent harm is detected (no AI, nothing created), otherwise a draft is sent back; "হ্যাঁ" creates the issue (`source_channel` = `whatsapp`\|`sms`, same reference, timeline, rate limits); "না" cancels. SMS text is limited to 3 parts (UCS-2: 70/67 units per part) and shortened at a grapheme boundary.
 
@@ -727,3 +729,36 @@ Changes to existing routes: `POST /me/follows` also takes `type: gov_body` (slug
 | `POST /admin/project-imports/{id}/apply` | `{ref}` or `{constituency, title, status?}`, plus `source_url`, `checked_at` | Never writes a budget |
 | `POST /admin/project-imports/{id}/reject` | `{reason}` (5+) | |
 | `POST /admin/project-imports/{id}/budget` | `{budget, verified_at}` | A different administrator than the one who applied (409 `self_approval`) |
+
+## Pilot requests (BM-4, migration 0145)
+
+An office asks for a free pilot from `/for-offices`. The contact details are personal data: administrators only, every read recorded, kept one year at most.
+
+| Method and path | Body | Notes |
+|---|---|---|
+| `POST /pilot-requests` | `{organisation, buyer_type: union\|municipal\|mp_office\|city\|utility\|ngo\|other, contact_name, contact, consent: true, area?, message?, lang?}` | No sign-in. `contact` is an email or a phone number. 201 `{received: true}`. 5 a minute per address; the database also stops at 3 a day per contact and 100 a day in all (429). 503 where migration 0145 is not applied. A filled `website` field (hidden from people) is answered 201 and thrown away |
+| `GET /admin/pilot-requests` | | Newest 200 |
+| `POST /admin/pilot-requests/{id}` | `{status: new\|contacted\|closed}` | |
+| `DELETE /admin/pilot-requests/{id}` | | Removes it for good (the person asked) |
+
+## Plans and entitlements (BM-2, migrations 0140 to 0142)
+
+No payment is collected: a subscription is a record an administrator keeps. The database enforces it: for an office with a plan, starting a new item in a paid module that the plan does not cover is refused with `rule_not_met` (`field_errors._ = "plan_required"`). An office with no plan assigned is not limited. Existing items, citizens' participation and citizens' reports are never affected.
+
+| Method and path | Body | Notes |
+|---|---|---|
+| `GET /office/plan?constituency=` | | The caller's own office: `{assigned: false}` or `{assigned: true, plan, status, starts_on, ends_on, price_bdt, addons[], features[]}`. 503 where the migrations are not applied |
+| `GET /admin/subscriptions` | | Every office with a plan |
+| `PUT /admin/subscriptions` | `{constituency, plan: union\|municipal\|mp_office\|city\|utility, status: trial\|active\|paused\|ended, starts_on, ends_on?, price_bdt, addons?: [helper\|open311_api], note?}` | Creates or replaces. Audited |
+| `DELETE /admin/subscriptions/{constituency}` | | Back to "no plan assigned". Audited |
+
+Gated tables: `consultations`, `priority_rounds`, `surveys`, `commitments`, `pb_cycles`, `budget_sources`, `kiosks`. The other paid features (open data, right-to-information, MP records, regional administration) and the two add-ons are recorded on the subscription but not blocked: they are run by the platform, not started by an office.
+
+## Usage and statements (BM-3, migrations 0143 and 0144)
+
+Counted from records the platform already keeps; no new tables. Sample data is never counted. An AI run counts for an office only when it belongs to one of its reports, a text message only when it names one; AI run records are deleted after 180 days. A run or message with no recorded price is counted in `unpriced`, so a cost is a minimum while that is above zero (AI cost is recorded only when `AI_PRICE_IN_PER_MTOK` and `AI_PRICE_OUT_PER_MTOK` are set).
+
+| Method and path | Who | Returns |
+|---|---|---|
+| `GET /office/plan/statement?constituency=&month=YYYY-MM` | The office's own staff, administrators | `{constituency, name_bn, name_en, month, plan: {plan, status, price_bdt} \| null, usage: {reports, ai: {runs, cost_usd, unpriced, tokens_in, tokens_out}, sms: {segments, cost_usd, unpriced}, whatsapp: {…}, storage: {added_bytes, total_bytes, unsized_files}}}`. 503 where the migrations are not applied |
+| `GET /admin/usage?month=YYYY-MM` | Administrators | `{month, offices: [the same per office]}` for every office with a plan or a real report |

@@ -2,6 +2,8 @@
 
 Status: written, **not yet rehearsed by a person**. Nothing below was timed or run on stage. Fill the "Rehearsal log" at the end only with what really happened. Every screen named here is either live, sample or demo; things that are planned are listed in "Planned, not live" and are never shown as working.
 
+Slides: `docs/pitch/jonokotha-pitch-deck.pdf` (draft; fill its highlighted boxes first, see `docs/pitch/README.md`). Rehearse once as slides then demo, and once with the demo failing, using slide 3 instead.
+
 ## Before you start (5 minutes ahead)
 - [ ] Open the deployed address (or the local production build) and note the address and date in the log.
 - [ ] Start from `/demo` ("Start the demo"): the yellow demo banner must be visible. The `JKD-` cases are made in code, not read from the database.

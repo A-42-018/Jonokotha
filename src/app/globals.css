@@ -32,7 +32,7 @@
   --color-muted: #55625a;
   --color-line: #64748b;
   --font-sans: var(--font-body), system-ui, sans-serif;
-  --font-heading: var(--font-head), var(--font-body), sans-serif;
+  --font-heading: var(--font-head-bn), var(--font-head), var(--font-body), sans-serif;
 }
 
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); overflow-wrap: break-word; }
@@ -52,6 +52,8 @@ body::before {
 html[data-theme="dark"] body::before { background-color: rgb(230 237 245 / 0.08); }
 html[data-contrast="high"] body::before { display: none; }
 @media print { body::before { display: none; } }
+/* A page marked .jk-print-page (the monthly statement) prints without the site's menus and controls. */
+@media print { body:has(.jk-print-page) :is(header, nav, footer, aside, .jk-no-print) { display: none !important; } }
 h1, h2, h3 { font-family: var(--font-heading); }
 
 /* Readable Bangla body text (redesign §3.2): 17px with 1.7 line height; never below 15px for meta. */
@@ -101,6 +103,9 @@ html[data-theme="dark"] {
   --jk-sh-1: 0 0 0 1px var(--dk-s200), 0 2px 4px rgb(0 0 0 / 0.25), 0 14px 32px -10px rgb(0 0 0 / 0.55);
   --jk-sh-2: 0 0 0 1px var(--dk-s300), 0 4px 8px rgb(0 0 0 / 0.3), 0 26px 48px -14px rgb(0 0 0 / 0.65);
 }
+/* Monthly trend chart (/transparency). The two series colours pass the colour-blind and contrast checks on their own surface. */
+:root { --trend-reported: #2a78d6; --trend-solved: #008300; --trend-tip: #fff; }
+html[data-theme="dark"] { --trend-reported: #4a93e8; --trend-solved: #2e9e5b; --trend-tip: var(--dk-surface); }
 .jk-lift, .jk-elev { box-shadow: var(--jk-sh-1); }
 .jk-card { background: #fff; border-radius: 1rem; box-shadow: var(--jk-sh-1); }
 html[data-theme="dark"] .jk-card { background: var(--dk-surface); }
