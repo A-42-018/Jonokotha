@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { usePathname } from "next/navigation";
-import type { Area } from "@/lib/constituency";
+import { areaAsked, markAreaAsked, type Area } from "@/lib/constituency";
 import type { Lang } from "@/lib/i18n";
 import type { Labels } from "./ConstituencyDialog";
 
@@ -25,8 +25,9 @@ export default function ConstituencyPicker({ selected, signedIn, lang, labels }:
   // opens its own dialog on the same visit (two stacked modals hid the page behind them).
   const workspace = path === "/office" || path.startsWith("/office/") || path === "/admin" || path.startsWith("/admin/");
   useEffect(() => {
-    if (signedIn && selected.sample && !workspace && !autoOpened.current) {
+    if (signedIn && selected.sample && !workspace && !autoOpened.current && !areaAsked()) {
       autoOpened.current = true;
+      markAreaAsked();   // ask once per browser, not after every reload; the button in the header opens it again any time
       setOpenCount((n) => n + 1);
       void import("./ConstituencyDialog").then((m) => setDialog(() => m.default));
     }
