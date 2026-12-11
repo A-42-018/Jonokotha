@@ -145,6 +145,25 @@ See `docs/aibc/security-review-refresh.md`. Headline: 308 of 320 route files use
 | `npm run eval` and `npm run eval:gate` | OK; every floor passed (offline dataset; no real model call) |
 | `npm run lint:migrations` | OK, 69 migrations |
 
+### Load test, 12 December 2026 (local, one process)
+
+Tool: `npm run load-test` (`scripts/load-test.mjs`, no dependency; it refuses any address that is not this machine). Plain signed-out GET requests to three public pages (`/about`, `/accessibility`, `/help`) in rotation, 3 warm-up requests per page not counted, 20 seconds each run.
+
+Machine: Windows 11, AMD Ryzen 7 7700 (16 logical CPUs), 31 GB RAM, Node 22. Client and server on the same machine, one server process, loopback network.
+
+**Setup that changes what the numbers mean:** the server was started with **no real database**: `NEXT_PUBLIC_SUPABASE_URL` pointed at an address where nothing listens (`http://127.0.0.1:9`) and a placeholder key, so nothing could touch the live project. The sign-in proxy (`src/proxy.ts`) still runs on every request and fails to reach the database, as it would in an outage. These pages do not read the database themselves. So the figures show the app's own rendering cost with a failing session check, not the cost of real queries.
+
+| Server | Concurrent clients | Requests | OK | p50 | p95 | p99 | Requests per second |
+|---|---|---|---|---|---|---|---|
+| `next dev` (development mode) | 10 | 130 | 100% | 1527 ms | 1882 ms | 1905 ms | 6.4 |
+| `next dev` | 50 | 159 | 100% | 7758 ms | 9547 ms | 10465 ms | 6.5 |
+| `next start` (production build) | 10 | 830 | 100% | 242 ms | 266 ms | 279 ms | 41.3 |
+| `next start` | 50 | 848 | 100% | 1222 ms | 1274 ms | 1825 ms | 41.2 |
+
+What this shows: no errors and no failed requests up to 50 concurrent clients. Throughput stopped rising at about 41 requests per second in production mode, and latency grew in step with the number of clients (queueing on one process), so the single process was saturated at 10 clients already. The development server is about six times slower and says nothing about the live site.
+
+What this does **not** show: any page that reads the database, any signed-in route, the report-sending path, the AI routes, uploads, the shared rate limit under load, Vercel's real serverless behaviour (many instances, cold starts), a real network, or a realistic mix of traffic. It is not a capacity claim for the live site and must not be quoted as one. An earlier run with `/api/health` included was discarded: with the database unreachable that route waits about 7 seconds for every request, which measures the outage and not the route. A load test against a throw-away environment with a seeded database is still **not done**.
+
 ## 2. What remains (found, not fixed)
 
 1. Home page weight (above): the document and the shared script are large; needs a decision on how the string dictionary is sent.
@@ -160,6 +179,7 @@ See `docs/aibc/security-review-refresh.md`. Headline: 308 of 320 route files use
 |---|---|
 | Database, RLS and API suites (`npm run test:db`, `test:rls`, `tests/api`) for migrations 0090 to 0132 | Need Docker and a local Supabase; they write and delete data, so they must never run against the live project |
 | Restore drill (`docs/aibc/restore-drill.md`) | Needs a scratch database; not repeated |
+| Load test with a seeded database, database-backed and signed-in routes (the local run above used no database) | Needs a throw-away Supabase; load must never be aimed at the live project |
 | Playwright end-to-end suite | Needs a browser setup and a seeded local database |
 | Golden path with each switch group on and off (r11, r2, Dadu, channels, MFA enforcement) | Needs a throw-away environment where switches can be flipped and data written |
 | Real phones: matrix of cheap Android and iPhone, slow network | Needs devices and people |

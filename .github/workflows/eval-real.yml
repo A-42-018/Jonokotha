@@ -1,31 +1,52 @@
 name: Real-model quality run
 # Weekly run of the real model over invented evaluation text (never citizen text), with a hard cap on model calls, and the result is recorded for
-# /admin/ai-evals. It does NOT replace the offline gate in ci.yml. Cost cap: EVAL_MAX_CALLS (default 60) calls, about 60 short drafts per run.
-# COST SWITCH: the schedule only runs when the repository variable SCHEDULES_ON is "true" and the secret ANTHROPIC_API_KEY exists. Manual runs always work.
-# Needs: secrets ANTHROPIC_API_KEY, CRON_SECRET (same value as in Vercel); optional variables APP_URL, EVAL_MAX_CALLS. See docs/runbooks/scheduling.md.
+# /admin/ai-evals. It does NOT replace the offline gate in ci.yml.
+# SAFE BY DEFAULT: the run does nothing (and costs no model call) unless ALL of these hold:
+#   1. it is not a fork (a fork never has the secrets and must never spend the owner's key);
+#   2. the repository variable EVAL_MAX_CALLS is set to a whole number from 1 to 200 (the spend cap; there is no default on purpose);
+#   3. the secrets ANTHROPIC_API_KEY and CRON_SECRET exist;
+#   4. for the weekly schedule only: the repository variable SCHEDULES_ON is "true". A manual run needs 1 to 3 only.
+# A skipped run says why in its log and ends green. See docs/runbooks/real-model-run.md and docs/runbooks/scheduling.md.
 on:
   schedule: [{ cron: "17 2 * * 1" }]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   eval:
-    if: github.event_name == 'workflow_dispatch' || vars.SCHEDULES_ON == 'true'
+    if: github.event.repository.fork == false && (github.event_name == 'workflow_dispatch' || vars.SCHEDULES_ON == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Preflight (key, secret and spend cap)
+        id: pre
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CRON: ${{ secrets.CRON_SECRET }}
+          CAP: ${{ vars.EVAL_MAX_CALLS }}
+        run: |
+          go=yes
+          [ -n "$KEY" ] || { echo "::notice::skipped: secret ANTHROPIC_API_KEY is not set"; go=no; }
+          [ -n "$CRON" ] || { echo "::notice::skipped: secret CRON_SECRET is not set"; go=no; }
+          if ! printf '%s' "$CAP" | grep -Eq '^[0-9]+$' || [ "${CAP:-0}" -lt 1 ] || [ "${CAP:-0}" -gt 200 ]; then echo "::notice::skipped: variable EVAL_MAX_CALLS must be a whole number from 1 to 200 (the spend cap)"; go=no; fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+      - if: steps.pre.outputs.go == 'yes'
+        uses: actions/checkout@v4
+      - if: steps.pre.outputs.go == 'yes'
+        uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
-      - run: npm ci --ignore-scripts
+      - if: steps.pre.outputs.go == 'yes'
+        run: npm ci --ignore-scripts
       - name: Run the model over the capped sample
+        if: steps.pre.outputs.go == 'yes'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           EVAL_AI: "1"
-          EVAL_MAX_CALLS: ${{ vars.EVAL_MAX_CALLS || '60' }}
+          EVAL_MAX_CALLS: ${{ vars.EVAL_MAX_CALLS }}
           EVAL_RECORD_JSON: ${{ runner.temp }}/eval-run.json
-        run: |
-          test -n "$ANTHROPIC_API_KEY" || { echo "::error::ANTHROPIC_API_KEY is not set"; exit 1; }
-          npm run eval
+        run: npm run eval
       - name: Record the result (shown in /admin/ai-evals)
+        if: steps.pre.outputs.go == 'yes'
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           APP: ${{ vars.APP_URL || 'https://jonokotha.vercel.app' }}
@@ -34,6 +55,7 @@ jobs:
           test -s "$FILE" || { echo "::error::the run wrote no metrics"; exit 1; }
           curl -fsS --max-time 60 -X POST -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" --data-binary @"$FILE" "$APP/api/internal/eval-record"
       - name: Fail the run when a metric is below its floor
+        if: steps.pre.outputs.go == 'yes'
         env:
           FILE: ${{ runner.temp }}/eval-run.json
         run: node scripts/eval-floor-check.mjs "$FILE"

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetRateLimits } from "@/lib/rate-limit";
-import { resetSharedPause, sharedRateLimit } from "@/lib/rate-limit-shared";
+import { resetSharedPause, sharedRateLimit, sharedStoreStatus } from "@/lib/rate-limit-shared";
 
 let answer: () => Promise<unknown>;
 const rpc = vi.fn<(fn: string, args: Record<string, unknown>) => { abortSignal: () => Promise<unknown> }>(() => ({ abortSignal: () => answer() }));
@@ -9,11 +9,30 @@ vi.mock("@/lib/supabase/service", () => ({ serviceClient: () => ({ rpc }) }));
 beforeEach(() => {
   resetRateLimits(); resetSharedPause(); rpc.mockClear();
   vi.stubEnv("RATE_LIMIT_STORE", "database");
-  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-only-key");
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-only-key"); vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://localhost:54321");
   vi.spyOn(console, "warn").mockImplementation(() => {});
   answer = async () => ({ data: { allowed: true, retry_after: 30 }, error: null });
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+
+describe("shared store switch", () => {
+  const base = { NEXT_PUBLIC_SUPABASE_URL: "http://x", SUPABASE_SERVICE_ROLE_KEY: "k" };
+  const st = (e: Record<string, string>) => sharedStoreStatus(e as unknown as NodeJS.ProcessEnv).mode;
+  it("is automatic in production when both settings are present", () => { expect(st({ ...base, NODE_ENV: "production" })).toBe("database"); });
+  it("stays in memory in production without the settings", () => { expect(st({ NODE_ENV: "production" })).toBe("memory"); });
+  it("stays in memory outside production unless asked", () => { expect(st({ ...base, NODE_ENV: "development" })).toBe("memory"); expect(st({ ...base, NODE_ENV: "development", RATE_LIMIT_STORE: "database" })).toBe("database"); });
+  it("memory wins over automatic; database without settings falls back", () => {
+    expect(st({ ...base, NODE_ENV: "production", RATE_LIMIT_STORE: "memory" })).toBe("memory");
+    expect(st({ RATE_LIMIT_STORE: "database" })).toBe("memory");
+  });
+  it("warns once, without a secret, when production runs without the settings", async () => {
+    vi.stubEnv("RATE_LIMIT_STORE", ""); vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", ""); vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    await sharedRateLimit("w", "a", 5); await sharedRateLimit("w", "a", 5);
+    const lines = vi.mocked(console.warn).mock.calls.map((c) => String(c[0])).filter((l) => l.includes("shared_rate_limit_off"));
+    expect(lines).toHaveLength(1);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
 
 describe("shared per-address limit (SEC-1)", () => {
   it("does not touch the database unless it is switched on", async () => {
