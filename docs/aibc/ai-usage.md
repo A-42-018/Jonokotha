@@ -13,6 +13,7 @@ Required by the submission guide (masterplan §2.4; the competition's code of co
 | AI vector illustration tool (the project owner's saved style), supplied by the project owner from their own other project | River-village scene (boat, rickshaw, paddy field, palms; no people) shown as a decorative band above the footer | `public/illustrations/scene/`, `src/components/ui/SceneBand.tsx` | TODO (owner): confirm the tool's plan allows commercial use and that the file may be shown publicly |
 | Nano Banana 2.1 (Google, run inside Recraft) | Two layout mockup images only | `docs/mockups/` | Mockups, not shipped art |
 | Local open models (Qwen, Llama, Gemma, Phi) on Ollama, llama.cpp and LM Studio | Evaluation runs on a developer's computer | `docs/aibc/local-llm.md` | The small models tried are not recommended for citizens |
+| Qwen 2.5 1.5B, fine-tuned with QLoRA on a developer's computer | One training experiment on invented examples | `docs/aibc/fine-tuning.md` | Not better than the keyword rule; not used |
 | LangGraph, Mastra, OpenAI Agents SDK, Pydantic-AI, DSPy (with Claude as the model) | Experiments beside the app | `docs/aibc/agent-frameworks.md` | Invented cases only; nothing in the app uses them |
 | Figma's built-in AI agent | Copying the colour and type tokens into a Figma file after the design was built | The Figma file listed in `docs/aibc/submission-form.md` | Values compared with `src/app/globals.css` |
 | n8n (run locally) | An alert workflow tested against mock endpoints | `docs/aibc/n8n-workflow.md` | Not run against a real database |
