@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 export interface StripItem { ref: string; title: string; lang: "bn" | "en"; kind: string; urgent: boolean; sample: boolean }
 export interface StripLabels { region: string; prev: string; next: string; pause: string; play: string; count: string; all: string; urgent: string; sample: string }
 
 const EVERY_MS = 7000;
+const QUERY = "(prefers-reduced-motion: reduce)";
+const watchMotion = (cb: () => void) => { const m = window.matchMedia(QUERY); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
 
 /**
  * The notice strip (b-strip): one current notice at a time with previous, next and a pause button. It starts paused for a person whose device asks for
@@ -13,13 +15,12 @@ const EVERY_MS = 7000;
  */
 export default function NoticeStripView({ items, labels }: { items: StripItem[]; labels: StripLabels }) {
   const [i, setI] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  // On the server and before the page is hydrated we assume reduced motion, so nothing moves until the browser says it is fine.
+  const reduce = useSyncExternalStore(watchMotion, () => window.matchMedia(QUERY).matches, () => true);
+  const [chosen, setChosen] = useState<boolean | null>(null);
   const many = items.length > 1;
+  const playing = many && (chosen ?? !reduce);
 
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setPlaying(many && !reduce);
-  }, [many]);
   useEffect(() => {
     if (!playing) return;
     const id = setInterval(() => setI((n) => (n + 1) % items.length), EVERY_MS);
@@ -45,7 +46,7 @@ export default function NoticeStripView({ items, labels }: { items: StripItem[];
             <span className="sr-only">{labels.count.replace("{n}", String(i + 1)).replace("{total}", String(items.length))}</span>
             <button type="button" className={btn} aria-label={labels.prev} onClick={() => setI((x) => (x - 1 + items.length) % items.length)}><span aria-hidden>←</span></button>
             <button type="button" className={btn} aria-label={labels.next} onClick={() => setI((x) => (x + 1) % items.length)}><span aria-hidden>→</span></button>
-            <button type="button" className={btn} aria-pressed={!playing} onClick={() => setPlaying((p) => !p)}>{playing ? labels.pause : labels.play}</button>
+            <button type="button" className={btn} aria-pressed={!playing} onClick={() => setChosen(!playing)}>{playing ? labels.pause : labels.play}</button>
           </>
         )}
         <Link href="/notices" className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-civic underline">{labels.all}</Link>
