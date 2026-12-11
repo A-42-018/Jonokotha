@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 
 const run = (env: Record<string, string>, ...a: string[]) =>
-  spawnSync(process.execPath, ["scripts/check-flags.mjs", ...a], { cwd: process.cwd(), env: { PATH: process.env.PATH ?? "", ...env } as unknown as NodeJS.ProcessEnv, encoding: "utf8" });
+  spawnSync(process.execPath, ["scripts/check-flags.mjs", ...a], { cwd: process.cwd(), env: { PATH: process.env.PATH ?? "", CHECK_FLAGS_NO_FILES: "1", ...env } as unknown as NodeJS.ProcessEnv, encoding: "utf8" });
 
 describe("scripts/check-flags.mjs", () => {
   it("lists the helper switches and says off when none is set", () => {
