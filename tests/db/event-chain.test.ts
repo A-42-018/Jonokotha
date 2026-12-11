@@ -12,7 +12,9 @@ const chainOf = async (c: Client, issue: string) =>
 describe("case events are hash-chained (migration 0099)", () => {
   it("every new event links to the one before it, starting from the case's start marker", () => withClient((c) => tx(c, async () => {
     const A = await createConstituency(c), owner = await createUser(c), admin = await createUser(c, "admin");
-    const i = await createIssue(c, A, owner);
+    const officer = await createUser(c, "staff");
+    await addMember(c, officer, A, "case_officer");
+    const i = await createIssue(c, A, owner, officer);                // "in_progress" needs a responsible person (0008)
     await c.query("select transition_issue($1, 'acknowledged')", [i.id]);
     await c.query("select transition_issue($1, 'in_progress')", [i.id]);
     const rows = await chainOf(c, i.id);
@@ -38,7 +40,9 @@ describe("case events are hash-chained (migration 0099)", () => {
 
   it("a row changed behind the database's back (triggers off, as an owner could) is found", () => withClient((c) => tx(c, async () => {
     const A = await createConstituency(c), owner = await createUser(c), admin = await createUser(c, "admin");
-    const i = await createIssue(c, A, owner);
+    const officer = await createUser(c, "staff");
+    await addMember(c, officer, A, "case_officer");
+    const i = await createIssue(c, A, owner, officer);                // "in_progress" needs a responsible person (0008)
     await c.query("select transition_issue($1, 'acknowledged')", [i.id]);
     await c.query("select transition_issue($1, 'in_progress')", [i.id]);
     await c.query("alter table issue_events disable trigger issue_events_no_update");
@@ -97,8 +101,8 @@ describe("concurrency on the hot write path (migration 0099)", () => {
       })));
       const rows = await chainOf(setup, issueId);
       expect(rows.map((r) => r.chain_seq)).toEqual(Array.from({ length: N + 1 }, (_, k) => k + 1));
-      expect(await scalar<number>(setup, `select count(*)::int from (select e.*, lag(e.row_hash) over (order by e.chain_seq) as p from issue_events e where e.issue_id=$1) x
-        where x.row_hash is distinct from chain_row_hash(x.prev_hash, x) or x.prev_hash is distinct from coalesce(x.p, 'genesis:' || x.issue_id::text)`, [issueId])).toBe(0);
+      expect(await scalar<number>(setup, `select count(*)::int from (select e as ev, e.issue_id, e.prev_hash, e.row_hash, lag(e.row_hash) over (order by e.chain_seq) as p from issue_events e where e.issue_id=$1) x
+        where x.row_hash is distinct from chain_row_hash(x.prev_hash, x.ev) or x.prev_hash is distinct from coalesce(x.p, 'genesis:' || x.issue_id::text)`, [issueId])).toBe(0);
     } finally {
       if (issueId) await setup.query("delete from issues where id=$1", [issueId]).catch(() => undefined);
       await setup.end();
@@ -162,7 +166,7 @@ describe("who opened my report (migration 0101)", () => {
   it("the citizen sees roles, counts and days only; nobody else sees it; the reporter's own opens and quick repeats do not count", () => withClient((c) => tx(c, async () => {
     const A = await createConstituency(c), owner = await createUser(c), other = await createUser(c), officer = await createUser(c, "staff"), mgr = await createUser(c, "staff");
     await addMember(c, officer, A, "case_officer"); await addMember(c, mgr, A, "office_manager");
-    const i = await createIssue(c, A, owner);
+    const i = await createIssue(c, A, owner, officer);   // a case officer sees only the cases assigned to them
     await actAs(c, officer); await c.query("select record_case_open($1)", [i.ref]); await c.query("select record_case_open($1)", [i.ref]);   // repeat within ten minutes: once
     await actAs(c, mgr); await c.query("select record_case_open($1)", [i.ref]);
     await actAs(c, owner); await c.query("select record_case_open($1)", [i.ref]);                                                        // not counted
