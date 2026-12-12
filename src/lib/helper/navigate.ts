@@ -55,7 +55,7 @@ const words = (text: string): string[] => tokens(normalize(text));
 const aliasOf = (a: string) => tokens(normalize(a));
 
 /** Does the phrase `alias` (tokens) occur in `ws`? Bangla endings are glued to words ("পোলে", "রিপোর্টে"), so the last token may be a prefix. */
-function contains(ws: string[], alias: string[]): boolean {
+export function contains(ws: string[], alias: string[]): boolean {
   if (alias.length === 0) return false;
   for (let i = 0; i + alias.length <= ws.length; i++) {
     let ok = true;
