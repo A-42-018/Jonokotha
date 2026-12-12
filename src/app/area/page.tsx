@@ -12,6 +12,9 @@ import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { FLAGS } from "@/lib/flags-more";
 import { currentUser } from "@/lib/supabase/server";
 import { demoOn } from "@/lib/demo-mode-server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("navArea");
 
 export const dynamic = "force-dynamic";
 

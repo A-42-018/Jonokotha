@@ -7,6 +7,9 @@ import PlainSummary from "@/components/PlainSummary";
 import { fmtDay } from "@/lib/format";
 import { dict, getLang } from "@/lib/i18n";
 import { POLICY_DATE, SUPPORT_EMAIL } from "@/lib/legal";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("a11yTitle");
 
 /** Accessibility statement: the target, what is done and what is still open, in plain words (masterplan 21.6, F5.17). */
 export default async function Accessibility() {

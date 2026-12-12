@@ -3,6 +3,7 @@ import { normalizeDigits } from "../digits";
 import { redactPii } from "../pii";
 import { INTENTS, matchIntent } from "./intents";
 import { search } from "./kb";
+import { asksWhichOffice, officeAnswer } from "./offices";
 import { guideFor, isPageQuestion, renderGuide } from "./pagehelp";
 import { askedQuestion, liveFlags, navigateTo, pageBySlug, toTarget, type Flags, type Slug } from "./navigate";
 import { clean, normalize, replyLang } from "./normalize";
@@ -60,6 +61,13 @@ export function reply(req: ChatRequest, ctx: Ctx): ChatResponse {
     const blocks: Block[] = [text(i.reply[lang]), ...links(i.links, lang, flags)];
     if (i.chips?.length) blocks.push({ type: "chips", items: i.chips.map((c) => ({ label: c[lang], send: c[lang] })) });
     return done(blocks, i.id, m.confidence, "rules", i.mood ?? (i.id === "thanks" ? "happy" : "talk"));
+  }
+
+  // "Who deals with a blocked drain?": answer from the offices list, or at least point to the page that shows it (B3).
+  if (asksWhichOffice(last)) {
+    const a = officeAnswer(last, lang);
+    const go: Block = { type: "link", href: "/transparency/network", label: lang === "bn" ? "কোন সমস্যা কোন অফিস দেখে" : "Who handles what" };
+    return done([text(a ?? (lang === "bn" ? "কোন অফিস দেখে, তা এই লেখা থেকে ঠিক বুঝতে পারছি না। নিচের পাতায় সব ধরনের সমস্যার তালিকা আছে।" : "I cannot tell from this which office it is. The page below lists the offices for each kind of problem.")), go], "office_lookup", a ? 0.8 : 0.5, "rules");
   }
 
   const hits = search(askedQuestion(last) ? norm : norm, 2);

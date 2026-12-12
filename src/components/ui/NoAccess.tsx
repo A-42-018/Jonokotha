@@ -10,7 +10,7 @@ export function roleLabel(t: Dict, role: Role) {
 }
 
 /** Signed in, wrong role. One centred card: why the page is closed, who is signed in, and a way to switch accounts. */
-export default function NoAccess({ t, email, role, next = "/office" }: { t: Dict; email?: string; role?: Role; next?: string }) {
+export default function NoAccess({ t, email, role, next = "/office", moderator = false }: { t: Dict; email?: string; role?: Role; next?: string; moderator?: boolean }) {
   const admin = next === "/admin" || next.startsWith("/admin/");
   return (
     <section className="jk-card mx-auto my-6 flex max-w-lg flex-col items-center gap-4 p-6 text-center sm:p-8">
@@ -22,7 +22,9 @@ export default function NoAccess({ t, email, role, next = "/office" }: { t: Dict
           {t.naSignedInAs} <span className="block break-all font-semibold">{email}</span> {t.naRoleLine} <span className="font-semibold">{roleLabel(t, role)}</span>
         </p>
       )}
+      {moderator && <p className="jk-amber-soft w-full rounded-2xl px-4 py-3 text-sm">{t.naModerator}</p>}
       <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
+        {moderator && <Link href="/admin/moderation" className={btnPrimary}>{t.naModeratorGo}</Link>}
         <Link href="/" className={btnPrimary}>{t.stGoHome}</Link>
         {email && <SwitchAccount next={next} />}
       </div>

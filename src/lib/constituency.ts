@@ -12,4 +12,10 @@ export const SAMPLE_AREA: Area = { ...DEMO_CONSTITUENCY, sample: true, vacant: f
 export function saveConstituency(id: string) {
   if (!KEY_RE.test(id)) return;
   document.cookie = `${CONSTITUENCY_COOKIE}=${id}; path=/; max-age=31536000; samesite=lax`;
+  markAreaAsked();
 }
+
+/** The area dialog opens by itself only once per browser; a choice (or closing it) counts as an answer (B12). */
+export const AREA_ASKED_KEY = "jk-area-asked";
+export const areaAsked = (): boolean => { try { return localStorage.getItem(AREA_ASKED_KEY) === "1"; } catch { return false; } };
+export function markAreaAsked() { try { localStorage.setItem(AREA_ASKED_KEY, "1"); } catch { /* storage blocked */ } }

@@ -44,7 +44,7 @@ export const setSupport = (ref: string, on: boolean) =>
 
 export interface SimilarIdea { ref: string; title: string; support_count: number; score: number }
 export const fetchSimilar = (constituency: string, text: string) =>
-  api<SimilarIdea[]>(`/ideas/new/similar?${new URLSearchParams({ constituency, text })}`).then((r) => r.data);
+  api<SimilarIdea[]>("/ideas/new/similar", { method: "POST", body: { constituency, text } }).then((r) => r.data);
 
 export interface IdeaDraft { title: string; problem: string; solution: string; benefit: string; area: string; category: string; cost: string }
 

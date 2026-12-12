@@ -7,6 +7,9 @@ import { cx } from "@/components/ui/cx";
 import Toc from "@/components/ui/Toc";
 import { dict, getLang } from "@/lib/i18n";
 import { fmtNum } from "@/lib/format";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("tmTitle");
 
 export default async function Terms() {
   const lang = await getLang();

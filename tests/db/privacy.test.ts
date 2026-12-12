@@ -89,3 +89,14 @@ describe("privacy and retention (migration 0021)", () => {
     expect(h.ai_runs_24h).toBeGreaterThanOrEqual(2);
   })));
 });
+
+describe("public map point is the cell centre (migration 0316)", () => {
+  it("two exact points in one cell get one public point; the longitude width does not use the exact latitude", () => withClient((c) => tx(c, async () => {
+    const A = await createConstituency(c), me = await createUser(c);
+    const mk = async (lat: number, lng: number) => (await c.query(
+      "insert into issues (reporter_id, title, category, description, constituency_id, lat, lng) values ($1,'t','roads','d',$2,$3,$4) returning public_lat, public_lng", [me, A, lat, lng])).rows[0];
+    const a = await mk(23.8102, 90.36842), b = await mk(23.8123, 90.36842);
+    expect(a.public_lat).toBe(b.public_lat);
+    expect(a.public_lng).toBe(b.public_lng);
+  })));
+});

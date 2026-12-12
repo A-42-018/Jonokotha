@@ -76,7 +76,7 @@ export async function similarIdeas(c: Ctx): Promise<Result> {
 
 /** Before posting: ideas already in the area that look alike (helps people support instead of repeat). */
 export async function similarForDraft(c: Ctx): Promise<Result> {
-  const q = parse(z.object({ constituency: KEY, text: text(5, 2000) }), Object.fromEntries(c.url.searchParams));
+  const q = parse(z.strictObject({ constituency: KEY, text: text(5, 2000) }), c.body);
   return { data: await rpc(c.sb, "similar_ideas", { p_constituency: q.constituency, p_text: redactPii(q.text).text, p_exclude: null, p_limit: 5 }) };
 }
 

@@ -3,6 +3,9 @@ import { buttonClass } from "@/components/ui/Button";
 import { cx } from "@/components/ui/cx";
 import { dict, getLang } from "@/lib/i18n";
 import { fmtNum } from "@/lib/format";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("mpMethodTitle");
 
 /** How the responsiveness numbers are made. The steps follow the database function `constituency_responsiveness`. */
 export default async function Method() {

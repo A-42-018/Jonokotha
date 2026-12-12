@@ -22,21 +22,23 @@ const INDEX = KB.map((e) => ({ e, ws: words(`${e.title.bn} ${e.title.en} ${e.tex
 const AVG = INDEX.reduce((s, d) => s + d.ws.length, 0) / INDEX.length;
 const DF = new Map<string, number>();
 for (const d of INDEX) for (const w of new Set(d.ws)) DF.set(w, (DF.get(w) ?? 0) + 1);
-const STOP = new Set(["কি", "কী", "এর", "ও", "আর", "কত", "করব", "করে", "আছে", "এই", "আমি", "আমার", "কোথায়", "কোন", "কিভাবে", "কীভাবে", "the", "a", "an", "of", "to", "in", "is", "do", "i", "how", "what", "my", "for", "and", "can", "me", "পাতা", "page"].map((w) => w.normalize("NFC")));
+const STOP = new Set(["কি", "কী", "এর", "ও", "আর", "কত", "করব", "করে", "আছে", "এই", "আমি", "আমার", "কোথায়", "কোন", "কিভাবে", "কীভাবে", "the", "a", "an", "of", "to", "in", "is", "do", "i", "how", "what", "my", "for", "and", "can", "me", "পাতা", "page", "your", "you", "any", "all", "are", "with", "from", "that", "this", "who", "which", "when", "where", "why", "not", "does", "about", "please", "tell", "should", "there", "here", "get", "on", "it", "be", "or", "at", "by", "as"].map((w) => w.normalize("NFC")));
 
 export function search(question: string, k = 3): { entry: KbEntry; score: number }[] {
   const q = [...new Set(words(question).filter((w) => !STOP.has(w) && w.length > 1))];
   const N = INDEX.length, K1 = 1.5, B = 0.4;
+  const need = q.length >= 6 ? 2 : 1;   // a long question must share at least two words with an entry; one stray word is not an answer
   return INDEX.map(({ e, ws, head }) => {
     const tf = new Map<string, number>();
     for (const w of ws) tf.set(w, (tf.get(w) ?? 0) + 1);
-    let score = 0;
+    let score = 0, matched = 0;
     for (const w of q) {
       const f = tf.get(w) ?? 0;
       if (!f) continue;
+      matched++;
       const df = DF.get(w) ?? 0, idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
       score += idf * ((f * (K1 + 1)) / (f + K1 * (1 - B + (B * ws.length) / AVG))) + (head.has(w) ? 2 * idf : 0);
     }
-    return { entry: e, score };
+    return { entry: e, score: matched >= need ? score : 0 };
   }).filter((x) => x.score > 0).sort((a, c) => c.score - a.score).slice(0, k);
 }

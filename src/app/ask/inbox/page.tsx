@@ -6,6 +6,9 @@ import { dict, getLang } from "@/lib/i18n";
 import { loginUrl } from "@/lib/guard";
 import { currentUser } from "@/lib/supabase/server";
 import { demoOn } from "@/lib/demo-mode-server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("askInboxTitle");
 
 export const dynamic = "force-dynamic";
 

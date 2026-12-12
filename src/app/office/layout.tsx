@@ -4,10 +4,15 @@ import { FLAGS } from "@/lib/flags-more";
 import { FLAGS_NT } from "@/lib/flags-nt";
 import { R2 } from "@/lib/flags-r2";
 import { dict, getLang } from "@/lib/i18n";
+import { currentUser } from "@/lib/supabase/server";
 
 /** Office workspace frame (masterplan §6.3): navy side menu from lg, a scrolling strip on phones. Each page still guards the staff role itself. */
 export default async function OfficeLayout({ children }: LayoutProps<"/office">) {
   const t = dict[await getLang()];
+  // Not staff (a citizen, a moderator, or nobody signed in): the page itself shows the sign-in or "no access" screen; no side menu of links they cannot use (B15).
+  let isStaff = false;
+  try { isStaff = (await currentUser()).isStaff; } catch { /* database unreachable: show the plain frame */ }
+  if (!isStaff) return <div className="min-w-0"><GroupDict groups={["office", "reportMedia"]}>{children}</GroupDict></div>;
   const links = [
     { href: "/office", label: t.owNavOverview, exact: true },
     { href: "/office/mine", label: t.owNavMine },

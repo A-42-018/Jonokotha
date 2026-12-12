@@ -8,6 +8,9 @@ import { R2 } from "@/lib/flags-r2";
 import { fillNum } from "@/lib/format";
 import { dict, getLang } from "@/lib/i18n";
 import { currentUser } from "@/lib/supabase/server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("r2AsTitle");
 
 export const dynamic = "force-dynamic";
 

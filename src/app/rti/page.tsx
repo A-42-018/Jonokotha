@@ -3,6 +3,9 @@ import Rti from "@/components/r2/Rti";
 import { R2 } from "@/lib/flags-r2";
 import { dict, getLang } from "@/lib/i18n";
 import { currentUser } from "@/lib/supabase/server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("r2RtTitle");
 
 export const dynamic = "force-dynamic";
 
