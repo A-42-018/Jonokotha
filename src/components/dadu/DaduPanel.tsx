@@ -90,7 +90,7 @@ export default function DaduPanel({ page, onClose }: { page: string; onClose: ()
         <p className="rounded-lg bg-slate-50 p-2 text-sm text-muted">{t.ddDisclosure}</p>
         {msgs.length === 0 && (
           <div className="space-y-2">
-            <p><span className="sr-only">{t.ddBot}</span>{lang === "bn" ? "স্বাগতম! আমি জমির দাদু। সমস্যা জানানো, এমপিকে প্রশ্ন বা আইডিয়া নিয়ে জিজ্ঞাসা করুন, ঠিক পাতায় পৌঁছে দেব।" : "Welcome! I am Jomir Dadu. Ask me about reporting a problem, asking your MP or sharing an idea, and I will take you to the right page."}</p>
+            <p><span className="sr-only">{t.ddBot}</span>{lang === "bn" ? "স্বাগতম! আমি মিনা। সমস্যা জানানো, এমপিকে প্রশ্ন বা আইডিয়া নিয়ে জিজ্ঞাসা করুন, ঠিক পাতায় পৌঁছে দেব।" : "Welcome! I am Mina. Ask me about reporting a problem, asking your MP or sharing an idea, and I will take you to the right page."}</p>
             <div className="flex flex-wrap gap-2">{starters(page, lang).map((s) => <Button key={s.label} variant="secondary" type="button" onClick={() => void send(s.send, false)}>{s.label}</Button>)}</div>
           </div>
         )}

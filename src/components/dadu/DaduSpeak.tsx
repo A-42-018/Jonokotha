@@ -7,7 +7,7 @@ import { speakableBangla } from "@/lib/helper/speech-text";
 import type { Lang } from "@/lib/helper/types";
 
 /**
- * "শুনুন" under an answer: reads the answer aloud in Dadu's male voice.
+ * "শুনুন" under an answer: reads the answer aloud in Mina's female voice.
  *  1. the server voice (ElevenLabs, else Azure; `POST /api/v1/helper/speech`) when `GET` says it is there; the text is cleaned of personal details on the server first;
  *  2. otherwise the browser's own voice, but for Bangla ONLY a real bn-BD voice (an Indian-accented Bangla voice sounds wrong to a Bangladeshi listener);
  *  3. with neither, no button is drawn at all.
@@ -17,13 +17,13 @@ let stopActive: (() => void) | null = null;
 let serverVoice: Promise<boolean> | null = null;
 const askServer = (): Promise<boolean> => (serverVoice ??= fetch("/api/v1/helper/speech").then((r) => (r.ok ? r.json() : null)).then((j: { data?: { available?: boolean } } | null) => j?.data?.available === true).catch(() => false));
 
-const MALE = /(male(?!.*female)|david|daniel|alex|mark|george|guy|prabhat|pradeep|ravi|rishi|james|oliver|fred)/i;
+const FEMALE = /(female|zira|samantha|susan|hazel|heera|neerja|nabanita|tanishaa|veena|karen|moira|tessa|sonia|libby|jenny|aria)/i;
 function browserVoice(lang: Lang): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   const tag = speechLang(lang).toLowerCase();
   const all = window.speechSynthesis.getVoices();
   const ok = all.filter((v) => { const l = v.lang.toLowerCase().replace("_", "-"); return lang === "bn" ? l === tag : l.startsWith("en"); });
-  return ok.find((v) => MALE.test(v.name)) ?? ok[0] ?? null;
+  return ok.find((v) => FEMALE.test(v.name)) ?? ok[0] ?? null;
 }
 const subscribeVoices = (cb: () => void) => { if (typeof window === "undefined" || !("speechSynthesis" in window)) return () => {}; window.speechSynthesis.addEventListener("voiceschanged", cb); return () => window.speechSynthesis.removeEventListener("voiceschanged", cb); };
 
