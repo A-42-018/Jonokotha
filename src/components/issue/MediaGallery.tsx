@@ -1,5 +1,6 @@
 "use client";
 import ReportContent from "@/components/ReportContent";
+import ZoomImage from "@/components/ui/ZoomImage";
 import { useLang } from "@/components/ui/useLang";
 import { useT } from "@/components/ui/useT";
 import { fillNum } from "@/lib/format";
@@ -45,8 +46,7 @@ export default function MediaGallery({ items, refId, signedIn }: { items: Public
             </figure>
           ) : (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={m.url ?? ""} alt={m.caption || fillNum(t.rxEvAlt, { n: i + 1 }, lang)} loading="lazy" className="h-40 w-full rounded-lg object-cover" />
+              <ZoomImage src={m.url ?? ""} alt={m.caption || fillNum(t.rxEvAlt, { n: i + 1 }, lang)} loading="lazy" className="h-40 w-full rounded-lg object-cover" />
               {m.caption && <p className="break-words text-sm">{m.caption}</p>}
             </>
           )}
