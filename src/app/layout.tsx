@@ -45,7 +45,8 @@ const headBangla = localFont({
 // English letters and digits, in headings and body text: Public Sans, the plain formal face of the US government design system. It holds no Bangla,
 // so Bangla text falls through to the fonts after it.
 const latin = Public_Sans({ variable: "--font-latin", subsets: ["latin"], preload: false, display: "swap" });
-const body = Hind_Siliguri({ variable: "--font-body", subsets: ["bengali", "latin"], weight: ["400", "500", "600"], preload: false, display: "swap" });
+// No 500: that file draws the Bangla digit one (১) without its loop, so medium Bangla text falls back to the sound 400. English is unaffected (Public Sans).
+const body = Hind_Siliguri({ variable: "--font-body", subsets: ["bengali", "latin"], weight: ["400", "600"], preload: false, display: "swap" });
 
 /** Title and description follow the page language (the Bangla default, or English when chosen). */
 export async function generateMetadata(): Promise<Metadata> {
