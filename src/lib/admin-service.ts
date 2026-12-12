@@ -20,7 +20,7 @@ export async function createInvitation(c: Ctx): Promise<Result> {
   const out = await rpc<{ id: string; token: string; expires_at: string }>(c.sb, "create_office_invitation", { p_email: b.email, p_constituency: b.constituency, p_role: b.role, p_representative: b.representative_id ?? null, p_agency: b.agency_id ?? null });
   let emailed = false;
   if (emailConfigured() && process.env.NEXT_PUBLIC_APP_URL) {
-    emailed = (await sendEmail(b.email, "জনকথা: অফিসে যোগ দেওয়ার আমন্ত্রণ", `আপনাকে জনকথায় অফিসের সদস্য হতে আমন্ত্রণ জানানো হয়েছে।\n${process.env.NEXT_PUBLIC_APP_URL}/invite?token=${out.token}\nএই লিংকটি একবার ব্যবহার করা যাবে এবং ৭ দিন পর্যন্ত চলবে। এই ইমেইল ঠিকানা দিয়ে সাইন ইন করে গ্রহণ করুন।`)).ok;
+    emailed = (await sendEmail(b.email, "জনকথা: অফিসে যোগ দেওয়ার আমন্ত্রণ", `আপনাকে জনকথায় অফিসের সদস্য হতে আমন্ত্রণ জানানো হয়েছে।\n${process.env.NEXT_PUBLIC_APP_URL}/invite?token=${out.token}\nএই লিংকটি একবার ব্যবহার করা যাবে এবং ৭ দিন পর্যন্ত চলবে। এই ইমেইল ঠিকানা দিয়ে লগইন করে গ্রহণ করুন।`)).ok;
   }
   return { status: 201, data: { id: out.id, expires_at: out.expires_at, invite_token: out.token, emailed, note: "The token is shown once; share it only with the invited person." } };
 }

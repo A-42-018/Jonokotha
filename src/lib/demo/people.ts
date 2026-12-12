@@ -46,7 +46,7 @@ export const demoAreas = (parent: string | undefined, lang: Lang) => parent
 // Notifications -------------------------------------------------------------------------------------------------------------------------
 const N = (id: string, type: string, title: Bi, body: Bi, ref: string | null, days: number, read: boolean) => ({ id, type, title: title.bn, body: body.bn, ref, read_at: read ? ago(days - 1) : null, created_at: ago(days), en: { title: title.en, body: body.en } });
 export const DEMO_NOTICES = [
-  N("nt-1", "issue_status", bi("আপনার অনুসরণ করা অভিযোগের অবস্থা বদলেছে", "A report you follow changed status"), bi("স্থিতি: সমাধান হয়েছে।", "Status: resolved."), "JKD-2026-0101", 1, false),
+  N("nt-1", "issue_status", bi("আপনি যে অভিযোগের খবর রাখেন, তার অবস্থা বদলেছে", "A report you follow changed status"), bi("স্থিতি: সমাধান হয়েছে।", "Status: resolved."), "JKD-2026-0101", 1, false),
   N("nt-2", "question_reply", bi("আপনার প্রশ্নের উত্তর এসেছে", "Your question has an answer"), bi("অফিস উত্তর দিয়েছে।", "The office replied."), "JKD-QN-1001", 2, false),
   N("nt-3", "idea_decision", bi("আপনার সমর্থিত প্রস্তাবে সিদ্ধান্ত", "A decision on an idea you supported"), bi("প্রস্তাবটি পরিকল্পনায় নেওয়া হয়েছে।", "The idea is now planned."), "JKD-ID-0201", 3, true),
   N("nt-4", "announcement", bi("নতুন ঘোষণা", "New announcement"), bi("শনিবার বিনামূল্যে স্বাস্থ্য পরীক্ষা।", "Free health check on Saturday."), null, 4, true),

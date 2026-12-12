@@ -29,6 +29,10 @@ function links(slugs: Slug[] | undefined, lang: Lang, flags: Flags): Block[] {
   return (slugs ?? []).flatMap((s) => { const p = pageBySlug(s, flags); return p ? [{ type: "link", href: p.href, label: p.label[lang] } as Block] : []; });
 }
 
+// A local problem said plainly ("পানি নেই", "rasta vanga"): a thing citizens report together with what is wrong with it.
+const THING = /(রাস্তা|সেতু|কালভার্ট|পানি|বিদ্যুৎ|বাতি|ড্রেন|নালা|নর্দমা|জলাবদ্ধতা|ময়লা|আবর্জনা|গ্যাস|মশা)/;
+const TROUBLE = /(নেই|নাই|ভাঙা|ভাঙ্গা|ভেঙে|বন্ধ|খারাপ|গর্ত|জমে|দুর্গন্ধ|সমস্যা|আসে না|হয় না|\b(ase|ashe|hoy|hoi) na\b)/;
+
 export function reply(req: ChatRequest, ctx: Ctx): ChatResponse {
   const flags = ctx.flags ?? liveFlags();
   const last = [...req.messages].reverse().find((m) => m.role === "user")?.text ?? "";
@@ -64,10 +68,15 @@ export function reply(req: ChatRequest, ctx: Ctx): ChatResponse {
   }
 
   // "Who deals with a blocked drain?": answer from the offices list, or at least point to the page that shows it (B3).
-  if (asksWhichOffice(last)) {
-    const a = officeAnswer(last, lang);
+  if (asksWhichOffice(last) || asksWhichOffice(norm)) {
+    const a = officeAnswer(last, lang) ?? officeAnswer(norm, lang);
     const go: Block = { type: "link", href: "/transparency/network", label: lang === "bn" ? "কোন সমস্যা কোন অফিস দেখে" : "Who handles what" };
     return done([text(a ?? (lang === "bn" ? "কোন অফিস দেখে, তা এই লেখা থেকে ঠিক বুঝতে পারছি না। নিচের পাতায় সব ধরনের সমস্যার তালিকা আছে।" : "I cannot tell from this which office it is. The page below lists the offices for each kind of problem.")), go], "office_lookup", a ? 0.8 : 0.5, "rules");
+  }
+
+  if (THING.test(norm) && TROUBLE.test(norm)) {
+    const report = INTENTS.find((i) => i.id === "report")!;
+    return done([text(report.reply[lang]), ...links(report.links, lang, flags)], "report", 0.6, "rules");
   }
 
   const hits = search(askedQuestion(last) ? norm : norm, 2);

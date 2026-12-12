@@ -9,7 +9,7 @@ const LABELS: Record<DemoRole, { bn: string; en: string; hintBn: string; hintEn:
   citizen: { bn: "নাগরিক", en: "Citizen", hintBn: "সমস্যা জানান ও খোঁজ নিন", hintEn: "Report and track" },
   staff: { bn: "অফিস ম্যানেজার", en: "Office manager", hintBn: "অফিসের সব কাজ", hintEn: "Every office action" },
   officer: { bn: "কেস অফিসার", en: "Case officer", hintBn: "শুধু নিজের দায়িত্বের সমস্যা", hintEn: "Assigned cases only" },
-  mp: { bn: "এমপি", en: "MP", hintBn: "দেখা, বিশ্লেষণ, অনুমোদন", hintEn: "View, analytics, approve" },
+  mp: { bn: "এমপি", en: "MP", hintBn: "দেখা, বিশ্লেষণ, অনুমতি", hintEn: "View, analytics, approve" },
   liaison: { bn: "সংস্থার প্রতিনিধি", en: "Agency liaison", hintBn: "সংস্থায় পাঠানো সমস্যা", hintEn: "Cases sent to the agency" },
   moderator: { bn: "মডারেটর", en: "Moderator", hintBn: "রিপোর্ট হওয়া লেখা যাচাই", hintEn: "Review reported content" },
 };

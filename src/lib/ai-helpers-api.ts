@@ -47,8 +47,8 @@ export function countsLine(payload: Record<string, unknown> | null | undefined):
   if (rec !== null) parts.push(`গত ৭ দিনে ${rec}টি সমস্যা এসেছে`);
   if (res !== null) parts.push(`${res}টির সমাধান হয়েছে`);
   if (wait) parts.push(`${wait}টি আইডিয়ার উত্তর বাকি (দেরি: ${late ?? 0}টি)`);
-  if (delayed) parts.push(`${delayed}টি প্রতিশ্রুতি পিছিয়ে আছে`);
-  const head = parts.length ? "এআই-এর লেখা খসড়া নেই, শুধু গোনা সংখ্যা: " + parts.join(", ") + "।" : "";
+  if (delayed) parts.push(`${delayed}টি কথা দেওয়া কাজ পিছিয়ে আছে`);
+  const head = parts.length ? "এআই-এর লেখা নেই, শুধু গোনা সংখ্যা: " + parts.join(", ") + "।" : "";
   return `${head}${p.received_suppressed === true ? " কম সংখ্যার তথ্য গোপন রাখা হয়েছে।" : ""}`.trim();
 }
 const mapStatus = (s: string): InsightStatus => (s === "approved" ? "shared" : s === "withdrawn" ? "withdrawn" : "draft");

@@ -20,16 +20,17 @@ test.describe("golden path smoke", () => {
     await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
   });
 
-  test("language switch changes the page to English", async ({ page }) => {
+  test("language switch changes the page to English", async ({ page, isMobile }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: /language|ভাষা/i }).first().click();
+    if (isMobile) await page.getByRole("button", { name: "মেনু", exact: true }).click(); // phones: the switch is in the header menu
+    await page.getByRole("link", { name: /language|ভাষা/i }).filter({ visible: true }).first().click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 
   test("office is guarded: signed-out visitors are sent to sign-in and returned afterwards", async ({ page }) => {
     await page.goto("/office");
     await expect(page).toHaveURL(/\/login\?need=1&next=%2Foffice/);
-    await expect(page.getByRole("heading", { name: "সাইন ইন দরকার" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "লগইন দরকার" })).toBeVisible();
   });
 
   test("no horizontal scroll at this width", async ({ page }) => {
@@ -64,13 +65,13 @@ test.describe("phase 2 public pages", () => {
     await page.route("**/api/v1/ideas?**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [idea("ID-1", "বাজারের পাশে টয়লেট", "under_consideration"), idea("ID-2", "স্কুলের পাশে গতিরোধক", "published")], page: { next_cursor: null, limit: 50 }, request_id: "t" }) }));
     await page.goto("/ideas");
     await expect(page.getByText("নমুনা: এখানকার আইডিয়া").first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /আমিও চাই.{0,3} জানাতে সাইন ইন/ }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /আমিও চাই.{0,3} জানাতে লগইন/ }).first()).toBeVisible();
     await page.getByRole("tab", { name: "বিবেচনায়" }).click();
     await expect(page.getByRole("tabpanel").filter({ hasText: "বিবেচনায় আছে" }).first()).toBeVisible();
     await page.getByLabel("আইডিয়া খুঁজুন").fill("zzzz");
     await expect(page.getByRole("heading", { name: "কিছু মেলেনি" })).toBeVisible();
     await page.goto("/ideas/new");
-    await expect(page.getByRole("link", { name: "সাইন ইন" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "লগইন" }).first()).toBeVisible();
   });
 
   test("find your MP: lookup from the API shows a labelled card; two areas ask to confirm; profile shows period and no ranking; unknown id is not found", async ({ page }) => {
@@ -81,15 +82,15 @@ test.describe("phase 2 public pages", () => {
     await page.route("**/api/v1/representatives/lookup?**", (r) => {
       const q = new URL(r.request().url()).searchParams.get("area") ?? "";
       return r.fulfill(ok(q.includes("৫")
-        ? { matches: [{ constituency: area("demo-1", "এলাকা ১"), representatives: [rep(ID, "নমুনা জনপ্রতিনিধি ১")] }, { constituency: area("demo-2", "এলাকা ২"), representatives: [rep("22222222-2222-4222-8222-222222222222", "নমুনা জনপ্রতিনিধি ২")] }], needs_manual_choice: false }
-        : { matches: [{ constituency: area("demo-1", "এলাকা ১"), representatives: [rep(ID, "নমুনা জনপ্রতিনিধি ১")] }], needs_manual_choice: false }));
+        ? { matches: [{ constituency: area("demo-1", "এলাকা ১"), representatives: [rep(ID, "নমুনা এমপি ১")] }, { constituency: area("demo-2", "এলাকা ২"), representatives: [rep("22222222-2222-4222-8222-222222222222", "নমুনা এমপি ২")] }], needs_manual_choice: false }
+        : { matches: [{ constituency: area("demo-1", "এলাকা ১"), representatives: [rep(ID, "নমুনা এমপি ১")] }], needs_manual_choice: false }));
     });
-    await page.route(`**/api/v1/representatives/${ID}`, (r) => r.fulfill(ok({ ...rep(ID, "নমুনা জনপ্রতিনিধি ১"), constituencies: [{ ...area("demo-1", "এলাকা ১"), valid_from: "2026-01-01", valid_to: null }], fields: [], announcements: [] })));
+    await page.route(`**/api/v1/representatives/${ID}`, (r) => r.fulfill(ok({ ...rep(ID, "নমুনা এমপি ১"), constituencies: [{ ...area("demo-1", "এলাকা ১"), valid_from: "2026-01-01", valid_to: null }], fields: [], announcements: [] })));
     await page.route("**/api/v1/constituencies/demo-1/responsiveness", (r) => r.fulfill(ok({ constituency: "demo-1", is_sample: true, from: "2026-10-01", to: "2026-10-31", received: 10, answered: 7, pending: 3, median_hours_to_first_response: 52, method_url: "/mp/method", note: "" })));
     await page.route("**/api/v1/representatives/unknown", (r) => r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ code: "not_found", message: "x", field_errors: {}, request_id: "t" }) }));
     await page.goto("/mp");
     await page.getByLabel("আপনার এলাকা বা ওয়ার্ডের নাম লিখুন").fill("ওয়ার্ড ৩");
-    await expect(page.getByRole("heading", { name: "নমুনা জনপ্রতিনিধি ১" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "নমুনা এমপি ১" })).toBeVisible();
     await page.getByLabel("আপনার এলাকা বা ওয়ার্ডের নাম লিখুন").fill("ওয়ার্ড ৫");
     await expect(page.getByText(/২টি নির্বাচনী এলাকার/)).toBeVisible();
     await page.goto(`/mp/${ID}`);
@@ -117,7 +118,7 @@ test.describe("phase 2 public pages", () => {
 
   test("notifications ask a signed-out visitor to sign in; settings can clear device data", async ({ page }) => {
     await page.goto("/notifications");
-    await expect(page.getByText("নোটিফিকেশন দেখতে সাইন ইন করুন।")).toBeVisible();
+    await expect(page.getByText("নোটিফিকেশন দেখতে লগইন করুন।")).toBeVisible();
     await page.goto("/settings");
     await page.getByRole("button", { name: "এই ডিভাইসের তথ্য মুছুন" }).click();
     await page.getByRole("button", { name: "হ্যাঁ, মুছুন" }).click();

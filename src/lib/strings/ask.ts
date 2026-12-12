@@ -45,7 +45,7 @@ export const ask = pair(
     askReplySend: "পাঠান",
     askWaitingReview: "যাচাই শেষ হলে এখানে উত্তর দেখা যাবে।",
     askThreadClosed: "এই কথোপকথন বন্ধ।",
-    askNeedsSignIn: "বার্তা পাঠাতে সাইন ইন করুন।",
+    askNeedsSignIn: "বার্তা পাঠাতে লগইন করুন।",
     askInbox: "আমার ইনবক্স",
     askFaqTitle: "প্রায়ই জিজ্ঞাসিত প্রশ্ন",
     askFaqNote: "শুধু যাচাই করা অফিসের উত্তর এখানে আসবে।",

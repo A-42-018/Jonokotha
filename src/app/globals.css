@@ -31,8 +31,8 @@
   /* Muted text, meta lines only (5.9 on cream, 6.4 on white) and form-control borders (4.5 on white, above the 3:1 non-text minimum). */
   --color-muted: #55625a;
   --color-line: #64748b;
-  --font-sans: var(--font-body), system-ui, sans-serif;
-  --font-heading: var(--font-head-bn), var(--font-head), var(--font-body), sans-serif;
+  --font-sans: var(--font-latin), var(--font-body), system-ui, sans-serif;
+  --font-heading: var(--font-head-bn), var(--font-latin-head), var(--font-latin), var(--font-body), serif;
 }
 
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); overflow-wrap: break-word; }
@@ -71,10 +71,10 @@ main { font-size: 1.0625rem; line-height: 1.65; }
   .jk-h3 { font-size: 1.25rem; }
 }
 /* Soft card depth instead of grey borders (redesign §3.3). */
-/* The header is sticky from xl (1280px): keep anchors and keyboard focus clear of it. */
-@media (min-width: 80rem) { html { scroll-padding-top: 5rem; } }
-/* Below 1280px the fixed bottom tab bar (64px + raised report button + safe area) covers the foot of the screen: keyboard focus and anchors scroll clear of it (WCAG 2.4.11). */
-@media (width < 80rem) { html { scroll-padding-bottom: 7rem; } }
+/* The header is sticky at every width: keep anchors and keyboard focus clear of it. */
+html { scroll-padding-top: 5rem; }
+/* Below 1024px the fixed bottom tab bar (64px + raised report button + safe area) covers the foot of the screen: keyboard focus and anchors scroll clear of it (WCAG 2.4.11). */
+@media (width < 64rem) { html { scroll-padding-bottom: 7rem; } }
 
 /* Home hero: a soft sky (white with a faint green glow) that settles into the cream page, so the transparent-sky scene sits on it seamlessly. */
 .jk-hero { background: radial-gradient(60% 55% at 50% 0%, rgb(0 106 78 / 0.07), transparent 70%), linear-gradient(to bottom, #fff 0%, #fbfaf5 55%, var(--color-cream) 100%); }
@@ -125,10 +125,6 @@ html[data-theme="dark"] .jk-cta { box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.6); 
 .jk-card.jk-rep { --jk-rep-bg: #f7f1e3; background: linear-gradient(180deg, #faf6ec, #f4ecda); }
 html[data-theme="dark"] .jk-card.jk-rep { --jk-rep-bg: var(--dk-surface); background: var(--dk-surface); }
 /* Channels card: pale green in light; in dark a surface with light text and a darker row. */
-html[data-theme="dark"] .jk-channels { background: var(--dk-surface); }
-html[data-theme="dark"] .jk-channels h2 { color: var(--foreground); }
-html[data-theme="dark"] .jk-channels > div:last-child { background: transparent; border-color: rgb(255 255 255 / 0.15); }
-html[data-contrast="high"] .jk-channels { background: #fff; border: 2px solid #000; }
 /* FAQ topic chips filter the questions with :has(); without it every question shows. */
 .jk-faq:has(#faq-topic-privacy:checked) details:not([data-topic="privacy"]),
 .jk-faq:has(#faq-topic-process:checked) details:not([data-topic="process"]),
@@ -226,8 +222,6 @@ html[data-text-size="xlarge"] { font-size: 125%; }
    language switch's full word next to the area picker, bell and sign-in button; the picker would be squeezed to nothing instead.
    Keep the language switch at its short form (as it already is under 360px) whenever the scaled-up row cannot fit it. */
 @media (max-width: 47.99rem) {
-  html[data-text-size="large"] .jk-lang-short, html[data-text-size="xlarge"] .jk-lang-short { display: inline-block !important; }
-  html[data-text-size="large"] .jk-lang-full, html[data-text-size="xlarge"] .jk-lang-full { display: none !important; }
 }
 html[data-contrast="high"] { --foreground: #000; --color-muted: #1b2a22; --color-line: #000; --color-ink-2: #1b2a22; }
 html[data-contrast="high"] .text-muted { color: #1b2a22; }
@@ -343,6 +337,9 @@ html[data-contrast="high"] .jk-pf-active { outline: 2px solid currentColor; outl
   animation: jk-glow-spin 7s linear infinite, jk-glow-pulse 3.2s ease-in-out infinite;
 }
 .jk-glow:hover, .jk-glow:focus-visible { animation-duration: 3s, 1.8s; border-color: transparent; }
+/* Home village clip: the problem marks lift one after another, to show they can be chosen. */
+.jk-clip-pin { animation: jk-clip-pin 6s ease-in-out infinite; }
+@keyframes jk-clip-pin { 0%, 22%, 100% { transform: none; } 10% { transform: translateY(-4px) scale(1.18); } }
 @keyframes jk-glow-spin { to { --jk-glow-a: 360deg; } }
 @keyframes jk-glow-pulse {
   0%, 100% { box-shadow: var(--jk-sh-1), 0 0 18px 2px rgb(242 163 58 / 0.34), 0 0 40px 8px rgb(0 106 78 / 0.12); }

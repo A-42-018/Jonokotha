@@ -25,7 +25,7 @@ export interface Rep {
 export const SAMPLE_REPS: Rep[] = [
   {
     id: "rep-demo-1", constituencyId: "demo-1",
-    nameBn: "নমুনা জনপ্রতিনিধি ১", nameEn: "Sample Representative 1",
+    nameBn: "নমুনা এমপি ১", nameEn: "Sample Representative 1",
     roleBn: "সংসদ সদস্য", roleEn: "Member of Parliament",
     constituencyBn: "নমুনা নির্বাচনী এলাকা", constituencyEn: "Sample Constituency",
     termFrom: "2026-01-01", termTo: "2030-12-31", verifiedAt: "2026-11-16", source: "example.invalid (নমুনা)",
@@ -39,7 +39,7 @@ export const SAMPLE_REPS: Rep[] = [
   },
   {
     id: "rep-demo-2", constituencyId: "demo-2",
-    nameBn: "নমুনা জনপ্রতিনিধি ২", nameEn: "Sample Representative 2",
+    nameBn: "নমুনা এমপি ২", nameEn: "Sample Representative 2",
     roleBn: "সংসদ সদস্য", roleEn: "Member of Parliament",
     constituencyBn: "নমুনা নির্বাচনী এলাকা ২", constituencyEn: "Sample Constituency 2",
     termFrom: "2026-01-01", termTo: "2030-12-31", verifiedAt: "2026-11-16", source: "example.invalid (নমুনা)",

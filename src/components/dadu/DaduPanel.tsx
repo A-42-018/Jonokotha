@@ -90,7 +90,7 @@ export default function DaduPanel({ page, onClose }: { page: string; onClose: ()
         <p className="rounded-lg bg-slate-50 p-2 text-sm text-muted">{t.ddDisclosure}</p>
         {msgs.length === 0 && (
           <div className="space-y-2">
-            <p><span className="sr-only">{t.ddBot}</span>{lang === "bn" ? "স্বাগতম! আমি জমির দাদু। সমস্যা জানানো, এমপিকে প্রশ্ন বা আইডিয়া নিয়ে জিজ্ঞাসা করুন, ঠিক পাতায় পৌঁছে দেব।" : "Welcome! I am Jomir Dadu. Ask me about reporting a problem, asking your MP or sharing an idea, and I will take you to the right page."}</p>
+            <p><span className="sr-only">{t.ddBot}</span>{lang === "bn" ? "স্বাগতম! আমি মিনা। সমস্যা জানানো, এমপিকে প্রশ্ন বা আইডিয়া নিয়ে জিজ্ঞাসা করুন, ঠিক পাতায় পৌঁছে দেব।" : "Welcome! I am Mina. Ask me about reporting a problem, asking your MP or sharing an idea, and I will take you to the right page."}</p>
             <div className="flex flex-wrap gap-2">{starters(page, lang).map((s) => <Button key={s.label} variant="secondary" type="button" onClick={() => void send(s.send, false)}>{s.label}</Button>)}</div>
           </div>
         )}
@@ -124,11 +124,11 @@ export default function DaduPanel({ page, onClose }: { page: string; onClose: ()
 
       <div className="border-t border-slate-200 p-3">
         {DADU.voice && (
-          <div className="mb-2 flex items-center gap-2">
-            <Button type="button" variant={speech.listening ? "danger" : "secondary"} aria-pressed={speech.listening} onClick={() => (speech.listening ? speech.stop() : speech.start())}>
+          <div className="mb-2 space-y-1">
+            <Button type="button" variant={speech.listening ? "danger" : "secondary"} aria-pressed={speech.listening} className="w-full whitespace-nowrap" onClick={() => (speech.listening ? speech.stop() : speech.start())}>
               <span aria-hidden>{speech.listening ? "⏹" : "🎤"}</span> {speech.listening ? t.ddMicStop : t.ddMic}
             </Button>
-            <p className="text-xs text-muted" aria-live="polite">{speech.listening ? (speech.interim || t.ddListening) : problem || t.ddHint}</p>
+            <p className="text-center text-xs text-muted" aria-live="polite">{speech.listening ? (speech.interim || t.ddListening) : problem || t.ddHint}</p>
           </div>
         )}
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(draft, false); }}>

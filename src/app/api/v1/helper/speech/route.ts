@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   return run(req, {}, { name: "GET /api/v1/helper/speech", auth: "optional", limit: { ip: 120 }, feature: "helper_speech" }, async () => { const provider = speechProvider(); return { data: { available: provider !== null, provider, model: speechModel(), max_chars: MAX_CHARS, voices: provider === "azure" ? VOICES : {} }, headers: { "Cache-Control": "public, max-age=300" } }; });
 }
 
-// POST {text, lang}: one short clip (mp3) in Dadu's male voice. Public, with a per-IP limit; the text is redacted before it leaves and never logged.
+// POST {text, lang}: one short clip (mp3) in Mina's female voice. Public, with a per-IP limit; the text is redacted before it leaves and never logged.
 export async function POST(req: Request) {
   return run(req, {}, { name: "POST /api/v1/helper/speech", auth: "optional", limit: { user: 30, ip: 30 }, maxBytes: 4 * 1024, feature: "helper_speech" }, async (c) => {
     const b = parse(Body, c.body);

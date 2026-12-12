@@ -101,11 +101,11 @@ describe("participatory budgeting (F8.6)", () => {
     const calls = stub({ "GET /participatory-budgets/PB-1": () => json(200, { data: cycle() }), "PUT /participatory-budgets/PB-1/ballot": () => json(200, { data: {} }) });
     render(<PbDetail refId="PB-1" signedIn />);
     expect(await screen.findByText("অফিস ফল মানার কথা লিপিবদ্ধ না করা পর্যন্ত এটি শুধু পরামর্শ।")).toBeInTheDocument();
-    expect(screen.getByText(/জনকথা যাচাই করে না যে অফিস সত্যিই বাজেট নিয়ন্ত্রণ করে/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "আমার ভোট জমা দিন" }));
+    expect(screen.getByText(/অফিস সত্যিই বাজেট চালায় কি না, জনকথা মিলিয়ে দেখে না/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "আমার ভোট দিন" }));
     expect(await screen.findByText("অন্তত একটি বাছুন।")).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText(/বাতি/));
-    await userEvent.click(screen.getByRole("button", { name: "আমার ভোট জমা দিন" }));
+    await userEvent.click(screen.getByRole("button", { name: "আমার ভোট দিন" }));
     await waitFor(() => expect(calls.find((c) => c.key === "PUT /participatory-budgets/PB-1/ballot")?.body).toEqual({ option_ids: ["o1"] }));
   });
   it("shows no counts when fewer than 5 voted, and the office's reason when it did not follow", async () => {
@@ -152,7 +152,7 @@ describe("RTI helper (F8.7)", () => {
     await userEvent.type(screen.getByLabelText(/কোন সংস্থার কাছে/), "স্থানীয় সরকার বিভাগ");
     await userEvent.type(screen.getByLabelText(/বিষয় \(/), "সড়ক বাজেটের তথ্য");
     await userEvent.type(screen.getByLabelText(/কী তথ্য চান/), "গত অর্থবছরে এই সড়কের জন্য কত টাকা ছাড় হয়েছে তার তালিকা");
-    await userEvent.click(screen.getByRole("button", { name: "খসড়া তৈরি করুন" }));
+    await userEvent.click(screen.getByRole("button", { name: "আবেদন লিখে দিন" }));
     expect(await screen.findByText(/\[আপনার নাম\]/)).toBeInTheDocument();
     expect(screen.getByText("জনকথা কিছু পাঠায়নি, জমা দেয়নি।")).toBeInTheDocument();
     expect(screen.getByText(/ব্যক্তিগত তথ্যের মতো কিছু ছিল/)).toBeInTheDocument();
@@ -166,7 +166,7 @@ describe("assisted reporting (F8.3)", () => {
     const calls = stub({ "GET /volunteers/rules": () => json(200, { data: rules }), "GET /volunteers/me": () => json(200, { data: [] }), "POST /volunteers/apply": () => json(201, { data: {} }) });
     render(<VolunteerHub constituency="demo-1" signedIn />);
     expect(await screen.findByText("নিয়ম ১")).toBeInTheDocument();
-    expect(screen.getByText(/খসড়া/)).toBeInTheDocument();
+    expect(screen.getByText(/এখনো চূড়ান্ত নয়/)).toBeInTheDocument();
     const apply = screen.getByRole("button", { name: "স্বেচ্ছাসেবক হতে আবেদন" });
     expect(apply).toBeDisabled();
     await userEvent.click(screen.getByRole("checkbox"));
@@ -177,11 +177,11 @@ describe("assisted reporting (F8.3)", () => {
     stub({ "GET /volunteers/rules": () => json(200, { data: rules }), "GET /volunteers/me": () => json(200, { data: [{ id: "v1", status: "pending", conduct_version: "v1-draft", created_at: "2026-11-01T00:00:00Z", decided_at: null, constituency: "demo-1" }] }) });
     render(<VolunteerHub constituency="demo-1" signedIn />);
     expect(await screen.findByText(/অনুমোদিত স্বেচ্ছাসেবক নন/)).toBeInTheDocument();
-    expect(screen.queryByText("ব্যক্তির সম্মতি")).toBeNull();
+    expect(screen.queryByText("ব্যক্তির অনুমতি")).toBeNull();
     vi.unstubAllGlobals();
     stub({ "GET /volunteers/rules": () => json(200, { data: rules }), "GET /volunteers/me": () => json(200, { data: [{ id: "v1", status: "active", conduct_version: "v1-draft", created_at: "2026-11-01T00:00:00Z", decided_at: null, constituency: "demo-1" }] }), "GET /kiosks": () => json(200, { data: [] }), "GET /volunteer/reports": () => json(200, { data: [] }) });
     render(<VolunteerHub constituency="demo-1" signedIn />);
-    expect(await screen.findByText("ব্যক্তির সম্মতি")).toBeInTheDocument();
+    expect(await screen.findByText("ব্যক্তির অনুমতি")).toBeInTheDocument();
     expect(screen.getByText(/কিয়স্ক মোড/)).toBeInTheDocument();
   });
 });

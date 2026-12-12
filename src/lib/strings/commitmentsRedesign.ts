@@ -3,8 +3,8 @@ import { pair } from "./pair";
 /** Words added by the redesigned commitments pages and public budget page. */
 export const commitmentsRedesign = pair(
   {
-    ctrLatest: "তালিকার সর্বশেষ হালনাগাদ: {date}।",
-    ctrNone: "এই অবস্থায় কোনো প্রতিশ্রুতি নেই।",
+    ctrLatest: "তালিকায় শেষ বদল: {date}।",
+    ctrNone: "এই অবস্থায় কথা দেওয়া কোনো কাজ নেই।",
     ctrDates: "সময়",
     ctrDone: "পূরণ হয়েছে বলে জানানো: {date}",
     ctrPolicy: "যাচাই নিয়ে",

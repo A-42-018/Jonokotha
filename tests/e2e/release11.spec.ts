@@ -44,7 +44,7 @@ test("scenario 16 as a visitor sees it: groups above the minimum, statement figu
   await expect(small.getByText(/%/)).toHaveCount(0);
   // Voting is for signed-in people: a visitor is asked to sign in, and no statement figures are on the voting page.
   await page.goto("/consultations/CN-DEMO");
-  await expect(page.getByRole("link", { name: "সাইন ইন করুন" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "লগইন করুন" })).toBeVisible();
   await expect(page.getByRole("button", { name: "একমত" })).toHaveCount(0);
   await expect(page.getByText(/%/)).toHaveCount(0);
 });

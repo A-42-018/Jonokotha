@@ -19,12 +19,15 @@ const INITIAL_POS = 73;
 const MAX_TOP = "calc(100dvh - 12.5rem)";
 const INITIAL_SIZE: TextSize = "normal";
 const INITIAL_CONTRAST: Contrast = "normal";
+// The panel is centred on the tab but must stay whole below the header (4.5rem): on a short window it is limited to the free height
+// and scrolls inside, instead of sliding up behind the header.
+const PANEL_H = "min(29rem, calc(100dvh - 5.5rem))";
 const clampPos = (v: number) => Math.min(86, Math.max(14, v));
 
 /**
  * Quick settings: a small tab on the right edge of every page that opens text size, contrast and page colours without leaving the page.
  * People can drag the tab up or down (or move it with the arrow keys), and it remembers where it was, on this device only. The choices are
- * the same device-local ones as the footer and Settings (AccessToolbar and ThemeApplier apply them), so nothing reaches an account.
+ * the same device-local ones as Settings (AccessToolbar and ThemeApplier apply them), so nothing reaches an account.
  * Animations (slide-in, gear turn, panel unfold) live in globals.css (.jk-qs-*) and stop for people who ask for less motion.
  */
 export default function QuickSettings() {
@@ -87,7 +90,8 @@ export default function QuickSettings() {
   };
 
   const chip = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line/40 px-3 text-[0.9375rem] font-semibold text-foreground transition-colors hover:border-civic disabled:opacity-40 aria-pressed:border-civic aria-pressed:bg-civic aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic";
-  const themeLabel = { system: t.thSystem, light: t.thLight, dark: t.thDark } as const;
+  // The narrow panel drops the explanation in brackets (Settings shows it in full), so the three choices stay one or two lines high.
+  const themeLabel = { system: t.thSystem.replace(/\s*\(.*\)$/, ""), light: t.thLight, dark: t.thDark } as const;
 
   return (
     <div data-qs-chrome className="print:hidden">
@@ -121,8 +125,8 @@ export default function QuickSettings() {
         role="dialog"
         aria-labelledby={titleId}
         hidden={!open}
-        style={{ top: `clamp(12rem, calc(clamp(12rem, ${pos}%, calc(100dvh - 14rem)) + ${dodge}px), calc(100dvh - 14rem))` }}
-        className="jk-qs-panel jk-card fixed end-14 z-40 w-[min(20rem,calc(100vw-4.5rem))] -translate-y-1/2 space-y-4 rounded-2xl! p-4"
+        style={{ top: `clamp(calc(4.5rem + ${PANEL_H} / 2), calc(${pos}% + ${dodge}px), calc(100dvh - 0.5rem - ${PANEL_H} / 2))`, maxHeight: PANEL_H }}
+        className="jk-qs-panel jk-card fixed end-14 z-40 w-[min(20rem,calc(100vw-4.5rem))] -translate-y-1/2 space-y-4 overflow-y-auto overscroll-contain rounded-2xl! p-4"
       >
         <div className="flex items-center justify-between gap-3">
           <h2 id={titleId} className="text-[1.125rem] font-bold text-foreground">{t.qsTitle}</h2>

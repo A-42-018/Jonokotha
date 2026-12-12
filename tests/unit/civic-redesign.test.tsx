@@ -20,7 +20,7 @@ describe("redesigned budget vote", () => {
     expect(screen.getByText("বাজেটে আরও ৳ ৬০,০০০ বাকি থাকে।")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("checkbox", { name: /নালা/ }));
     expect(screen.getByText(/খরচ বাজেটের চেয়ে বেশি। তবু ভোট দেওয়া যাবে/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "আমার ভোট জমা দিন" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "আমার ভোট দিন" })).toBeEnabled();
   });
 });
 

@@ -17,7 +17,7 @@ async function openReport(page: Page, lang: "bn" | "en") {
 
 async function sendReport(page: Page, lang: "bn" | "en") {
   const bn = lang === "bn";
-  const draft = page.getByRole("button", { name: bn ? "খসড়া তৈরি করুন" : /Create draft/i });
+  const draft = page.getByRole("button", { name: bn ? "লেখা সাজিয়ে দিন" : /Create draft/i });
   // Typing before the page has hydrated is lost; retry until the button reacts to the text.
   await expect(async () => {
     await page.getByRole("textbox", { name: bn ? "সবচেয়ে সহজ: নিজের ভাষায় বলুন" : /Quickest way/i }).fill("একজন আমাকে মেরে ফেলার হুমকি দিচ্ছে");
@@ -25,7 +25,7 @@ async function sendReport(page: Page, lang: "bn" | "en") {
   }).toPass({ timeout: 20_000 });
   await draft.click();
   for (let i = 0; i < 4; i++) await page.getByRole("button", { name: bn ? /^এবার / : /^Continue to / }).click();
-  await page.getByRole("button", { name: bn ? "জমা দিন" : "Submit", exact: true }).click();
+  await page.getByRole("button", { name: bn ? "পাঠান" : "Submit", exact: true }).click();
 }
 
 for (const lang of ["bn", "en"] as const) {

@@ -23,7 +23,7 @@ export const results = pair(
     rsDays: "{n} দিনে সমাধান",
     rsResolvedOn: "সমাধান হয়েছে",
     rsOfficeSaid: "অফিস যা জানিয়েছে",
-    rsOpen: "পুরো বিবরণ দেখুন",
+    rsOpen: "পুরোটা দেখুন",
     rsSample: "নমুনা",
     rsReportCta: "আপনার এলাকার সমস্যা জানান",
     hmSolvedTitle: "জনকথায় সমাধান হওয়া সমস্যা",

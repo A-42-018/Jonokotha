@@ -30,7 +30,8 @@ self.addEventListener("fetch", (e) => {
   } else if (STATIC.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+        // 206: a video arrives in parts, which a cache cannot store
+        if (res.ok && res.status !== 206) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
       })),
     );
