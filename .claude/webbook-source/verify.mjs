@@ -30,6 +30,7 @@ const pairs = [
  ["white on green (pressed)", "#ffffff", "#006a4e", 4.5], ["white on deep (header)", "#ffffff", "#0b3d2e", 4.5], ["cover sub on deep", "#e9f1ec", "#0b3d2e", 4.5], ["cover stamp on deep", "#d4e6dc", "#0b3d2e", 4.5],
  ["ink on built nav bg", "#1b2a22", "#dff0e7", 4.5], ["brick-d number on cream", "#9a3412", "#fbf6ec", 4.5], ["part-fg on miss bg", "#7c2d12", "#fde8da", 4.5], ["ink on note bg", "#1b2a22", "#f4efe2", 4.5], ["ink2 on note bg", "#3b4a41", "#f4efe2", 4.5],
  ["ink2 on table head", "#0b3d2e", "#efe8d8", 4.5], ["code ink on code bg", "#1b2a22", "#f1ece0", 4.5],
+ ["test badge cannot on note bg", "#3b4a41", "#f4efe2", 4.5], ["white on brick-d (fail pressed)", "#ffffff", "#9a3412", 4.5], ["white on muted (not tested pressed)", "#ffffff", "#55625a", 4.5], ["brick-d delete button on white", "#9a3412", "#ffffff", 4.5], ["ink on fail box", "#1b2a22", "#fde8da", 4.5], ["ink on works box", "#1b2a22", "#dff0e7", 4.5],
  ["control border #64748b on white (3:1)", "#64748b", "#ffffff", 3], ["focus ring brick-d on cream (3:1)", "#9a3412", "#fbf6ec", 3], ["muted dashed border on paper (3:1)", "#55625a", "#fffdf8", 3],
 ];
 let lowc = 0;
