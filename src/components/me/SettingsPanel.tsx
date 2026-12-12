@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import type { Area } from "@/lib/constituency";
 import MyAreaCard from "@/components/me/MyAreaCard";
 import DataRights, { ExportMyData } from "@/components/me/DataRights";
 import PersonalizationPanel from "@/components/me/PersonalizationPanel";
@@ -31,7 +32,7 @@ function Group({ icon, title, children }: { icon: HelpIconName; title: string; c
 }
 
 /** Settings: four everyday groups first (language and area, display, notifications, privacy), then the rest. */
-export default function SettingsPanel({ email, role, statusUrl = null, govNoticeLabel }: { email: string | null; role: string | null; statusUrl?: string | null; govNoticeLabel?: string }) {
+export default function SettingsPanel({ area, email, role, statusUrl = null, govNoticeLabel }: { area?: Area; email: string | null; role: string | null; statusUrl?: string | null; govNoticeLabel?: string }) {
   const t = useT();
   const toast = useToast();
   const [prefs, setPrefs] = useLocalValue(NOTIF_PREFS_KEY, NOTIF_PREFS);
@@ -42,7 +43,7 @@ export default function SettingsPanel({ email, role, statusUrl = null, govNotice
         <Group icon="globe" title={t.seLangArea}>
           <LanguageChoice />
           <NumeralsChoice />
-          <MyAreaCard />
+          <MyAreaCard current={area} />
         </Group>
 
         <Group icon="sun" title={t.seTextTheme}>

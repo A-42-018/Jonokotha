@@ -13,6 +13,9 @@ import { listMyReports, parseFilter, parsePage, type MyReport } from "@/lib/my-r
 import { myFollows, myIdeas, myQuestionList, myRecentActions, officeArea, officeToday, supportTotal } from "@/lib/profile-data";
 import { currentUser } from "@/lib/supabase/server";
 import { accountAvatar, accountLabel } from "@/lib/accountLabel";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("meTitle");
 
 const PIN = <svg aria-hidden viewBox="0 0 20 20" className="size-3.5" fill="currentColor"><path d="M10 2a6 6 0 0 0-6 6c0 4.4 6 10 6 10s6-5.6 6-10a6 6 0 0 0-6-6Zm0 8.2A2.2 2.2 0 1 1 10 5.8a2.2 2.2 0 0 1 0 4.4Z" /></svg>;
 const chip = "inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium";

@@ -512,7 +512,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
       {step === 1 && (
         <div className="space-y-4">
           {withBadge("title", <Input label={t.fTitle} hint={t.fTitleHint} maxLength={130} error={errors.title?.message} {...field("title")} />)}
-          {withBadge("description", <Textarea label={t.fDescription} hint={t.fDescHint} rows={7} maxLength={REPORT_DESC_MAX + 50} error={errors.description?.message} {...field("description")} />)}
+          {withBadge("description", <Textarea label={t.fDescription} hint={t.fDescHint} rows={7} maxLength={REPORT_DESC_MAX} error={errors.description?.message} {...field("description")} />)}
           {warn && <PrivacyWarning t={t} />}
           <HelpChecklist t={t} category={category} />
           <fieldset className="space-y-3 rounded-xl border border-line p-3">

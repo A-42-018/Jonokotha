@@ -10,6 +10,9 @@ import { R2 } from "@/lib/flags-r2";
 import { dict, getLang } from "@/lib/i18n";
 import { supabaseServer } from "@/lib/supabase/server";
 import { loadTrend } from "@/lib/trends";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("r2Hub");
 
 export const dynamic = "force-dynamic";
 

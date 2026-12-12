@@ -9,6 +9,9 @@ import { CATEGORIES, type Category } from "@/lib/categories";
 import { dict, getLang } from "@/lib/i18n";
 import { currentUser } from "@/lib/supabase/server";
 import { demoOn } from "@/lib/demo-mode-server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("reportCta");
 
 /** `?category=roads` (from the home problem-type tiles) preselects that type. Unknown values are ignored. */
 export default async function Report({ searchParams }: PageProps<"/report">) {

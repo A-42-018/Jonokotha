@@ -131,7 +131,7 @@ describe("offline checker for the tamper-evident history", () => {
     expect(body).toContain("E'\\x1f'");
     const js = readFileSync("scripts/lib/chain-verify.mjs", "utf8");
     const jsOrder = ["prev,", "e.chain_seq", "e.issue_id", "e.event_id", "e.event_type", "e.from_status", "e.to_status", "e.actor_id", "e.is_public", "e.chained_at", "e.message_sha256", "e.note_sha256", "e.metadata_sha256"];
-    const fn = /export function rowHash[\s\S]*?\n}\n/.exec(js)![0];
+    const fn = /export function rowHash[\s\S]*?\r?\n}\r?\n/.exec(js)![0];
     let j = -1; for (const f of jsOrder) { const i = fn.indexOf(f, j + 1); expect(i, f).toBeGreaterThan(j); j = i; }
   });
 });

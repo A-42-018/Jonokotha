@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { OpenDataList } from "@/components/r2/OpenData";
 import { R2 } from "@/lib/flags-r2";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("r2OdTitle");
 
 export const dynamic = "force-dynamic";
 

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GET as listIdeas, POST as createIdea } from "../../src/app/api/v1/ideas/route";
 import { GET as getIdea } from "../../src/app/api/v1/ideas/[ref]/route";
 import { DELETE as unsupport, POST as support } from "../../src/app/api/v1/ideas/[ref]/support/route";
-import { GET as similar } from "../../src/app/api/v1/ideas/[ref]/similar/route";
+import { GET as similar, POST as similarPost } from "../../src/app/api/v1/ideas/[ref]/similar/route";
 import { POST as decide } from "../../src/app/api/v1/office/ideas/[ref]/decision/route";
 import { GET as listQs, POST as ask } from "../../src/app/api/v1/questions/route";
 import { GET as getQ } from "../../src/app/api/v1/questions/[ref]/route";
@@ -82,7 +82,9 @@ describe("ideas", () => {
     expect(s.status).toBe(200);
     expect(s.json.data.map((x: { ref: string }) => x.ref)).not.toContain(ref);
     expect(s.json.data.map((x: { ref: string }) => x.ref)).not.toContain(other);
-    const draft = await call(similar, "GET", `/api/v1/ideas/new/similar?constituency=${A.key}&text=${encodeURIComponent("Repair the market road surface")}`, { params: { ref: "new" } });
+    const draft = await call(similarPost, "POST", "/api/v1/ideas/new/similar", { body: { constituency: A.key, text: "Repair the market road surface" }, params: { ref: "new" } });
+    expect(draft.status).toBe(200);
+    expect((await call(similar, "GET", `/api/v1/ideas/new/similar?constituency=${A.key}&text=x`, { params: { ref: "new" } })).status).toBe(404); // the text must not travel in a URL
     expect(draft.json.data.map((x: { ref: string }) => x.ref)).toContain(ref);
   });
   it("the office with the decide permission decides; a decline needs a reason; others and other offices cannot; it is audited", async () => {

@@ -9,6 +9,9 @@ import { platformNumbers, showNumber, waLink } from "@/lib/channels-api";
 import { FLAGS } from "@/lib/flags-more";
 import { fmtNum } from "@/lib/format";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("chnTitle");
 
 /** WhatsApp and SMS entry points (F7.2, masterplan 7.15). Behind a flag until the provider accounts exist. Numbers come from the environment, never invented. */
 export default async function Channels() {

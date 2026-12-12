@@ -6,6 +6,9 @@ import { cx } from "@/components/ui/cx";
 import { DADU } from "@/lib/flags-dadu";
 import { fmtNum } from "@/lib/format";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("hpTitle");
 
 export default async function Help() {
   const lang = await getLang();

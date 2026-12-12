@@ -6,6 +6,9 @@ import { cx } from "@/components/ui/cx";
 import { FLAGS } from "@/lib/flags-more";
 import { dict, getLang } from "@/lib/i18n";
 import { SUPPORT_EMAIL } from "@/lib/legal";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("spTitle");
 
 export default async function Contact(props?: { searchParams?: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const t = dict[await getLang()];
