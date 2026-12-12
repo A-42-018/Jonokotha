@@ -41,7 +41,7 @@ export const trustUi = pair(
     tuThemesOffice: "বিষয় ধরে ছোট করে বলা",
   },
   {
-    tuBnTitle: "Bangla date",
+    tuBnTitle: "Today's date",
     tuTextSize: "Text size",
     tuSmaller: "Make text smaller",
     tuNormal: "Reset text size",
