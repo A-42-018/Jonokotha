@@ -31,8 +31,8 @@ describe("community priorities for citizens", () => {
   it("is always labelled non-binding; a server without the route shows the notice", async () => {
     stub({});
     render(<PrioritiesPanel constituency="demo-1" signedIn loginHref="/login" />);
-    expect(screen.getByRole("note")).toHaveTextContent("কোনো সিদ্ধান্ত, বাজেটের ভোট বা প্রতিশ্রুতি নয়");
-    expect(await screen.findByRole("heading", { name: "অগ্রাধিকারের পাতা এখনো চালু হয়নি" })).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent("কোনো সিদ্ধান্ত, বাজেটের ভোট বা কথা দেওয়া নয়");
+    expect(await screen.findByRole("heading", { name: "কোন কাজ আগে, সেই পাতা এখনো চালু হয়নি" })).toBeInTheDocument();
   });
   it("lets a person pick up to 5, reorder, and sends the ids in order with PUT", async () => {
     const calls = stub({ "GET /priorities": () => json(200, { data: [row] }), "GET /priorities/PRI-1": () => json(200, { data: full }), "PUT /priorities/PRI-1/ranking": () => json(200, { data: {} }) });
@@ -61,7 +61,7 @@ describe("community priorities for citizens", () => {
     a.unmount();
     stub({ "GET /priorities": () => json(200, { data: [row] }), "GET /priorities/PRI-1": () => json(200, { data: full }) });
     render(<PrioritiesPanel constituency="demo-1" signedIn={false} loginHref="/login?next=/priorities" />);
-    expect(await screen.findByRole("link", { name: /সাইন ইন/ })).toHaveAttribute("href", "/login?next=/priorities");
+    expect(await screen.findByRole("link", { name: /লগইন/ })).toHaveAttribute("href", "/login?next=/priorities");
     expect(screen.queryByRole("button", { name: /যোগ করুন/ })).toBeNull();
   });
   it("a closed round shows results as points with the scoring rule, only when the server allows", async () => {
@@ -93,10 +93,10 @@ describe("office priority rounds", () => {
     render(<PrioritiesOffice constituency="demo-1" />);
     await u.type(await screen.findByLabelText(/শিরোনাম/), "এলাকার কাজ");
     await u.type(screen.getByLabelText(/দরকারগুলো/), "রাস্তা{enter}বাতি");
-    await u.click(screen.getByRole("button", { name: "খসড়া বানান" }));
+    await u.click(screen.getByRole("button", { name: "নতুন পর্ব তৈরি করুন" }));
     expect(await screen.findByText(/৩ থেকে ১২টি দরকার দিন/)).toBeInTheDocument();
     await u.type(screen.getByLabelText(/দরকারগুলো/), "{enter}পানি");
-    await u.click(screen.getByRole("button", { name: "খসড়া বানান" }));
+    await u.click(screen.getByRole("button", { name: "নতুন পর্ব তৈরি করুন" }));
     await waitFor(() => expect(calls.find((c) => c.key === "POST /office/priorities")?.body).toEqual({ constituency: "demo-1", title: "এলাকার কাজ", items: ["রাস্তা", "বাতি", "পানি"] }));
     await u.click(await screen.findByRole("button", { name: "চালু করুন" }));
     await u.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "চালু করুন" }));
@@ -130,12 +130,12 @@ describe("weekly briefs, exports and indicators for the office", () => {
     expect(await screen.findByText(/এই সপ্তাহে জমা: –/)).toHaveTextContent("৫-এর কম বলে সংখ্যা দেখানো হয়নি");
     expect(screen.getByText("রাস্তাঘাট: ৭")).toBeInTheDocument();
     expect(screen.getByText(/সহায়কের তৈরি/)).toBeInTheDocument();
-    const box = screen.getByLabelText(/সারসংক্ষেপের লেখা/);
+    const box = screen.getByLabelText(/সপ্তাহের লেখা/);
     await u.clear(box);
     await u.type(box, "এই সপ্তাহে রাস্তা নিয়ে বেশি কথা এসেছে।");
-    await u.click(screen.getByRole("button", { name: "অনুমোদন দিন" }));
+    await u.click(screen.getByRole("button", { name: "অনুমতি দিন" }));
     expect(calls.some((c) => c.key.endsWith("/review"))).toBe(false);
-    await u.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "অনুমোদন দিন" }));
+    await u.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "অনুমতি দিন" }));
     await waitFor(() => expect(calls.find((c) => c.key === "POST /office/briefs/b1/review")?.body).toEqual({ decision: "approve", narrative: "এই সপ্তাহে রাস্তা নিয়ে বেশি কথা এসেছে।" }));
   });
   it("downloads a CSV through a link and opens the print page in a new tab", async () => {
@@ -176,6 +176,6 @@ describe("weekly briefs, exports and indicators for the office", () => {
     const u = userEvent.setup();
     render(<ToastProvider><OfficeR11 constituency="demo-1" /></ToastProvider>);
     await u.click(await screen.findByRole("button", { name: "CSV ফাইল নামান" }));
-    expect(await screen.findByText("এই প্রতিবেদন নামানোর অনুমতি আপনার নেই।")).toBeInTheDocument();
+    expect(await screen.findByText("এই রিপোর্ট নামানোর অনুমতি আপনার নেই।")).toBeInTheDocument();
   });
 });

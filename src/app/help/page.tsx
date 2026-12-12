@@ -61,7 +61,7 @@ export default async function Help() {
           {DADU.on && (
             <Card tone="info">
               <div className="flex items-center gap-4">
-                <img src="/illustrations/dadu.svg" alt="" width={72} height={90} loading="lazy" decoding="async" className="h-[90px] w-[72px] shrink-0" />
+                <img src="/illustrations/mina.svg" alt="" width={72} height={90} loading="lazy" decoding="async" className="h-[90px] w-[72px] shrink-0" />
                 <div><h2 className="text-lg font-semibold text-civic">{t.ddHeroTitle}</h2><p className="text-muted">{t.ddHeroBody}</p></div>
               </div>
             </Card>

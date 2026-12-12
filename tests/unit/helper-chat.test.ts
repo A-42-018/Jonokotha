@@ -115,3 +115,14 @@ describe("matching helpers", () => {
     expect(guideFor("/ideas/ID-1")).toBe(GUIDES["/ideas"]);
   });
 });
+
+describe("everyday Banglish", () => {
+  it("sends a plainly said local problem to the report page, answered in the page language", () => {
+    for (const t of ["hi", "rasta vanga", "amar elakay pani nai", "bidyut nai", "drain bondho", "moyla porishkar hoy na", "আমার এলাকায় পানি নেই"]) expect(ask(t).lang, t).toBe("bn");
+    for (const t of ["rasta vanga", "amar elakay pani nai", "bidyut nai", "drain bondho", "moyla porishkar hoy na"]) expect(ask(t).intent, t).toBe("report");
+  });
+  it("still answers which office, and treats Banglish danger words as an emergency", () => {
+    expect(ask("drain bondho hole kon office dekhe").intent).toBe("office_lookup");
+    for (const t of ["agun lagse", "bazare agun", "shape kamreche", "bus accident hoise"]) { const r = ask(t); expect([r.intent, r.lang], t).toEqual(["emergency", "bn"]); }
+  });
+});

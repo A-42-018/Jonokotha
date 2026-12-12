@@ -47,7 +47,7 @@ describe("linking a number", () => {
   it("signed-out visitors get a sign-in link only; a server without the routes shows no form", async () => {
     stub({});
     const a = render(<ChannelsPanel signedIn={false} />);
-    expect(screen.getByRole("link", { name: "সাইন ইন" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "লগইন" })).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).toBeNull();
     a.unmount();
     render(<ChannelsPanel signedIn />);

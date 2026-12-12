@@ -14,6 +14,7 @@ import WhoOpened from "@/components/issue/WhoOpened";
 import Badge from "@/components/ui/Badge";
 import TranslatedText from "@/components/ui/TranslatedText";
 import PlannedPanel from "@/components/ui/PlannedPanel";
+import ZoomImage from "@/components/ui/ZoomImage";
 import StatusChip from "@/components/ui/StatusChip";
 import { fill } from "@/components/ui/cx";
 import { DEMO_PHOTOS } from "@/lib/demoPhotos";
@@ -59,9 +60,8 @@ export default function IssueView({ c, t, lang, signedIn = false, referral = nul
               <div className="grid gap-4 sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] sm:items-center">
                 <figure className="space-y-1">
                   <div className="jk-ar-thumb relative aspect-[4/3] overflow-hidden rounded-xl bg-[#eef4ee]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo.src} alt={photo.alt[lang]} width={640} height={480} decoding="async" className="absolute inset-0 size-full object-cover" />
-                    <span className="absolute bottom-2 start-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-medium text-white">{t.arDemoPhoto}</span>
+                    <ZoomImage src={photo.src} alt={photo.alt[lang]} width={640} height={480} decoding="async" className="absolute inset-0 size-full object-cover" buttonClassName="absolute inset-0 block" />
+                    <span className="pointer-events-none absolute bottom-2 start-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-medium text-white">{t.arDemoPhoto}</span>
                   </div>
                   <figcaption className="text-xs text-muted">
                     <a href={photo.source} target="_blank" rel="noopener noreferrer" className="underline">{fill(t.ipPhotoBy, { author: photo.author, licence: photo.licence })}<span className="sr-only"> ({t.shNewTab})</span></a>

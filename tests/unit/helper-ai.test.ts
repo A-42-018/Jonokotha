@@ -47,5 +47,14 @@ describe("Dadu's model layer", () => {
     expect(call.input).toMatch(/ALLOWED_PAGES: .*\/report/);
     expect(call.input).not.toMatch(/ALLOWED_PAGES: .*\/rti/);
   });
+  it("lets the model choose the language for Latin letters, and keeps Bangla script in Bangla", async () => {
+    ok({ text: "রিপোর্টের পাতায় যান।", known: true, pages: [], follow_ups: [], lang: "bn" });
+    expect((await helperAi("rasta kharap hoye ase", "en", "/", flags, { pageLang: "bn" }))!.lang).toBe("bn");
+    ok({ text: "ঠিক আছে", known: true, pages: [], follow_ups: [], lang: "en" });
+    expect((await helperAi("রাস্তা ভাঙা", "bn", "/", flags))!.lang).toBe("bn");
+    const inputs = mocked.mock.calls.map((c) => (c[0] as { input: string }).input);
+    expect(inputs[0]).toContain("OUTPUT_LANGUAGE: auto\nPAGE_LANGUAGE: bn");
+    expect(inputs[1]).toContain("OUTPUT_LANGUAGE: bn");
+  });
   it("leak detector", () => { expect(leaks("৯৯৯")).toBe(false); expect(leaks("সাহায্যের পাতা দেখুন")).toBe(false); });
 });

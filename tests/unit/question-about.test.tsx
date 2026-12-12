@@ -42,7 +42,7 @@ describe("ask about this (WP 3)", () => {
     a.unmount();
     stub({ "GET /question-about": () => json(200, { data: [] }) });
     render(<QuestionsAbout about={{ kind: "project", ref: "PR-1" }} />);
-    expect(await screen.findByText(/এখনো কেউ প্রকাশ্যে প্রশ্ন করেননি/)).toBeTruthy();
+    expect(await screen.findByText(/সবার সামনে এখনো কেউ প্রশ্ন করেননি/)).toBeTruthy();
   });
   it("the service reads only the public view for the named item", async () => {
     const seen: string[] = [];

@@ -6,7 +6,7 @@ import MoreMenu from "@/components/ui/MoreMenu";
 import ProjectsList from "@/components/projects/ProjectsList";
 import { dict } from "@/lib/i18n";
 import { loadSnapshot, shownCount, type Snapshot } from "@/lib/home-data";
-import { moreNav, primaryNav } from "@/lib/nav-items";
+import { barNav, moreNav, overflowNav, primaryNav } from "@/lib/nav-items";
 
 const t = dict.bn;
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
@@ -19,6 +19,16 @@ describe("navigation (F5.1)", () => {
     expect(primaryNav({ consultations: true }).map((i) => i.href)).toContain("/consultations");
     expect(primaryNav({ consultations: false, notices: true }).map((i) => i.href)).toEqual(["/", "/area", "/notices", "/projects", "/ideas", "/ask", "/mp"]);
     expect(moreNav().map((i) => i.href)).toEqual(["/polls", "/help", "/about", "/terms"]);
+  });
+  it("a working role gets its own menu, without the citizen pages", () => {
+    for (const role of ["mp", "office_manager", "case_officer", "agency_liaison", "publisher", "moderator", "admin"] as const) {
+      const hrefs = [...barNav(role), ...overflowNav(role)].map((i) => i.href);
+      expect(hrefs, role).toContain("/");
+      for (const citizen of ["/ideas", "/ask", "/mp", "/report"]) expect(hrefs, role).not.toContain(citizen);
+    }
+    expect(barNav("mp").map((i) => i.href)).toContain("/office/questions");
+    expect(barNav("case_officer").map((i) => i.href)).toContain("/office/mine");
+    expect(barNav().map((i) => i.href)).toContain("/ask");
   });
   it("More menu opens, lists polls and help, and closes on Escape", async () => {
     render(<MoreMenu path="/" />);

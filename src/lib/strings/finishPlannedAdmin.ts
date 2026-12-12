@@ -4,7 +4,7 @@ import { pair } from "./pair";
 export const finishPlannedAdmin = pair(
   {
     fpKmTitle: "হাতে মাপা মান যোগ করুন",
-    fpKmLead: "সমীক্ষা বা সময় মাপার ফল এখানে খসড়া হিসেবে লিখুন। আপনি প্রকাশ না করা পর্যন্ত কেউ তা দেখবে না।",
+    fpKmLead: "সমীক্ষা বা সময় মাপার ফল এখানে লিখে রাখুন। আপনি প্রকাশ না করা পর্যন্ত কেউ তা দেখবে না।",
     fpKmNeedArea: "আগে উপরে এলাকার নাম খুঁজুন।",
     fpKmMetric: "কী মাপা হয়েছে",
     fpKmMetric_accessibility_task_completion_pct: "সহজ ব্যবহারের কাজ শেষ করার হার (%)",
@@ -18,8 +18,8 @@ export const finishPlannedAdmin = pair(
     fpKmDefinition: "মানটি বলতে কী বোঝায়",
     fpKmStart: "মাপা শুরু (বছর-মাস-দিন)",
     fpKmEnd: "মাপা শেষ (বছর-মাস-দিন)",
-    fpKmSave: "খসড়া রাখুন",
-    fpKmSaved: "খসড়া রাখা হয়েছে। প্রকাশ না করা পর্যন্ত এটি গোপন থাকবে।",
+    fpKmSave: "সেভ করে রাখুন",
+    fpKmSaved: "লেখাটি রাখা হয়েছে। প্রকাশ না করা পর্যন্ত এটি গোপন থাকবে।",
     fpKmHidden: "পাঁচজনের কম নিয়ে মাপা, তাই প্রকাশ করলেও সংখ্যাটি দেখা যাবে না।",
     fpKmBad_area: "এলাকার নাম ঠিক নয়।",
     fpKmBad_value: "মান ঠিক নয়। শতাংশ ০ থেকে ১০০-র মধ্যে হতে হবে।",

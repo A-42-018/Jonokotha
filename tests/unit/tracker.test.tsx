@@ -44,8 +44,8 @@ describe("commitments for citizens", () => {
     const u = userEvent.setup();
     render(<CommitmentsList constituency="demo-1" />);
     expect(await screen.findByText("সেতু মেরামত")).toBeInTheDocument();
-    expect(screen.getAllByText("অফিসের প্রতিশ্রুতি")).toHaveLength(2);
-    expect(screen.getByText(/নিজে যাচাই করে না/)).toBeInTheDocument();
+    expect(screen.getAllByText("অফিস যে কাজের কথা দিয়েছে")).toHaveLength(2);
+    expect(screen.getByText(/নিজে মিলিয়ে দেখে না/)).toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: /পূরণ হয়েছে/ }));
     expect(screen.queryByText("সেতু মেরামত")).toBeNull();
     expect(screen.getByText("বাতি")).toBeInTheDocument();
@@ -54,11 +54,11 @@ describe("commitments for citizens", () => {
   it("a server without the route, an empty list and an error each say so", async () => {
     stub({});
     const a = render(<CommitmentsList constituency="demo-1" />);
-    expect(await screen.findByRole("heading", { name: "প্রতিশ্রুতির পাতা এখনো চালু হয়নি" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "কথা দেওয়া কাজের পাতা এখনো চালু হয়নি" })).toBeInTheDocument();
     a.unmount();
     stub({ "GET /commitments": () => json(200, { data: [] }) });
     const b = render(<CommitmentsList constituency="demo-1" />);
-    expect(await screen.findByText("এখনো কোনো প্রতিশ্রুতি প্রকাশ হয়নি")).toBeInTheDocument();
+    expect(await screen.findByText("অফিস এখনো কোনো কাজের কথা প্রকাশ করেনি")).toBeInTheDocument();
     b.unmount();
     stub({ "GET /commitments": () => json(500, { code: "internal_error" }) });
     render(<CommitmentsList constituency="demo-1" />);
@@ -81,7 +81,7 @@ describe("commitments for citizens", () => {
   it("a missing commitment is a not-found page", async () => {
     stub({});
     render(<CommitmentDetail refId="CM-9" />);
-    expect(await screen.findByText("এই প্রতিশ্রুতি পাওয়া যায়নি")).toBeInTheDocument();
+    expect(await screen.findByText("এই কাজটি পাওয়া যায়নি")).toBeInTheDocument();
   });
 });
 
@@ -106,7 +106,7 @@ describe("feedback after a project is finished", () => {
     stub({ "GET /projects/PR-1/feedback": () => json(200, { data: { feedback_count: 9, average_rating: 4.26 } }) });
     const a = render(wrap(<ProjectFeedback refId="PR-1" signedIn={false} loginHref="/login?next=p" />));
     expect(await screen.findByText("গড় নম্বর: ৪.৩ (৯ জনের মতে)")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "মতামত দিতে সাইন ইন করুন" })).toHaveAttribute("href", "/login?next=p");
+    expect(screen.getByRole("link", { name: "মতামত দিতে লগইন করুন" })).toHaveAttribute("href", "/login?next=p");
     a.unmount();
     stub({});
     const b = render(wrap(<ProjectFeedback refId="PR-1" signedIn loginHref="/login" />));

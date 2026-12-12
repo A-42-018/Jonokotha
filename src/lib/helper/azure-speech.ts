@@ -5,14 +5,14 @@ import { elevenLabsConfig, elevenLabsSpeak } from "../tts";
 import type { Lang } from "./types";
 
 /**
- * Dadu's server voice. First choice: ElevenLabs, when ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID are set (the call and the voice-id check are the ones in lib/tts.ts;
- * one voice for both languages, the model from ELEVENLABS_MODEL). Second choice: Azure Speech (the official REST API), a male Bangla voice for Bangla and a male
+ * Mina's server voice. First choice: ElevenLabs, when ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID are set (the call and the voice-id check are the ones in lib/tts.ts;
+ * one voice for both languages, the model from ELEVENLABS_MODEL). Second choice: Azure Speech (the official REST API), a female Bangla voice for Bangla and a female
  * English voice for English. With neither set up, `available` is false and the page uses the browser's own voice. Keys stay on the server
  * (ELEVENLABS_API_KEY, or AZURE_SPEECH_KEY and AZURE_SPEECH_REGION). Personal details are removed before the text leaves; numbers are written out in words;
  * the text itself is never logged. A small in-memory cache keeps repeated lines (greetings, page guides) from being synthesised twice, and a daily character cap
  * keeps a runaway client from spending the quota. When Azure is not set up, `available` is false and the page falls back to the browser's own voice.
  */
-export const VOICES: Record<Lang, { name: string; locale: string }> = { bn: { name: "bn-BD-PradeepNeural", locale: "bn-BD" }, en: { name: "en-IN-PrabhatNeural", locale: "en-IN" } };
+export const VOICES: Record<Lang, { name: string; locale: string }> = { bn: { name: "bn-BD-NabanitaNeural", locale: "bn-BD" }, en: { name: "en-IN-NeerjaNeural", locale: "en-IN" } };
 export const MAX_CHARS = 600;
 const FORMAT = "audio-24khz-48kbitrate-mono-mp3";
 

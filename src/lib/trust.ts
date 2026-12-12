@@ -1,5 +1,5 @@
 /**
- * The "Responsible AI and your data" page (e-trustpage) and the header trust chip (e-trustchip).
+ * The "Responsible AI and your data" page (e-trustpage).
  * Every claim names where it can be checked: a file in the code, a database view, or a document in the repository. The tests open each file,
  * so a claim whose evidence has moved or gone fails the build instead of staying on the page.
  */

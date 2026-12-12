@@ -52,7 +52,7 @@ const MORE: Partial<Record<VoiceSlug, string[]>> = {
 /** Pages the voice button offers beyond the helper's table. */
 const EXTRA: (VoicePage & { flag?: "notices" })[] = [
   { slug: "notices", href: "/notices", label: { bn: "নোটিশ", en: "notices" }, signedIn: false, flag: "notices", aliases: ["নোটিশ", "নোটিশ বোর্ড", "notice", "notices", "notice board"] },
-  { slug: "login", href: "/login", label: { bn: "সাইন ইন পাতা", en: "the sign-in page" }, signedIn: false, aliases: ["লগইন", "সাইন ইন", "login", "log in", "sign in"] },
+  { slug: "login", href: "/login", label: { bn: "লগইন পাতা", en: "the sign-in page" }, signedIn: false, aliases: ["লগইন", "সাইন ইন", "login", "log in", "sign in"] },
 ];
 
 export function voicePages(flags: VoiceFlags): VoicePage[] {

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Siliguri } from "next/font/google";
+import { Noto_Sans_Bengali, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import AccountMenu from "@/components/AccountMenu";
@@ -23,6 +23,7 @@ import { demoOn } from "@/lib/demo-mode-server";
 import { demoText } from "@/lib/demo/text";
 import { getArea, getConstituencyId } from "@/lib/constituency-server";
 import { signedAs as whoAmI, signedAsText } from "@/lib/signed-as";
+import type { MenuRole } from "@/lib/nav-items";
 import { DADU } from "@/lib/flags-dadu";
 import VoiceNavButton from "@/components/voice/VoiceNavButton";
 import { VOICE_NAV } from "@/lib/flags-voice-nav";
@@ -36,13 +37,17 @@ import { rootDict } from "@/lib/client-dict";
 // Bangla font is used on the first visit too; with display: optional most first visits fell back to each device's own Bangla font,
 // which read thin and hazy. adjustFontFallback (on by default) sizes the fallback to limit the shift when the font arrives.
 // Headings: Anek Bangla cut to the two weights they use (src/app/fonts/README.md). Not preloaded: measured, it made no difference.
-// The Bangla file has no stand-in font of its own, so Latin letters fall through to the Latin file after it.
+// The Bangla file has no stand-in font of its own, so Latin letters fall through to the Latin font after it.
 const headBangla = localFont({
   src: "./fonts/anek-bangla-bengali-600-700.woff2", weight: "600 700", variable: "--font-head-bn", display: "swap", preload: false, adjustFontFallback: false,
-  declarations: [{ prop: "unicode-range", value: "U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1" }],
+  declarations: [{ prop: "unicode-range", value: "U+0951-0952, U+0964-0965, U+0980-09E5, U+09F0-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1" }],
 });
-const head = localFont({ src: "./fonts/anek-bangla-latin-600-700.woff2", weight: "600 700", variable: "--font-head", display: "swap", preload: false });
-const body = Hind_Siliguri({ variable: "--font-body", subsets: ["bengali", "latin"], weight: ["400", "500", "600"], preload: false, display: "swap" });
+// English letters and digits: Source Sans for text, Source Serif for headings, the look of a formal public document. Neither holds Bangla,
+// so Bangla text falls through to the fonts after them.
+const latin = Source_Sans_3({ variable: "--font-latin", subsets: ["latin"], preload: false, display: "swap" });
+const latinHead = Source_Serif_4({ variable: "--font-latin-head", subsets: ["latin"], preload: false, display: "swap" });
+// Bangla body text: Noto Sans Bengali, whose digits have the familiar shapes (the face used before drew "১" wrongly). One variable file covers every weight.
+const body = Noto_Sans_Bengali({ variable: "--font-body", subsets: ["bengali", "latin"], preload: false, display: "swap" });
 
 /** Title and description follow the page language (the Bangla default, or English when chosen). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -66,8 +71,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   let isStaff = false;
   let userId: string | null = null;
   let role: "citizen" | "staff" | "admin" | null = null;
-  let signedAs: string | null = null;
   let signedRole: string | null = null;
+  let workRole: MenuRole = null;   // which menus to show: the job's own pages, or the citizen ones
   try {
     const { user, isStaff: staff, role: r, actor } = await currentUser();
     role = r;
@@ -75,8 +80,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     email = accountLabel(user, t.account);   // a Facebook account may have no email
     avatar = accountAvatar(user);
     isStaff = staff;
-    // "Signed in as: role, area" for anyone with a working role (not shown for a plain citizen). The area is the name of the person's own office.
+    // "Role, area" for anyone with a working role (not shown for a plain citizen). The area is the name of the person's own office.
     const me = whoAmI(actor, await getConstituencyId());
+    workRole = me?.role ?? (actor?.gov?.length ? "publisher" : null);
     if (me) {
       let area: string | null = null;
       if (me.areaKey) {
@@ -84,14 +90,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         area = data ? (lang === "bn" ? data.name_bn : data.name_en) : null;
       }
       signedRole = t[`rcxRole_${me.role}`];
-      signedAs = signedAsText(signedRole, area);
+      signedRole = signedAsText(signedRole, area);   // the account menu names the role and its office
     }
   } catch { /* Supabase not configured: show signed-out header */ }
   // Voice navigation needs both switches; a missing database row counts as off.
   let voiceNav = false;
   if (VOICE_NAV) try { voiceNav = (await flagState(await supabaseServer(), "voice_nav"))?.enabled === true; } catch { /* no database: no button */ }
   return (
-    <html lang={lang} className={`${headBangla.variable} ${head.variable} ${body.variable}`}>
+    <html lang={lang} className={`${headBangla.variable} ${latin.variable} ${latinHead.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col">
         <I18nProvider lang={lang} dicts={{ [lang]: rootDict(lang) }}>
         {inDemo && <DemoBanner text={demoText.banner[lang]} gallery={demoText.gallery[lang]} exit={demoText.exit[lang]} />}
@@ -100,7 +106,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <TopNav
           isStaff={isStaff}
           userId={userId}
-          signedAs={signedAs}
+          workRole={workRole}
           picker={
             <ConstituencyPicker
               selected={await areaPromise}
@@ -127,7 +133,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <QueueSync />
             <MainShell footer={<SiteFooter t={t} />}>{children}</MainShell>
           </ToastProvider>
-          <BottomTabBar />
+          <BottomTabBar workRole={workRole} />
           {DADU.on && <DaduLauncher label={t.ddLaunch} short={t.ddLaunchShort} />}
           {voiceNav && <VoiceNavButton signedIn={!!userId} />}
         </I18nProvider>

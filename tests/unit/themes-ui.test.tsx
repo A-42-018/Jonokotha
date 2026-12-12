@@ -15,8 +15,8 @@ describe("public themes page body (WP 11)", { timeout: 15000 }, () => {
     stub({ "GET /themes": () => json(200, { data: { themes: [theme()], label: "ai_assisted_staff_approved" } }) });
     render(<ThemesPublic constituency="dhaka-1" />);
     expect(await screen.findByRole("heading", { name: "রাস্তার গর্ত" })).toBeTruthy();
-    expect(screen.getByText("এআই সাজিয়েছে, কর্মী অনুমোদন করেছেন")).toBeTruthy();
-    expect(screen.getByText(/কয়েকটি প্রকাশ্য লেখা থেকে/)).toBeTruthy();
+    expect(screen.getByText("এআই সাজিয়েছে, কর্মী দেখে অনুমতি দিয়েছেন")).toBeTruthy();
+    expect(screen.getByText(/কয়েকটি লেখা থেকে/)).toBeTruthy();
     expect(screen.queryByText(/২টি প্রকাশ্য লেখা/)).toBeNull();
     const links = screen.getAllByRole("link", { name: "মূল লেখা খুলুন" }) as HTMLAnchorElement[];
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/ideas/ID-2026-1001", "/issue/JK-2026-5"]);
@@ -24,8 +24,8 @@ describe("public themes page body (WP 11)", { timeout: 15000 }, () => {
   it("shows the exact count from 5 up and a baseline label for keyword grouping", async () => {
     stub({ "GET /themes": () => json(200, { data: { themes: [theme({ source_count: 7, method: "baseline" })], label: "ai_assisted_staff_approved" } }) });
     render(<ThemesPublic constituency="dhaka-1" />);
-    expect(await screen.findByText(/৭টি প্রকাশ্য লেখা থেকে/)).toBeTruthy();
-    expect(screen.getByText(/সাধারণ পদ্ধতি: শব্দ মিলিয়ে সাজানো/)).toBeTruthy();
+    expect(await screen.findByText(/৭টি লেখা থেকে/)).toBeTruthy();
+    expect(screen.getByText(/সাধারণ নিয়ম: শব্দ মিলিয়ে সাজানো/)).toBeTruthy();
   });
   it("has an empty state and an error state with retry", async () => {
     stub({ "GET /themes": () => json(200, { data: { themes: [], label: "ai_assisted_staff_approved" } }) });
@@ -48,11 +48,11 @@ describe("office themes screen (WP 11)", () => {
       "POST /office/themes/TH-2026-1001/decision": () => { themes = [draft({ status: "approved" })]; return json(200, { data: { ref: "TH-2026-1001", status: "approved" } }); },
     });
     render(<ThemesOffice constituency="dhaka-1" />);
-    expect(await screen.findByText("এখনো কোনো খসড়া নেই")).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "খসড়া বানান" }));
+    expect(await screen.findByText("এখনো কোনো বিষয় নেই")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "বিষয় সাজান" }));
     const card = (await screen.findByRole("heading", { name: "রাস্তার গর্ত" })).closest("article")!;
-    expect(within(card).getByText("খসড়া, এখনো প্রকাশ হয়নি")).toBeTruthy();
-    await userEvent.click(within(card).getByRole("button", { name: "অনুমোদন দিন" }));
+    expect(within(card).getByText("এখনো কেউ দেখতে পাচ্ছে না")).toBeTruthy();
+    await userEvent.click(within(card).getByRole("button", { name: "অনুমতি দিন" }));
     await waitFor(() => expect(calls.filter((c) => c.key === "POST /office/themes/TH-2026-1001/decision").map((c) => c.body)).toEqual([{ decision: "approve" }]));
     expect(await screen.findByText("অনুমোদিত, সবার সামনে আছে")).toBeTruthy();
   });
@@ -72,8 +72,8 @@ describe("office themes screen (WP 11)", () => {
     });
     render(<ThemesOffice constituency="dhaka-1" />);
     await userEvent.click(await screen.findByText("যে লেখাগুলো থেকে এটি এসেছে"));
-    expect(screen.getByText("এই লেখাটি আর প্রকাশ্য নেই")).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "খসড়া বানান" }));
+    expect(screen.getByText("এই লেখাটি আর সবার সামনে নেই")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "বিষয় সাজান" }));
     expect(await screen.findByText(/শুধু অফিস ম্যানেজার আর এমপির আছে/)).toBeTruthy();
   });
 });

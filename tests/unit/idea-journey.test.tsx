@@ -24,7 +24,7 @@ describe("idea journey (WP 3)", () => {
   it("says so when nothing is linked, and hides itself when commitments are off", async () => {
     stub({ "GET /ideas/ID-1": () => json(200, { data: { constituency_key: "dhaka-1" } }), "GET /commitments": () => json(200, { data: [] }) });
     const a = view();
-    expect(await screen.findByText(/কোনো প্রতিশ্রুতি জোড়া হয়নি/)).toBeTruthy();
+    expect(await screen.findByText(/কথা দেওয়া কোনো কাজ এখনো জোড়া হয়নি/)).toBeTruthy();
     a.unmount();
     stub({ "GET /ideas/ID-1": () => json(200, { data: { constituency_key: "dhaka-1" } }), "GET /commitments": () => json(404, { code: "feature_disabled" }) });
     const b = view();

@@ -3,7 +3,7 @@ import { pair } from "./pair";
 /** The office queue's "sort the problems with AI" button and what it shows. Draft wording for native Bangla review. */
 export const aiSortStrings = pair(
   {
-    aisTitle: "এআই দিয়ে অগ্রাধিকার সাজানো",
+    aisTitle: "এআই দিয়ে জরুরি কাজ আগে সাজানো",
     aisButton: "এআই দিয়ে সমস্যাগুলো সাজান",
     aisWorking: "সাজানো হচ্ছে…",
     aisExplain: "বোতাম চাপলেই কেবল খোলা সমস্যার লেখা এআই সেবার কাছে যায় (ফোন, ইমেইল ও আইডি নম্বর আগে মুছে ফেলা হয়)। এআই শুধু পরামর্শ দেয়; কোনো কেসের অবস্থা বা দায়িত্ব বদলায় না।",
@@ -19,13 +19,13 @@ export const aiSortStrings = pair(
     aisErr_not_ready: "এই সুবিধার ডেটাবেস অংশ এখনো চালু হয়নি। ক্রম আগের মতোই আছে।",
     aisErr_feature_disabled: "এই সুবিধা এখন বন্ধ আছে। ক্রম আগের মতোই আছে।",
     aisErr_no_key: "এই সার্ভারে এআই চালু নেই। ক্রম আগের মতোই আছে।",
-    aisErr_timeout: "এআই সময়মতো উত্তর দেয়নি। কিছু সংরক্ষণ হয়নি, ক্রম আগের মতোই আছে।",
+    aisErr_timeout: "এআই সময়মতো উত্তর দেয়নি। কিছু সেভ হয়নি, ক্রম আগের মতোই আছে।",
     aisErr_daily_cap: "আজকের এআই সীমা শেষ। আগামীকাল আবার চেষ্টা করুন। ক্রম আগের মতোই আছে।",
     aisErr_already_running: "আরেকটি সাজানো চলছে। এক-দুই মিনিট পরে আবার দেখুন।",
     aisErr_rate_limited: "খুব ঘন ঘন চাপ দেওয়া হয়েছে। একটু পরে আবার চেষ্টা করুন।",
     aisErr_forbidden: "এই কাজটি করার অনুমতি আপনার নেই।",
-    aisErr_failed: "এআই দিয়ে সাজানো গেল না। কিছু সংরক্ষণ হয়নি, ক্রম আগের মতোই আছে।",
-    aisSortMode: "এআই অগ্রাধিকার (জরুরি আগে)",
+    aisErr_failed: "এআই দিয়ে সাজানো গেল না। কিছু সেভ হয়নি, ক্রম আগের মতোই আছে।",
+    aisSortMode: "এআই সাজানো (জরুরি আগে)",
     aisSortNote: "আগে নিয়মে ধরা জরুরি ঘটনা, তারপর অফিসের ঠিক করা বা এআইয়ের পরামর্শ, বাকিগুলো নিয়মের হিসাবে।",
     aisFilter: "দেখান",
     aisFilterCritical: "শুধু অতি জরুরি",
@@ -50,7 +50,7 @@ export const aiSortStrings = pair(
     aisChangeTo: "অন্য মাত্রা",
     aisChange: "বদলান",
     aisRedo: "আবার সাজান",
-    aisDecided: "সিদ্ধান্ত সংরক্ষিত হলো।",
+    aisDecided: "সিদ্ধান্ত সেভ হলো।",
   },
   {
     aisTitle: "AI priority sort",

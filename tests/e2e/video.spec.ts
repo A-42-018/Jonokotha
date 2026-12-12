@@ -69,8 +69,8 @@ test.describe("record and send a video (NT-V2)", () => {
     expect(await page.evaluate(() => document.querySelectorAll("video").length)).toBe(0);
     await page.getByRole("checkbox", { name: CONSENT }).check();
     await page.getByRole("button", { name: "এবার দেখুন", exact: true }).click({ timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: "দেখে জমা দিন" })).toBeVisible();
-    await page.getByRole("button", { name: "জমা দিন", exact: true }).click({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "দেখে পাঠান" })).toBeVisible();
+    await page.getByRole("button", { name: "পাঠান", exact: true }).click({ timeout: 15_000 });
     await expect(page.getByText("ভিডিও পাঠানো হয়েছে।")).toBeVisible({ timeout: 30_000 });
     expect(seen.filter((s) => !s.startsWith("PUT")).slice(0, 3)).toEqual(["POST report", "POST slot", "POST complete"]);
     expect(seen).toContain("PUT file big");
@@ -84,8 +84,8 @@ test.describe("record and send a video (NT-V2)", () => {
     await page.getByRole("checkbox", { name: CONSENT }).check();
     await context.setOffline(true);
     await page.getByRole("button", { name: "এবার দেখুন", exact: true }).click({ timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: "দেখে জমা দিন" })).toBeVisible();
-    await page.getByRole("button", { name: "জমা দিন", exact: true }).click({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "দেখে পাঠান" })).toBeVisible();
+    await page.getByRole("button", { name: "পাঠান", exact: true }).click({ timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "সমস্যাটি ফোনে রাখা হয়েছে" })).toBeVisible();
     const queued = await page.evaluate(() => JSON.parse(localStorage.getItem("jonokotha:report-queue:v1") ?? "[]"));
     expect(queued).toHaveLength(1);
@@ -107,8 +107,8 @@ test.describe("record and send a video (NT-V2)", () => {
     await recordThreeSeconds(page);
     await page.getByRole("checkbox", { name: CONSENT }).check();
     await page.getByRole("button", { name: "এবার দেখুন", exact: true }).click({ timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: "দেখে জমা দিন" })).toBeVisible();
-    await page.getByRole("button", { name: "জমা দিন", exact: true }).click({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "দেখে পাঠান" })).toBeVisible();
+    await page.getByRole("button", { name: "পাঠান", exact: true }).click({ timeout: 15_000 });
     await expect(page.getByText("আজকের জন্য ভিডিও পাঠানোর সীমা শেষ।")).toBeVisible({ timeout: 30_000 });
     expect(await page.evaluate(() => localStorage.getItem("jonokotha:media-waiting"))).toBeNull();
   });

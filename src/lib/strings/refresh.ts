@@ -5,7 +5,7 @@ export const refresh = pair(
   {
     rfWelcome: "স্বাগতম",
     rfWelcomeSub: "সবাই মিলে এলাকাকে আরও ভালো করি।",
-    rfStatsAria: "এলাকার সারসংক্ষেপ",
+    rfStatsAria: "এলাকা এক নজরে",
     rfStatIssues: "সমস্যা",
     rfStatResolved: "সমাধান",
     rfStatProgress: "চলমান",
@@ -21,7 +21,7 @@ export const refresh = pair(
     rfDonutTotal: "মোট",
     rfDonutSummary: "মোট {n}টি সমস্যার ধরন অনুযায়ী ভাগ",
     rfResolvedPct: "সমাধান হয়েছে",
-    rfRecent: "সাম্প্রতিক কার্যক্রম",
+    rfRecent: "সম্প্রতি যা হয়েছে",
     rfNewsTitle: "এলাকার খবর",
     rfNewsSample: "নমুনা: নিচের কিছু সমস্যা দেখানোর জন্য বানানো, বাস্তব নয়।",
     rfNewsAll: "সব সমস্যা",

@@ -1,7 +1,11 @@
 import { FLAGS } from "./flags";
+import type { HomeRole } from "./landing";
 
 /** One place for citizen navigation (masterplan 6.1 and 6.2), used by the desktop top bar and the "more" lists. */
-export interface NavItem { href: string; key: "navHome" | "navArea" | "navProjects" | "navIdeas" | "navAskMp" | "navFindMp" | "navPolls" | "navHelp" | "navConsult" | "navTerms" | "navAbout" | "navCommit" | "navPriority" | "navNotices" }
+export interface NavItem { href: string; key: "navHome" | "navArea" | "navProjects" | "navIdeas" | "navAskMp" | "navFindMp" | "navPolls" | "navHelp" | "navConsult" | "navTerms" | "navAbout" | "navCommit" | "navPriority" | "navNotices" | "officeCta" | "rnIssues" | "rnQuestions" | "rnIdeas" | "rnMine" | "rnMap" | "rnAgency" | "rnAdmin" | "rnUsers" | "rnVerify" | "rnModeration" | "rnPublish" }
+
+/** The working role a menu is built for; null is a citizen or a visitor. */
+export type MenuRole = HomeRole | "publisher" | null;
 
 export function primaryNav(flags: { consultations: boolean; notices?: boolean } = FLAGS): NavItem[] {
   return [
@@ -26,4 +30,31 @@ export function moreNav(flags: { commitments: boolean; priorities: boolean } = F
     { href: "/about", key: "navAbout" },
     { href: "/terms", key: "navTerms" },
   ];
+}
+
+/** A person with a working role sees the pages of that job, not the citizen ones (no "report a problem", ideas or ask-your-MP). */
+const OFFICE: NavItem[] = [{ href: "/office", key: "officeCta" }, { href: "/office/issues", key: "rnIssues" }, { href: "/office/questions", key: "rnQuestions" }, { href: "/office/ideas", key: "rnIdeas" }];
+const ROLE_BAR: Record<Exclude<MenuRole, null>, NavItem[]> = {
+  mp: OFFICE,
+  office_manager: OFFICE,
+  case_officer: [{ href: "/office/mine", key: "rnMine" }, { href: "/office/map", key: "rnMap" }],
+  agency_liaison: [{ href: "/office/agency", key: "rnAgency" }],
+  publisher: [{ href: "/publish", key: "rnPublish" }],
+  moderator: [{ href: "/admin/moderation", key: "rnModeration" }],
+  admin: [{ href: "/admin", key: "rnAdmin" }, { href: "/admin/users", key: "rnUsers" }, { href: "/admin/verification", key: "rnVerify" }, { href: "/admin/moderation", key: "rnModeration" }],
+};
+/** Public pages still useful to someone at work. */
+const ROLE_MORE = ["/area", "/projects", "/help", "/about", "/terms"];
+
+/** The few links the desktop bar shows by name, Home first; every other page is under "More". */
+const BAR = ["/", "/area", "/notices", "/ideas", "/ask"];
+/** How many of them are named between 1024px and 1280px; the rest of the bar moves into "More" there. */
+export const BAR_AT_LG = 4;
+export function barNav(role: MenuRole = null): NavItem[] {
+  if (!role) return primaryNav().filter((i) => BAR.includes(i.href));
+  return [{ href: "/", key: "navHome" }, ...ROLE_BAR[role], ...primaryNav().filter((i) => i.href === "/notices")];
+}
+export function overflowNav(role: MenuRole = null): NavItem[] {
+  if (role) return [...primaryNav(), ...moreNav()].filter((i) => ROLE_MORE.includes(i.href));
+  return [...primaryNav().filter((i) => !BAR.includes(i.href)), ...moreNav()];
 }
