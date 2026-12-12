@@ -19,14 +19,17 @@ const focus = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visi
 export default function HomeHero({ t, areaName }: { t: Dict; areaName: string }) {
   return (
     <section aria-labelledby="home-hero" className="jk-hero relative -mx-4 -mt-6 overflow-hidden sm:-mx-6 lg:-mx-8 min-[90rem]:mx-0 min-[90rem]:mt-0 min-[90rem]:rounded-3xl">
-      <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 pt-8 text-center sm:px-6 sm:pt-12 lg:pt-16 2xl:max-w-4xl 2xl:pt-20">
+      <div className="relative z-10 mx-auto flex max-w-3xl lg:max-w-5xl flex-col items-center px-4 pt-8 text-center sm:px-6 sm:pt-12 lg:pt-16 2xl:max-w-6xl 2xl:pt-20">
         <BanglaToday className="rounded-full border border-civic/20 bg-white/70 px-3 py-1 text-sm font-medium text-ink-2 xl:text-base" />
-        <h1 id="home-hero" className="mt-4 text-balance text-[1.85rem] font-bold leading-tight text-foreground sm:text-4xl lg:text-5xl lg:leading-[1.15] 2xl:text-6xl">{t.tagline}</h1>
+        <h1 id="home-hero" className="mt-4 text-balance text-[1.6rem] font-bold leading-tight text-foreground sm:text-4xl lg:text-5xl lg:leading-[1.15] 2xl:text-6xl">
+          {/* On wide screens the headline is two lines, broken after its comma. */}
+          {t.tagline.split(/(?<=,) /).map((part) => <span key={part} className="lg:block">{part} </span>)}
+        </h1>
         <p className="jk-body mt-3 max-w-xl text-pretty text-ink-2 lg:text-xl 2xl:max-w-2xl">{t.hmHeroSub}</p>
 
         <Link
           href="/report"
-          className={`jk-lift jk-glow group mt-6 flex min-h-16 w-full max-w-2xl items-center gap-2 rounded-full border border-line bg-white p-2 ps-2.5 text-start transition-colors hover:border-civic/50 sm:gap-3 lg:mt-8 2xl:max-w-3xl 2xl:min-h-[4.5rem] ${focus}`}
+          className={`jk-lift jk-glow group mt-6 flex min-h-16 w-full max-w-2xl lg:max-w-3xl items-center gap-2 rounded-full border border-line bg-white p-2 ps-2.5 text-start transition-colors hover:border-civic/50 sm:gap-3 lg:mt-8 2xl:max-w-4xl 2xl:min-h-[4.5rem] ${focus}`}
         >
           <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full bg-civic/10 text-civic">
             <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
