@@ -53,6 +53,8 @@ NT_VIEWS.push("public_idea_links", "public_event_outcomes");
 NT_VIEWS.push("public_notices", "public_notice_files", "public_notice_areas", "public_board_items");   // NT-N2 (0307)
 // Case history, office work and sign-in (migrations 0099-0110). Their rules are tested in tests/db: event-chain, triage-shadow, office-operations, mfa-recovery.
 const OPS_TABLES = ["chain_meta", "issue_chain_heads", "chain_fingerprints", "issue_opens", "triage_shadow", "issue_steps", "mfa_recovery_codes"];
+// AI priority sort (0317): staff of the area read; only audited functions write. Tested in tests/db/ai-priority.test.ts.
+OPS_TABLES.push("ai_priority_runs", "ai_priorities");
 const PUBLIC_VIEWS = ["public_analytics_reports", "public_announcements", "public_case_events", "public_cases", "public_ideas", "public_project_milestones", "public_projects", "public_question_messages", "public_questions"];
 const ANON_READABLE = ["agencies", "constituencies", "issue_categories", "issue_transitions", "knowledge_sources", "office_permissions", "representative_constituencies", "representative_fields", "representatives"];
 
