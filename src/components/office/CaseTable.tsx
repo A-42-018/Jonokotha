@@ -18,6 +18,11 @@ import { assignTo, fetchMyId } from "@/lib/office-api";
 import { casesToCsv, filterCases, NO_CASE_FILTER, type CaseFilter } from "@/lib/office";
 import { CATEGORIES } from "@/lib/categories";
 import { NO_SIGNALS, SORT_MODES, sortRows, type QueueSignals, type SortMode } from "@/lib/office-queue";
+import type { AiPriority, AiSortRun } from "@/lib/ai-sort";
+import { isCritical } from "@/lib/ai-sort";
+import { detectEmergency } from "@/lib/emergency";
+import AiSortBar from "./AiSortBar";
+import AiPriorityCell from "./AiPriorityCell";
 import { PriorityCell, TimerCell } from "./QueueCells";
 import { type CaseRecord, type Status } from "@/lib/types";
 
@@ -32,8 +37,9 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
  * Staff case table: filters, saved filters, ordering, bulk assign with confirmation, CSV export. Staff-only page (guardStaff).
  * `signals` (WP 15 a) adds the suggested priority from the WP 4 rules, the reply-time goal of each case and the "again" and nudge flags.
  * Without it (or where a part is missing) the columns say "not rated" or "no goal set"; nothing is guessed.
+ * `aiSort` adds the "sort the problems with AI" button. Nothing is sent to a model until a person presses it.
  */
-export default function CaseTable({ cases, signals = NO_SIGNALS, now }: { cases: CaseRecord[]; signals?: QueueSignals; now?: number }) {
+export default function CaseTable({ cases, signals: given = NO_SIGNALS, now, aiSort }: { cases: CaseRecord[]; signals?: QueueSignals; now?: number; aiSort?: { constituency: string; canSort: boolean; canDecide: boolean } }) {
   const t = useT();
   const lang = useLang();
   const toast = useToast();
@@ -46,11 +52,22 @@ export default function CaseTable({ cases, signals = NO_SIGNALS, now }: { cases:
   const [dlg, setDlg] = useState(false);
   const [sort, setSort] = useState<SortMode>("newest");
   const [clock] = useState(() => now ?? Date.now());
-  const rows = useMemo(() => sortRows(filterCases(cases, f, NO_ASSIGN), sort, signals), [cases, f, sort, signals]);
+  // What this page view has sorted or decided, on top of what the server sent.
+  const [aiNew, setAiNew] = useState<Record<string, AiPriority>>({});
+  const [aiRun, setAiRun] = useState<AiSortRun | null>(null);
+  const [criticalOnly, setCriticalOnly] = useState(false);
+  const signals = useMemo<QueueSignals>(() => (aiSort ? { ...given, ai: { items: { ...given.ai?.items, ...aiNew }, lastRun: aiRun ?? given.ai?.lastRun ?? null } } : given), [given, aiSort, aiNew, aiRun]);
+  const ai = signals.ai?.items;
+  const hasAi = !!ai && cases.some((c) => ai[c.ref]);
+  const rows = useMemo(() => {
+    const found = filterCases(cases, f, NO_ASSIGN);
+    const shown = criticalOnly ? found.filter((c) => isCritical(signals.ai?.items[c.ref], signals.suggested[c.ref]?.level, detectEmergency(`${c.title}\n${c.description}`) !== null)) : found;
+    return sortRows(shown, sort, signals);
+  }, [cases, f, sort, signals, criticalOnly]);
   const timers = useMemo(() => new Map((signals.state?.items ?? []).map((x) => [x.ref, x])), [signals]);
   const again = useMemo(() => new Set((signals.again?.items ?? []).map((x) => x.ref)), [signals]);
   const rung = useMemo(() => new Map((signals.nudge?.items ?? []).map((x) => [x.ref, x.rung])), [signals]);
-  const showUnavailable = !signals.state && !signals.again && !signals.nudge && Object.keys(signals.suggested).length === 0 && signals !== NO_SIGNALS;
+  const showUnavailable = !given.state && !given.again && !given.nudge && Object.keys(given.suggested).length === 0 && given !== NO_SIGNALS;
   const allOn = rows.length > 0 && rows.every((r) => sel.includes(r.ref));
   const toggle = (ref: string) => setSel((s) => (s.includes(ref) ? s.filter((x) => x !== ref) : [...s, ref]));
 
@@ -81,11 +98,13 @@ export default function CaseTable({ cases, signals = NO_SIGNALS, now }: { cases:
   return (
     <section aria-labelledby="cases-h" className="space-y-3">
       <h2 id="cases-h" className="jk-h2">{t.queue}</h2>
+      {aiSort && <AiSortBar cases={cases} constituency={aiSort.constituency} canSort={aiSort.canSort} ai={signals.ai ?? null} onSorted={(r) => { setAiNew((m) => ({ ...m, ...r.items })); if (r.lastRun) setAiRun(r.lastRun); if (r.sorted > 0) setSort("ai"); }} />}
       <form role="search" onSubmit={(e) => e.preventDefault()} className="jk-card grid gap-3 rounded-2xl p-3 sm:grid-cols-2 lg:grid-cols-4">
         <Input label={t.odSearch} type="search" hint={t.srBanglish} value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
         <Select label={t.odStatus} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as CaseFilter["status"] })} options={[{ value: "all", label: t.odAll }, ...STATUSES.map((s) => ({ value: s, label: t.statuses[s] }))]} />
-        <Select label={t.q15SortLabel} value={sort} onChange={(e) => setSort(e.target.value as SortMode)} options={SORT_MODES.map((m) => ({ value: m, label: t[`q15Sort_${m}` as const] }))} hint={t.q15SortNote} />
+        <Select label={t.q15SortLabel} value={sort} onChange={(e) => setSort(e.target.value as SortMode)} options={[...SORT_MODES.map((m) => ({ value: m, label: t[`q15Sort_${m as "newest" | "serious" | "due"}` as const] })), ...(hasAi ? [{ value: "ai", label: t.aisSortMode }] : [])]} hint={sort === "ai" ? t.aisSortNote : t.q15SortNote} />
         <Select label={t.odCategory} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as CaseFilter["category"] })} options={[{ value: "all", label: t.odAll }, ...CATEGORIES.map((c) => ({ value: c, label: t.cats[c] }))]} />
+        {hasAi && <Select label={t.aisFilter} value={criticalOnly ? "critical" : "all"} onChange={(e) => setCriticalOnly(e.target.value === "critical")} options={[{ value: "all", label: t.odAll }, { value: "critical", label: t.aisFilterCritical }]} />}
       </form>
 
       <details className="rounded-2xl px-3">
@@ -133,7 +152,7 @@ export default function CaseTable({ cases, signals = NO_SIGNALS, now }: { cases:
             </thead>
             <tbody role="rowgroup" className="divide-y divide-slate-100">
               {rows.map((c) => (
-                <tr role="row" key={c.ref} className="hover:bg-slate-50">
+                <tr role="row" key={c.ref} className={ai?.[c.ref] ? undefined : "hover:bg-slate-50"}>
                   <td role="cell" className="px-2 py-1"><label className="flex min-h-11 min-w-11 items-center justify-center"><input type="checkbox" className="size-5 accent-civic" checked={sel.includes(c.ref)} onChange={() => toggle(c.ref)} /><span className="sr-only">{fillNum(t.odSelectRow, { ref: c.ref }, lang)}</span></label></td>
                   {/* A long unbroken title (a pasted web address) is cut after two lines instead of widening the table. The number sits under it, which saves a column. */}
                   <td role="cell" className="jk-rows-title min-w-44 max-w-xs px-2 py-1 font-medium">
@@ -144,7 +163,11 @@ export default function CaseTable({ cases, signals = NO_SIGNALS, now }: { cases:
                   <td role="cell" className="max-w-40 px-2 py-1"><span className="line-clamp-2 min-w-24 [overflow-wrap:anywhere]">{c.area || t.ofNoArea}</span></td>
                   {/* Fixed minimum widths keep the chips and the reply goal on one or two lines; the table scrolls sideways before it squeezes them. */}
                   <td role="cell" className="min-w-36 px-2 py-1"><StatusChip status={c.status} label={t.statuses[c.status]} /></td>
-                  <td role="cell" data-label={t.q15ColPriority} className="min-w-20 px-2 py-1"><PriorityCell s={signals.suggested[c.ref]} /></td>
+                  <td role="cell" data-label={t.q15ColPriority} className={ai?.[c.ref] ? "min-w-26 max-w-44 px-2 py-1" : "min-w-20 px-2 py-1"}>
+                    {aiSort && ai?.[c.ref]
+                      ? <AiPriorityCell record={c} ai={ai[c.ref]} rules={signals.suggested[c.ref]} constituency={aiSort.constituency} canDecide={aiSort.canDecide} canSort={aiSort.canSort} onChange={(next) => setAiNew((m) => ({ ...m, [c.ref]: next }))} />
+                      : <PriorityCell s={signals.suggested[c.ref]} />}
+                  </td>
                   <td role="cell" data-label={t.q15ColTimer} className="min-w-28 px-2 py-1"><TimerCell timer={timers.get(c.ref)} now={clock} /></td>
                   <td role="cell" className="px-2 py-1"><span className="inline-flex flex-wrap gap-1">
                     {again.has(c.ref) && <Badge tone="warning">{t.ooAgainBadge}</Badge>}
