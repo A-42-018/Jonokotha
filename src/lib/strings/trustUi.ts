@@ -22,11 +22,6 @@ export const trustUi = pair(
     tuTrustLink: "স্বচ্ছতার পাতা",
     tuTrustLink2: "আমরা কী ব্যবহার করি",
     // Channels (U6)
-    tuChTitle: "এসএমএস ও হোয়াটসঅ্যাপে জানানো",
-    tuChBody: "ভবিষ্যতে অ্যাপ ছাড়াই এসএমএস বা হোয়াটসঅ্যাপে সমস্যা জানানো যাবে, এমন পরিকল্পনা আছে।",
-    tuChPlanned: "পরিকল্পনা: এখনও চালু হয়নি",
-    tuChNow: "আজ অ্যাপে বা ওয়েবসাইটে সমস্যা জানান।",
-    tuChMore: "চ্যানেল সম্পর্কে",
     // AI note (U8)
     tuAiNote: "এটি একটি পরামর্শ, সরকারি সিদ্ধান্ত নয়। চূড়ান্ত সিদ্ধান্ত মানুষ নেয়।",
     // FAQ (U10)
@@ -63,11 +58,6 @@ export const trustUi = pair(
     tuTrust3Body: "Every status change is on the public page with its time. Your phone or email is never shown there.",
     tuTrustLink: "Transparency page",
     tuTrustLink2: "What we use",
-    tuChTitle: "Reporting by SMS and WhatsApp",
-    tuChBody: "We plan to let you report by SMS or WhatsApp without the app.",
-    tuChPlanned: "Planned: not connected yet",
-    tuChNow: "Today, report in the app or on the website.",
-    tuChMore: "About channels",
     tuAiNote: "This is a suggestion, not an official decision. A person makes the final decision.",
     tuFaqTitle: "Common questions",
     tuFaq1Q: "Can everyone see my name?",
