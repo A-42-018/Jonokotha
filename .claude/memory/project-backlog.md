@@ -200,3 +200,5 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 - 2026-12-12 (AI security session): branch `ai-security` (not pushed, merged or deployed): input cleaning and redaction, one guarded model path with an hourly call budget, part of the CSP enforced, red-team set. No live model or database tests. Owner items and figures: `docs/aibc/ai-security.md`.
 
 - 2026-12-12: ai-sort (button, switch off, migration 0317 NOT applied, no real model run) and ai-security (limits, answer redaction, leaner run log; five of six checks partly met) merged to main. Webbook: 154 built, 38 partial, 0 planned of 192.
+
+- 2026-12-12: migration 0317 APPLIED to production and switch ai_priority_sort turned on (audited), with the user's yes; NEXT_PUBLIC_FLAG_AI_SORT=1 only in local .env.local (not on the host). The real sort button has not been pressed.

@@ -248,3 +248,4 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-12: "update the webbook with the new sign-in". Outcome: 3 entries added, rebuilt and checked.
 - 2026-12-12: diagram of six AI checks, "add this rules in readme". Outcome: README section added; ai-security session asked to record status per check.
 - 2026-12-12: "update the webbook then merge and oush". Outcome: both branches merged, webbook updated, pushed.
+- 2026-12-12: "Yes, apply and switch". Outcome: 0317 applied, AI sort switched on; real button not pressed.
