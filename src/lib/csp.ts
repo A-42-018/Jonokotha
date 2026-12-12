@@ -1,6 +1,5 @@
-// Content-Security-Policy the UI needs (task 3.6). NOT applied by the frontend: response headers belong to the backend
-// (src/proxy.ts / next.config.ts). docs/aibc/security-ui.md says how to switch it on; tests/e2e/security.spec.ts proves
-// the app runs without a single violation under this policy.
+// Content-Security-Policy the UI needs (task 3.6), sent by src/proxy.ts through security-headers.ts. docs/aibc/security-ui.md says how to
+// enforce the full policy; tests/e2e/security.spec.ts checks pages against it.
 
 import { AVATAR_CSP } from "./accountLabel";
 
@@ -10,6 +9,12 @@ export interface CspOptions {
   /** Per-request nonce from the proxy. Without it the policy falls back to 'unsafe-inline' (Next.js inlines hydration data). */
   nonce?: string;
 }
+
+/**
+ * Always enforced, also while the full policy only reports: no plug-ins, no <base> that moves relative links elsewhere, forms post to this
+ * site only, and no other page may frame this one. None of these limits which scripts, pictures or connections a page may use.
+ */
+export const BASELINE_CSP = "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
 const origin = (u?: string) => { try { return u ? new URL(u).origin : ""; } catch { return ""; } };
 
