@@ -26,8 +26,8 @@ export async function POST(req: Request) {
     const weak = out.source === "kb" || out.intent === "out_of_scope" || (out.source === "rules" && out.confidence < 0.8 && !out.intent.startsWith("nav_") && out.intent !== "page_help");
     if (weak && c.user && aiAvailable() && (await flagState(c.sb, "helper_ai"))?.enabled === true) {
       const last = [...b.messages].reverse().find((m) => m.role === "user")?.text ?? "";
-      const ai = await helperAi(last, out.lang, b.page, liveFlags(), { actorId: c.user.id, requestId: c.rid, simpleLanguage: (await styleFor(c.sb, c.user.id)).simpleLanguage });
-      if (ai) return { data: { ...out, blocks: ai.blocks, source: "ai" as const, intent: "ai_answer", mood: "talk" as const } };
+      const ai = await helperAi(last, out.lang, b.page, liveFlags(), { actorId: c.user.id, requestId: c.rid, simpleLanguage: (await styleFor(c.sb, c.user.id)).simpleLanguage, pageLang: b.lang });
+      if (ai) return { data: { ...out, blocks: ai.blocks, lang: ai.lang, source: "ai" as const, intent: "ai_answer", mood: "talk" as const } };
     }
     return { data: out };
   });
