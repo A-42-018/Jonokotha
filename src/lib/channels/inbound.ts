@@ -28,8 +28,8 @@ export const T = {
   photoNote: "জনকথা: এখন শুধু লেখা নিতে পারি। ছবি বা লোকেশন অ্যাপে যোগ করুন। / Text only for now; add photos or location in the app.",
   needArea: "জনকথা: রিপোর্ট করতে আগে অ্যাপে আপনার এলাকার খবর রাখুন। / Follow your area in the app first, then send again.",
   limit: "জনকথা: আজকের রিপোর্টের সীমা শেষ। কাল আবার চেষ্টা করুন। / Today's report limit is reached. Try again tomorrow.",
-  cancelled: "জনকথা: খসড়া বাতিল হয়েছে। / The draft was cancelled.",
-  draft: (title: string, cat: string) => `জনকথা: খসড়া — ${title} (${cat})। ঠিক থাকলে “হ্যাঁ” লিখুন, বাতিল করতে “না”। / Draft: ${title}. Reply yes to send, no to cancel.`,
+  cancelled: "জনকথা: লেখাটি বাতিল হয়েছে। / The draft was cancelled.",
+  draft: (title: string, cat: string) => `জনকথা: আপনার লেখা — ${title} (${cat})। ঠিক থাকলে “হ্যাঁ” লিখুন, বাতিল করতে “না”। / Draft: ${title}. Reply yes to send, no to cancel.`,
   created: (ref: string) => `জনকথা: রিপোর্ট জমা হয়েছে। নম্বর ${ref}। / Report sent. Reference ${ref}.`,
 };
 const DAILY_LIMIT = 10, HOURLY_INBOUND_LIMIT = 30;

@@ -34,7 +34,7 @@ export const funding = pair(
     whfReportTitle: "বার্ষিক হিসাব",
     whfReportPending: "প্রথম বার্ষিক হিসাব এখনো প্রকাশিত হয়নি।",
     whfReportLink: "সর্বশেষ বার্ষিক হিসাব",
-    whfUpdated: "সর্বশেষ হালনাগাদ",
+    whfUpdated: "শেষ বদল",
     whfContact: "অর্থায়ন নিয়ে প্রশ্ন থাকলে লিখুন:",
     footFunding: "কারা অর্থ দেয়",
     footForOffices: "অফিসের জন্য",

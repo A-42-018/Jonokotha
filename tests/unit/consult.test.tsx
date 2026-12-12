@@ -149,7 +149,7 @@ describe("office consultations", () => {
     stub({});
     render(<ConsultationsOffice constituency="demo-1" />);
     expect(await screen.findByRole("heading", { name: /চালু হয়নি/ })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "খসড়া বানান" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "লেখা তৈরি করুন" })).toBeNull();
   });
   it("checks the form first, then creates a draft with the seed lines and an end-of-day Dhaka closing time", async () => {
     const day = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
@@ -160,16 +160,16 @@ describe("office consultations", () => {
     });
     const u = userEvent.setup();
     render(<ConsultationsOffice constituency="demo-1" />);
-    await u.click(await screen.findByRole("button", { name: "খসড়া বানান" }));
+    await u.click(await screen.findByRole("button", { name: "লেখা তৈরি করুন" }));
     expect(await screen.findByText(/১০ থেকে ২০০ অক্ষর/, { selector: "p" })).toBeInTheDocument();
     expect(calls.some((c) => c.key === "POST /office/consultations")).toBe(false);
     await u.type(screen.getByLabelText("প্রশ্ন"), "কোন কাজ আগে দরকার?");
     await u.type(screen.getByLabelText(/শুরুর বাক্য/), "রাস্তা আগে{enter}বাতি আগে");
     await u.type(screen.getByLabelText("শেষ হওয়ার তারিখ"), day);
-    await u.click(screen.getByRole("button", { name: "খসড়া বানান" }));
+    await u.click(screen.getByRole("button", { name: "লেখা তৈরি করুন" }));
     await waitFor(() => expect(calls.find((c) => c.key === "POST /office/consultations")?.body).toMatchObject({ constituency: "demo-1", seed_statements: ["রাস্তা আগে", "বাতি আগে"], closes_at: `${day}T23:59:00+06:00` }));
     // the draft opens: a statement waiting for review can be approved, and opening needs two approved statements
-    expect(await screen.findByRole("button", { name: "অনুমোদন করুন" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "অনুমতি দিন" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "মতামত চালু করুন" })).toBeNull();
     expect(screen.getByText("চালু করতে কমপক্ষে ২টি অনুমোদিত বাক্য লাগে।")).toBeInTheDocument();
   });

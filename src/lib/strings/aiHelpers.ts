@@ -34,7 +34,7 @@ export const aiHelpers = pair(
     inNoAccess: "এটি দেখার অনুমতি আপনার নেই।",
     inPeriod: "গত {n} দিন",
     inStatus_draft: "এখনো দেখা হয়নি",
-    inStatus_reviewed: "পর্যালোচিত",
+    inStatus_reviewed: "দেখা হয়েছে",
     inStatus_shared: "সবার জন্য প্রকাশিত",
     inStatus_withdrawn: "তুলে নেওয়া হয়েছে",
     inCases: "যে সমস্যাগুলো থেকে এসেছে",

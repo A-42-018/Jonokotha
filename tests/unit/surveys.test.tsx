@@ -80,7 +80,7 @@ describe("office polls and surveys", () => {
     stub({});
     render(<PollsOffice constituency="demo-1" surveys={false} />);
     expect(await screen.findByText(/সার্ভারে এখনও নেই/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "খসড়া বানান" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "জরিপ লেখা শুরু করুন" })).toBeNull();
   });
   it("checks the poll form, creates a draft, and asks before opening it", async () => {
     const day = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
@@ -92,12 +92,12 @@ describe("office polls and surveys", () => {
     });
     const u = userEvent.setup();
     render(<PollsOffice constituency="demo-1" surveys={false} />);
-    await u.click(await screen.findByRole("button", { name: "খসড়া বানান" }));
+    await u.click(await screen.findByRole("button", { name: "জরিপ লেখা শুরু করুন" }));
     expect(await screen.findByText("প্রশ্ন ৫ থেকে ২০০ অক্ষরের হতে হবে।")).toBeInTheDocument();
     await u.type(screen.getByLabelText("প্রশ্ন (৫ থেকে ২০০ অক্ষর)"), "কোন কাজ আগে?");
     await u.type(screen.getByLabelText(/পছন্দগুলো/), "রাস্তা{enter}বাতি");
     await u.type(screen.getByLabelText(/শেষ হওয়ার তারিখ/), day);
-    await u.click(screen.getByRole("button", { name: "খসড়া বানান" }));
+    await u.click(screen.getByRole("button", { name: "জরিপ লেখা শুরু করুন" }));
     await waitFor(() => expect(calls.find((c) => c.key === "POST /office/polls")?.body).toEqual({ constituency: "demo-1", question: "কোন কাজ আগে?", options: ["রাস্তা", "বাতি"], results_visibility: "after_close", closes_at: `${day}T23:59:00+06:00` }));
     await u.click(await screen.findByRole("button", { name: "চালু করুন" }));
     expect(calls.some((c) => c.key.endsWith("/publish"))).toBe(false);
@@ -112,14 +112,14 @@ describe("office polls and surveys", () => {
     const u = userEvent.setup();
     render(<PollsOffice constituency="demo-1" surveys />);
     const form = (await screen.findByRole("heading", { name: "নতুন সার্ভে" })).closest("form") as HTMLElement;
-    await u.click(within(form).getByRole("button", { name: "খসড়া বানান" }));
+    await u.click(within(form).getByRole("button", { name: "জরিপ লেখা শুরু করুন" }));
     expect(await within(form).findByText("শিরোনাম ৫ থেকে ১৫০ অক্ষরের হতে হবে।")).toBeInTheDocument();
     await u.type(within(form).getByLabelText(/শিরোনাম/), "রাস্তার কাজ কেমন?");
     await u.type(within(form).getByLabelText("প্রশ্ন ১"), "কাজ কেমন হয়েছে?");
     await u.click(within(form).getByRole("button", { name: "বাছাইয়ের প্রশ্ন যোগ করুন" }));
     await u.type(within(form).getByLabelText("প্রশ্ন ২"), "কোনটা আগে করবেন?");
     await u.type(within(form).getByLabelText(/পছন্দগুলো/), "রাস্তা{enter}বাতি");
-    await u.click(within(form).getByRole("button", { name: "খসড়া বানান" }));
+    await u.click(within(form).getByRole("button", { name: "জরিপ লেখা শুরু করুন" }));
     await waitFor(() => expect(calls.find((c) => c.key === "POST /office/surveys")?.body).toEqual({ constituency: "demo-1", title: "রাস্তার কাজ কেমন?", questions: [{ kind: "rating", prompt: "কাজ কেমন হয়েছে?" }, { kind: "choice", prompt: "কোনটা আগে করবেন?", options: ["রাস্তা", "বাতি"] }] }));
   });
 });

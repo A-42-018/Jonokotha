@@ -39,7 +39,7 @@ describe("Bangla strings follow §19.1 and §19.2", () => {
     expect(bn.filter(([, s]) => formal.test(s))).toEqual([]);
   });
   it("one plain word for one thing: the old harder words do not come back", () => {
-    const old = /(সাইন[ -]?(ইন|আউট)|রেফারেন্স|অনুসরণ|জনপ্রতিনিধি|পর্যালোচনা)/;
+    const old = /(সাইন[ -]?(ইন|আউট)|রেফারেন্স|রেফার |অনুসরণ|জনপ্রতিনিধি|পর্যালোচ|খসড়া|অনুমোদন|প্রতিশ্রুতি|প্রকাশ্য|সম্মতি|হালনাগাদ|সংরক্ষ|সারসংক্ষেপ)/;
     expect(bn.filter(([, s]) => old.test(s))).toEqual([]);
   });
   it("sentences stay short (about 12 words, never more than 20)", () => {
