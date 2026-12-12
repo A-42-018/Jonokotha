@@ -81,7 +81,7 @@ describe("for and against (F7.4)", () => {
     const u = userEvent.setup();
     const a = render(<QueryProvider><IdeaDiscussion refId="ID-1" signedIn={false} /></QueryProvider>);
     await u.click(await screen.findByRole("button", { name: "পক্ষে-বিপক্ষের কথা দেখুন" }));
-    expect(await screen.findByRole("link", { name: "কথা যোগ করতে সাইন ইন করুন" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "কথা যোগ করতে লগইন করুন" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "কাজের কথা" })).toBeNull();
     a.unmount();
     stub({ "GET /features": () => json(200, { data: [{ key: "idea_arguments", enabled: true }] }) });

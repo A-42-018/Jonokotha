@@ -42,7 +42,7 @@ describe("voice navigation: flags and sign-in", () => {
     const p = navigateTo("রিপোর্ট করতে চাই", off)!;
     const out = toTarget(p, "bn", false, (x) => `/login?need=1&next=${encodeURIComponent(x)}`);
     expect(out.href).toBe("/login?need=1&next=%2Freport");
-    expect(out.say).toContain("সাইন ইন");
+    expect(out.say).toContain("লগইন");
     expect(toTarget(p, "bn", true, (x) => x).href).toBe("/report");
   });
   it("only fixed, same-site hrefs; no staff, admin or developer pages", () => {

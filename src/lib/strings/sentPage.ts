@@ -10,7 +10,7 @@ export const sentPage = pair(
     snAck: "অফিসের সাড়া",
     snUpdate: "পরবর্তী আপডেট",
     snAbout: "প্রায় {time}",
-    snScan: "রসিদটি যাচাই করতে স্ক্যান করুন",
+    snScan: "রসিদ আসল কি না দেখতে স্ক্যান করুন",
     snPrint: "রসিদ ছাপুন / পিডিএফ",
     snNoPersonal: "রসিদে আপনার ব্যক্তিগত তথ্য থাকে না।",
     snProgress: "সমস্যার অগ্রগতি দেখুন",

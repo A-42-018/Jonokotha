@@ -32,7 +32,7 @@ describe("community priorities for citizens", () => {
     stub({});
     render(<PrioritiesPanel constituency="demo-1" signedIn loginHref="/login" />);
     expect(screen.getByRole("note")).toHaveTextContent("কোনো সিদ্ধান্ত, বাজেটের ভোট বা প্রতিশ্রুতি নয়");
-    expect(await screen.findByRole("heading", { name: "অগ্রাধিকারের পাতা এখনো চালু হয়নি" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "কোন কাজ আগে, সেই পাতা এখনো চালু হয়নি" })).toBeInTheDocument();
   });
   it("lets a person pick up to 5, reorder, and sends the ids in order with PUT", async () => {
     const calls = stub({ "GET /priorities": () => json(200, { data: [row] }), "GET /priorities/PRI-1": () => json(200, { data: full }), "PUT /priorities/PRI-1/ranking": () => json(200, { data: {} }) });
@@ -61,7 +61,7 @@ describe("community priorities for citizens", () => {
     a.unmount();
     stub({ "GET /priorities": () => json(200, { data: [row] }), "GET /priorities/PRI-1": () => json(200, { data: full }) });
     render(<PrioritiesPanel constituency="demo-1" signedIn={false} loginHref="/login?next=/priorities" />);
-    expect(await screen.findByRole("link", { name: /সাইন ইন/ })).toHaveAttribute("href", "/login?next=/priorities");
+    expect(await screen.findByRole("link", { name: /লগইন/ })).toHaveAttribute("href", "/login?next=/priorities");
     expect(screen.queryByRole("button", { name: /যোগ করুন/ })).toBeNull();
   });
   it("a closed round shows results as points with the scoring rule, only when the server allows", async () => {

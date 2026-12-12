@@ -32,7 +32,7 @@ describe("I also ask this (WP 3)", () => {
     stub({ "GET /questions": () => json(200, { data: [pq], page: { next_cursor: null, limit: 10 } }), "GET /question-supports": () => json(200, { data: [{ ref: "Q-1", support_count: 7, has_supporters: true, mine: false }] }) });
     view(false);
     expect(await screen.findByText("৭ জন জানতে চান")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "যোগ দিতে সাইন ইন করুন" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "যোগ দিতে লগইন করুন" })).toBeTruthy();
   });
   it("reads the server's reasons", () => {
     expect(supportProblem(new ApiError("x", 422, { _: "own_question" }))).toBe("own");

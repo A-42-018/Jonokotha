@@ -42,7 +42,7 @@ export const DEMO_FEATURES: DemoFeature[] = [
   { id: "mp", icon: "/illustrations/spot-find-mp.svg", title: bi("প্রতিনিধি খুঁজুন", "Find your representative"), lead: bi("এলাকা বেছে প্রতিনিধি, উৎস ও যাচাইয়ের তারিখ দেখুন, উত্তর দেওয়ার হার সহ।", "Pick an area to see the representative, the source and check date, and the answer rate."),
     tryIt: bi("“আপনার এলাকা বেছে নিন” থেকে জেলা → থানা বেছে প্রতিনিধির পাতা খুলুন।", "Choose district → thana, then open the representative page."),
     links: [{ label: bi("প্রতিনিধি খুঁজুন", "Find a representative"), href: "/mp" }] },
-  { id: "notifications", icon: "/illustrations/spot-follow.svg", title: bi("অনুসরণ ও বিজ্ঞপ্তি", "Follow and notifications"), lead: bi("অভিযোগ, এলাকা বা প্রকল্প অনুসরণ করুন; পরিবর্তনের বিজ্ঞপ্তি পান।", "Follow reports, areas or projects and get notices when something changes."),
+  { id: "notifications", icon: "/illustrations/spot-follow.svg", title: bi("খবর রাখা ও বিজ্ঞপ্তি", "Follow and notifications"), lead: bi("অভিযোগ, এলাকা বা প্রকল্পের খবর রাখুন; পরিবর্তনের বিজ্ঞপ্তি পান।", "Follow reports, areas or projects and get notices when something changes."),
     tryIt: bi("বিজ্ঞপ্তি খুলে “সব পড়া হয়েছে” চাপুন।", "Open notifications and press “mark all as read”."),
     links: [{ label: bi("বিজ্ঞপ্তি", "Notifications"), href: "/notifications" }] },
 ];

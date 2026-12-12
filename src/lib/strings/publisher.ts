@@ -52,7 +52,7 @@ export const publisher = {
     gpbDone: "কাজটি হয়েছে।",
     gpbFail: "কাজটি হয়নি। আবার চেষ্টা করুন।",
     gpbFailOwn: "নিজের লেখা নিজে অনুমোদন করা যায় না।",
-    gpbFailMfa: "এই কাজে দুই ধাপের সাইন ইন লাগে।",
+    gpbFailMfa: "এই কাজে দুই ধাপের লগইন লাগে।",
     gpbFailPerm: "আপনার এই কাজের অনুমতি নেই।",
     gpbStatus: "অবস্থা",
     gpbStatus_draft: "খসড়া",

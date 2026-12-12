@@ -22,7 +22,7 @@ const T = {
   how: bi("কীভাবে কাজ করে", "How it works"),
   how1: bi("“ডেমো চালু করুন” চাপুন। এটি আপনার ব্রাউজারে একটি কুকি বসায়; অ্যাকাউন্ট লাগে না।", "Press “Start the demo”. It sets a cookie in your browser; no account is needed."),
   how2: bi("প্রকৃত পাতাগুলোই খোলে, কিন্তু উত্তর আসে কোড থেকে। ভোট, সমর্থন বা প্রশ্ন পাঠালে তা শুধু এই পাতায় থাকে, রিলোডে মুছে যায়।", "The real screens open, but answers come from code. Votes, support and questions only live on the page and vanish on reload."),
-  how3: bi("উদাহরণের রেফারেন্স JKD- দিয়ে শুরু, তাই বাস্তব অভিযোগের (JK-…) সঙ্গে গুলিয়ে যায় না। ওপরের হলুদ ব্যানার সবসময় মনে করিয়ে দেয়।", "Example references start with JKD-, so they never look like real reports (JK-…). The yellow banner on top always reminds you."),
+  how3: bi("উদাহরণের নম্বর JKD- দিয়ে শুরু, তাই বাস্তব অভিযোগের (JK-…) সঙ্গে গুলিয়ে যায় না। ওপরের হলুদ ব্যানার সবসময় মনে করিয়ে দেয়।", "Example references start with JKD-, so they never look like real reports (JK-…). The yellow banner on top always reminds you."),
   tryTitle: bi("চেষ্টা করুন", "Try this"),
   photos: bi("নমুনা ছবি", "Sample photos"),
   note: bi("এই পাতার ছবিগুলো আঁকা নমুনা। নমুনা সমস্যাগুলোর ফটো উইকিমিডিয়া কমন্সের মুক্ত ছবি। সেগুলো নাগরিকদের তোলা নয়, ওই জায়গারও নয়। প্রতিটিতে “নমুনা ছবি” আর আলোকচিত্রীর নাম লেখা আছে।", "The pictures on this page are drawn samples. The photos on the sample problems are free pictures from Wikimedia Commons. Citizens did not take them and they do not show those places. Each is marked “Sample photo” and names the photographer."),

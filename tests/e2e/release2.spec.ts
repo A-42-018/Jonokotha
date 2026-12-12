@@ -46,8 +46,8 @@ test("participatory budgeting: advisory label, the office's own pledge, and sign
   await page.goto("/budgeting/PB-DEMO");
   await expect(page.getByText("অফিস ফল মানার কথা লিপিবদ্ধ না করা পর্যন্ত এটি শুধু পরামর্শ।").first()).toBeVisible();
   await expect(page.getByText(/জনকথা যাচাই করে না যে অফিস সত্যিই বাজেট নিয়ন্ত্রণ করে/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "সাইন ইন করুন" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "আমার ভোট জমা দিন" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "লগইন করুন" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "আমার ভোট পাঠান" })).toHaveCount(0);
 });
 
 test("MP records: sourced events, no counts, no sort", async ({ page }) => {
@@ -74,10 +74,10 @@ test("RTI and volunteer pages: a visitor is asked to sign in and told nothing is
   await mock(page);
   await page.goto("/rti");
   await expect(page.getByText(/জনকথা আপনার হয়ে কিছু জমা দেয় না/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "খসড়া তৈরি করুন" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "লেখা সাজিয়ে দিন" })).toHaveCount(0);
   await page.goto("/volunteer");
   await expect(page.getByText(/আমি শুধু ব্যক্তির সম্মতি নিয়ে রিপোর্ট লিখব/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "রিপোর্ট জমা দিন" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "রিপোর্ট পাঠান" })).toHaveCount(0);
 });
 
 test("the hub lists the sections and the phone tab bar is unchanged", async ({ page, isMobile }) => {

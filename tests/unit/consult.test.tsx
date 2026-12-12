@@ -102,7 +102,7 @@ describe("answering a consultation", () => {
   it("signed-out visitors get a sign-in link, closed and reported states have no vote buttons, 404 is not found", async () => {
     stub({ "GET /consultations/CN-1": () => json(200, { data: consultation() }) });
     const a = render(<ConsultationView refId="CN-1" signedIn={false} loginHref="/login?next=x" />);
-    expect(await screen.findByRole("link", { name: "সাইন ইন করুন" })).toHaveAttribute("href", "/login?next=x");
+    expect(await screen.findByRole("link", { name: "লগইন করুন" })).toHaveAttribute("href", "/login?next=x");
     expect(screen.queryByRole("button", { name: "একমত" })).toBeNull();
     a.unmount();
     stub({ "GET /consultations/CN-1": () => json(200, { data: consultation({ status: "reported" }) }) });

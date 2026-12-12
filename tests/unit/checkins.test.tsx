@@ -33,7 +33,7 @@ describe("check-ins on a project", () => {
     expect(screen.getByText(/সরকারি অবস্থা এতে বদলায় না/)).toBeInTheDocument();
     expect(screen.getByText("ধন্যবাদ, আমরা দেখছি")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "নাগরিকের তোলা ছবি" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "খবর পাঠাতে সাইন ইন করুন" })).toHaveAttribute("href", "/login?next=p");
+    expect(screen.getByRole("link", { name: "খবর পাঠাতে লগইন করুন" })).toHaveAttribute("href", "/login?next=p");
     expect(screen.queryByRole("textbox")).toBeNull();
   });
   it("an unsafe photo address is not rendered; an empty list and a missing route are explained", async () => {
@@ -83,7 +83,7 @@ describe("following a project", () => {
   it("signed-out visitors get a link; signed-in people follow and unfollow with the server's list", async () => {
     stub({});
     const a = render(wrap(<FollowProject refId="PR-1" signedIn={false} loginHref="/login" />));
-    expect(screen.getByRole("link", { name: "খবর রাখতে সাইন ইন করুন" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "খবর রাখতে লগইন করুন" })).toBeInTheDocument();
     a.unmount();
     let rows: unknown[] = [];
     const calls = stub({

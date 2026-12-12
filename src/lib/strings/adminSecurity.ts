@@ -115,7 +115,7 @@ export const adminSecurity = pair(
     apIntKeyMissing: "বসানো নেই",
 
     // Two-step switch
-    apMfaTitle: "দুই ধাপে সাইন ইন: বাধ্যতামূলক করা",
+    apMfaTitle: "দুই ধাপে লগইন: বাধ্যতামূলক করা",
     apMfaLead: "চালু করলে এমপি, মডারেটর ও অ্যাডমিনকে কোড ছাড়া অফিস ও অ্যাডমিন পাতায় ঢুকতে দেওয়া হবে না। আগে রিকভারি কোড বানাতে হয়।",
     apMfaOn: "বাধ্যতামূলক: চালু",
     apMfaOff: "বাধ্যতামূলক: বন্ধ",
@@ -150,7 +150,7 @@ export const adminSecurity = pair(
     apAlTime: "সময়",
     apAlRoute: "পাতা বা সেবা",
     apAlEmpty: "এই সময়ে কোনো ঘটনা নেই।",
-    apAl_auth_failure: "সাইন ইন ব্যর্থ",
+    apAl_auth_failure: "লগইন ব্যর্থ",
     apAl_rate_limit: "অনেক বেশি অনুরোধ",
     apAl_permission_denied: "অনুমতি নেই",
     apAl_csrf_blocked: "অন্য সাইট থেকে আটকানো",

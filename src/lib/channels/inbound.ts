@@ -23,10 +23,10 @@ export const isNo = (s: string) => NO.includes(norm(s));
 export const e164 = (from: string) => (from.startsWith("+") ? from : `+${from.replace(/\D/g, "")}`);
 
 export const T = {
-  link: "জনকথা: এই নম্বর কোনো অ্যাকাউন্টের সাথে যুক্ত নয়। অ্যাপে সাইন ইন করে “মেসেজিং” থেকে নম্বর যুক্ত করুন। / Jonokotha: this number is not linked. Sign in to the app and link it under Messaging.",
+  link: "জনকথা: এই নম্বর কোনো অ্যাকাউন্টের সাথে যুক্ত নয়। অ্যাপে লগইন করে “মেসেজিং” থেকে নম্বর যুক্ত করুন। / Jonokotha: this number is not linked. Sign in to the app and link it under Messaging.",
   privacy: "জনকথা: নম্বর যুক্ত হয়েছে। আপনার নম্বর শুধু রিপোর্টের উত্তর পাঠাতে ব্যবহার হবে; বার্তা ৯০ দিন রাখা হয়; অ্যাপ থেকে যেকোনো সময় সরানো যায়। এখন সমস্যাটি লিখে পাঠান। / Linked. Your number is used only to reply about your reports; messages are kept 90 days; remove it in the app any time. Now send your problem in words.",
   photoNote: "জনকথা: এখন শুধু লেখা নিতে পারি। ছবি বা লোকেশন অ্যাপে যোগ করুন। / Text only for now; add photos or location in the app.",
-  needArea: "জনকথা: রিপোর্ট করতে আগে অ্যাপে আপনার এলাকা অনুসরণ করুন। / Follow your area in the app first, then send again.",
+  needArea: "জনকথা: রিপোর্ট করতে আগে অ্যাপে আপনার এলাকার খবর রাখুন। / Follow your area in the app first, then send again.",
   limit: "জনকথা: আজকের রিপোর্টের সীমা শেষ। কাল আবার চেষ্টা করুন। / Today's report limit is reached. Try again tomorrow.",
   cancelled: "জনকথা: খসড়া বাতিল হয়েছে। / The draft was cancelled.",
   draft: (title: string, cat: string) => `জনকথা: খসড়া — ${title} (${cat})। ঠিক থাকলে “হ্যাঁ” লিখুন, বাতিল করতে “না”। / Draft: ${title}. Reply yes to send, no to cancel.`,

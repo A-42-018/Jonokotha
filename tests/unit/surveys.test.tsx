@@ -56,7 +56,7 @@ describe("surveys for citizens", () => {
       "GET /analytics/satisfaction": () => json(200, { data: { days: 90, ratings: 12, suppressed: false, average: 4.15, distribution: { "4": 8, "5": 4 } } }),
     });
     render(<SurveysPanel signedIn={false} loginHref="/login?next=/polls" constituency="demo-1" />);
-    expect(await screen.findByRole("link", { name: /সাইন ইন/ })).toHaveAttribute("href", "/login?next=/polls");
+    expect(await screen.findByRole("link", { name: /লগইন/ })).toHaveAttribute("href", "/login?next=/polls");
     expect(await screen.findByText("৯ জন উত্তর দিয়েছেন")).toBeInTheDocument();
     expect(screen.getByText("গড় ৩.৫ (৫-এর মধ্যে)")).toBeInTheDocument();
     expect(await screen.findByText(/১২টি নম্বরের ভিত্তিতে/)).toBeInTheDocument();
