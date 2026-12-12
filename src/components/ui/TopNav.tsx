@@ -60,11 +60,13 @@ export default function TopNav({ isStaff, userId = null, picker, account, workRo
           <NotificationBell userId={userId} />
           {/* White, not a second warm colour: the one filled red button on a page stays the main report action (hero, bottom tab bar). */}
           {!workRole && <div className="hidden shrink-0 lg:block"><Link href="/report" className={cx("inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-white px-3.5 font-semibold 2xl:px-5 text-civic hover:bg-white/90", ringOnDark)}>{t.reportCta}</Link></div>}
-          {/* A two-sided toggle: the language in use is filled, a press switches to the other. A route handler sets the cookie and redirects back, so a plain anchor is intended. */}
-          <a href="/lang" aria-label={t.navLangSwitch} className={cx("hidden sm:inline-flex min-h-11 items-center gap-0.5 rounded-lg bg-white/10 p-1 text-sm font-semibold hover:bg-white/15", ringOnDark)}>
-            {(["bn", "en"] as const).map((l) => (
-              <span key={l} aria-hidden="true" lang={l} data-on={l === lang || undefined} className={cx("inline-flex h-8 min-w-9 items-center justify-center rounded-md px-1.5", l === lang ? "bg-white text-civic" : "text-white/80")}>{l === "bn" ? "বাং" : "EN"}</span>
-            ))}
+          {/* A sliding switch between the two languages: the knob sits under the one in use. A route handler sets the cookie and redirects back, so a plain anchor is intended. */}
+          <a href="/lang" aria-label={t.navLangSwitch} className={cx("group hidden sm:inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-sm", ringOnDark)}>
+            <span aria-hidden="true" lang="bn" className={lang === "bn" ? "font-semibold text-white" : "text-white/65 group-hover:text-white"}>বাং</span>
+            <span aria-hidden="true" className="relative h-5 w-9 shrink-0 rounded-full bg-white/25 group-hover:bg-white/35">
+              <span className={cx("absolute top-0.5 size-4 rounded-full bg-amber", lang === "bn" ? "start-0.5" : "start-[1.125rem]")} />
+            </span>
+            <span aria-hidden="true" lang="en" className={lang === "en" ? "font-semibold text-white" : "text-white/65 group-hover:text-white"}>EN</span>
           </a>
           <div className="lg:hidden"><MoreMenu path={path} all isStaff={isStaff} workRole={workRole} /></div>
           {account}
