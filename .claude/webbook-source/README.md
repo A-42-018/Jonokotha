@@ -7,6 +7,9 @@ This folder builds `docs/webbook/jonokotha-webbook.html` (the bilingual list of 
 - `build.mjs`: assembles the page. Counts, the judging-part table and the journey chips are computed from the entries, never typed. `style.css` and `app.js` are inlined into the output.
 - `verify.mjs`: checks that every evidence path exists, the colour contrast pairs, and that the page has no external references or emoji. `routes.mjs`: checks that every listed address has a page.
 
+- `data/tests-*.mjs`: one test guide per entry, keyed by entry id (`tests-h.mjs` defines the shape): who signs in, the address, numbered steps and the expected result in very simple English and Bangla, plus why it cannot be tested by hand or what is known to be missing. The build stops if an entry has no guide, if a guide has no entry, or if a Partial entry has no "not a bug" text. When a function changes, change its guide in the same edit.
+- `testing.mjs` builds the Testing section (how-to-test intro and one card per function); `tests.js` is the tracker that runs in the page (results in localStorage, export and import as JSON or CSV). Never write a password or key in a guide.
+
 From the project root:
 
 ```

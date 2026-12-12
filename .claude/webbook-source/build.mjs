@@ -5,6 +5,7 @@ import a from "./data/a.mjs"; import b from "./data/b.mjs"; import c from "./dat
 import e from "./data/e.mjs"; import f from "./data/f.mjs"; import g from "./data/g.mjs";
 import "./data/update-2026-12-13.mjs";
 import { chapters } from "./chapters.mjs";
+import { guideProblems, testingSection } from "./testing.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = process.argv[2] || path.resolve(here, "../../docs/webbook/jonokotha-webbook.html");
@@ -81,6 +82,7 @@ for (const x of ALL) {
   if (!x.who.length || !x.jp.length) problems.push("who/jp missing " + x.id);
 }
 for (const id of Object.keys(TIER)) { if (!BYID[id]) problems.push("tier id not found " + id); else if (BYID[id].st !== "planned") delete TIER[id]; }
+problems.push(...guideProblems(ALL));
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
 
 /* ---------- counts (computed, never typed) ---------- */
@@ -108,7 +110,7 @@ function entry(x) {
   if (x.wp) h += `<dt>${bi("Work package", "কাজের প্যাকেজ")}</dt><dd>${bi(esc(x.wp), esc(bnWp(x.wp)))}</dd>`;
   if (x.wp && TIER[x.id]) h += `<dt>${bi("Priority", "অগ্রাধিকার")}</dt><dd class="pri">${bi(esc(TIERTXT[TIER[x.id]][0]), esc(TIERTXT[TIER[x.id]][1]))}</dd>`;
   if (x.where) h += `<dt>${bi("Where to find it", "কোথায় পাবেন")}</dt><dd>${x.where.split(", ").map((r) => `<code>${esc(r)}</code>`).join(" ")}</dd>`;
-  h += `</dl></article>`;
+  h += `</dl><p class="testref"><a href="#t-${x.id}">${bi("How to test this", "কীভাবে পরীক্ষা করবেন")}</a></p></article>`;
   return h;
 }
 function gcountLine(cn) {
@@ -157,7 +159,7 @@ const ctx = { P, bi, T, esc, chip, num, bn, TOTAL, GC, JC, GROUPS, ALL, BYID, jo
 const C = chapters(ctx);
 
 /* ---------- navigation ---------- */
-const navItems = C.nav; // [{id, en, bn, sub?:[{id,en,bn}]}]
+const navItems = [{ id: "testing", en: "Testing: your results", bn: "পরীক্ষা: আপনার ফল" }, ...C.nav]; // [{id, en, bn, sub?:[{id,en,bn}]}]
 const navHtml = `<nav aria-label="Chapters · অধ্যায়"><ol>${navItems.map((n) => `<li><a href="#${n.id}">${bi(esc(n.en), esc(n.bn))}</a>${n.sub ? `<ol>${n.sub.map((s) => `<li><a href="#${s.id}">${bi(esc(s.en), esc(s.bn))}</a></li>`).join("")}</ol>` : ""}</li>`).join("")}</ol></nav>`;
 
 const langBtns = (cls = "") => `<div class="ctl ${cls}" role="group" aria-label="Language · ভাষা"><button type="button" data-set-lang="both" aria-pressed="true">Both</button><button type="button" data-set-lang="en" aria-pressed="false" lang="en">English</button><button type="button" data-set-lang="bn" aria-pressed="false" lang="bn">বাংলা</button></div>`;
@@ -169,6 +171,9 @@ const filterBtns = (cls = "") => `<div class="ctl filter ${cls}" role="group" ar
 
 const css = fs.readFileSync(path.join(here, "style.css"), "utf8");
 const js = fs.readFileSync(path.join(here, "app.js"), "utf8");
+const testsJs = fs.readFileSync(path.join(here, "tests.js"), "utf8");
+const testing = testingSection({ P, bi, esc, bn, chip, GROUPS, ALL });
+const testLink = (cls) => `<a class="${cls}" href="#testing">${bi("Testing", "পরীক্ষা")}</a>`;
 
 const html = `<!DOCTYPE html>
 <html lang="en" data-lang="both">
@@ -189,6 +194,7 @@ ${css}
 <header class="top">
   <a class="brand" href="#top">জনকথা</a>
   <span class="grow"></span>
+  ${testLink("tlink")}
   ${langBtns("hdr")}
   <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="panel">${bi("Menu", "সূচি")}</button>
 </header>
@@ -206,6 +212,7 @@ ${css}
 <main id="main" tabindex="-1">
 <span id="top"></span>
 ${C.cover}
+<p class="teststart">${testLink("tbig")}</p>
 ${C.ch1}
 ${C.ch2}
 ${C.ch3}
@@ -222,11 +229,15 @@ ${C.ch6(judgingTable)}
 ${C.ch7}
 ${C.ch8(countsTable)}
 ${C.ch9}
+${testing}
 <p class="foot">${C.footer}</p>
 </main>
 </div>
 <script>
 ${js}
+</script>
+<script>
+${testsJs}
 </script>
 </body>
 </html>
