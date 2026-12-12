@@ -32,7 +32,7 @@ export default function MoreMenu({ path, all = false, isStaff = false }: { path:
   return (
     <div ref={box} className="relative">
       <button type="button" aria-expanded={open} aria-controls={id} aria-label={all ? t.navMenu : undefined} onClick={() => setOpen((o) => !o)}
-        className={cx("inline-flex min-h-11 items-center gap-1 rounded-lg text-[0.9375rem] font-medium hover:bg-white/10", all ? "min-w-11 justify-center border border-white/50 text-xl text-white" : "whitespace-nowrap px-2.5", active ? "font-semibold text-white" : "text-white/90", ringOnDark)}>
+        className={cx("inline-flex min-h-11 items-center gap-1 rounded-lg text-[0.9375rem] font-medium hover:bg-white/10", all ? "min-w-11 justify-center border border-white/30 text-xl text-white" : "whitespace-nowrap px-2.5", active ? "font-semibold text-white" : "text-white/90", ringOnDark)}>
         {all ? <span aria-hidden>☰</span> : <>{t.navMore} <span aria-hidden>▾</span></>}
       </button>
       {open && (

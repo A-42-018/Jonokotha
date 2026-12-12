@@ -41,9 +41,9 @@ export default function ConstituencyPicker({ selected, signedIn, lang, labels }:
         aria-haspopup="dialog"
         // WCAG 2.5.3: the visible words (the area name, then the sample badge, with a space between them) are all inside the name.
         aria-label={`${labels.open}: ${name(selected)}${selected.sample ? ` ${labels.sample}` : ""}`}
-        className="inline-flex min-h-11 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-white/50 bg-white/10 px-2.5 sm:px-3 text-[0.9375rem] font-medium text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:max-w-72"
+        className="inline-flex min-h-11 min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-white/30 px-2.5 sm:px-3 text-[0.9375rem] font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:max-w-72"
       >
-        <span aria-hidden>📍</span>
+        <svg aria-hidden viewBox="0 0 24 24" className="size-[1.125rem] shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>
         <span className="truncate">{name(selected)}</span>
         {selected.sample && <>{" "}<span className="shrink-0 rounded-full max-sm:hidden bg-amber px-2 text-[0.8125rem] font-semibold text-ink">{labels.sample}</span></>}
       </button>
