@@ -13,6 +13,9 @@ import { guardStaff } from "@/lib/guard";
 import { getConstituencyId } from "@/lib/constituency-server";
 import { officeArea } from "@/lib/office-page";
 import { loadQueueSignals } from "@/lib/office-queue-service";
+import { OFFICE_PERMISSIONS } from "@/lib/auth";
+import { flagOrDemo } from "@/lib/demo-mode-server";
+import { AI_SORT } from "@/lib/flags-ai-sort";
 
 export default async function Office() {
   const lang = await getLang();
@@ -26,7 +29,12 @@ export default async function Office() {
   const cases = await listCases(sb);
   // Timers, exact counts, suggested priority and flags: one read, limited to the caller's own office by the database. A part that fails shows as "not available".
   const area = officeArea(actor?.offices.map((o) => o.constituencyKey).filter((k): k is string => !!k) ?? [], await getConstituencyId());
-  const signals = await loadQueueSignals(sb, area);
+  // The AI sort is behind its own switch (demo mode shows it with a sample). The page only reads stored suggestions; the button is the only thing that calls the AI.
+  const sortOn = await flagOrDemo(AI_SORT);
+  const signals = await loadQueueSignals(sb, area, { ai: sortOn });
+  // UI hint only: the database stays the authority and refuses the rest.
+  const mayIn = (action: "assign" | "update") => actor?.role === "admin" || !!actor?.offices.some((o) => o.constituencyKey === area && OFFICE_PERMISSIONS[o.officeRole][action]);
+  const aiSort = sortOn ? { constituency: area, canSort: mayIn("assign"), canDecide: mayIn("update") } : undefined;
   const now = nowMs();
   return (
     <div className="space-y-4">
@@ -35,7 +43,7 @@ export default async function Office() {
       <OfficeLive />
       <Overview o={overviewStats(cases, now)} t={t} lang={lang} signals={signals} />
       <OfficeCharts cases={cases} t={t} lang={lang} />
-      {cases.length === 0 ? <State kind="officeEmpty" title={t.emptyQueue} as="h2" /> : <CaseTable cases={cases} signals={signals} now={now} />}
+      {cases.length === 0 ? <State kind="officeEmpty" title={t.emptyQueue} as="h2" /> : <CaseTable cases={cases} signals={signals} now={now} aiSort={aiSort} />}
     </div>
   );
 }

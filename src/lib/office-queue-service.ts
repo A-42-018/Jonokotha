@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { ApiError, parse, rpc, type Ctx } from "./api";
+import { loadAiSort } from "./ai/priority-service";
 import { triage, type TriageInput } from "./ai/triage";
 import type { AgainData, NudgeData } from "./office-ops";
 import { NO_SIGNALS, type QueueSignals, type QueueState, type Satisfaction, type Suggested } from "./office-queue";
@@ -18,11 +19,12 @@ async function soft<T>(fn: () => Promise<T>): Promise<T | null> {
  * The extra facts for the office queue (WP 15 a): timers and exact counts, the satisfaction figure, the rule-based suggested level
  * (WP 4, no model call, nothing stored) and the two WP 9 flags. Row-level security and the database functions limit everything to the
  * caller's own office; the function never widens that. Each part that cannot be read is `null`.
+ * With `ai` it also reads the stored AI suggestions. It only reads: no model is ever called from here.
  */
-export async function loadQueueSignals(sb: SupabaseClient, constituency: string): Promise<QueueSignals> {
+export async function loadQueueSignals(sb: SupabaseClient, constituency: string, { ai = false }: { ai?: boolean } = {}): Promise<QueueSignals> {
   const key = KEY.safeParse(constituency);
   if (!key.success) return NO_SIGNALS;
-  const [state, satisfaction, again, nudge, suggested] = await Promise.all([
+  const [state, satisfaction, again, nudge, suggested, aiSort] = await Promise.all([
     soft(() => rpc<QueueState>(sb, "office_queue_state", { p_constituency: key.data })),
     soft(async () => {
       const s = await rpc<{ ratings: number | null; suppressed: boolean; average: number | null; days: number }>(sb, "satisfaction_summary", { p_constituency: key.data, p_days: 90 });
@@ -31,8 +33,9 @@ export async function loadQueueSignals(sb: SupabaseClient, constituency: string)
     soft(() => rpc<AgainData>(sb, "office_reported_again", { p_constituency: key.data })),
     soft(() => rpc<NudgeData>(sb, "office_nudge_ladder", { p_constituency: key.data })),
     soft(() => suggestedLevels(sb, key.data)),
+    ai ? soft(() => loadAiSort(sb, key.data)) : undefined,
   ]);
-  return { state, satisfaction, again, nudge, suggested: suggested ?? {} };
+  return { state, satisfaction, again, nudge, suggested: suggested ?? {}, ...(ai ? { ai: aiSort ?? null } : {}) };
 }
 
 /** Rule-based levels for the newest open cases of the area. Reads the same columns the case page reads for its gauges. */

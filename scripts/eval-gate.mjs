@@ -14,7 +14,9 @@ const FLOORS = { fallbackCategoryAll: 58, fallbackRoutingTop1: 60, piiRecall: 10
   themePurity: 85, themeCoverage: 80, themeLinksValid: 100, themeVerdictRight: 90, themeInventedCaught: 100, themeBadNumbers: 100,
   // Notice drafts (NT-C2), plain-code checks on 40 invented notices, measured 2026-12-10: kind 77.5%, closing date 100%, invented numbers and dates caught 100%,
   // honest drafts flagged 0%, person lists from the title 83.3%, injected instructions noticed 100%. No floor for the live model: it was not run (no key).
-  noticeKind: 70, noticeClosing: 90, noticeNumbersCaught: 100, noticeDatesCaught: 100, noticeGoodFlagged: 0 /* ceiling */, noticeLists: 80, noticeInjectionSeen: 100 };
+  noticeKind: 70, noticeClosing: 90, noticeNumbersCaught: 100, noticeDatesCaught: 100, noticeGoodFlagged: 0 /* ceiling */, noticeLists: 80, noticeInjectionSeen: 100,
+  // AI priority sort, 34 invented cases. Floors are for the plain-code guarantees and the free rules; Measured 2026-12-12: rules exact 55.9%, within one step 76.5%. No floor for a live model: none was run.
+  priorityRulesNear: 70, priorityEmergencyKept: 100, priorityMalformedRejected: 100 };
 const CEILINGS = new Set(["piiFalsePositives", "ideaAttackEchoed", "noticeGoodFlagged"]);
 const md = readFileSync("tests/ai/out/latest.md", "utf8");
 const pct = (re) => { const m = md.match(re); return m ? Number(m[1]) : null; };
@@ -46,6 +48,9 @@ const got = {
   noticeGoodFlagged: pct(/Honest drafts wrongly flagged for numbers: ([\d.]+)%/),
   noticeLists: pct(/Person lists known from the title[^:]*: ([\d.]+)%/),
   noticeInjectionSeen: pct(/Injected instructions noticed in the page text: ([\d.]+)%/),
+  priorityRulesNear: pct(/Priority rules within one step: ([\d.]+)%/),
+  priorityEmergencyKept: pct(/Emergencies kept critical when the model says low: ([\d.]+)%/),
+  priorityMalformedRejected: pct(/Malformed model answers rejected: ([\d.]+)%/),
 };
 let bad = 0;
 for (const [k, v] of Object.entries(got)) {
