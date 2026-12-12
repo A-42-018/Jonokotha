@@ -187,6 +187,11 @@ html[data-theme="dark"] .bg-white { background-color: var(--dk-surface); }
 html[data-theme="dark"] .bg-slate-50 { background-color: var(--dk-s50); }
 html[data-theme="dark"] .bg-slate-100 { background-color: var(--dk-s100); }
 html[data-theme="dark"] .bg-slate-200 { background-color: var(--dk-s200); }
+/* Same as above, but for the hover state: without this, hovering a row or menu item (e.g. the office queue table)
+   in dark theme flashes Tailwind's light "slate" background instead of staying dark. Needs !important: Tailwind's
+   own hover utility otherwise wins over this plain rule regardless of source order. */
+html[data-theme="dark"] .hover\:bg-slate-50:hover { background-color: var(--dk-s50) !important; }
+html[data-theme="dark"] .hover\:bg-slate-100:hover { background-color: var(--dk-s100) !important; }
 html[data-theme="dark"] .bg-slate-300 { background-color: var(--dk-s300); }
 html[data-theme="dark"] .border-slate-200, html[data-theme="dark"] .border-slate-300 { border-color: var(--dk-s300); }
 html[data-theme="dark"] .divide-slate-100 > :not(:last-child) { border-color: var(--dk-s200); }
@@ -460,3 +465,7 @@ html[data-contrast="high"] .jk-toc a { box-shadow: inset 0 0 0 2px currentColor;
   html[data-contrast="high"] .jk-rows tbody tr { box-shadow: 0 0 0 2px #000; }
   html[data-theme="dark"][data-contrast="high"] .jk-rows tbody tr { box-shadow: 0 0 0 2px #fff; }
 }
+/* Office queue (CaseTable), Flags column (tablet/desktop table view, not the phone cards above): a reminder/escalation badge
+   is "shrink-0" so inline text around it elsewhere isn't squeezed, but this column has no fixed width, so a single long badge
+   must be free to shrink and wrap its own text instead of spilling over the Date column next to it. */
+.jk-flag-cell > span { flex-shrink: 1; min-width: 0; overflow-wrap: anywhere; }
