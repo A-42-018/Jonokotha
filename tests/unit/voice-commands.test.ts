@@ -25,13 +25,13 @@ describe("opens a page from the fixed table", () => {
     ["show my reports", "me"], ["find my mp", "mp"], ["ask my mp", "ask"], ["open the privacy policy", "privacy"], ["privacy", "privacy"], ["terms and conditions", "terms"],
     ["open settings", "settings"], ["change language", "settings"], ["help", "help"], ["open help", "help"], ["contact us", "contact"], ["about us", "about"],
     ["open mp records", "mpRecords"], ["show me open data", "openData"], ["right to information", "rti"], ["notice board", "notices"], ["please open projects", "projects"], ["sign in", "login"],
-    ["new idea", "ideaNew"], ["ideas page", "ideas"], ["show consultations", "consultations"], ["commitments", "commitments"], ["volunteer", "volunteer"], ["participatory budgeting", "budgeting"],
+    ["ওপেন পোল", "polls"], ["Open polls.", "polls"], ["new idea", "ideaNew"], ["ideas page", "ideas"], ["show consultations", "consultations"], ["commitments", "commitments"], ["volunteer", "volunteer"], ["participatory budgeting", "budgeting"],
   ])("%s -> %s", (t, want) => expect(run(t)).toBe(want));
 });
 
 describe("page commands", () => {
   it.each([
-    ["go back", "back"], ["back", "back"], ["previous page", "back"], ["ফিরে যাও", "back"], ["পিছনে যাও", "back"], ["আগের পাতায় যাও", "back"], ["pichone jao", "back"], ["ager page e jao", "back"],
+    ["go back", "back"], ["গো ব্যাক", "back"], ["back", "back"], ["previous page", "back"], ["ফিরে যাও", "back"], ["পিছনে যাও", "back"], ["আগের পাতায় যাও", "back"], ["pichone jao", "back"], ["ager page e jao", "back"],
     ["scroll down", "down"], ["page down", "down"], ["নিচে যাও", "down"], ["নিচে নামো", "down"], ["niche jao", "down"], ["please scroll down", "down"],
     ["scroll up", "up"], ["উপরে যাও", "up"], ["ওপরে যাও", "up"], ["upore jao", "up"],
     ["go to top", "top"], ["scroll to the top", "top"], ["একদম উপরে যাও", "top"], ["shurute jao", "top"],

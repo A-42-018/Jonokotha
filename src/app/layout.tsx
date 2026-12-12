@@ -24,6 +24,9 @@ import { demoText } from "@/lib/demo/text";
 import { getArea, getConstituencyId } from "@/lib/constituency-server";
 import { signedAs as whoAmI, signedAsText } from "@/lib/signed-as";
 import { DADU } from "@/lib/flags-dadu";
+import VoiceNavButton from "@/components/voice/VoiceNavButton";
+import { VOICE_NAV } from "@/lib/flags-voice-nav";
+import { flagState } from "@/lib/capabilities";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { accountAvatar, accountLabel } from "@/lib/accountLabel";
 import { dict, getLang } from "@/lib/i18n";
@@ -84,6 +87,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       signedAs = signedAsText(signedRole, area);
     }
   } catch { /* Supabase not configured: show signed-out header */ }
+  // Voice navigation needs both switches; a missing database row counts as off.
+  let voiceNav = false;
+  if (VOICE_NAV) try { voiceNav = (await flagState(await supabaseServer(), "voice_nav"))?.enabled === true; } catch { /* no database: no button */ }
   return (
     <html lang={lang} className={`${headBangla.variable} ${head.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col">
@@ -123,6 +129,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </ToastProvider>
           <BottomTabBar />
           {DADU.on && <DaduLauncher label={t.ddLaunch} short={t.ddLaunchShort} />}
+          {voiceNav && <VoiceNavButton signedIn={!!userId} />}
         </I18nProvider>
       </body>
     </html>

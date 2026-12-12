@@ -77,7 +77,7 @@ const FILLER_SET = new Set(FILLER.flatMap((w) => tokens(w)));
 const set = (words: string) => new Set(words.split(" ").flatMap((w) => canon(w)));
 
 /** Words that ask to go somewhere ("open …") or wish to do something ("… করতে চাই"): with one of these a page name may sit inside a longer sentence. */
-const GO = set("নিয়ে যাও যান চলো চলুন খোলো খুলো খুলুন দেখাও দেখান যেতে যাব যাই গিয়ে go open take show navigate visit view goto jao jan jabo kholo khulo khulun dekhao dekhan niye cholo cholun");
+const GO = set("ওপেন নিয়ে যাও যান চলো চলুন খোলো খুলো খুলুন দেখাও দেখান যেতে যাব যাই গিয়ে go open take show navigate visit view goto jao jan jabo kholo khulo khulun dekhao dekhan niye cholo cholun");
 const WISH = set("চাই চাইছি করতে দিতে জানাতে করব want need wanna chai korte dite janate");
 /** Words that may stand next to a bare page name ("polls page", "এমপির পাতা"). */
 const BESIDE = set("page পাতা পাতায় পাতাটা পেজ পেজে টা টি এ e te ta my me i আমি আমাকে us to on in of");
@@ -92,7 +92,7 @@ const NOT_BN = new Set(["না", "নাই", "নয়", "থাক", "থা
 
 /** Page commands. The whole sentence must be one of these (after politeness words), so "the drain goes down" never scrolls. */
 const COMMANDS: [VoiceAction, string[]][] = [
-  [{ kind: "back" }, ["back", "go back", "previous page", "go to previous page", "ব্যাক", "ফিরে যাও", "ফিরে যান", "ফিরে চলো", "পিছনে", "পেছনে", "পিছনে যাও", "পিছনে যান", "পেছনে যাও", "আগের পাতা", "আগের পাতায়", "আগের পাতায় যাও", "আগের পাতায় ফিরে যাও", "fire jao", "phire jao", "pichone jao", "pechone jao", "ager pata", "ager page", "ager patay jao", "ager page e jao", "back jao", "back koro"]],
+  [{ kind: "back" }, ["back", "go back", "previous page", "go to previous page", "ব্যাক", "গো ব্যাক", "ফিরে যাও", "ফিরে যান", "ফিরে চলো", "পিছনে", "পেছনে", "পিছনে যাও", "পিছনে যান", "পেছনে যাও", "আগের পাতা", "আগের পাতায়", "আগের পাতায় যাও", "আগের পাতায় ফিরে যাও", "fire jao", "phire jao", "pichone jao", "pechone jao", "ager pata", "ager page", "ager patay jao", "ager page e jao", "back jao", "back koro"]],
   [{ kind: "scroll", to: "top" }, ["top", "go to top", "go top", "scroll to top", "back to top", "go back to top", "একদম উপরে", "একদম উপরে যাও", "সবার উপরে", "সবার উপরে যাও", "পাতার শুরুতে", "পাতার শুরুতে যাও", "শুরুতে যাও", "ekdom upore", "ekdom upore jao", "shurute jao", "top e jao"]],
   [{ kind: "scroll", to: "down" }, ["scroll down", "down", "page down", "go down", "move down", "নিচে", "নিচে যাও", "নিচে যান", "আরও নিচে", "আরও নিচে যাও", "নিচে নামো", "নিচে নামুন", "নিচে স্ক্রল", "নিচে স্ক্রল করো", "স্ক্রল ডাউন", "niche", "niche jao", "niche namo", "niche scroll koro"]],
   [{ kind: "scroll", to: "up" }, ["scroll up", "up", "page up", "go up", "move up", "উপরে", "ওপরে", "উপরে যাও", "ওপরে যাও", "উপরে যান", "উপরে উঠো", "উপরে ওঠো", "উপরে স্ক্রল করো", "স্ক্রল আপ", "upore", "upore jao", "opore jao", "upore scroll koro"]],
