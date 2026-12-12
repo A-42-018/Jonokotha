@@ -9,12 +9,13 @@ import MoreMenu from "./MoreMenu";
 import NotificationBell from "./NotificationBell";
 import { useLang } from "./useLang";
 import { useT } from "./useT";
-import { barNav, type MenuRole } from "@/lib/nav-items";
+import { BAR_AT_LG, barNav, type MenuRole } from "@/lib/nav-items";
 
 /**
  * The one header, a deep green band (redesign §2b) with a marigold wordmark and report button. Always ONE row. Phones and tablets (under 1024px):
  * logo, area picker (shrinks and truncates), bell, menu button, account, and the language switch from 640px (the bottom tab bar holds the main pages).
- * lg and up: logo, five links and "More", picker, bell, report CTA, language, account. Keep the named links few, or the row stops fitting at 1024px.
+ * lg and up: logo, links and "More", picker, bell, report CTA, language, account. Only BAR_AT_LG links are named until xl (the rest move into
+ * "More"), or the row stops fitting at 1024px. The header stays at the top of the screen at every width.
  */
 export default function TopNav({ isStaff, userId = null, picker, account, workRole = null }: { workRole?: MenuRole; isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; }) {
   const t = useT();
@@ -25,8 +26,8 @@ export default function TopNav({ isStaff, userId = null, picker, account, workRo
     ...(isStaff && !workRole ? [{ href: "/office", label: t.officeCta }] : []),
   ];
   return (
-    <header className="bg-brand-deep text-white shadow-[0_4px_14px_rgb(11_61_46/0.22)] lg:sticky lg:top-0 lg:z-40">
-      <div className="mx-auto flex w-full max-w-[90rem] 2xl:max-w-[120rem] flex-nowrap lg:flex-wrap items-center gap-x-1 px-3 py-2 min-[360px]:gap-x-2 min-[360px]:px-4 sm:px-6 lg:px-8 2xl:gap-x-3">
+    <header className="sticky top-0 z-40 bg-brand-deep text-white shadow-[0_4px_14px_rgb(11_61_46/0.22)]">
+      <div className="mx-auto flex w-full max-w-[90rem] 2xl:max-w-[120rem] flex-nowrap items-center gap-x-1 px-3 py-2 min-[360px]:gap-x-2 min-[360px]:px-4 sm:px-6 lg:px-8 2xl:gap-x-3">
         <Link href="/" className={cx("-ms-1 flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-0.5 font-heading font-bold text-amber sm:gap-2.5 sm:px-1", ringOnDark)}>
           {/* Logo lockup: street scene art (drawn for the deep green band, no plate) and the Bangla wordmark in every language. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -36,10 +37,10 @@ export default function TopNav({ isStaff, userId = null, picker, account, workRo
         </Link>
         <nav aria-label={t.navAria} className="hidden lg:block">
           <ul className="flex items-center gap-0.5">
-            {items.map((i) => {
+            {items.map((i, n) => {
               const active = isCurrentLink(path, i.href);
               return (
-                <li key={i.href}>
+                <li key={i.href} className={n >= BAR_AT_LG ? "hidden xl:block" : undefined}>
                   <Link
                     href={i.href}
                     aria-current={active ? "page" : undefined}

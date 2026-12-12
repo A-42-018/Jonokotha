@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cx, focusRing, ringOnDark } from "./cx";
 import { isActivePath } from "./nav";
 import { useT } from "./useT";
-import { barNav, overflowNav, type MenuRole } from "@/lib/nav-items";
+import { BAR_AT_LG, barNav, overflowNav, type MenuRole } from "@/lib/nav-items";
 
 /**
  * The header's page list. On desktop it is "More": the pages that do not fit the bar. With `all` it is the menu button for phones and tablets: every page,
@@ -28,6 +28,8 @@ export default function MoreMenu({ path, all = false, isStaff = false, workRole 
     ...overflowNav(workRole),
   ].map((i) => ({ href: i.href, label: t[i.key] })).concat(all && isStaff && !workRole ? [{ href: "/office", label: t.officeCta }] : []);
   const active = !all && items.some((i) => isActivePath(path, i.href));
+  // Between lg and xl the bar has no room for its last links, so "More" lists them too.
+  const squeezed = all ? [] : barNav(workRole).slice(BAR_AT_LG).map((i) => ({ href: i.href, label: t[i.key] }));
   const row = cx("flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-100", focusRing);
   return (
     <div ref={box} className="relative">
@@ -37,6 +39,9 @@ export default function MoreMenu({ path, all = false, isStaff = false, workRole 
       </button>
       {open && (
         <ul id={id} aria-label={t.navMoreAria} className="absolute end-0 z-40 mt-1 max-h-[65vh] w-56 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 text-base text-foreground shadow-lg">
+          {squeezed.map((i) => (
+            <li key={i.href} className="xl:hidden"><Link href={i.href} aria-current={isActivePath(path, i.href) ? "page" : undefined} onClick={() => setOpen(false)} className={row}>{i.label}</Link></li>
+          ))}
           {items.map((i) => (
             <li key={i.href}><Link href={i.href} aria-current={isActivePath(path, i.href) ? "page" : undefined} onClick={() => setOpen(false)} className={row}>{i.label}</Link></li>
           ))}

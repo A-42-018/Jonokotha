@@ -71,8 +71,8 @@ main { font-size: 1.0625rem; line-height: 1.65; }
   .jk-h3 { font-size: 1.25rem; }
 }
 /* Soft card depth instead of grey borders (redesign §3.3). */
-/* The header is sticky from lg (1024px): keep anchors and keyboard focus clear of it. */
-@media (min-width: 64rem) { html { scroll-padding-top: 5rem; } }
+/* The header is sticky at every width: keep anchors and keyboard focus clear of it. */
+html { scroll-padding-top: 5rem; }
 /* Below 1024px the fixed bottom tab bar (64px + raised report button + safe area) covers the foot of the screen: keyboard focus and anchors scroll clear of it (WCAG 2.4.11). */
 @media (width < 64rem) { html { scroll-padding-bottom: 7rem; } }
 
