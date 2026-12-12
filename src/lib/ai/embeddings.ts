@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { redactPii } from "../pii";
+import { cleanText, redactForModel } from "./sanitize";
 
 /**
  * Hosted BGE-M3 embeddings (multilingual, strong Bangla), 1024 dimensions. The provider is any service with an
@@ -33,7 +34,7 @@ export async function embed(texts: string[], opts: { timeoutMs?: number } = {}):
     res = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${process.env.EMBEDDINGS_API_KEY}` },
-      body: JSON.stringify({ model: embeddingModel(), input: texts.map((t) => redactPii(t).text), encoding_format: "float" }),
+      body: JSON.stringify({ model: embeddingModel(), input: texts.map((t) => redactForModel(cleanText(t))), encoding_format: "float" }),
       signal: AbortSignal.timeout(opts.timeoutMs ?? 15_000),
     });
   } catch (e) {
