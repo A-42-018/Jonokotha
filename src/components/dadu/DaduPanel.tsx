@@ -124,11 +124,11 @@ export default function DaduPanel({ page, onClose }: { page: string; onClose: ()
 
       <div className="border-t border-slate-200 p-3">
         {DADU.voice && (
-          <div className="mb-2 flex items-center gap-2">
-            <Button type="button" variant={speech.listening ? "danger" : "secondary"} aria-pressed={speech.listening} onClick={() => (speech.listening ? speech.stop() : speech.start())}>
+          <div className="mb-2 space-y-1">
+            <Button type="button" variant={speech.listening ? "danger" : "secondary"} aria-pressed={speech.listening} className="w-full whitespace-nowrap" onClick={() => (speech.listening ? speech.stop() : speech.start())}>
               <span aria-hidden>{speech.listening ? "⏹" : "🎤"}</span> {speech.listening ? t.ddMicStop : t.ddMic}
             </Button>
-            <p className="text-xs text-muted" aria-live="polite">{speech.listening ? (speech.interim || t.ddListening) : problem || t.ddHint}</p>
+            <p className="text-center text-xs text-muted" aria-live="polite">{speech.listening ? (speech.interim || t.ddListening) : problem || t.ddHint}</p>
           </div>
         )}
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(draft, false); }}>
