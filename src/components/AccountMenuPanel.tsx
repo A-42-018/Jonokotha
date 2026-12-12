@@ -6,14 +6,14 @@ const ICON = "size-5 shrink-0 text-civic";
 const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start font-medium text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-civic";
 
 /** The drop-down under the account button. Loaded when the button is first used, so no page pays for it up front (tests/e2e/perf.spec.ts). */
-export default function AccountMenuPanel({ email, avatar, role, labels, busy, onClose, onSignOut }: AccountPanelProps) {
+export default function AccountMenuPanel({ email, avatar, role, labels, roleText, busy, onClose, onSignOut }: AccountPanelProps) {
   return (
     <div role="menu" aria-label={labels.menu} className="absolute end-0 z-20 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-3 text-foreground shadow-lg">
       <div className="flex items-center gap-3">
         <Avatar src={avatar} letter={email[0]} size="size-10 text-lg" />
         <p className="min-w-0 truncate text-sm text-slate-600">{email}</p>
       </div>
-      <p className="mt-2 inline-block rounded-full bg-teal/15 px-2 py-0.5 text-xs text-teal-strong">{role === "admin" ? labels.admin : role === "staff" ? labels.staff : labels.citizen}</p>
+      <p className="mt-2 inline-block rounded-full bg-teal/15 px-2 py-0.5 text-xs text-teal-strong">{roleText ?? (role === "admin" ? labels.admin : role === "staff" ? labels.staff : labels.citizen)}</p>
       <div className="mt-3 space-y-0.5 border-t border-slate-200 pt-2">
         <Link href="/me" role="menuitem" onClick={onClose} className={item}>
           <svg aria-hidden viewBox="0 0 24 24" className={ICON} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>

@@ -37,7 +37,7 @@ test("1. a citizen registers with an email code and selects a constituency", asy
   test.skip(!code, "the local mail catcher (Mailpit, port 54324) is not reachable");
   await page.getByLabel("Code from your email").fill(code!);
   await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page).toHaveURL(/\/report/);
+  await expect(page).toHaveURL(/\/me/); // a citizen with no deep link lands on their own page (src/lib/landing.ts)
   // First sign-in asks once for the constituency; the choice is stored and shown in the header.
   const dialog = page.getByRole("dialog", { name: "Choose your constituency" });
   await expect(dialog).toBeVisible();

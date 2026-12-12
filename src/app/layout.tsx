@@ -21,9 +21,10 @@ import DaduLauncher from "@/components/dadu/DaduLauncher";
 import DemoBanner from "@/components/DemoBanner";
 import { demoOn } from "@/lib/demo-mode-server";
 import { demoText } from "@/lib/demo/text";
-import { getArea } from "@/lib/constituency-server";
+import { getArea, getConstituencyId } from "@/lib/constituency-server";
+import { signedAs as whoAmI, signedAsText } from "@/lib/signed-as";
 import { DADU } from "@/lib/flags-dadu";
-import { currentUser } from "@/lib/supabase/server";
+import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { accountAvatar, accountLabel } from "@/lib/accountLabel";
 import { dict, getLang } from "@/lib/i18n";
 import { rootDict } from "@/lib/client-dict";
@@ -62,13 +63,26 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   let isStaff = false;
   let userId: string | null = null;
   let role: "citizen" | "staff" | "admin" | null = null;
+  let signedAs: string | null = null;
+  let signedRole: string | null = null;
   try {
-    const { user, isStaff: staff, role: r } = await currentUser();
+    const { user, isStaff: staff, role: r, actor } = await currentUser();
     role = r;
     userId = user?.id ?? null;
     email = accountLabel(user, t.account);   // a Facebook account may have no email
     avatar = accountAvatar(user);
     isStaff = staff;
+    // "Signed in as: role, area" for anyone with a working role (not shown for a plain citizen). The area is the name of the person's own office.
+    const me = whoAmI(actor, await getConstituencyId());
+    if (me) {
+      let area: string | null = null;
+      if (me.areaKey) {
+        const { data } = await (await supabaseServer()).from("constituencies").select("name_bn,name_en").eq("key", me.areaKey).maybeSingle();
+        area = data ? (lang === "bn" ? data.name_bn : data.name_en) : null;
+      }
+      signedRole = t[`rcxRole_${me.role}`];
+      signedAs = signedAsText(signedRole, area);
+    }
   } catch { /* Supabase not configured: show signed-out header */ }
   return (
     <html lang={lang} className={`${headBangla.variable} ${head.variable} ${body.variable}`}>
@@ -80,6 +94,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <TopNav
           isStaff={isStaff}
           userId={userId}
+          signedAs={signedAs}
           picker={
             <ConstituencyPicker
               selected={await areaPromise}
@@ -93,6 +108,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               email={email}
               avatar={avatar}
               role={role}
+              roleText={signedRole}
               labels={{ account: t.account, signIn: t.signIn, signOut: t.signOut, signingOut: t.signingOut, staff: t.staffRole, admin: t.roleAdmin, citizen: t.roleCitizen, profile: t.amProfile, settings: t.stTitle, office: t.officeCta, menu: t.amMenu }}
             />
           }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { DEMO_EMAILS, demoEnabled, demoLanding, parseDemoRole } from "@/lib/demo";
+import { DEMO_EMAILS, demoEnabled, parseDemoRole } from "@/lib/demo";
 import { limited } from "@/lib/http";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -11,6 +11,6 @@ export async function POST(req: Request) {
   const role = parseDemoRole((await req.formData().catch(() => null))?.get("role"));
   if (!role) return NextResponse.json({ error: "invalid" }, { status: 400 });
   const { error } = await (await supabaseServer()).auth.signInWithPassword({ email: DEMO_EMAILS[role], password: process.env.DEMO_PASSWORD! });
-  const to = error ? "/login?error=demo" : demoLanding(role);
+  const to = error ? "/login?error=demo" : "/auth/landing";
   return NextResponse.redirect(new URL(to, req.url), 303);
 }

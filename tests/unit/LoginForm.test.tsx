@@ -37,7 +37,7 @@ describe("LoginForm", () => {
     await user.click(screen.getByRole("button", { name: t.loginSend }));
     await user.type(await screen.findByLabelText(t.loginCode), "123456");
     await user.click(screen.getByRole("button", { name: t.loginVerify }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/report"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/auth/landing"));
     expect(verifyOtp).toHaveBeenCalledWith({ email: "a@b.com", token: "123456", type: "email" });
   });
 
@@ -50,7 +50,7 @@ describe("LoginForm", () => {
     await user.click(screen.getByRole("button", { name: t.loginSend }));
     await user.type(await screen.findByLabelText(t.loginCode), "654321");
     await user.click(screen.getByRole("button", { name: t.loginVerify }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/office"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/auth/landing?next=%2Foffice"));
   });
 
   it("shows an error for a wrong code and stays on the page", async () => {

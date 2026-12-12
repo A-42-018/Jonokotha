@@ -27,7 +27,7 @@ describe("PasswordAuth", () => {
     await user.type(screen.getByLabelText(t.paEmail), "a@b.com");
     await user.type(password(), "secret-pass");
     await user.click(screen.getByRole("button", { name: t.paSignIn }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/office"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/auth/landing?next=%2Foffice"));
     expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@b.com", password: "secret-pass" });
   });
 
