@@ -205,3 +205,4 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 - 2026-12-12: Voice navigation V1 (command engine) and V2 (mic button on every page) built on branch `voice-nav`, not pushed or merged. Switch off: `voice_nav` (migration 0318, not applied) plus `NEXT_PUBLIC_FLAG_VOICE_NAV`. Not tried with a real microphone or a real phone. Open: V3 (read aloud, accessibility commands), V4 (staff commands by role), V5 (privacy page, webbook).
 
 - 2026-12-12: migration 0318 APPLIED to production and switch voice_nav turned on (audited), with the user's yes; NEXT_PUBLIC_FLAG_VOICE_NAV=1 only in local .env.local. Webbook: 154 built, 39 partial of 193. No real microphone tried.
+- 2026-12-13: user-fixes (33 commits) merged into main locally; webbook updated. Waiting for the user: push to GitHub. Tutorial videos: clean sample done, full 20-scene script waiting for approval. Phone home page: floating mic/helper buttons still cover some content.

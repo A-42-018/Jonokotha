@@ -25,7 +25,7 @@ export function chapters(x) {
   const cover = `<section class="cover" aria-labelledby="cover-h">
   <h1 id="cover-h" class="t"><span class="en" lang="en">Jonokotha Webbook</span><span class="bn" lang="bn">জনকথা ওয়েববুক</span></h1>
   ${P("Every function of the final Jonokotha website, how it helps, and whether it is built, partial or planned.", "জনকথার চূড়ান্ত ওয়েবসাইটের প্রতিটি সুবিধা, তা কীভাবে সাহায্য করে, আর সেটি তৈরি আছে, আংশিক না পরিকল্পিত।", "sub")}
-  ${P("Updated on 12 December 2026 from the files in the project folder. The live website was not opened.", `${bn(12)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইল দেখে হালনাগাদ করা। চালু ওয়েবসাইট খোলা হয়নি।`, "stamp")}
+  ${P("Updated on 13 December 2026 from the files in the project folder. The live website was not opened.", `${bn(13)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইল দেখে হালনাগাদ করা। চালু ওয়েবসাইট খোলা হয়নি।`, "stamp")}
 </section>
 <section class="honest" aria-labelledby="honest-h">
   <h2 id="honest-h" class="t"><span class="en" lang="en">Please read this first</span><span class="bn" lang="bn">আগে এটি পড়ুন</span></h2>
@@ -235,7 +235,7 @@ export function chapters(x) {
   const ch9 = sec("ch9", 9, "Glossary", "শব্দের তালিকা", `
   <dl class="gloss">${gloss.map(([ten, tbn, den, dbn]) => `<dt>${bi(ten, tbn)}</dt><dd>${P(den, dbn)}</dd>`).join("")}</dl>`);
 
-  const footer = `${bi("Jonokotha is not an official government system. The data in the demo is sample data. Built chips were checked against files in the project folder on 12 December 2026.",
+  const footer = `${bi("Jonokotha is not an official government system. The data in the demo is sample data. Built chips were checked against files in the project folder on 13 December 2026.",
       `জনকথা কোনো সরকারি ব্যবস্থা নয়। ডেমোর তথ্য নমুনা তথ্য। “তৈরি আছে” চিহ্নগুলো ${bn(12)} ডিসেম্বর ${bn(2026)} তারিখে প্রকল্পের ফোল্ডারের ফাইলের সঙ্গে মিলিয়ে দেখা।`)} <a class="toplink" href="#top">${bi("Back to top", "ওপরে ফিরুন")}</a>`;
 
   return { nav, cover, ch1, ch2, ch3, ch4intro, ch5, ch6, ch7, ch8, ch9, footer };
