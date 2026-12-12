@@ -11,7 +11,7 @@ type Provider = "google" | "facebook";
  * The providers are switched on in the Supabase project (Authentication > Providers), not here. The public auth settings say which are on,
  * so a provider that is off shows a plain note instead of sending the person to an error page.
  */
-export default function SocialLogin({ next = "/report" }: { next?: string }) {
+export default function SocialLogin({ next = "" }: { next?: string }) {
   const t = useT();
   const [on, setOn] = useState<Partial<Record<Provider, boolean>> | null>(null);
   const [off, setOff] = useState<Provider | null>(null);

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 type Labels = { account: string; signIn: string; signOut: string; signingOut: string; staff: string; admin: string; citizen: string; profile: string; settings: string; office: string; menu: string };
-export type AccountPanelProps = { email: string; avatar: string | null; role: "citizen" | "staff" | "admin" | null; labels: Labels; busy: boolean; onClose: () => void; onSignOut: () => void };
+export type AccountPanelProps = { email: string; avatar: string | null; role: "citizen" | "staff" | "admin" | null; labels: Labels; roleText?: string | null; busy: boolean; onClose: () => void; onSignOut: () => void };
 
 /** The round account picture: the person's own Google/Facebook photo when there is one (and it loads), otherwise their initial. */
 export function Avatar({ src, letter, size }: { src: string | null; letter: string; size: string }) {
@@ -17,7 +17,7 @@ export function Avatar({ src, letter, size }: { src: string | null; letter: stri
   return <span aria-hidden data-letter={letter} className={`${size} flex shrink-0 items-center justify-center rounded-full bg-amber font-semibold uppercase text-ink ring-2 ring-white before:content-[attr(data-letter)]`} />;
 }
 
-export default function AccountMenu({ email, avatar = null, role, labels }: { email: string | null; avatar?: string | null; role: "citizen" | "staff" | "admin" | null; labels: Labels }) {
+export default function AccountMenu({ email, avatar = null, role, labels, roleText = null }: { email: string | null; avatar?: string | null; role: "citizen" | "staff" | "admin" | null; labels: Labels; roleText?: string | null }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -69,7 +69,7 @@ export default function AccountMenu({ email, avatar = null, role, labels }: { em
         <Avatar src={avatar} letter={email[0]} size="size-9 text-base" />
         <svg aria-hidden viewBox="0 0 20 20" className={`size-4 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 7.5 5 5 5-5" /></svg>
       </button>
-      {open && Panel && <Panel email={email} avatar={avatar} role={role} labels={labels} busy={busy} onClose={() => setOpen(false)} onSignOut={signOut} />}
+      {open && Panel && <Panel email={email} avatar={avatar} role={role} labels={labels} roleText={roleText} busy={busy} onClose={() => setOpen(false)} onSignOut={signOut} />}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { cx, fill } from "@/components/ui/cx";
+import { landingUrl } from "@/lib/landing";
 import { useT } from "@/components/ui/useT";
 
 type Mode = "signin" | "signup" | "forgot";
@@ -21,7 +22,7 @@ const okEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 export type PasswordMode = Mode;
 
 /** `top` sits under the sign-in / new-account tabs (the Google and Facebook buttons), `bottom` under the main button; neither shows on "forgot password". `onMode` tells the page which tab is open. */
-export default function PasswordAuth({ next = "/report", top, bottom, onMode }: { next?: string; top?: ReactNode; bottom?: ReactNode; onMode?: (m: Mode) => void }) {
+export default function PasswordAuth({ next = "", top, bottom, onMode, signUp = true }: { next?: string; signUp?: boolean; top?: ReactNode; bottom?: ReactNode; onMode?: (m: Mode) => void }) {
   const t = useT();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("signin");
@@ -56,12 +57,12 @@ export default function PasswordAuth({ next = "/report", top, bottom, onMode }: 
       if (mode === "signin") {
         const { error } = await auth.signInWithPassword({ email: email.trim(), password });
         if (error) { setUnconfirmed(error.code === "email_not_confirmed"); setErr({ text: say(error) }); return; }
-        router.push(next); router.refresh();
+        router.push(landingUrl(next)); router.refresh();
       } else if (mode === "signup") {
         const { data, error } = await auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim() }, emailRedirectTo: back(next) } });
         if (error) { setErr({ field: error.code === "weak_password" ? "password" : undefined, text: say(error) }); return; }
         // With email confirmation off, the account is live at once.
-        if (data.session) { router.push(next); router.refresh(); return; }
+        if (data.session) { router.push(landingUrl(next)); router.refresh(); return; }
         setSent("signup");
       } else {
         const { error } = await auth.resetPasswordForEmail(email.trim(), { redirectTo: back("/reset-password") });
@@ -100,10 +101,10 @@ export default function PasswordAuth({ next = "/report", top, bottom, onMode }: 
     <form noValidate className="space-y-4" onSubmit={(e) => { e.preventDefault(); void submit(); }} aria-label={mode === "forgot" ? t.paForgotTitle : mode === "signup" ? t.paTabSignUp : t.paTabSignIn}>
       {mode === "forgot" ? (
         <h2 className="text-lg font-semibold">{t.paForgotTitle}</h2>
-      ) : (
+      ) : !signUp ? null : (
         <div role="group" aria-label={t.paModes} className="flex gap-1 rounded-full bg-slate-100 p-1 jk-pa-tabs [&>button]:rounded-full">
           {tab("signin", t.paTabSignIn)}
-          {tab("signup", t.paTabSignUp)}
+          {signUp && tab("signup", t.paTabSignUp)}
         </div>
       )}
       {mode !== "forgot" && top}
