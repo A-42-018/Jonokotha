@@ -76,7 +76,6 @@ export const roleLogin = pair(
     rcxHint_office_manager: "অফিসের সব কাজ ও কর্মী",
     rcxHint_case_officer: "আপনাকে দেওয়া সমস্যাগুলো",
     rcxHint_agency_liaison: "আপনার সংস্থায় পাঠানো সমস্যা",
-    rcxSignedAs: "লগইন করা আছেন",
     rcxRoleCitizen: "নাগরিক",
   },
   {
@@ -147,7 +146,6 @@ export const roleLogin = pair(
     rcxHint_office_manager: "Every office action and the staff",
     rcxHint_case_officer: "The cases assigned to you",
     rcxHint_agency_liaison: "Cases sent to your agency",
-    rcxSignedAs: "Signed in as",
     rcxRoleCitizen: "Citizen",
   },
 );

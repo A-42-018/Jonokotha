@@ -7,7 +7,6 @@ import { cx, ringOnDark } from "./cx";
 import { isCurrentLink } from "./nav";
 import MoreMenu from "./MoreMenu";
 import NotificationBell from "./NotificationBell";
-import SignedAsStrip from "./SignedAsStrip";
 import { useLang } from "./useLang";
 import { useT } from "./useT";
 import { barNav, type MenuRole } from "@/lib/nav-items";
@@ -17,7 +16,7 @@ import { barNav, type MenuRole } from "@/lib/nav-items";
  * logo, area picker (shrinks and truncates), bell, menu button, account, and the language switch from 640px (the bottom tab bar holds the main pages).
  * lg and up: logo, five links and "More", picker, bell, report CTA, language, account. Keep the named links few, or the row stops fitting at 1024px.
  */
-export default function TopNav({ isStaff, userId = null, picker, account, signedAs = null, workRole = null }: { workRole?: MenuRole; isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; signedAs?: string | null }) {
+export default function TopNav({ isStaff, userId = null, picker, account, workRole = null }: { workRole?: MenuRole; isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; }) {
   const t = useT();
   const short = useLang() === "bn" ? "EN" : "বাং";
   const path = usePathname();
@@ -71,7 +70,6 @@ export default function TopNav({ isStaff, userId = null, picker, account, signed
           {account}
         </div>
       </div>
-      <SignedAsStrip signedAs={signedAs} />
     </header>
   );
 }

@@ -69,7 +69,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   let isStaff = false;
   let userId: string | null = null;
   let role: "citizen" | "staff" | "admin" | null = null;
-  let signedAs: string | null = null;
   let signedRole: string | null = null;
   let workRole: MenuRole = null;   // which menus to show: the job's own pages, or the citizen ones
   try {
@@ -79,7 +78,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     email = accountLabel(user, t.account);   // a Facebook account may have no email
     avatar = accountAvatar(user);
     isStaff = staff;
-    // "Signed in as: role, area" for anyone with a working role (not shown for a plain citizen). The area is the name of the person's own office.
+    // "Role, area" for anyone with a working role (not shown for a plain citizen). The area is the name of the person's own office.
     const me = whoAmI(actor, await getConstituencyId());
     workRole = me?.role ?? (actor?.gov?.length ? "publisher" : null);
     if (me) {
@@ -89,7 +88,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         area = data ? (lang === "bn" ? data.name_bn : data.name_en) : null;
       }
       signedRole = t[`rcxRole_${me.role}`];
-      signedAs = signedAsText(signedRole, area);
+      signedRole = signedAsText(signedRole, area);   // the account menu names the role and its office
     }
   } catch { /* Supabase not configured: show signed-out header */ }
   // Voice navigation needs both switches; a missing database row counts as off.
@@ -105,7 +104,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <TopNav
           isStaff={isStaff}
           userId={userId}
-          signedAs={signedAs}
           workRole={workRole}
           picker={
             <ConstituencyPicker
