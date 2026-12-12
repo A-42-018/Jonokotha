@@ -4,13 +4,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cx, focusRing, ringOnDark } from "./cx";
 import { isActivePath } from "./nav";
 import { useT } from "./useT";
-import { barNav, overflowNav } from "@/lib/nav-items";
+import { barNav, overflowNav, type MenuRole } from "@/lib/nav-items";
 
 /**
  * The header's page list. On desktop it is "More": the pages that do not fit the bar. With `all` it is the menu button for phones and tablets: every page,
  * the office link for staff, and (on phones, where the header has no room for it) the language switch. Closes on Escape and outside click.
  */
-export default function MoreMenu({ path, all = false, isStaff = false }: { path: string; all?: boolean; isStaff?: boolean }) {
+export default function MoreMenu({ path, all = false, isStaff = false, workRole = null }: { path: string; all?: boolean; isStaff?: boolean; workRole?: MenuRole }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -24,9 +24,9 @@ export default function MoreMenu({ path, all = false, isStaff = false }: { path:
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
   }, [open]);
   const items = [
-    ...(all ? barNav() : []),
-    ...overflowNav(),
-  ].map((i) => ({ href: i.href, label: t[i.key] })).concat(all && isStaff ? [{ href: "/office", label: t.officeCta }] : []);
+    ...(all ? barNav(workRole) : []),
+    ...overflowNav(workRole),
+  ].map((i) => ({ href: i.href, label: t[i.key] })).concat(all && isStaff && !workRole ? [{ href: "/office", label: t.officeCta }] : []);
   const active = !all && items.some((i) => isActivePath(path, i.href));
   const row = cx("flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-100", focusRing);
   return (

@@ -16,6 +16,8 @@ const base = {
     demoBadge: "নমুনা (ডেমো) তথ্য",
     reportCta: "সমস্যা জানান",
     officeCta: "অফিস ড্যাশবোর্ড",
+    // Menu entries for people with a working role (MP, office staff, publisher, moderator, admin).
+    rnIssues: "সব সমস্যা", rnQuestions: "প্রশ্ন ও বার্তা", rnIdeas: "প্রস্তাব", rnMine: "আমার কাজ", rnMap: "মানচিত্র", rnAgency: "সংস্থার কাজ", rnAdmin: "অ্যাডমিন", rnUsers: "ব্যবহারকারী", rnVerify: "যাচাই", rnModeration: "মডারেশন", rnPublish: "নোটিশ প্রকাশ",
     navAria: "প্রধান মেনু",
     navHome: "হোম",
     switchLang: "English",
@@ -366,6 +368,7 @@ const base = {
     demoBadge: "Sample (demo) data",
     reportCta: "Report a problem",
     officeCta: "Office dashboard",
+    rnIssues: "All problems", rnQuestions: "Questions", rnIdeas: "Proposals", rnMine: "My cases", rnMap: "Map", rnAgency: "Agency cases", rnAdmin: "Admin", rnUsers: "Users", rnVerify: "Verification", rnModeration: "Moderation", rnPublish: "Publish notices",
     navAria: "Main menu",
     navHome: "Home",
     switchLang: "বাংলা",
