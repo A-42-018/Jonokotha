@@ -37,9 +37,11 @@ describe("QuickSettings", () => {
     ui();
     const tab = screen.getByRole("button", { name: t.qsOpen });
     fireEvent.keyDown(tab, { key: "ArrowUp" });
-    expect(tab.style.top).toBe("50%");
-    expect(localStorage.getItem("jk-qs-y")).toBe("50");
+    // `top` is a CSS clamp() so it stays clear of the Dadu button on short (landscape) viewports; jsdom's
+    // style parser doesn't support clamp() and silently drops the whole declaration, so the remembered
+    // position (what actually drives it) is asserted via localStorage instead of the rendered style.
+    expect(localStorage.getItem("jk-qs-y")).toBe("68");
     for (let i = 0; i < 20; i++) fireEvent.keyDown(tab, { key: "ArrowDown" });
-    expect(tab.style.top).toBe("86%");
+    expect(localStorage.getItem("jk-qs-y")).toBe("86");
   });
 });

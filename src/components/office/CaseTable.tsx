@@ -169,7 +169,7 @@ export default function CaseTable({ cases, signals: given = NO_SIGNALS, now, aiS
                       : <PriorityCell s={signals.suggested[c.ref]} />}
                   </td>
                   <td role="cell" data-label={t.q15ColTimer} className="min-w-28 px-2 py-1"><TimerCell timer={timers.get(c.ref)} now={clock} /></td>
-                  <td role="cell" className="px-2 py-1"><span className="inline-flex flex-wrap gap-1">
+                  <td role="cell" className="min-w-28 px-2 py-1"><span className="jk-flag-cell inline-flex flex-wrap gap-1">
                     {again.has(c.ref) && <Badge tone="warning">{t.ooAgainBadge}</Badge>}
                     {rung.has(c.ref) && <Badge tone={rung.get(c.ref) === 3 ? "danger" : "warning"}>{rung.get(c.ref) === 1 ? t.ooRung1 : rung.get(c.ref) === 2 ? t.ooRung2 : t.ooRung3}</Badge>}
                   </span></td>
