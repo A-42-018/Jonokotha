@@ -15,7 +15,7 @@ import { barNav } from "@/lib/nav-items";
 /**
  * The one header, a deep green band (redesign §2b) with a marigold wordmark and report button. Always ONE row. Phones and tablets (under 1024px):
  * logo, area picker (shrinks and truncates), bell, menu button, account, and the language switch from 640px (the bottom tab bar holds the main pages).
- * lg and up: logo, four links and "More", picker, bell, report CTA, language, account. Keep the named links few, or the row stops fitting at 1024px.
+ * lg and up: logo, five links and "More", picker, bell, report CTA, language, account. Keep the named links few, or the row stops fitting at 1024px.
  */
 export default function TopNav({ isStaff, userId = null, picker, account, signedAs = null }: { isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; signedAs?: string | null }) {
   const t = useT();
