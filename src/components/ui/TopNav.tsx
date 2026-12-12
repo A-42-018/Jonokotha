@@ -17,7 +17,7 @@ import { primaryNav } from "@/lib/nav-items";
  * logo, area picker (shrinks and truncates), bell, language, account (primary navigation is the bottom tab bar). xl and up: logo, primary links, picker,
  * bell, report CTA, language, account. The desktop row needs about 1210px, so the links must not start at lg (1024px).
  */
-export default function TopNav({ isStaff, userId = null, picker, account }: { isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode }) {
+export default function TopNav({ isStaff, userId = null, picker, account, signedAs = null }: { isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; signedAs?: string | null }) {
   const t = useT();
   const short = useLang() === "bn" ? "EN" : "বাং";
   const path = usePathname();
@@ -70,7 +70,7 @@ export default function TopNav({ isStaff, userId = null, picker, account }: { is
           {account}
         </div>
       </div>
-      <TrustChip />
+      <TrustChip signedAs={signedAs} />
     </header>
   );
 }

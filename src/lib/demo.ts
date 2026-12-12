@@ -18,13 +18,4 @@ export const demoEnabled = () => process.env.DEMO_LOGIN === "true" && Boolean(pr
 
 export const parseDemoRole = (v: unknown): DemoRole | null => (DEMO_ROLES as readonly string[]).includes(v as string) ? (v as DemoRole) : null;
 
-/** Where each role starts: the page that role actually works on. */
-const LANDING: Record<DemoRole, string> = {
-  citizen: "/report",
-  staff: "/office",
-  officer: "/office/mine",
-  mp: "/office",
-  liaison: "/office/agency",
-  moderator: "/admin/moderation",
-};
-export const demoLanding = (role: DemoRole) => LANDING[role];
+// Where a demo account lands after sign-in is decided by src/lib/landing.ts (the role comes from the database), the same as for every account.
