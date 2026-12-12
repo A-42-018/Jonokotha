@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
+import { takeAiCall } from "./ai/budget";
 import { logAiRun } from "./ai/log";
+import { cleanText } from "./ai/sanitize";
 import { redactPii, type PiiKind } from "./pii";
 
 /** Speech to text through any OpenAI-compatible POST {base}/audio/transcriptions (Whisper family or a hosted bn-BD model). Env: TRANSCRIBE_BASE_URL, TRANSCRIBE_API_KEY, TRANSCRIBE_MODEL. */
@@ -27,6 +29,8 @@ export async function transcribe(audio: Uint8Array, kind: { mime: string; ext: s
   const started = Date.now(), inputHash = createHash("sha256").update(audio).digest("hex");
   const log = (status: "ok" | "timeout" | "error", errorClass: string | null) => logAiRun({ agent: "transcription", status, model, promptId: "transcribe", promptVersion: "v1", inputHash, output: null,
     latencyMs: Date.now() - started, usage: null, costUsd: null, issueId: null, actorId: ctx.actorId ?? null, requestId: ctx.requestId ?? null, errorClass });
+  const budget = await takeAiCall(ctx.actorId);
+  if (budget !== "ok") { await log("error", `budget_${budget}`); return { available: false, reason: "provider_error" }; }
   try {
     const form = new FormData();
     form.set("file", new Blob([audio as BlobPart], { type: kind.mime }), `speech.${kind.ext}`);
@@ -36,7 +40,7 @@ export async function transcribe(audio: Uint8Array, kind: { mime: string; ext: s
     const json = (await res.json().catch(() => null)) as { text?: unknown } | null;
     if (typeof json?.text !== "string") { await log("error", "bad_response"); return { available: false, reason: "provider_error" }; }
     await log("ok", null);
-    const { text, found } = redactPii(json.text.trim().slice(0, 4000)); // personal data a speaker says aloud is removed before it reaches the form
+    const { text, found } = redactPii(cleanText(json.text).trim().slice(0, 4000)); // personal data a speaker says aloud is removed before it reaches the form
     return { available: true, text, pii_warnings: found, language };
   } catch (e) {
     const timeout = /timeout|abort/i.test(String((e as Error)?.name));

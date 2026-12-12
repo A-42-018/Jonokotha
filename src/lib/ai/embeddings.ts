@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { redactPii } from "../pii";
+import { takeEmbedCall } from "./budget";
+import { cleanText, redactForModel } from "./sanitize";
 
 /**
  * Hosted BGE-M3 embeddings (multilingual, strong Bangla), 1024 dimensions. The provider is any service with an
@@ -16,7 +18,7 @@ export const embeddingsConfigured = () => !!(process.env.EMBEDDINGS_BASE_URL && 
 export const contentHash = (text: string) => createHash("sha256").update(text).digest("hex");
 
 export class EmbeddingError extends Error {
-  constructor(public kind: "not_configured" | "timeout" | "http" | "bad_response", message: string) { super(message); }
+  constructor(public kind: "not_configured" | "over_budget" | "timeout" | "http" | "bad_response", message: string) { super(message); }
 }
 
 /** The only text that is ever embedded for an issue: redacted public fields. */
@@ -27,13 +29,14 @@ export function issueEmbeddingText(i: { title: string; description: string; area
 export async function embed(texts: string[], opts: { timeoutMs?: number } = {}): Promise<number[][]> {
   if (!embeddingsConfigured()) throw new EmbeddingError("not_configured", "Embeddings are not configured.");
   if (!texts.length) return [];
+  if (!(await takeEmbedCall())) throw new EmbeddingError("over_budget", "The hourly limit for embedding calls is used up.");
   const url = `${process.env.EMBEDDINGS_BASE_URL!.replace(/\/$/, "")}/embeddings`;
   let res: Response;
   try {
     res = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${process.env.EMBEDDINGS_API_KEY}` },
-      body: JSON.stringify({ model: embeddingModel(), input: texts.map((t) => redactPii(t).text), encoding_format: "float" }),
+      body: JSON.stringify({ model: embeddingModel(), input: texts.map((t) => redactForModel(cleanText(t))), encoding_format: "float" }),
       signal: AbortSignal.timeout(opts.timeoutMs ?? 15_000),
     });
   } catch (e) {

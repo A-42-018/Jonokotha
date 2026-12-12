@@ -4,16 +4,18 @@
 export type PiiKind = "phone" | "email" | "id";
 
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
-const D = "[0-9০-৯]"; // Bangla or English digit
-const SEP = "[\\s\\-.]?";
+const D = "[0-9০-৯０-９]"; // Bangla, English or full-width digit
+// At most one visible separator, with any number of hidden characters around it (they used to split a number apart and let it through).
+const HIDDEN = "[\\u00AD\\u200B-\\u200F\\u2060-\\u2064\\uFEFF\\u{E0000}-\\u{E007F}]*";
+const SEP = `${HIDDEN}[\\s\\-.]?${HIDDEN}`;
 
-const toAscii = (s: string) => s.replace(/[০-৯]/g, (c) => String(BN_DIGITS.indexOf(c)));
+const toAscii = (s: string) => s.replace(/[০-৯]/g, (c) => String(BN_DIGITS.indexOf(c))).replace(/[０-９]/g, (c) => String(c.charCodeAt(0) - 0xff10));
 
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 // Bangladesh mobile: +8801XXXXXXXXX, 8801XXXXXXXXX, 01XXXXXXXXX (operator digit 3-9), optional separators.
-const PHONE = new RegExp(`(?<!${D})(?:\\+?${SEP}(?:88|৮৮)${SEP})?(?:0|০)${SEP}(?:1|১)${SEP}[3-9৩-৯]${D}(?:${SEP}${D}){7}(?!${D})`, "g");
+const PHONE = new RegExp(`(?<!${D})(?:[+＋]?${SEP}(?:88|৮৮|８８)${SEP})?(?:0|০|０)${SEP}(?:1|১|１)${SEP}[3-9৩-৯３-９]${SEP}${D}(?:${SEP}${D}){7}(?!${D})`, "gu");
 // National ID (10, 13 or 17 digits) and other long digit runs such as card numbers (up to 19).
-const LONG_ID = new RegExp(`(?<!${D})${D}(?:${SEP}${D}){9,18}(?!${D})`, "g");
+const LONG_ID = new RegExp(`(?<!${D})${D}(?:${SEP}${D}){9,18}(?!${D})`, "gu");
 
 const LABEL: Record<PiiKind, string> = {
   phone: "[ফোন নম্বর সরানো হয়েছে]",

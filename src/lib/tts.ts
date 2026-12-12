@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ApiError, parse, type Ctx, type Result } from "./api";
+import { stripHidden } from "./ai/sanitize";
 import { redactPii } from "./pii";
 
 /**
@@ -64,7 +65,7 @@ export async function speak(c: Ctx): Promise<Result> {
   const b = parse(z.strictObject({ text: z.string().trim().min(1).max(MAX_TTS_CHARS), lang: z.enum(["bn-BD", "en-US"]).default("bn-BD") }), c.body);
   const p = ttsProvider();
   if (!p) throw new ApiError("unavailable", "No speech provider is configured. Use the browser's speech synthesis (lang bn-BD).", { _: "tts_not_configured" });
-  const text = redactPii(b.text).text;
+  const text = redactPii(stripHidden(b.text)).text;
   const today = new Date().toISOString().slice(0, 10);
   if (today !== capDay) { capDay = today; capUsed = 0; }
   if (capUsed + text.length > dailyCap()) throw new ApiError("unavailable", "The daily limit of the speech provider is used up. Use the browser's speech synthesis.", { _: "tts_daily_cap" });
