@@ -31,7 +31,8 @@ export function SolvedCounter({ t, lang, solved }: { t: Dict; lang: Lang; solved
   return (
     <section aria-labelledby="home-solved" className="jk-card flex flex-wrap items-center gap-x-5 gap-y-2 p-4 lg:p-6">
       <span aria-hidden className={`flex size-11 items-center justify-center rounded-full ${KINDS.resolved.tint} ${KINDS.resolved.fg}`}>{KINDS.resolved.svg}</span>
-      <div className="min-w-0 flex-1">
+      {/* basis: on a phone the link moves to its own line instead of squeezing this text to one letter wide */}
+      <div className="min-w-0 flex-1 basis-48">
         <h2 id="home-solved" className="text-[1.0625rem] font-medium text-ink-2">{t.hmSolvedTitle}</h2>
         <p className={`font-heading font-bold text-st-done ${n === null ? "text-xl" : "text-3xl lg:text-4xl"}`}>{n === null ? t.rsCountFew : fmtNum(n, lang)}</p>
         <p className="text-[0.9375rem] text-muted">{t.hmSolvedNote}</p>
