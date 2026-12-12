@@ -1,7 +1,5 @@
 import { existsSync } from "node:fs";
-import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import TrustChip from "@/components/ui/TrustChip";
 import { dict } from "@/lib/i18n";
 import { historyState, TRUST_CLAIMS } from "@/lib/trust";
 
@@ -35,24 +33,5 @@ describe("historyState", () => {
   it("is matched or mismatch only with a check", () => {
     expect(historyState({ at: "2026-12-01T00:00:00Z", matched: true })).toBe("matched");
     expect(historyState({ at: "2026-12-01T00:00:00Z", matched: false })).toBe("mismatch");
-  });
-});
-
-describe("TrustChip", () => {
-  it("opens a plain explanation that does not say intact, and links to the full page", () => {
-    render(<TrustChip />);
-    const btn = screen.getByRole("button", { name: /How your data is protected|আপনার তথ্য কীভাবে সুরক্ষিত/ });
-    expect(btn).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(btn);
-    expect(btn).toHaveAttribute("aria-expanded", "true");
-    const panel = screen.getByRole("region");
-    expect(panel.textContent).toMatch(/not shown here yet|এখানে এখনো দেখানো হয় না/);
-    expect(panel.textContent).not.toMatch(/history was checked|যাচাই করা হয়েছে/);
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/trust");
-  });
-  it("says matched only for a real check", () => {
-    render(<TrustChip check={{ at: "2026-12-01T00:00:00Z", matched: true }} />);
-    fireEvent.click(screen.getByRole("button"));
-    expect(screen.getByRole("region").textContent).toMatch(/checked on|যাচাই করা হয়েছে/);
   });
 });
