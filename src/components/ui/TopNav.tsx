@@ -59,10 +59,10 @@ export default function TopNav({ isStaff, userId = null, picker, account, signed
           {/* Wrappers hide: `hidden` loses to the inline-flex inside Badge and buttonClass. */}
           <div className="hidden 2xl:block"><Badge tone="warningOnDark">{t.demoBadge}</Badge></div>
           <NotificationBell userId={userId} />
-          {/* Outline, not filled: the one filled red button on a page is the main report action (hero, bottom tab bar); two filled colours for one action split attention. */}
-          <div className="hidden shrink-0 lg:block"><Link href="/report" className={cx("inline-flex min-h-11 items-center whitespace-nowrap rounded-full border-2 border-amber px-3.5 font-semibold 2xl:px-5 text-amber hover:bg-amber hover:text-ink", ringOnDark)}>{t.reportCta}</Link></div>
+          {/* White, not a second warm colour: the one filled red button on a page stays the main report action (hero, bottom tab bar). */}
+          <div className="hidden shrink-0 lg:block"><Link href="/report" className={cx("inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-white px-3.5 font-semibold 2xl:px-5 text-civic hover:bg-white/90", ringOnDark)}>{t.reportCta}</Link></div>
           {/* Route handler (sets the cookie, redirects back), so a plain anchor is intended. */}
-          <a href="/lang" aria-label={t.navLangSwitch} className={cx("hidden sm:inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/50 px-2.5 text-sm font-medium text-white 2xl:px-3 hover:bg-white/10", ringOnDark)}>
+          <a href="/lang" aria-label={t.navLangSwitch} className={cx("hidden sm:inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/30 px-2.5 text-sm font-medium text-white 2xl:px-3 hover:bg-white/10", ringOnDark)}>
             {/* At a larger text size on a narrow screen there is no room for the full name: a short code (the accessible name already carries the full language). */}
             <span className="jk-lang-short hidden" aria-hidden="true">{short}</span>
             <span className="jk-lang-full">{t.switchLang}</span>
