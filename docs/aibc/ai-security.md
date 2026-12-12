@@ -4,6 +4,21 @@ Date: 2026-12-12. Source: a research guide on AI security and token use, written
 
 Status words: **Done** (in the code before this work), **Partly**, **Missing**, **Not suitable**, **Owner** (needs money, an account, a legal decision or a host setting). The "Status" column is the state **before** branch `ai-security`; the "This branch" column says what that branch changed. See the last three sections for the test figures, what was not verified and what is left for the owner.
 
+## The six checks
+
+The rules in the README ("Rules for every AI call"), as they stand **after** this branch.
+
+| Check | Status | What does it (files under `src/lib`) | What is missing |
+|---|---|---|---|
+| 1. Sign-in check and rate limit | Partly | `api.ts` (sign-in, per-minute route limits); `ai/budget.ts` (per person 60 an hour and 200 a day, platform 600 and 3000; embedding calls 3000 an hour) | Text to speech is public on purpose, with an address limit and a daily character cap (`tts.ts`). Embedding calls have no per-person count of their own. The daily count needs the service key. The budget counts calls, not tokens or money |
+| 2. Clean and redact | Partly | `ai/sanitize.ts`, `pii.ts`, applied in `ai/run.ts` and `ai/embeddings.ts`; `transcribe.ts` and `tts.ts` for speech | Photos, audio and PDF files go to the provider as they are. Names and house addresses are not detected |
+| 3. Check the input | Partly | `ai/sanitize.ts` (injection flags, length cap), `ai/emergency.ts` (danger words); tested in Bangla by `tests/unit/ai-redteam.test.ts` | No moderation: nothing screens for abuse or threats before the model. That needs a service or a reviewed Bangla rule set (owner) |
+| 4. Call the model | Partly | `ai/run.ts` (fixed prompt, forced JSON answer, token limit, timeout, data fence) | "Only redacted text" does not hold for the files in check 2 |
+| 5. Check the answer | Met | `ai/run.ts` (schema), then rules in code per feature: `intake-v2.ts`, `ai/support-check.ts`, `analytics.ts`, `ai/notice-draft.ts` | |
+| 6. Check the output, then log | Partly | `ai/run.ts` with `ai/sanitize.ts`: personal-data scan of the answer; the run log keeps a hash of the input and only ids, codes, scores and counts of the answer | No moderation of the answer. Answers to files and photos are checked by the caller instead: `paper-scan.ts` scans all of it; `ai/notice-draft.ts` scans titles and summaries, not the quotes a reviewer sees. Rows logged earlier keep their text until they expire (180 days) |
+
+After the six checks the README asks for a suggestion that a person confirms before publishing. Citizen drafts and office suggestions work that way. Helper answers and graph narratives are shown straight to the person asking; they are not published.
+
 ## What the first checks found
 
 | Check | Found before this work |
@@ -23,8 +38,8 @@ Status words: **Done** (in the code before this work), **Partly**, **Missing**, 
 | One server gateway for every model call | Partly | `runAgent` for language models. Embeddings, transcription and speech have their own small server files | Done: cleaning, redaction, delimiting, output cleaning and the budget are inside `runAgent`, so new callers get them. Transcription takes from the same budget; embeddings are cleaned and redacted but not counted |
 | Verify the signed-in user on each AI route | Done | `run()` in `src/lib/api.ts`, `auth: "required"`; role checks in the database | |
 | Per-user per-minute limits | Done | `run()`, database counter `consume_rate_limit` | |
-| Per-user and platform budget, cost cap | Missing | See above | Done for language models and transcription: calls per hour per person (60, `AI_USER_CALLS_PER_HOUR`) and for the platform (600, `AI_CALLS_PER_HOUR`) in `budget.ts`, using the database counter already there. It counts calls, not money. Without the database or service key each server counts on its own |
-| Daily token budget per user | Missing | Needs a new database function (`consume_ip_rate_limit` counts calls in windows of at most one hour) | Not built. The hourly call budget with capped input and output bounds spend |
+| Per-user and platform budget, cost cap | Missing | See above | Done: hourly and daily call budget per person and for the platform (`budget.ts`), no migration. It counts calls, not money. Transcription takes from it; embeddings have their own hourly ceiling |
+| Daily token budget per user | Missing | No daily count of any kind | A daily count of calls, taken from `ai_runs`. A token count is not built |
 | Redis (Upstash) for counters | Not suitable | The database already shares counters between servers; no new account needed | |
 | Monthly spend limit and alerts at the provider | Owner | Provider console | |
 | `max_tokens` and timeout on every call | Done | `run.ts` | |
@@ -51,7 +66,7 @@ Status words: **Done** (in the code before this work), **Partly**, **Missing**, 
 | Structured output checked with Zod | Done | `run.ts`: forced tool call, `safeParse`, typed failure, manual fallback | Done: invisible characters are removed from the text the model returns. Links in output are left as plain text, never made clickable by the renderer |
 | Retry invalid output once | Not suitable | Every caller has a rule-based or manual fallback; a retry pays twice | |
 | Rules in code, not only in the prompt | Done | Emergency rules (`emergency.ts`), danger-word floor (`intake-v2.ts`), support check (`support-check.ts`), number checks (`analytics.ts`, `notice-draft.ts`) | Done: a flagged report cannot be raised to urgent by the model alone; danger words still raise it |
-| PII scan of output | Partly | Helper (`leaks()`), notice drafts, transcription, paper reading | |
+| PII scan of output | Partly | Helper (`leaks()`), notice drafts, transcription, paper reading | Done in `runAgent` for every answer to text input |
 | Moderation model on input and output | Owner | Needs a second provider account or per-call cost, and a Bangla test before trusting it | |
 | Render as text, safe links | Done | React escaping; `src/lib/safe.ts`; helper links come from a fixed table | |
 | Content Security Policy | Partly | `src/lib/csp.ts` is sent as report-only unless `CSP_MODE=enforce` | Done: `object-src`, `base-uri`, `form-action` and `frame-ancestors` are now enforced; the full policy is still report-only until the owner sets `CSP_MODE=enforce` |
@@ -70,7 +85,7 @@ Status words: **Done** (in the code before this work), **Partly**, **Missing**, 
 | LLM07 System prompt leakage | Done | Prompts hold no keys or internal addresses |
 | LLM08 Vector weaknesses | Done | `find_similar_issues` checks `can_view_issue`; embeddings are built from redacted text |
 | LLM09 Misinformation | Partly | Support check, number checks, AI labels on drafts |
-| LLM10 Unbounded consumption | Partly | Rate limits and `max_tokens`; this branch added the hourly call budget; the provider spend cap is the owner's |
+| LLM10 Unbounded consumption | Partly | Rate limits and `max_tokens`; this branch added the hourly and daily call budget; the provider spend cap is the owner's |
 
 ## People, process, privacy and cost
 
@@ -82,7 +97,7 @@ Status words: **Done** (in the code before this work), **Partly**, **Missing**, 
 | 2 to 5 percent audit sample | Missing | Needs a queue and a person to do it |
 | Civic content policy | Partly | Terms and community rules exist; wording not reviewed against the guide's allow, block, hold list (Owner) |
 | Test set in Bangla, Banglish and English, 200 or more | Partly | Evaluation sets exist (`tests/ai/`), including 36 attack texts | Added: 53 attacks and 53 real-style complaints in `tests/ai/dataset.redteam.v1.json`, run in `npm test`. Real citizen posts are still needed |
-| Audit log with ids and token counts, no raw text | Partly | `ai_runs` stores a hash of the input, but most agents also store the model's answer, which can restate the redacted report |
+| Audit log with ids and token counts, no raw text | Partly | `ai_runs` stored a hash of the input, but most agents also stored the model\'s answer | Done for new rows: text in the answer is replaced before logging (`logSafe`). An administrator reading the run log no longer sees what the model wrote; suggestions are still kept in `ai_suggestions` |
 | Privacy notice covers AI and transfer abroad | Partly, Owner | Says AI services receive text and photos. Voice recordings are not mentioned; legal wording under the data protection ordinance is for counsel |
 | No-training provider settings | Owner | Provider terms not reviewed by us |
 | Breach response plan naming who reports | Partly, Owner | `runbooks/incident-response.md` exists; the legal reporting duty is not written in it |
@@ -109,6 +124,7 @@ Read these as optimistic: the same author wrote the patterns and the texts, and 
 
 - No live model was called. Whether a model obeys the new fence and shared rule, and whether answers changed, is untested.
 - The database, row-level security and API suites need Docker, which this machine does not have.
+- The daily count was tested against a stand-in for the database. It reads `ai_runs` by person without an index of its own, which may need one as the table grows.
 - Playwright tests were not run. The full CSP was tried by hand on seven signed-out pages with no data; signed-in pages, map tiles, video and the deployed site were not.
 
 ## Left for the owner
@@ -118,5 +134,5 @@ Read these as optimistic: the same author wrote the patterns and the texts, and 
 3. Decide on a moderation service, and test it on Bangla before relying on it.
 4. With counsel: privacy notice (including voice recordings and transfer abroad), data protection duties, and who reports a breach.
 5. Turn on no-training settings with each provider, after reading their terms.
-6. Choose models (`ANTHROPIC_MODEL`, `AI_CHEAP_MODEL`) and check the call limits against real traffic.
+6. Choose models (`ANTHROPIC_MODEL`, `AI_CHEAP_MODEL`) and check the call limits against real traffic (`AI_USER_CALLS_PER_HOUR`, `AI_USER_CALLS_PER_DAY`, `AI_CALLS_PER_HOUR`, `AI_CALLS_PER_DAY`, `AI_EMBED_CALLS_PER_HOUR`).
 7. Confirm the service key is set on the host (the shared counter is migration 0148), so the budget is shared between servers.
