@@ -37,6 +37,7 @@ Run on a developer machine with every host switch on, against the live database,
 | Publisher | `/publish` | `PUBLISHER` | `gov_publishers` | off | Only the signed-out page was seen (asks to sign in) |
 | Dadu helper | every page | `DADU`, `DADU_AI`, `DADU_VOICE` | `helper`, `helper_ai`, `helper_speech` | off | No page errors with the host switch on; the helper itself was not used |
 | Read aloud | issue pages | `READ_ALOUD` | `read_aloud` | off | Not tried |
+| AI priority sort | `/office` queue | `AI_SORT` | `ai_priority_sort` (migration 0317) | not applied | Not tried live. Seen with the demo sample only |
 
 **Not tested**: every `/admin` page (no administrator sign-in in this test; that includes `R2_ADMIN` and `GOV_ADMIN`), `MP_WORKS`, `AREA_BOARD`, `HOME_NOTICES`, `DARK_MODE`, the video switches (`VIDEO_RECORDER`, `VIDEO_SHRINK`, `VIDEO_WEBCODECS`, which need a camera), and anything that saves.
 
