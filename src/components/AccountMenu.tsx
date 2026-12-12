@@ -64,7 +64,7 @@ export default function AccountMenu({ email, avatar = null, role, labels, roleTe
         onPointerEnter={load}
         onFocus={load}
         onClick={() => { load(); setOpen((v) => !v); }}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/30 p-1 text-white sm:pe-2 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg p-1 text-white sm:pe-2 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <Avatar src={avatar} letter={email[0]} size="size-9 text-base" />
         <svg aria-hidden viewBox="0 0 20 20" className={`size-4 max-sm:hidden transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 7.5 5 5 5-5" /></svg>

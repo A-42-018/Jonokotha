@@ -222,8 +222,6 @@ html[data-text-size="xlarge"] { font-size: 125%; }
    language switch's full word next to the area picker, bell and sign-in button; the picker would be squeezed to nothing instead.
    Keep the language switch at its short form (as it already is under 360px) whenever the scaled-up row cannot fit it. */
 @media (max-width: 47.99rem) {
-  html[data-text-size="large"] .jk-lang-short, html[data-text-size="xlarge"] .jk-lang-short { display: inline-block !important; }
-  html[data-text-size="large"] .jk-lang-full, html[data-text-size="xlarge"] .jk-lang-full { display: none !important; }
 }
 html[data-contrast="high"] { --foreground: #000; --color-muted: #1b2a22; --color-line: #000; --color-ink-2: #1b2a22; }
 html[data-contrast="high"] .text-muted { color: #1b2a22; }

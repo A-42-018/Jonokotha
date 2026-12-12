@@ -18,7 +18,7 @@ import { barNav, type MenuRole } from "@/lib/nav-items";
  */
 export default function TopNav({ isStaff, userId = null, picker, account, workRole = null }: { workRole?: MenuRole; isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; }) {
   const t = useT();
-  const short = useLang() === "bn" ? "EN" : "বাং";
+  const lang = useLang();
   const path = usePathname();
   const items = [
     ...barNav(workRole).map((i) => ({ href: i.href, label: t[i.key] })),
@@ -60,11 +60,11 @@ export default function TopNav({ isStaff, userId = null, picker, account, workRo
           <NotificationBell userId={userId} />
           {/* White, not a second warm colour: the one filled red button on a page stays the main report action (hero, bottom tab bar). */}
           {!workRole && <div className="hidden shrink-0 lg:block"><Link href="/report" className={cx("inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-white px-3.5 font-semibold 2xl:px-5 text-civic hover:bg-white/90", ringOnDark)}>{t.reportCta}</Link></div>}
-          {/* Route handler (sets the cookie, redirects back), so a plain anchor is intended. */}
-          <a href="/lang" aria-label={t.navLangSwitch} className={cx("hidden sm:inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/30 px-2.5 text-sm font-medium text-white 2xl:px-3 hover:bg-white/10", ringOnDark)}>
-            {/* At a larger text size on a narrow screen there is no room for the full name: a short code (the accessible name already carries the full language). */}
-            <span className="jk-lang-short hidden" aria-hidden="true">{short}</span>
-            <span className="jk-lang-full">{t.switchLang}</span>
+          {/* A two-sided toggle: the language in use is filled, a press switches to the other. A route handler sets the cookie and redirects back, so a plain anchor is intended. */}
+          <a href="/lang" aria-label={t.navLangSwitch} className={cx("hidden sm:inline-flex min-h-11 items-center gap-0.5 rounded-lg bg-white/10 p-1 text-sm font-semibold hover:bg-white/15", ringOnDark)}>
+            {(["bn", "en"] as const).map((l) => (
+              <span key={l} aria-hidden="true" lang={l} data-on={l === lang || undefined} className={cx("inline-flex h-8 min-w-9 items-center justify-center rounded-md px-1.5", l === lang ? "bg-white text-civic" : "text-white/80")}>{l === "bn" ? "বাং" : "EN"}</span>
+            ))}
           </a>
           <div className="lg:hidden"><MoreMenu path={path} all isStaff={isStaff} workRole={workRole} /></div>
           {account}
