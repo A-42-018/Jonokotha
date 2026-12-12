@@ -7,12 +7,13 @@ import Input from "@/components/ui/Input";
 import { useT } from "@/components/ui/useT";
 import PasswordAuth, { type PasswordMode } from "@/components/PasswordAuth";
 import { cleanDigits } from "@/lib/numerals";
+import { landingUrl } from "@/lib/landing";
 
 /**
  * The sign-in form. With `withPassword`, it opens on email and password (sign in / new account tabs), with `social` (the Google and Facebook
  * buttons) under the tabs and a button that switches to an emailed code instead. Without it, the emailed code is the whole form.
  */
-export default function LoginForm({ next = "/report", social, withPassword = false }: { next?: string; social?: React.ReactNode; withPassword?: boolean }) {
+export default function LoginForm({ next = "", social, withPassword = false, signUp = true, heading }: { next?: string; social?: React.ReactNode; withPassword?: boolean; signUp?: boolean; heading?: { title: string; sub: string } }) {
   const t = useT();
   const [view, setView] = useState<"password" | "code">(withPassword ? "password" : "code");
   const [mode, setMode] = useState<PasswordMode>("signin");
@@ -29,12 +30,13 @@ export default function LoginForm({ next = "/report", social, withPassword = fal
   return (
     <div className="space-y-5">
       <header className="text-center">
-        <h1 className="jk-h1 text-brand-deep jk-lg-title">{view === "password" && mode === "signup" ? t.lgTitleNew : t.lgTitle}</h1>
-        <p className="mt-1 text-muted">{t.lgSub}</p>
+        <h1 className="jk-h1 text-brand-deep jk-lg-title">{heading ? heading.title : view === "password" && mode === "signup" ? t.lgTitleNew : t.lgTitle}</h1>
+        <p className="mt-1 text-muted">{heading ? heading.sub : t.lgSub}</p>
       </header>
       {view === "password" ? (
         <PasswordAuth
           next={next}
+          signUp={signUp}
           onMode={setMode}
           top={social && <>{social}{divider(t.lgOrEmail)}</>}
           bottom={<button type="button" className={pill} onClick={() => setView("code")}>{t.lgUseCode}<span aria-hidden>→</span></button>}
@@ -42,7 +44,7 @@ export default function LoginForm({ next = "/report", social, withPassword = fal
       ) : (
         <>
           {social && !withPassword && <>{social}{divider(t.slOr)}</>}
-          <CodeForm next={next} />
+          <CodeForm next={next} create={signUp} />
           {withPassword && <button type="button" className={pill} onClick={() => setView("password")}><span aria-hidden>←</span>{t.lgUsePassword}</button>}
         </>
       )}
@@ -50,8 +52,8 @@ export default function LoginForm({ next = "/report", social, withPassword = fal
   );
 }
 
-/** Sign in with a one-time code sent by email (also opens an account for a new email). */
-function CodeForm({ next }: { next: string }) {
+/** Sign in with a one-time code sent by email (also opens an account for a new email, unless `create` is off: the office and platform doors only sign in). */
+function CodeForm({ next, create }: { next: string; create: boolean }) {
   const t = useT();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -64,7 +66,7 @@ function CodeForm({ next }: { next: string }) {
   async function send() {
     if (!email.includes("@")) { setEmailErr(t.loginEmailBad); return; }
     setBusy(true); setEmailErr("");
-    const { error } = await supabaseBrowser().auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` } });
+    const { error } = await supabaseBrowser().auth.signInWithOtp({ email, options: { shouldCreateUser: create, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` } });
     setBusy(false);
     if (error) setEmailErr(t.loginSendFail); else setSent(true);
   }
@@ -72,7 +74,7 @@ function CodeForm({ next }: { next: string }) {
     setBusy(true); setCodeErr("");
     const { error } = await supabaseBrowser().auth.verifyOtp({ email, token: cleanDigits(code), type: "email" });
     setBusy(false);
-    if (error) setCodeErr(t.loginVerifyFail); else { router.push(next); router.refresh(); }
+    if (error) setCodeErr(t.loginVerifyFail); else { router.push(landingUrl(next)); router.refresh(); }
   }
 
   return (
