@@ -75,9 +75,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="jk-card jk-ba-wrap overflow-hidden lg:grid lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
           <BeforeAfter lang={lang} labels={{ before: t.baBefore, after: t.baAfter, group: t.baGroup, slider: t.baSlider, value: t.baValue }} />
           <div className="flex flex-col">
-            <div className="flex-1 space-y-3 p-5 lg:p-7">
+            <div className="flex flex-1 flex-col justify-center gap-3 p-5 lg:gap-4 lg:p-7">
               <p className="font-heading text-[1.25rem] font-bold leading-snug text-foreground lg:text-[1.625rem] 2xl:text-[1.875rem]">{t.baPanelTitle}</p>
-              <p className="text-[0.9375rem] leading-relaxed text-ink-2">{t.baCaption}</p>
+              <p className="text-[1.0625rem] leading-relaxed text-ink-2 lg:text-lg">{t.baPanelLead}</p>
+              <p className="border-t border-line pt-3 text-sm text-muted">{t.baCaption}</p>
             </div>
             <Link href="/report" className="group flex min-h-16 items-center justify-between gap-3 bg-brick px-5 py-4 text-[1.0625rem] font-semibold text-white transition-colors hover:bg-brick-dark focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-white lg:min-h-24 lg:px-7 lg:text-xl">
               {t.baPanelCta}<span aria-hidden className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none rtl:rotate-180">→</span>
