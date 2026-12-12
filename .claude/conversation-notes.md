@@ -249,3 +249,5 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-12: diagram of six AI checks, "add this rules in readme". Outcome: README section added; ai-security session asked to record status per check.
 - 2026-12-12: "update the webbook then merge and oush". Outcome: both branches merged, webbook updated, pushed.
 - 2026-12-12: "Yes, apply and switch". Outcome: 0317 applied, AI sort switched on; real button not pressed.
+- 2026-12-12: "make a detailed prompt to fix the mobile view ... for my another developer". Outcome: .claude/prompt-mobile-ui-2026-12-12.md written and sent.
+- 2026-12-12: "Plan to add voice navigation system in all page". Outcome: plan in .claude/plan-voice-navigation-2026-12-12.md; nothing built.
