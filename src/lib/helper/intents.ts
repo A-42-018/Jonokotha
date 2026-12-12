@@ -12,10 +12,10 @@ const b = (bn: string, en: string): Bi => ({ bn, en });
 
 export const INTENTS: Intent[] = [
   { id: "greet", social: true, mood: "greet", kw: [["হ্যালো", 2], ["সালাম", 2], ["নমস্কার", 2], ["আসসালামু", 2], ["শুভ সকাল", 2], ["hello", 2]],
-    reply: b("স্বাগতম! আমি জমির দাদু। সমস্যা জানানো, এমপিকে প্রশ্ন বা আইডিয়া নিয়ে জিজ্ঞাসা করুন, ঠিক পাতায় পৌঁছে দেব।", "Welcome! I am Jomir Dadu. Ask me about reporting a problem, asking your MP or sharing an idea, and I will take you to the right page.") },
+    reply: b("স্বাগতম! আমি মিনা। সমস্যা জানানো, এমপিকে প্রশ্ন বা আইডিয়া নিয়ে জিজ্ঞাসা করুন, ঠিক পাতায় পৌঁছে দেব।", "Welcome! I am Mina. Ask me about reporting a problem, asking your MP or sharing an idea, and I will take you to the right page.") },
   { id: "thanks", social: true, mood: "happy", kw: [["ধন্যবাদ", 2], ["শুকরিয়া", 2], ["thanks", 2]], reply: b("আপনাকেও ধন্যবাদ। আর কিছু জানার থাকলে বলুন।", "You are welcome. Tell me if you want to know anything else.") },
-  { id: "who", kw: [["তুমি কে", 2], ["আপনি কে", 2], ["দাদু কে", 2], ["তোমার নাম", 2], ["আপনার নাম", 2], ["who are you", 2]],
-    reply: b("আমি জমির দাদু, জনকথার সহায়ক। কোন পাতায় কী আছে বলে দিই, আর বললে সেই পাতায় নিয়ে যাই। আমি সরকারি লোক নই, আর ভুলও করতে পারি।", "I am Jomir Dadu, the helper of Jonokotha. I tell you what is on each page and take you there if you ask. I am not an official, and I can make mistakes.") },
+  { id: "who", kw: [["তুমি কে", 2], ["আপনি কে", 2], ["মিনা কে", 2], ["তোমার নাম", 2], ["আপনার নাম", 2], ["who are you", 2]],
+    reply: b("আমি মিনা, জনকথার সহায়ক। কোন পাতায় কী আছে বলে দিই, আর বললে সেই পাতায় নিয়ে যাই। আমি সরকারি লোক নই, আর ভুলও করতে পারি।", "I am Mina, the helper of Jonokotha. I tell you what is on each page and take you there if you ask. I am not an official, and I can make mistakes.") },
   { id: "report", go: "report", kw: [["রিপোর্ট", 2], ["সমস্যা জানাতে", 2], ["সমস্যা জানানো", 2], ["সমস্যা জানাব", 2], ["অভিযোগ", 2], ["ভাঙা", 1], ["নষ্ট", 1]], links: ["report"],
     reply: b("সমস্যা জানাতে রিপোর্টের পাতায় যান। কী ধরনের সমস্যা তা বেছে নিন, কী হয়েছে লিখুন বা মাইকে বলুন, জায়গা ঠিক করুন, চাইলে ছবি দিন। শেষে দেখে নিয়ে পাঠিয়ে দিন। জানানোর জন্য লগইন করতে হয়।", "To report a problem go to the report page. Choose the type, write or say what happened, set the place and add photos if you like. Check it and send. You need to be signed in."),
     chips: [b("পাঠানোর পর কী হয়?", "What happens after I send?"), b("জরুরি বিপদে কী করব?", "What if it is an emergency?")] },

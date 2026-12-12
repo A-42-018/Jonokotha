@@ -6,7 +6,7 @@ const EL = ["ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID", "ELEVENLABS_MODEL", "DA
 beforeEach(() => { for (const k of EL) delete process.env[k]; resetSpeechForTests(); process.env.AZURE_SPEECH_KEY = "test-key"; process.env.AZURE_SPEECH_REGION = "southeastasia"; delete process.env.AZURE_SPEECH_DAILY_CHARS; });
 afterEach(() => { for (const k of EL) delete process.env[k]; delete process.env.AZURE_SPEECH_KEY; delete process.env.AZURE_SPEECH_REGION; });
 
-describe("Dadu's server voice", () => {
+describe("Mina's server voice", () => {
   it("is off without keys, and does not call out", async () => {
     delete process.env.AZURE_SPEECH_KEY;
     const f = vi.fn();
@@ -14,7 +14,7 @@ describe("Dadu's server voice", () => {
     expect(await synthesize("হ্যালো", "bn", f as never)).toEqual({ ok: false, reason: "not_configured" });
     expect(f).not.toHaveBeenCalled();
   });
-  it("sends SSML with the male Bangla voice, numbers in words and no personal details", async () => {
+  it("sends SSML with the female Bangla voice, numbers in words and no personal details", async () => {
     const f = vi.fn().mockResolvedValue(audio());
     const r = await synthesize("৯৯৯-এ ফোন করুন। আমার নম্বর ০১৭১২৩৪৫৬৭৮ & <b>২০২৬</b>", "bn", f as never);
     expect(r.ok).toBe(true);
@@ -22,15 +22,15 @@ describe("Dadu's server voice", () => {
     expect(url).toBe("https://southeastasia.tts.speech.microsoft.com/cognitiveservices/v1");
     expect((init.headers as Record<string, string>)["Ocp-Apim-Subscription-Key"]).toBe("test-key");
     const body = String(init.body);
-    expect(body).toContain('name="bn-BD-PradeepNeural"');
+    expect(body).toContain('name="bn-BD-NabanitaNeural"');
     expect(body).toContain("নয় নয় নয়-এ");
     expect(body).toContain("দুই হাজার ছাব্বিশ");
     expect(body).not.toContain("০১৭১২৩৪৫৬৭৮");
     expect(body).toContain("&amp;");
     expect(body).not.toContain("<b>");
   });
-  it("uses a male English voice for English", () => {
-    expect(ssml("Hello", "en")).toContain("en-IN-PrabhatNeural");
+  it("uses a female English voice for English", () => {
+    expect(ssml("Hello", "en")).toContain("en-IN-NeerjaNeural");
     expect(speakable("see https://x.example now", "en")).toBe("see now");
   });
   it("caches repeated lines and caps the day's characters", async () => {
@@ -48,7 +48,7 @@ describe("Dadu's server voice", () => {
   });
 });
 
-describe("Dadu's server voice through ElevenLabs", () => {
+describe("Mina's server voice through ElevenLabs", () => {
   const on = () => { process.env.ELEVENLABS_API_KEY = "el-test-key"; process.env.ELEVENLABS_VOICE_ID = "voice_test_123"; process.env.ELEVENLABS_MODEL = "eleven_v3"; };
   it("is the first choice when its key and a valid voice id are set, and Azure stays the fallback", () => {
     expect(speechProvider()).toBe("azure");

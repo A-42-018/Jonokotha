@@ -46,8 +46,8 @@ const open = async (page: Page, path = "/about") => {
 test("the launcher opens the panel; Escape closes it and returns focus", async ({ page }) => {
   await lang(page, "bn"); await mockChat(page);
   await open(page);
-  await expect(page.getByRole("dialog").getByText("জমির দাদু").first()).toBeVisible();
-  await expect(page.getByText("দাদু ভুল করতে পারেন")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("মিনা").first()).toBeVisible();
+  await expect(page.getByText("মিনা ভুল করতে পারেন")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("[data-dadu-launcher]")).toBeFocused();
