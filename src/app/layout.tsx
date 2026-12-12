@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Siliguri } from "next/font/google";
+import { Hind_Siliguri, Public_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import AccountMenu from "@/components/AccountMenu";
@@ -36,12 +36,14 @@ import { rootDict } from "@/lib/client-dict";
 // Bangla font is used on the first visit too; with display: optional most first visits fell back to each device's own Bangla font,
 // which read thin and hazy. adjustFontFallback (on by default) sizes the fallback to limit the shift when the font arrives.
 // Headings: Anek Bangla cut to the two weights they use (src/app/fonts/README.md). Not preloaded: measured, it made no difference.
-// The Bangla file has no stand-in font of its own, so Latin letters fall through to the Latin file after it.
+// The Bangla file has no stand-in font of its own, so Latin letters fall through to the Latin font after it.
 const headBangla = localFont({
   src: "./fonts/anek-bangla-bengali-600-700.woff2", weight: "600 700", variable: "--font-head-bn", display: "swap", preload: false, adjustFontFallback: false,
   declarations: [{ prop: "unicode-range", value: "U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1" }],
 });
-const head = localFont({ src: "./fonts/anek-bangla-latin-600-700.woff2", weight: "600 700", variable: "--font-head", display: "swap", preload: false });
+// English letters and digits, in headings and body text: Public Sans, the plain formal face of the US government design system. It holds no Bangla,
+// so Bangla text falls through to the fonts after it.
+const latin = Public_Sans({ variable: "--font-latin", subsets: ["latin"], preload: false, display: "swap" });
 const body = Hind_Siliguri({ variable: "--font-body", subsets: ["bengali", "latin"], weight: ["400", "500", "600"], preload: false, display: "swap" });
 
 /** Title and description follow the page language (the Bangla default, or English when chosen). */
@@ -91,7 +93,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   let voiceNav = false;
   if (VOICE_NAV) try { voiceNav = (await flagState(await supabaseServer(), "voice_nav"))?.enabled === true; } catch { /* no database: no button */ }
   return (
-    <html lang={lang} className={`${headBangla.variable} ${head.variable} ${body.variable}`}>
+    <html lang={lang} className={`${headBangla.variable} ${latin.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col">
         <I18nProvider lang={lang} dicts={{ [lang]: rootDict(lang) }}>
         {inDemo && <DemoBanner text={demoText.banner[lang]} gallery={demoText.gallery[lang]} exit={demoText.exit[lang]} />}
