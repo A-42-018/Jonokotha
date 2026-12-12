@@ -41,7 +41,7 @@ test("an office writes an event on its screen; it is public only after it is pub
   await page.waitForLoadState("networkidle");
   await page.getByLabel(/^(অনুষ্ঠানের নাম|Name of the event)/).fill(TITLE);
   await page.getByLabel(/^(শুরুর সময়|Starts)/).fill(new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 16));
-  await page.getByRole("button", { name: /^(খসড়া রাখুন|Keep as draft)/ }).click();
+  await page.getByRole("button", { name: /^(সেভ করে রাখুন|Keep as draft)/ }).click();
   await expect(page.getByRole("heading", { name: TITLE })).toBeVisible();
 
   const hidden = await api(visitor.request, "GET", `/area-events?constituency=${w.A.key}`);
