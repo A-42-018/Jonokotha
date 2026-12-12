@@ -14,7 +14,7 @@ T("d-case", "staff", "/office", [
 ], "One page holds text, steps, history, notes, AI panel and buttons. The internal note is not public.|এক পাতায় লেখা, ধাপ, ইতিহাস, নোট, এআই অংশ ও বোতাম। অভ্যন্তরীণ নোট প্রকাশ্যে নেই।");
 T("d-states", "staff", "/office", [
   "On a new test report, press “Acknowledge” (note of 10 letters or more).|নতুন পরীক্ষার রিপোর্টে “স্বীকৃতি দিন” চাপুন (১০ অক্ষরের বেশি নোট)।",
-  "Then “Refer to agency”, then “Mark as resolved”.|তারপর “সংস্থায় রেফার করুন”, তারপর “সমাধান হয়েছে”।",
+  "Then “Refer to agency”, then “Mark as resolved”.|তারপর “সংস্থার কাছে পাঠান”, তারপর “সমাধান হয়েছে”।",
   "Try a note shorter than 10 letters.|১০ অক্ষরের কম নোট দিয়ে দেখুন।",
 ], "Only the buttons that make sense show, short notes are refused, and history has one line per change.|শুধু প্রযোজ্য বোতাম আসে, ছোট নোট ফেরত যায়, ইতিহাসে প্রতি বদলে একটি লাইন।");
 T("d-copilot", "staff", "/office", [
@@ -38,9 +38,9 @@ T("d-sla", "admin staff", "/office", [
 ], "Cases show their reply goal or “no goal set”, and late ones are counted.|কেসে সাড়ার লক্ষ্য বা “লক্ষ্য নেই” দেখায়, দেরিগুলো গোনা হয়।",
   { skip: "Changing targets affects the live office; ask the team lead first.|লক্ষ্য বদলালে চালু অফিসে প্রভাব পড়ে; আগে দলনেতাকে জিজ্ঞাসা করুন।" });
 T("d-refer", "staff citizen", "/office", [
-  "On a road test report press “Refer to agency” with a note.|রাস্তার পরীক্ষার রিপোর্টে নোটসহ “সংস্থায় রেফার করুন” চাপুন।",
+  "On a road test report press “Refer to agency” with a note.|রাস্তার পরীক্ষার রিপোর্টে নোটসহ “সংস্থার কাছে পাঠান” চাপুন।",
   "Open the public page as the citizen.|নাগরিক হিসেবে প্রকাশ্য পাতা খুলুন।",
-], "The case shows referred. The page says sent does not mean the agency registered it.|কেস “সংস্থায় পাঠানো” হয়। পাতায় লেখা থাকে পাঠানো মানে সংস্থা খাতায় তুলেছে নয়।");
+], "The case shows referred. The page says sent does not mean the agency registered it.|কেস “সংস্থায় পাঠানো” হয়। পাতায় লেখা থাকে পাঠানো মানে সংস্থা নিজের খাতায় তুলেছে নয়।");
 T("d-liaison", "liaison staff", "/office/agency", [
   "First refer a road test report to the agency as office manager.|আগে অফিস ম্যানেজার হিসেবে রাস্তার পরীক্ষার রিপোর্ট সংস্থায় পাঠান।",
   "Sign in as agency liaison, open the case, add a note and confirm receipt.|সংস্থার প্রতিনিধি হিসেবে সাইন ইন করে কেস খুলুন, নোট দিন ও পাওয়া নিশ্চিত করুন।",
@@ -48,7 +48,7 @@ T("d-liaison", "liaison staff", "/office/agency", [
 ], "Only cases sent to that agency show, with no reporter details and no internal notes.|শুধু ওই সংস্থায় পাঠানো কেস দেখায়, জানানো ব্যক্তির তথ্য ও অভ্যন্তরীণ নোট ছাড়া।",
   { skip: "The demo liaison is for one agency (LGED, roads). Other types may not appear.|ডেমো প্রতিনিধি একটি সংস্থার (এলজিইডি, রাস্তা)। অন্য ধরন নাও আসতে পারে।" });
 T("d-receipt", "nobody", "", [], "",
-  { no: "An outside agency must send a signed message with its own key. None exists.|বাইরের সংস্থাকে নিজের কী দিয়ে স্বাক্ষরিত বার্তা পাঠাতে হয়। এমন কিছু নেই।", skip: "“Officially registered” never turning on is correct.|“সংস্থা খাতায় তুলেছে” চালু না হওয়া সঠিক।" });
+  { no: "An outside agency must send a signed message with its own key. None exists.|বাইরের সংস্থাকে নিজের কী দিয়ে স্বাক্ষরিত বার্তা পাঠাতে হয়। এমন কিছু নেই।", skip: "“Officially registered” never turning on is correct.|“সংস্থা নিজের খাতায় তুলেছে” চালু না হওয়া সঠিক।" });
 T("d-analytics", "staff mp", "/office/analytics", [
   "Open /office/analytics and /office/kpis.|/office/analytics ও /office/kpis খুলুন।",
   "Compare one count with the queue on /office.|/office-এর তালিকার সঙ্গে একটি সংখ্যা মিলিয়ে দেখুন।",
@@ -101,7 +101,7 @@ T("d-live", "staff citizen", "/office", [
 ], "The new report appears in the queue by itself.|নতুন রিপোর্ট নিজে থেকেই তালিকায় আসে।",
   { skip: "Never tried with a real staff session on a live server. Write down if you had to reload.|চালু সার্ভারে আসল কর্মী সেশনে কখনো পরীক্ষা হয়নি। রিলোড লাগলে লিখে রাখুন।" });
 T("d-briefs", "staff", "/office", [
-  "Look for “Weekly brief” on the office overview.|অফিসের পাতায় “সাপ্তাহিক সারসংক্ষেপ” খুঁজুন।",
+  "Look for “Weekly brief” on the office overview.|অফিসের পাতায় “সপ্তাহের খবর এক নজরে” খুঁজুন।",
   "If a draft shows, read the linked cases, then share it.|খসড়া থাকলে জোড়া কেস পড়ে প্রকাশ করুন।",
 ], "Numbers match the real counts and nothing reaches citizens until you share it.|সংখ্যা আসল গণনার সঙ্গে মেলে, আপনি প্রকাশ না করলে নাগরিক দেখে না।",
   { skip: "The weekly job is not scheduled and no real model has run it, so “not switched on” is expected: mark Cannot test.|সাপ্তাহিক কাজ নির্ধারিত নয় ও আসল মডেলে চলেনি, তাই “চালু হয়নি” স্বাভাবিক: “পরীক্ষা করা গেল না” দিন।" });

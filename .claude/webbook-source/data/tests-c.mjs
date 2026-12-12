@@ -132,7 +132,7 @@ T("c-meetings", "staff visitor", "/office/events", [
   { skip: "No real meeting has been entered. A 404 on /office/events means the page switch is off: mark Cannot test.|কোনো আসল সভা দেওয়া হয়নি। /office/events না পাওয়া গেলে সুইচ বন্ধ: “পরীক্ষা করা গেল না” দিন।" });
 T("c-themes", "staff visitor", "/office/themes", [
   "Make sure at least four public texts exist (ideas or public questions).|অন্তত চারটি প্রকাশ্য লেখা আছে তা দেখুন (আইডিয়া বা প্রশ্ন)।",
-  "As office manager, press “Draft topics”, read one and approve it.|অফিস ম্যানেজার হিসেবে “খসড়া বানান” চাপুন, একটি পড়ে অনুমোদন দিন।",
+  "As office manager, press “Draft topics”, read one and approve it.|অফিস ম্যানেজার হিসেবে “বিষয় সাজান” চাপুন, একটি পড়ে অনুমোদন দিন।",
   "Open /themes and follow a source link.|/themes খুলে একটি উৎসের লিংকে যান।",
 ], "Only approved topics are public, and each links to the exact words.|শুধু অনুমোদিত বিষয় প্রকাশ হয়, প্রতিটিতে আসল কথার লিংক থাকে।",
   { skip: "With no AI key a simpler method makes the topics and says so. Grouping quality was never measured on real text.|এআই কী না থাকলে সাধারণ পদ্ধতিতে বানায় ও তা লেখা থাকে। আসল লেখায় মান কখনো মাপা হয়নি।" });

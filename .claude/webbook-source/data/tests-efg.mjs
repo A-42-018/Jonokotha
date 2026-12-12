@@ -72,7 +72,7 @@ T("e-rights", "citizen", "/settings", [
 T("e-retention", "nobody", "", [], "",
   { no: "There is no screen; a background job does it.|কোনো পর্দা নেই; পেছনের কাজ এটি করে।", skip: "Some periods are still only proposed.|কিছু সময়সীমা এখনো প্রস্তাব মাত্র।" });
 T("e-safeapi", "visitor", "/report", [
-  "Press “Create draft” many times quickly while signed in.|সাইন ইন করে “খসড়া তৈরি করুন” তাড়াতাড়ি অনেকবার চাপুন।",
+  "Press “Create draft” many times quickly while signed in.|সাইন ইন করে “লেখা সাজিয়ে দিন” তাড়াতাড়ি অনেকবার চাপুন।",
   "Signed out, try the same.|সাইন আউটে একই চেষ্টা করুন।",
 ], "After a limit it says you tried too many times; signed out it asks you to sign in.|সীমার পরে বলে অনেকবার চেষ্টা হয়েছে; সাইন আউটে সাইন ইন করতে বলে।",
   { skip: "No independent security test was done, and the shared limit is not set on the host.|স্বাধীন নিরাপত্তা-পরীক্ষা হয়নি, ভাগ করা সীমা হোস্টে বসানো নেই।" });
@@ -104,11 +104,8 @@ T("e-fresh", "staff", "/office", [
 T("e-trustband", "visitor", "/", [
   "Find the three cards on the home page and press each link.|হোম পাতার তিনটি কার্ড খুঁজে প্রতিটির লিংক চাপুন।",
 ], "Each card opens the page that shows what it claims.|প্রতিটি কার্ড তার দাবি দেখানো পাতা খোলে।");
-T("e-trustchip", "visitor", "/", [
-  "Press the small trust chip in the header.|ওপরের ছোট বিশ্বাস-চিপটি চাপুন।",
-  "Press “Close”.|“বন্ধ করুন” চাপুন।",
-], "A plain explanation opens. It never says the history is “intact” without a real check.|সহজ ব্যাখ্যা খোলে। আসল যাচাই ছাড়া “অক্ষত” বলে না।",
-  { skip: "If you see no chip on your screen size, write down the screen and mark Cannot test.|আপনার পর্দায় চিপ না থাকলে পর্দার মাপ লিখে “পরীক্ষা করা গেল না” দিন।" });
+T("e-trustchip", "nobody", "", [], null,
+  { no: "The small trust chip was taken out of the header on 13 December 2026, so there is nothing to press. Test the “/trust” page under its own function.|১৩ ডিসেম্বর ২০২৬ তারিখে হেডার থেকে ছোট বিশ্বাস-চিপটি সরানো হয়েছে, তাই চাপার কিছু নেই। “/trust” পাতাটি তার নিজের সুবিধায় পরীক্ষা করুন।" });
 T("e-aiwording", "citizen staff", "/report", [
   "Make an AI draft and look at the review step.|এআই খসড়া বানিয়ে দেখার ধাপ দেখুন।",
   "Open the office copilot.|অফিসের কো-পাইলট খুলুন।",
@@ -137,7 +134,7 @@ T("e-join", "staff visitor", "/office/staff", [
 T("e-landing", "citizen staff officer mp liaison moderator", "/login", [
   "Sign in with each demo account, one by one, and sign out after each.|একটি একটি করে প্রতিটি ডেমো অ্যাকাউন্টে সাইন ইন করে আবার সাইন আউট করুন।",
   "Note which page each one lands on.|কে কোন পাতায় যায় লিখে রাখুন।",
-], "Citizen to /me, office manager and MP to /office, case officer to /office/mine, liaison to /office/agency, moderator to /admin/moderation. The header says who you are.|নাগরিক /me, অফিস ম্যানেজার ও এমপি /office, কেস অফিসার /office/mine, প্রতিনিধি /office/agency, মডারেটর /admin/moderation-এ যায়। ওপরে পরিচয় দেখায়।",
+], "Citizen to /me, office manager and MP to /office, case officer to /office/mine, liaison to /office/agency, moderator to /admin/moderation. The account menu at the top names your role and office.|নাগরিক /me, অফিস ম্যানেজার ও এমপি /office, কেস অফিসার /office/mine, প্রতিনিধি /office/agency, মডারেটর /admin/moderation-এ যায়। ওপরের অ্যাকাউন্ট মেনুতে আপনার ভূমিকা ও অফিস দেখায়।",
   { skip: "The case officer's list can be empty: no screen assigns work to them yet.|কেস অফিসারের তালিকা ফাঁকা থাকতে পারে: কাজ দেওয়ার পর্দা এখনো নেই।" });
 T("e-aichecks", "citizen", "/report", [
   "Send text with a phone number and ask for a draft.|ফোন নম্বরসহ লেখা দিয়ে খসড়া চান।",
@@ -147,7 +144,7 @@ T("e-aichecks", "citizen", "/report", [
 
 /* ---------- F. Language and access ---------- */
 T("f-lang", "visitor", "/", [
-  "Press the language button and visit five pages.|ভাষার বোতাম চেপে পাঁচটি পাতা দেখুন।",
+  "Use the Bangla and English switch at the top and visit five pages.|ওপরের বাংলা ও ইংরেজি সুইচ চেপে পাঁচটি পাতা দেখুন।",
   "Reload after choosing English.|ইংরেজি বেছে রিলোড করুন।",
 ], "All text switches, Bangla is the default, and the choice is remembered.|সব লেখা বদলায়, শুরুতে বাংলা, পছন্দ মনে থাকে।",
   { skip: "Wording is not yet signed off by a native reader. Write down odd Bangla.|ভাষা এখনো যাচাই করা হয়নি। অদ্ভুত বাংলা দেখলে লিখে রাখুন।" });
@@ -188,7 +185,7 @@ T("f-dadu", "visitor citizen", "/", [
   "Ask: how do I report a problem?|জিজ্ঞাসা করুন: সমস্যা কীভাবে জানাব?",
   "Ask: who deals with a blocked drain?|জিজ্ঞাসা করুন: ড্রেন বন্ধ হলে কে দেখে?",
 ], "It answers in simple words and offers a button to the right page.|সহজ কথায় উত্তর দেয় ও ঠিক পাতার বোতাম দেয়।",
-  { skip: "“Dadu is not switched on yet” means the switch is off: mark Cannot test. Voice depends on keys.|“দাদু এখনো চালু হননি” মানে সুইচ বন্ধ: “পরীক্ষা করা গেল না” দিন। কণ্ঠ কী-এর ওপর নির্ভর করে।" });
+  { skip: "“Mina is not switched on yet” means the switch is off: mark Cannot test. Voice depends on keys.|“মিনা এখনো চালু হননি” মানে সুইচ বন্ধ: “পরীক্ষা করা গেল না” দিন। কণ্ঠ কী-এর ওপর নির্ভর করে।" });
 T("f-assisted", "citizen staff", "/volunteer", [
   "As citizen apply to be a volunteer.|নাগরিক হিসেবে স্বেচ্ছাসেবক হতে আবেদন করুন।",
   "As office manager approve at /office/volunteers.|অফিস ম্যানেজার হিসেবে /office/volunteers-এ অনুমোদন দিন।",
@@ -210,14 +207,13 @@ T("f-reader", "visitor", "/terms", [
 ], "A short plain version shows with a link to the full one and a draft note.|ছোট সহজ রূপ, মূল লেখার লিংক ও খসড়ার নোট থাকে।",
   { skip: "No native reader checked these yet.|এখনো কোনো বাংলাভাষী যাচাই করেননি।" });
 T("f-toolbar", "visitor", "/", [
-  "Open the quick settings tab or footer and press A−, A and A+.|দ্রুত সেটিংস ট্যাব বা পাদলেখে A−, A, A+ চাপুন।",
+  "Open the “Quick settings” tab at the side of the screen and press A−, A and A+.|পর্দার পাশের “দ্রুত সেটিংস” ট্যাব খুলে A−, A, A+ চাপুন।",
   "Turn on high contrast and visit two pages.|বেশি কনট্রাস্ট চালু করে দুটি পাতা দেখুন।",
   "Check 2 pages on a phone with the largest size.|ফোনে সবচেয়ে বড় আকারে ২টি পাতা দেখুন।",
 ], "Size and contrast change and stay after reload; nothing is cut off.|আকার ও কনট্রাস্ট বদলায় ও থাকে; কিছু কাটা পড়ে না।",
   { skip: "Not checked with a screen reader.|স্ক্রিন-রিডারে পরীক্ষা হয়নি।" });
-T("f-explainer", "visitor", "/", [
-  "Scroll to the message-channels box on the home page.|হোম পাতায় বার্তার বিষয়ের বাক্সে যান।",
-], "It is labelled planned, not connected.|“পরিকল্পিত, যুক্ত নয়” লেখা থাকে।");
+T("f-explainer", "nobody", "", [], null,
+  { no: "The message-channels box was removed from the home page, so there is nothing to see. This is not a bug.|হোম পাতা থেকে বার্তা-মাধ্যমের বাক্সটি সরানো হয়েছে, তাই দেখার কিছু নেই। এটি ভুল নয়।" });
 T("f-dateline", "visitor", "/", [
   "Read the date line on the home page and compare with today.|হোম পাতার তারিখ-লাইন আজকের সঙ্গে মিলিয়ে দেখুন।",
 ], "The English date and the Bengali-calendar date are right.|ইংরেজি ও বাংলা তারিখ ঠিক থাকে।",

@@ -14,15 +14,15 @@ T("a-text", "visitor", "/report", [
 T("a-draft", "citizen", "/report", [
   "Sign in as the demo citizen.|ডেমো নাগরিক হিসেবে সাইন ইন করুন।",
   "Write in the box: TEST big hole in the road near the market, motorbikes fall.|বাক্সে লিখুন: TEST বাজারের কাছে রাস্তায় বড় গর্ত, মোটরসাইকেল পড়ে যায়।",
-  "Press “Create draft”.|“খসড়া তৈরি করুন” চাপুন।",
+  "Press “Create draft”.|“লেখা সাজিয়ে দিন” চাপুন।",
   "Check the title, type and description. Change the title.|শিরোনাম, ধরন ও বিবরণ দেখুন। শিরোনাম বদলান।",
 ], "The fields are filled. The type is roads. A mark says AI suggestion (or that word rules were used), and becomes “Edited by you” after your change.|ঘরগুলো ভরে যায়। ধরন হয় রাস্তা। “এআই-এর প্রস্তাব” (অথবা শব্দের নিয়মে তৈরি) চিহ্ন থাকে, বদলালে হয় “আপনি বদলেছেন”।",
   { skip: "If the server has no AI key, it says simple word rules made the draft. That is correct, not a bug.|সার্ভারে এআই-এর কী না থাকলে লেখা থাকে যে শব্দের সাধারণ নিয়মে খসড়া হয়েছে। এটি ঠিক আছে, ভুল নয়।" });
 T("a-steps", "citizen", "/report", [
   "Go through the steps: type, details, place, photos, review. Use “Next” and “Back”.|ধাপগুলো পার হন: ধরন, বিবরণ, জায়গা, ছবি, দেখে জমা। “পরের ধাপ” ও “আগের ধাপ” ব্যবহার করুন।",
   "On the review page press “Change” next to one row, edit it, and come back.|দেখার পাতায় একটি সারির পাশে “বদলান” চাপুন, বদলে আবার ফিরে আসুন।",
-  "Do not press “Submit” yet.|এখনো “জমা দিন” চাপবেন না।",
-], "Each step opens in order, your text stays, a notice says the report will be public, and nothing is sent before “Submit”.|ধাপগুলো ক্রমে খোলে, লেখা থেকে যায়, রিপোর্ট প্রকাশ্য হবে বলে নোটিশ থাকে, আর “জমা দিন” চাপার আগে কিছুই যায় না।");
+  "Do not press “Submit” yet.|এখনো “পাঠান” চাপবেন না।",
+], "Each step opens in order, your text stays, a notice says the report will be public, and nothing is sent before “Submit”.|ধাপগুলো ক্রমে খোলে, লেখা থেকে যায়, রিপোর্ট প্রকাশ্য হবে বলে নোটিশ থাকে, আর “পাঠান” চাপার আগে কিছুই যায় না।");
 T("a-types", "visitor", "/", [
   "On the home page, press one problem tile (for example water).|হোম পাতায় সমস্যার একটি ছবি-বোতাম চাপুন (যেমন পানি)।",
   "Look at the report form that opens. Go to the type step and count the types.|যে ফর্ম খোলে তা দেখুন। ধরনের ধাপে গিয়ে ধরনগুলো গুনুন।",
@@ -54,20 +54,20 @@ T("a-pii", "visitor", "/report", [
 ], "A warning says the text seems to hold a phone or ID number. If you send it, the number is replaced by a placeholder.|সতর্কতা আসে যে লেখায় ফোন বা পরিচয়পত্রের নম্বরের মতো কিছু আছে। পাঠালে নম্বরটি বদলে ফাঁকা চিহ্ন বসে।",
   { skip: "Names and street addresses are not detected. This is known.|নাম ও রাস্তার ঠিকানা ধরা পড়ে না। এটি জানা।" });
 T("a-emergency", "citizen", "/report", [
-  "Read the short “call 999” note on the form.|ফর্মে ছোট “৯৯৯ নম্বরে ফোন করুন” লেখাটি দেখুন।",
+  "Read the short “call 999” note on the form.|ফর্মে ছোট “৯৯৯-এ ফোন করুন” লেখাটি দেখুন।",
   "Send a test report with this text: TEST someone is going to kill me.|এই লেখাসহ একটি পরীক্ষার রিপোর্ট পাঠান: TEST আমাকে খুন করবে বলছে।",
 ], "Before the normal confirmation, a fixed screen “Your safety comes first” shows the numbers 999 and 109.|সাধারণ নিশ্চিতকরণের আগে “আগে নিজের নিরাপত্তা দেখুন” পর্দায় ৯৯৯ ও ১০৯ নম্বর দেখায়।",
   { skip: "The wording is a draft. Delete or tell the team about the test report afterwards.|লেখাটি এখনো খসড়া। পরীক্ষার রিপোর্টটির কথা পরে দলকে জানান।" });
 T("a-offline", "citizen", "/report", [
   "Sign in and fill a test report, but do not send yet.|সাইন ইন করে একটি পরীক্ষার রিপোর্ট লিখুন, এখনো পাঠাবেন না।",
-  "Turn on flight mode (or switch off Wi-Fi), then press “Submit”.|ফ্লাইট মোড চালু করুন (বা ওয়াই-ফাই বন্ধ করুন), তারপর “জমা দিন” চাপুন।",
+  "Turn on flight mode (or switch off Wi-Fi), then press “Submit”.|ফ্লাইট মোড চালু করুন (বা ওয়াই-ফাই বন্ধ করুন), তারপর “পাঠান” চাপুন।",
   "Turn the internet back on and wait a minute.|ইন্টারনেট আবার চালু করে এক মিনিট অপেক্ষা করুন।",
 ], "The report is kept on the phone and sent later by itself, only once.|রিপোর্ট ফোনে রাখা হয় এবং পরে নিজে থেকে একবারই পাঠানো হয়।",
   { skip: "Test this on a phone or a built server if you can: the development server may not keep the offline page.|সম্ভব হলে ফোনে বা তৈরি করা সার্ভারে পরীক্ষা করুন: ডেভেলপমেন্ট সার্ভারে অফলাইন পাতা নাও থাকতে পারে।" });
 T("a-draftsave", "visitor", "/report", [
   "Write some text and fill one or two fields. Do not send.|কিছু লেখা দিন ও একটি-দুটি ঘর পূরণ করুন। পাঠাবেন না।",
   "Close the tab, then open /report again in the same browser.|ট্যাব বন্ধ করে একই ব্রাউজারে আবার /report খুলুন।",
-], "It says your unfinished report was restored, and you can continue or discard it.|“আপনার অসমাপ্ত লেখা ফিরিয়ে আনা হয়েছে” লেখা আসে; আপনি চালিয়ে যেতে বা মুছতে পারেন।");
+], "It says your unfinished report was restored, and you can continue or discard it.|“আপনার শেষ না করা লেখা ফিরিয়ে আনা হয়েছে” লেখা আসে; আপনি চালিয়ে যেতে বা মুছতে পারেন।");
 T("a-ref", "citizen", "/report", [
   "Send a test report.|একটি পরীক্ষার রিপোর্ট পাঠান।",
   "On the success page press “Copy number” and “Share”.|সফলতার পাতায় “নম্বর কপি করুন” ও “শেয়ার” চাপুন।",
@@ -103,7 +103,7 @@ T("a-photocoach", "visitor", "/report", [
 ], "A message says the photo is dark or blurred and suggests taking it again. You can still keep it.|বার্তা আসে যে ছবি অন্ধকার বা ঝাপসা, আবার তুলতে বলে। চাইলে রাখা যায়।",
   { skip: "Not tried on real phone cameras, so write down the phone model if the warning is wrong.|আসল ফোনে পরীক্ষা হয়নি; সতর্কতা ভুল হলে ফোনের মডেল লিখে রাখুন।" });
 T("a-lateSignin", "visitor citizen", "/report", [
-  "Sign out. Fill a test report and press “Sign in and send”.|সাইন আউট করুন। একটি পরীক্ষার রিপোর্ট লিখে “সাইন ইন করে পাঠান” চাপুন।",
+  "Sign out. Fill a test report and press “Sign in and send”.|সাইন আউট করুন। একটি পরীক্ষার রিপোর্ট লিখে “লগইন করে পাঠান” চাপুন।",
   "Sign in as the demo citizen.|ডেমো নাগরিক হিসেবে সাইন ইন করুন।",
 ], "You come back to your draft with the text still there, and then you can send it. Photos may need to be added again.|আপনি খসড়ায় ফিরে আসেন, লেখা থেকে যায়, তারপর পাঠানো যায়। ছবি হয়তো আবার দিতে হবে।");
 T("a-example", "visitor", "/report", [
@@ -132,14 +132,15 @@ T("b-timeline", "citizen staff", "/issue/find", [
   "Open the public report page again.|প্রকাশ্য রিপোর্টের পাতা আবার খুলুন।",
 ], "The progress shows each step with its date. Only the four public words are used (received, acknowledged, referred, resolved).|অগ্রগতিতে প্রতিটি ধাপ তারিখসহ দেখায়। প্রকাশ্যে শুধু চারটি অবস্থা থাকে (পাওয়া, স্বীকৃত, সংস্থায় পাঠানো, সমাধান)।");
 T("b-agency", "staff visitor", "/office", [
-  "As office manager, open a road test report and press “Refer to agency”.|অফিস ম্যানেজার হিসেবে রাস্তার একটি পরীক্ষার রিপোর্ট খুলে “সংস্থায় পাঠান” চাপুন।",
+  "As office manager, open a road test report and press “Refer to agency”.|অফিস ম্যানেজার হিসেবে রাস্তার একটি পরীক্ষার রিপোর্ট খুলে “সংস্থার কাছে পাঠান” চাপুন।",
   "Open the public page of that report and read “How far this issue has gone”.|ওই রিপোর্টের প্রকাশ্য পাতায় “সমস্যাটি কতদূর পৌঁছেছে” পড়ুন।",
-], "Three separate steps show. Forwarded is done. “Officially registered” says not confirmed.|তিনটি আলাদা ধাপ দেখায়। “জানানো হয়েছে” সম্পন্ন। “সংস্থা খাতায় তুলেছে” নিশ্চিত নয় বলে থাকে।");
+], "Three separate steps show. Forwarded is done. “Officially registered” says not confirmed.|তিনটি আলাদা ধাপ দেখায়। “জানানো হয়েছে” সম্পন্ন। “সংস্থা নিজের খাতায় তুলেছে” নিশ্চিত নয় বলে থাকে।");
 T("b-photos", "staff visitor", "/office", [
   "As citizen, send a test report with a photo.|নাগরিক হিসেবে ছবিসহ পরীক্ষার রিপোর্ট পাঠান।",
   "As office manager, open the case and approve the photo for public display.|অফিস ম্যানেজার হিসেবে কেস খুলে ছবিটি প্রকাশের অনুমোদন দিন।",
   "Open the public page while signed out.|সাইন আউট অবস্থায় প্রকাশ্য পাতা খুলুন।",
-], "The approved photo appears under “Photos of the work” and there is a way to report it.|অনুমোদিত ছবি “কাজের ছবি” অংশে আসে, ছবিটি রিপোর্ট করার উপায়ও থাকে।", { key: true });
+  "On a computer move the mouse over the photo, then click it and zoom. On a phone tap it.|কম্পিউটারে ছবির ওপর মাউস নিন, তারপর ক্লিক করে বড় করুন। ফোনে ছবিতে চাপুন।",
+], "The approved photo appears under “Photos of the work” and there is a way to report it. The photo can be magnified and opened full screen.|অনুমোদিত ছবি “কাজের ছবি” অংশে আসে, ছবিটি রিপোর্ট করার উপায়ও থাকে। ছবি বড় করে পুরো পর্দায় দেখা যায়।", { key: true });
 T("b-reply", "staff visitor", "/office", [
   "As office manager, open your test case, write under “Public reply” and press “Publish reply”.|অফিস ম্যানেজার হিসেবে পরীক্ষার কেস খুলে “জনসমক্ষে উত্তর” লিখে “উত্তর প্রকাশ করুন” চাপুন।",
   "Open the public page.|প্রকাশ্য পাতা খুলুন।",
