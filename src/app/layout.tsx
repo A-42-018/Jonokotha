@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Bengali, Public_Sans } from "next/font/google";
+import { Noto_Sans_Bengali, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import AccountMenu from "@/components/AccountMenu";
@@ -42,9 +42,10 @@ const headBangla = localFont({
   src: "./fonts/anek-bangla-bengali-600-700.woff2", weight: "600 700", variable: "--font-head-bn", display: "swap", preload: false, adjustFontFallback: false,
   declarations: [{ prop: "unicode-range", value: "U+0951-0952, U+0964-0965, U+0980-09E5, U+09F0-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1" }],
 });
-// English letters and digits, in headings and body text: Public Sans, the plain formal face of the US government design system. It holds no Bangla,
-// so Bangla text falls through to the fonts after it.
-const latin = Public_Sans({ variable: "--font-latin", subsets: ["latin"], preload: false, display: "swap" });
+// English letters and digits: Source Sans for text, Source Serif for headings, the look of a formal public document. Neither holds Bangla,
+// so Bangla text falls through to the fonts after them.
+const latin = Source_Sans_3({ variable: "--font-latin", subsets: ["latin"], preload: false, display: "swap" });
+const latinHead = Source_Serif_4({ variable: "--font-latin-head", subsets: ["latin"], preload: false, display: "swap" });
 // Bangla body text: Noto Sans Bengali, whose digits have the familiar shapes (the face used before drew "১" wrongly). One variable file covers every weight.
 const body = Noto_Sans_Bengali({ variable: "--font-body", subsets: ["bengali", "latin"], preload: false, display: "swap" });
 
@@ -96,7 +97,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   let voiceNav = false;
   if (VOICE_NAV) try { voiceNav = (await flagState(await supabaseServer(), "voice_nav"))?.enabled === true; } catch { /* no database: no button */ }
   return (
-    <html lang={lang} className={`${headBangla.variable} ${latin.variable} ${body.variable}`}>
+    <html lang={lang} className={`${headBangla.variable} ${latin.variable} ${latinHead.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col">
         <I18nProvider lang={lang} dicts={{ [lang]: rootDict(lang) }}>
         {inDemo && <DemoBanner text={demoText.banner[lang]} gallery={demoText.gallery[lang]} exit={demoText.exit[lang]} />}
