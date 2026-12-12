@@ -27,6 +27,7 @@ Built for the AIBC 2026 competition (Competition 1, CivicSphere AI). Live stagin
 - [What it does](#what-it-does)
 - [How a report travels](#how-a-report-travels)
 - [AI agents and where they stop](#ai-agents-and-where-they-stop)
+- [Rules for every AI call](#rules-for-every-ai-call)
 - [Architecture](#architecture)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
@@ -153,6 +154,21 @@ Every agent goes through one `runAgent` wrapper: a forced tool call, Zod-validat
 Default model is `claude-opus-5-5` (`ANTHROPIC_MODEL`), called server-side through the Anthropic SDK; an Anthropic-compatible gateway can be set with `AI_BASE_URL`.
 
 **Measured so far** (on 118 synthetic cases written by the team: 66 Bangla, 37 English, 15 Banglish; one run; small sample): the keyword fallback gets 61.0% category accuracy and 64.4% routing top-1; PII redaction recall is 10/10 with 0 false positives on 110 clean cases; the lexical duplicate baseline has precision 36.4% and recall 40.0%. Embedding duplicate quality has not been measured, and nothing here is a claim about field accuracy. Read the limitations first in [`docs/aibc/eval-results.md`](docs/aibc/eval-results.md) and [`docs/aibc/eval-baseline.md`](docs/aibc/eval-baseline.md). Reproduce with `npm run eval`.
+
+## Rules for every AI call
+
+Every AI call must pass these six server checks, in this order, before anything is published. These are the rules the code is built towards; how far each one is met today is tracked in [`docs/aibc/ai-security.md`](docs/aibc/ai-security.md).
+
+The citizen app holds no API key and shows AI text as plain text. Keys live only on the server.
+
+1. **Sign-in check and rate limit:** who is asking, per-user limits and a daily budget.
+2. **Clean and redact:** normalise the text (NFKC), remove invisible characters, mask personal data.
+3. **Check the input:** fixed rules and moderation, tested in Bangla.
+4. **Call the model:** fixed prompt, structured (JSON) answer and a token limit. The provider sees only redacted text, clearly marked as data.
+5. **Check the answer:** it must match the expected shape and pass rules in code.
+6. **Check the output:** moderation and a personal-data scan, then log ids, scores and token counts only, never the raw text.
+
+Then the result is saved as a **suggestion** (protected by row-level security), a **person confirms it** (the citizen or a moderator), and only then is it published.
 
 ## Architecture
 
