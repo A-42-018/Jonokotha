@@ -12,7 +12,7 @@ import { z } from "zod";
 /** Used by POST /api/v1/issues. Reports are public, so personal data is removed before storing. */
 export async function submitIssue(sb: SupabaseClient, userId: string, input: z.infer<typeof CaseInput> & { lat?: number; lng?: number; locationSource?: string; locationAccuracyM?: number; duration?: string; affectedWho?: string }) {
   const clean = { ...input, duration: input.duration ? redactPii(input.duration).text : undefined, affectedWho: input.affectedWho ? redactPii(input.affectedWho).text : undefined, title: redactPii(input.title).text, description: redactPii(input.description).text, area: redactPii(input.area).text };
-  const ref = await createCase(sb, userId, clean, await summarize(clean));
+  const ref = await createCase(sb, userId, clean, await summarize(clean, { actorId: userId }));
   await indexIssueByRef(ref); // embedding for the Duplicate Agent; best-effort, capped at a few seconds
   return ref;
 }

@@ -5,13 +5,17 @@ import { logAiRun, type AiAgent, type AiStatus } from "./log";
 import { glossaryText } from "./glossary";
 import type { Prompt } from "./prompts";
 import { localName, localProvider, LocalModelError, localStructured } from "./ollama";
+import { takeAiCall } from "./budget";
+import { cleanOutput, DATA_RULE, prepareModelInput } from "./sanitize";
 
 /**
  * One way to call the model (masterplan §17): a forced tool call whose input schema comes from the Zod schema, the result
  * validated with the same schema, every call logged (model, prompt version, tokens, latency, cost, outcome), and a
  * typed outcome instead of an exception. Callers use `outcome.ok` and otherwise take their manual path:
  *   timeout | refused | invalid_output | error | no_key
- * Inputs must already be redacted (src/lib/pii.ts); only a hash of the input is stored.
+ * Callers redact their own text (src/lib/pii.ts). As a second net every input is also cleaned, redacted, cut and fenced as data here
+ * (./sanitize.ts), every call is counted against the hourly budget (./budget.ts), and hidden characters are removed from the answer.
+ * Only a hash of the input is stored.
  */
 export type AiOutcome<T> =
   | { ok: true; data: T; runId: string | null; latencyMs: number }
@@ -23,7 +27,7 @@ export interface RunOptions<T> {
   /** Name and description the model sees for the tool. */
   tool: { name: string; description: string };
   schema: ZodType<T>;
-  /** Redacted user content. */
+  /** Redacted user content. It is cleaned and fenced here; do not fence it yourself. */
   input: string;
   /**
    * PDF files sent with the input (base64). They cannot be redacted, so pass only a file that is already public and does not list people.
@@ -50,7 +54,7 @@ export interface RunOptions<T> {
  * (same for every call), then the agent's own prompt (same per agent and version), then, last and uncached, the per-person style.
  * Only the first two blocks carry cache_control; changing the style never invalidates them.
  */
-export const SHARED_RULES = "You are part of Jonokotha, a civic platform for Bangladeshi citizens and MP offices. Be accurate, neutral and non-partisan. Never invent facts. If you cannot do the task from the given data, say so through the tool's fields instead of guessing.";
+export const SHARED_RULES = "You are part of Jonokotha, a civic platform for Bangladeshi citizens and MP offices. Be accurate, neutral and non-partisan. Never invent facts. If you cannot do the task from the given data, say so through the tool's fields instead of guessing. " + DATA_RULE;
 export function buildSystem(prompt: Prompt, simpleLanguage = false) {
   const blocks: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[] = [
     { type: "text", text: `${SHARED_RULES}\n${glossaryText()}`, cache_control: { type: "ephemeral" } },
@@ -74,7 +78,8 @@ export const hashInput = (s: string) => createHash("sha256").update(s).digest("h
 export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
   const local = localProvider();   // AI_PROVIDER=ollama or openai-compatible: a local model instead of Claude (src/lib/ai/ollama.ts)
   const model = local ? localName(local) : o.model ?? defaultModel();
-  const base = { agent: o.agent, model, promptId: o.prompt.id, promptVersion: o.prompt.version, inputHash: hashInput(o.input), issueId: o.issueId ?? null, actorId: o.actorId ?? null, requestId: o.requestId ?? null };
+  const sent = prepareModelInput(o.input);
+  const base = { agent: o.agent, model, promptId: o.prompt.id, promptVersion: o.prompt.version, inputHash: hashInput(sent.text), issueId: o.issueId ?? null, actorId: o.actorId ?? null, requestId: o.requestId ?? null };
   const finish = async (status: AiStatus, extra: { output?: unknown; usage?: { input: number; output: number } | null; errorClass?: string; latencyMs: number }) => {
     const runId = await logAiRun({ ...base, status, output: extra.output ?? null, latencyMs: extra.latencyMs, usage: extra.usage ?? null, costUsd: costUsd(extra.usage ?? null), errorClass: extra.errorClass ?? null });
     return runId;
@@ -82,14 +87,20 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
 
   if (!local && !process.env.ANTHROPIC_API_KEY) return { ok: false, reason: "no_key", runId: null }; // manual path, nothing to log
 
+  // Over the hourly ceiling: nothing is sent and the caller takes its manual path, as for any other provider failure.
+  const budget = await takeAiCall(o.actorId);
+  if (budget !== "ok") return { ok: false, reason: "error", runId: await finish("error", { latencyMs: 0, errorClass: `budget_${budget}` }) };
+  // Flagged text is still answered: blocking would silence real complaints. The flag is logged without the text.
+  if (sent.flags.length) console.warn(JSON.stringify({ ts: new Date().toISOString(), warn: "ai_input_flagged", agent: o.agent, flags: sent.flags, request_id: o.requestId ?? null }));
+
   const started = Date.now();
   let usage: { input: number; output: number } | null = null;
   if (local) {
     try {
-      const r = await localStructured(local, { system: buildSystem(o.prompt, o.simpleLanguage).map((b) => b.text).join("\n"), input: o.input, schema: o.schema, maxTokens: o.maxTokens ?? 600, timeoutMs: o.timeoutMs ?? 60_000 });
+      const r = await localStructured(local, { system: buildSystem(o.prompt, o.simpleLanguage).map((b) => b.text).join("\n"), input: sent.fenced, schema: o.schema, maxTokens: o.maxTokens ?? 600, timeoutMs: o.timeoutMs ?? 60_000 });
       const latencyMs = Date.now() - started;
       usage = r.usage;
-      const parsed = o.schema.safeParse(r.content);
+      const parsed = o.schema.safeParse(cleanOutput(r.content));
       if (!parsed.success) return { ok: false, reason: "invalid_output", runId: await finish("invalid_output", { usage, latencyMs, errorClass: "schema" }) };
       return { ok: true, data: parsed.data, latencyMs, runId: await finish("ok", { output: parsed.data, usage, latencyMs }) };
     } catch (e) {
@@ -110,16 +121,16 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
         ? [
             ...(o.documents ?? []).map((d) => ({ type: "document" as const, source: { type: "base64" as const, media_type: d.mediaType, data: d.data } })),
             ...(o.images ?? []).map((d) => ({ type: "image" as const, source: { type: "base64" as const, media_type: d.mediaType, data: d.data } })),
-            { type: "text" as const, text: o.input },
+            { type: "text" as const, text: sent.fenced },
           ]
-        : o.input }],
+        : sent.fenced }],
     }, { timeout: o.timeoutMs ?? 20_000 });
     const latencyMs = Date.now() - started;
     usage = { input: res.usage?.input_tokens ?? 0, output: res.usage?.output_tokens ?? 0 };
 
     if ((res.stop_reason as string) === "refusal") return { ok: false, reason: "refused", runId: await finish("refused", { usage, latencyMs }) };
     const block = res.content.find((b) => b.type === "tool_use" && b.name === o.tool.name);
-    const parsed = block && block.type === "tool_use" ? o.schema.safeParse(block.input) : null;
+    const parsed = block && block.type === "tool_use" ? o.schema.safeParse(cleanOutput(block.input)) : null;
     if (!parsed?.success) return { ok: false, reason: "invalid_output", runId: await finish("invalid_output", { usage, latencyMs, errorClass: block ? "schema" : "no_tool_call" }) };
     return { ok: true, data: parsed.data, latencyMs, runId: await finish("ok", { output: o.storeOutput === false ? null : parsed.data, usage, latencyMs }) };
   } catch (e) {

@@ -6,6 +6,7 @@ import { redactPii } from "../pii";
 import { serviceClient } from "../supabase/service";
 import { COPILOT_V1 } from "./prompts";
 import { runAgent } from "./run";
+import { injectionFlags } from "./sanitize";
 import { checkSupport, type SupportReport } from "./support-check";
 
 const Out = z.object({
@@ -74,14 +75,16 @@ export async function runCopilot(c: Ctx, ref: string): Promise<{ source: "ai" | 
     const replyCheck = checkSupport(out.data.reply_draft, base, [i.ref]);
     const flagged = (r: SupportReport) => r.sentences.filter((x) => x.flags.length).map((x) => ({ text: x.text, flags: x.flags }));
     const f = fb();
+    const flaggedInput = injectionFlags(`${i.title}\n${i.description}\n${i.area ?? ""}`).length > 0;
     rows = [
       sumCheck.ok
         ? { type: "summary", payload: { text: out.data.summary, support: { checked: true, ok: true } }, confidence: out.data.confidence, cites: cited }
         : { type: "summary", payload: { text: f.summary, support: { checked: true, ok: false, blocked: true, flagged: flagged(sumCheck) } }, confidence: null, cites: ["F1", "F2"], source: "fallback" },
       { type: "missing_information", payload: { items: out.data.missing_information.map((t) => ({ bn: t })) }, confidence: out.data.confidence, cites: cited },
-      replyCheck.ok
+      // A report that addresses the machine gets the fixed reply, so a person writes the words that answer it.
+      replyCheck.ok && !flaggedInput
         ? { type: "reply_draft", payload: { text: out.data.reply_draft, language: "bn", needs_staff_approval: true, support: { checked: true, ok: true } }, confidence: out.data.confidence, cites: cited }
-        : { type: "reply_draft", payload: { text: f.reply, language: "bn", needs_staff_approval: true, support: { checked: true, ok: false, blocked: true, flagged: flagged(replyCheck) } }, confidence: null, cites: ["F1"], source: "fallback" },
+        : { type: "reply_draft", payload: { text: f.reply, language: "bn", needs_staff_approval: true, ...(flaggedInput ? { injection_flag: true } : {}), ...(replyCheck.ok ? {} : { support: { checked: true, ok: false, blocked: true, flagged: flagged(replyCheck) } }) }, confidence: null, cites: ["F1"], source: "fallback" },
     ];
   } else {
     // No model, or an answer that cites nothing it was given: the rule-based fallback, never an uncited AI claim.

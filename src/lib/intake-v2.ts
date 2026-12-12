@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { runCheapFirst } from "./ai/cheap-first";
+import { cleanText, injectionFlags } from "./ai/sanitize";
 import { runAgent } from "./ai/run";
 import { INTAKE_V2, TRANSLATE_V1 } from "./ai/prompts";
 import { heuristicDraft, type AiContext } from "./intake";
@@ -51,7 +52,7 @@ export async function draftIntakeV2(raw: string, requested: Language | "auto", c
   const { text, found } = redactPii(raw);
   const language = chooseLanguage(raw, requested);
   // Imminent harm: rules decide, no model is called, and the answer is fixed text with emergency numbers (never an AI reply).
-  const emergency = detectEmergency(raw);
+  const emergency = detectEmergency(cleanText(raw)); // hidden characters must not be able to split a danger word
   if (emergency) {
     const h = heuristicDraft(text);
     return { title: h.title.length >= 3 ? h.title : "সমস্যা", category: h.category, description: h.description, area_hint: "", urgency: "urgent", urgency_guidance: emergency.guidance[language], language, pii_warnings: found, source: "emergency", how_sure: "check", emergency };
@@ -63,9 +64,11 @@ export async function draftIntakeV2(raw: string, requested: Language | "auto", c
   let d: z.infer<typeof Out>, source: "ai" | "fallback";
   if (out.ok) { d = out.data; source = "ai"; }
   else { const h = heuristicDraft(text); d = { title: h.title.length >= 3 ? h.title : "সমস্যা", category: h.category, description: h.description, area_hint: "", urgency: "routine" }; source = "fallback"; }
-  // Safety floor: danger words always raise urgency, whatever the model said.
-  const urgency: Urgency = URGENT.test(text) ? "urgent" : d.urgency;
-  const how_sure = source === "ai" && d.category !== "other" && heuristicDraft(text).category === d.category ? "likely" : "check";
+  // Safety floor: danger words always raise urgency, whatever the model said. Text that gives the model orders cannot raise it through
+  // the model alone: the person is asked to check the draft instead. The report is never refused for it.
+  const flagged = injectionFlags(raw).length > 0;
+  const urgency: Urgency = URGENT.test(cleanText(text)) ? "urgent" : flagged && d.urgency === "urgent" ? "soon" : d.urgency;
+  const how_sure = !flagged && source === "ai" && d.category !== "other" && heuristicDraft(text).category === d.category ? "likely" : "check";
   return { title: d.title, category: d.category, description: d.description, area_hint: d.area_hint, urgency, urgency_guidance: urgencyGuidance(urgency, language), language, pii_warnings: found, source, how_sure };
 }
 
