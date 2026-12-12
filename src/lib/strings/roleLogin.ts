@@ -72,7 +72,7 @@ export const roleLogin = pair(
     rcxRole_agency_liaison: "সংস্থার প্রতিনিধি",
     rcxHint_admin: "প্ল্যাটফর্মের সেটিং ও অডিট",
     rcxHint_moderator: "রিপোর্ট হওয়া লেখা যাচাই",
-    rcxHint_mp: "অফিসের সব সমস্যা, বিশ্লেষণ ও অনুমোদন",
+    rcxHint_mp: "অফিসের সব সমস্যা, হিসাব ও অনুমতি",
     rcxHint_office_manager: "অফিসের সব কাজ ও কর্মী",
     rcxHint_case_officer: "আপনাকে দেওয়া সমস্যাগুলো",
     rcxHint_agency_liaison: "আপনার সংস্থায় পাঠানো সমস্যা",

@@ -3,7 +3,7 @@ import { pair } from "./pair";
 /** WP 2: filing receipt, public check page (/verify) and print pages. Draft wording for native Bangla review (docs/aibc/signoffs.md). */
 export const receipt = pair(
   {
-    rcTitle: "জমা দেওয়ার রসিদ",
+    rcTitle: "সমস্যা পাঠানোর রসিদ",
     rcLead: "আপনার সমস্যাটি জানানো হয়েছে, এর প্রমাণ। কিউআর কোড স্ক্যান করলে যে কেউ রসিদটি যাচাই করতে পারবেন।",
     rcRef: "সমস্যা নম্বর",
     rcDate: "জানানোর তারিখ",
@@ -29,7 +29,7 @@ export const receipt = pair(
     rvCannot: "যাচাই করা গেল না",
     rvCannotBody: "লিংকটি ভুল, অসম্পূর্ণ বা বদলানো হয়েছে, অথবা এই সার্ভার এটি যাচাই করতে পারছে না। এর মানে রসিদ জাল, তা নয়।",
     rvProves: "যাচাই শুধু প্রমাণ করে যে সমস্যাটি জানানো হয়েছে। সমস্যাটি সত্য কি না, তা এটি প্রমাণ করে না।",
-    rvSeeCase: "প্রকাশ্য পাতা দেখুন",
+    rvSeeCase: "সবার দেখার পাতা খুলুন",
     rvPrivate: "সমস্যাটি ব্যক্তিগত, তাই শুধু সমস্যা নম্বর ও তারিখ দেখানো হলো।",
     rvManual: "সমস্যা নম্বর ও যাচাইয়ের কোড নিজে লিখে দেখুন",
     rvCode: "যাচাইয়ের কোড",
@@ -38,9 +38,9 @@ export const receipt = pair(
     prDate: "তারিখ",
     prRef: "সমস্যা নম্বর",
     prPrint: "ছাপুন",
-    prLetterNote: "এটি জনকথা দিয়ে তৈরি খসড়া। জনকথা এটি কোথাও পাঠায়নি। ছাপার আগে নিজে পড়ে নিন।",
+    prLetterNote: "জনকথা এই চিঠি সাজিয়ে দিয়েছে, কোথাও পাঠায়নি। ছাপার আগে নিজে পড়ে নিন।",
     prRtiNotFiled: "এটি এখনও জমা দেওয়া হয়নি। আপনাকে নিজে অফিসে দিতে বা পাঠাতে হবে।",
-    prDraftNo: "খসড়ার নম্বর",
+    prDraftNo: "লেখার নম্বর",
     // Noticeboard
     nbIdea: "প্রস্তাব",
     nbConsult: "মতামত নেওয়া",
@@ -49,7 +49,7 @@ export const receipt = pair(
     nbPrintHint: "এই পাতা ছাপিয়ে মহল্লার নোটিশ বোর্ডে লাগানো যায়। ছাপার আগে নিজে পড়ে নিন।",
     nbNotFound: "পাতাটি পাওয়া যায়নি।",
     nbBack: "ফিরে যান",
-    nbLive: "বাস্তব তথ্য, প্রকাশ্য পাতা থেকে",
+    nbLive: "আসল তথ্য, সবার দেখার পাতা থেকে",
   },
   {
     rcTitle: "Filing receipt",

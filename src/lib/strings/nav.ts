@@ -26,7 +26,7 @@ export const nav = pair(
     pjRetry: "আবার চেষ্টা করুন",
     pjBudget: "বাজেট:",
     pjEnd: "শেষ হওয়ার আশা:",
-    pjUpdated: "হালনাগাদ:",
+    pjUpdated: "শেষ বদল:",
     pjSource: "সূত্র",
     pjChecked: "যাচাই:",
     pjFilter: "কোন অবস্থার প্রকল্প",

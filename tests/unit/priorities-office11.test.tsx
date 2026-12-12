@@ -31,7 +31,7 @@ describe("community priorities for citizens", () => {
   it("is always labelled non-binding; a server without the route shows the notice", async () => {
     stub({});
     render(<PrioritiesPanel constituency="demo-1" signedIn loginHref="/login" />);
-    expect(screen.getByRole("note")).toHaveTextContent("কোনো সিদ্ধান্ত, বাজেটের ভোট বা প্রতিশ্রুতি নয়");
+    expect(screen.getByRole("note")).toHaveTextContent("কোনো সিদ্ধান্ত, বাজেটের ভোট বা কথা দেওয়া নয়");
     expect(await screen.findByRole("heading", { name: "কোন কাজ আগে, সেই পাতা এখনো চালু হয়নি" })).toBeInTheDocument();
   });
   it("lets a person pick up to 5, reorder, and sends the ids in order with PUT", async () => {

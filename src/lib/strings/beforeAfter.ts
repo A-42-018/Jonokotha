@@ -10,7 +10,7 @@ export const beforeAfter = pair(
     baValue: "{before}% আগে, {after}% পরে",
     baBefore: "আগে",
     baAfter: "পরে",
-    baCaption: "উদাহরণ চিত্র: একটি সমস্যা মেটার আগে ও পরে রাস্তা কেমন হতে পারে। এটি আসল কোনো ঘটনা বা প্রতিশ্রুতি নয়।",
+    baCaption: "উদাহরণের ছবি: একটি সমস্যা মেটার আগে ও পরে রাস্তা কেমন হতে পারে। এটি আসল ঘটনা নয়, কোনো কথা দেওয়াও নয়।",
   },
   {
     baTitle: "Before and after a fix",

@@ -55,7 +55,7 @@ export const notices = pair(
     ntcCorrectionNote: "কী বদলেছে:",
     ntcSummary: "সহজ কথায়",
     ntcSummaryOther: "অন্য ভাষায়",
-    ntcAiNote: "কৃত্রিম বুদ্ধিমত্তার খসড়া, একজন মানুষ মিলিয়ে দেখেছেন",
+    ntcAiNote: "এআই লিখেছে, একজন মানুষ মিলিয়ে দেখেছেন",
     ntcFullText: "পুরো লেখা",
     ntcScope: "কাদের জন্য",
     ntcScope_national: "সারা দেশ",

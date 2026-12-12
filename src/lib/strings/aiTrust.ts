@@ -3,15 +3,15 @@ import { pair } from "./pair";
 /** WP 1 (AI trust pack): support check notes, message delivery labels, freshness badges. Wording is a draft for native Bangla review (docs/aibc/signoffs.md, group 3). */
 export const aiTrust = pair(
   {
-    atBlockedTitle: "এআই-এর খসড়া বদলে নিয়মভিত্তিক খসড়া দেখানো হয়েছে",
-    atBlockedBody: "এআই-এর খসড়ায় এমন তথ্য ছিল যা এই সমস্যার বিবরণে নেই। নিচে সেই বাক্যগুলো দেখুন।",
-    atFlagged: "বিবরণে নেই:",
+    atBlockedTitle: "এআই-এর লেখা বাদ দিয়ে সাধারণ নিয়মের লেখা দেখানো হয়েছে",
+    atBlockedBody: "এআই-এর লেখায় এমন কথা ছিল যা আপনার লেখায় নেই। নিচে সেই বাক্যগুলো দেখুন।",
+    atFlagged: "আপনার লেখায় নেই:",
     atKind_number: "সংখ্যা",
     atKind_date: "তারিখ",
     atKind_phone: "ফোন নম্বর",
     atKind_ref: "সমস্যা নম্বর",
     atKind_place: "স্থান",
-    atChecked: "সংখ্যা, তারিখ ও স্থান বিবরণের সঙ্গে মিলিয়ে দেখা হয়েছে",
+    atChecked: "সংখ্যা, তারিখ ও জায়গা আপনার লেখার সঙ্গে মিলিয়ে দেখা হয়েছে",
     atCheckedLimit: "এটি শুধু সংখ্যা, তারিখ, স্থান, ফোন ও সমস্যা নম্বর মেলায়। পাঠানোর আগে আপনি পুরো লেখা পড়ে নিন।",
     // Delivery labels
     dlLive: "পাঠানো হয়েছে",
