@@ -3,20 +3,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx, focusRing } from "./cx";
 import { AreaIcon, HomeIcon, IdeaIcon, PersonIcon, PlusIcon } from "./NavIcons";
-import { isActivePath, tabBarHidden } from "./nav";
+import { isActivePath, isCurrentLink, tabBarHidden } from "./nav";
 import { useT } from "./useT";
+import { barNav, type MenuRole } from "@/lib/nav-items";
 
 /**
  * Phone navigation (below lg). Five equal cells; the centre one is the raised report button.
  * Hidden on typing flows (/report, /login). MainShell adds the matching bottom padding.
  */
-export default function BottomTabBar() {
+export default function BottomTabBar({ workRole = null }: { workRole?: MenuRole }) {
   const path = usePathname();
   const t = useT();
   if (tabBarHidden(path)) return null;
 
   const tab = (href: string, label: string, icon: React.ReactNode) => {
-    const active = isActivePath(path, href);
+    const active = isCurrentLink(path, href);
     return (
       <li key={href}>
         <Link
@@ -30,6 +31,21 @@ export default function BottomTabBar() {
       </li>
     );
   };
+
+  // With a working role: home, up to three pages of the job and "me". No report button.
+  if (workRole) {
+    const job = barNav(workRole).filter((i) => i.href !== "/" && i.href !== "/notices").slice(0, 3);
+    const icons = [<AreaIcon key="a" />, <IdeaIcon key="b" />, <PlusIcon key="c" />];
+    return (
+      <nav aria-label={t.navTabsAria} className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <ul className="mx-auto flex max-w-lg justify-around [&>li]:flex-1">
+          {tab("/", t.navHome, <HomeIcon />)}
+          {job.map((i, n) => tab(i.href, t[i.key], icons[n]))}
+          {tab("/me", t.navMe, <PersonIcon />)}
+        </ul>
+      </nav>
+    );
+  }
 
   const reportActive = isActivePath(path, "/report");
   return (

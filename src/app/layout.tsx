@@ -23,6 +23,7 @@ import { demoOn } from "@/lib/demo-mode-server";
 import { demoText } from "@/lib/demo/text";
 import { getArea, getConstituencyId } from "@/lib/constituency-server";
 import { signedAs as whoAmI, signedAsText } from "@/lib/signed-as";
+import type { MenuRole } from "@/lib/nav-items";
 import { DADU } from "@/lib/flags-dadu";
 import VoiceNavButton from "@/components/voice/VoiceNavButton";
 import { VOICE_NAV } from "@/lib/flags-voice-nav";
@@ -70,6 +71,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   let role: "citizen" | "staff" | "admin" | null = null;
   let signedAs: string | null = null;
   let signedRole: string | null = null;
+  let workRole: MenuRole = null;   // which menus to show: the job's own pages, or the citizen ones
   try {
     const { user, isStaff: staff, role: r, actor } = await currentUser();
     role = r;
@@ -79,6 +81,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     isStaff = staff;
     // "Signed in as: role, area" for anyone with a working role (not shown for a plain citizen). The area is the name of the person's own office.
     const me = whoAmI(actor, await getConstituencyId());
+    workRole = me?.role ?? (actor?.gov?.length ? "publisher" : null);
     if (me) {
       let area: string | null = null;
       if (me.areaKey) {
@@ -103,6 +106,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           isStaff={isStaff}
           userId={userId}
           signedAs={signedAs}
+          workRole={workRole}
           picker={
             <ConstituencyPicker
               selected={await areaPromise}
@@ -129,7 +133,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <QueueSync />
             <MainShell footer={<SiteFooter t={t} />}>{children}</MainShell>
           </ToastProvider>
-          <BottomTabBar />
+          <BottomTabBar workRole={workRole} />
           {DADU.on && <DaduLauncher label={t.ddLaunch} short={t.ddLaunchShort} />}
           {voiceNav && <VoiceNavButton signedIn={!!userId} />}
         </I18nProvider>

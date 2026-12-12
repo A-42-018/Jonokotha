@@ -4,26 +4,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Badge from "./Badge";
 import { cx, ringOnDark } from "./cx";
-import { isActivePath } from "./nav";
+import { isCurrentLink } from "./nav";
 import MoreMenu from "./MoreMenu";
 import NotificationBell from "./NotificationBell";
 import SignedAsStrip from "./SignedAsStrip";
 import { useLang } from "./useLang";
 import { useT } from "./useT";
-import { barNav } from "@/lib/nav-items";
+import { barNav, type MenuRole } from "@/lib/nav-items";
 
 /**
  * The one header, a deep green band (redesign §2b) with a marigold wordmark and report button. Always ONE row. Phones and tablets (under 1024px):
  * logo, area picker (shrinks and truncates), bell, menu button, account, and the language switch from 640px (the bottom tab bar holds the main pages).
  * lg and up: logo, five links and "More", picker, bell, report CTA, language, account. Keep the named links few, or the row stops fitting at 1024px.
  */
-export default function TopNav({ isStaff, userId = null, picker, account, signedAs = null }: { isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; signedAs?: string | null }) {
+export default function TopNav({ isStaff, userId = null, picker, account, signedAs = null, workRole = null }: { workRole?: MenuRole; isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; signedAs?: string | null }) {
   const t = useT();
   const short = useLang() === "bn" ? "EN" : "বাং";
   const path = usePathname();
   const items = [
-    ...barNav().map((i) => ({ href: i.href, label: t[i.key] })),
-    ...(isStaff ? [{ href: "/office", label: t.officeCta }] : []),
+    ...barNav(workRole).map((i) => ({ href: i.href, label: t[i.key] })),
+    ...(isStaff && !workRole ? [{ href: "/office", label: t.officeCta }] : []),
   ];
   return (
     <header className="bg-brand-deep text-white shadow-[0_4px_14px_rgb(11_61_46/0.22)] lg:sticky lg:top-0 lg:z-40">
@@ -38,7 +38,7 @@ export default function TopNav({ isStaff, userId = null, picker, account, signed
         <nav aria-label={t.navAria} className="hidden lg:block">
           <ul className="flex items-center gap-0.5">
             {items.map((i) => {
-              const active = isActivePath(path, i.href);
+              const active = isCurrentLink(path, i.href);
               return (
                 <li key={i.href}>
                   <Link
@@ -51,7 +51,7 @@ export default function TopNav({ isStaff, userId = null, picker, account, signed
                 </li>
               );
             })}
-            <li><MoreMenu path={path} /></li>
+            <li><MoreMenu path={path} workRole={workRole} /></li>
           </ul>
         </nav>
         <div className="ms-auto flex min-w-11 shrink">{picker}</div>
@@ -60,14 +60,14 @@ export default function TopNav({ isStaff, userId = null, picker, account, signed
           <div className="hidden 2xl:block"><Badge tone="warningOnDark">{t.demoBadge}</Badge></div>
           <NotificationBell userId={userId} />
           {/* White, not a second warm colour: the one filled red button on a page stays the main report action (hero, bottom tab bar). */}
-          <div className="hidden shrink-0 lg:block"><Link href="/report" className={cx("inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-white px-3.5 font-semibold 2xl:px-5 text-civic hover:bg-white/90", ringOnDark)}>{t.reportCta}</Link></div>
+          {!workRole && <div className="hidden shrink-0 lg:block"><Link href="/report" className={cx("inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-white px-3.5 font-semibold 2xl:px-5 text-civic hover:bg-white/90", ringOnDark)}>{t.reportCta}</Link></div>}
           {/* Route handler (sets the cookie, redirects back), so a plain anchor is intended. */}
           <a href="/lang" aria-label={t.navLangSwitch} className={cx("hidden sm:inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/30 px-2.5 text-sm font-medium text-white 2xl:px-3 hover:bg-white/10", ringOnDark)}>
             {/* At a larger text size on a narrow screen there is no room for the full name: a short code (the accessible name already carries the full language). */}
             <span className="jk-lang-short hidden" aria-hidden="true">{short}</span>
             <span className="jk-lang-full">{t.switchLang}</span>
           </a>
-          <div className="lg:hidden"><MoreMenu path={path} all isStaff={isStaff} /></div>
+          <div className="lg:hidden"><MoreMenu path={path} all isStaff={isStaff} workRole={workRole} /></div>
           {account}
         </div>
       </div>
