@@ -1,9 +1,10 @@
-// npm run fetch:mp-photos [-- --dry] [--seat 12] [--delay 2000]
+// npm run fetch:mp-photos [-- --dry] [--seat 12] [--approved] [--delay 2000]
 // For each serving MP: opens the official profile page, takes the photo whose caption matches the MP's name, copies it into the
 // public `rep-photos` bucket and records photo_path / photo_source_url / photo_checked_at. Mismatches get NO photo and are listed
-// in supabase/seed/data/mp-photo-report.json for a person to check. --dry downloads and checks but writes nothing.
+// in supabase/seed/data/mp-photo-report.json for a person to check. A caption a person has accepted is listed in mp-photo-approved.json;
+// --approved fetches only those seats. --dry downloads and checks but writes nothing.
 // Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (server only) unless --dry.
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createClient } from "@supabase/supabase-js";
@@ -11,6 +12,8 @@ import { loadMps } from "./mps-lib.mjs";
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith("--") || i + 1 >= process.argv.length ? true : process.argv[i + 1]); };
 const dry = arg("dry", false) === true, only = arg("seat", null), delay = Number(arg("delay", 2000)), today = new Date().toISOString().slice(0, 10);
+const approved = JSON.parse(readFileSync(new URL("../supabase/seed/data/mp-photo-approved.json", import.meta.url), "utf8")).seats;
+const onlyApproved = arg("approved", false) === true;
 const UA = "Mozilla/5.0 (compatible; JonokothaBot/1.0; civic-info)";
 // parliament.gov.bd sends an incomplete certificate chain, which Node 22.12 rejects; curl completes it from the system store.
 // TLS verification stays ON (never use NODE_TLS_REJECT_UNAUTHORIZED=0). Requires curl.
@@ -31,7 +34,7 @@ if (!dry && (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERV
 
 const sniff = (b) => b[0] === 0xff && b[1] === 0xd8 ? ["image/jpeg", "jpg"] : b.subarray(0, 4).toString("hex") === "89504e47" ? ["image/png", "png"] : b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP" ? ["image/webp", "webp"] : null;
 
-const seats = loadMps().seats.filter((s) => s.mp && (!only || String(s.seat_no) === String(only)));
+const seats = loadMps().seats.filter((s) => s.mp && (!only || String(s.seat_no) === String(only)) && (!onlyApproved || approved[s.seat_no]));
 const report = { checked_at: today, dry, ok: [], no_photo: [], name_mismatch: [], errors: [] };
 for (const [i, s] of seats.entries()) {
   const tag = `${s.seat_no} ${s.name_en}`;
@@ -40,7 +43,7 @@ for (const [i, s] of seats.entries()) {
     const found = [...html.matchAll(/<img src="(https:\/\/prp\.parliament\.gov\.bd\/api\/files\?_=[^"]+)" alt="([^"]*)"/g)].map((m) => ({ url: m[1].replace(/&amp;/g, "&"), alt: m[2] }));
     if (!found.length) { report.no_photo.push({ seat: s.seat_no, name: s.name_en }); console.log(`- ${tag}: no photo on the page`); }
     else {
-      const hit = found.find((f) => sameName(f.alt, s.mp.name_en));
+      const hit = found.find((f) => sameName(f.alt, s.mp.name_en)) ?? found.find((f) => f.alt === approved[s.seat_no]);
       if (!hit) { report.name_mismatch.push({ seat: s.seat_no, name: s.name_en, page_names: found.map((f) => f.alt) }); console.log(`! ${tag}: page shows ${found.map((f) => f.alt).join(" / ")}`); }
       else {
         const buf = await get(hit.url);
@@ -62,4 +65,4 @@ for (const [i, s] of seats.entries()) {
   if (i < seats.length - 1) await sleep(delay);
 }
 console.log(`\nok ${report.ok.length}, no photo ${report.no_photo.length}, name mismatch ${report.name_mismatch.length}, errors ${report.errors.length}`);
-if (!only) writeFileSync(new URL("../supabase/seed/data/mp-photo-report.json", import.meta.url), JSON.stringify(report, null, 1));
+if (!only && !onlyApproved) writeFileSync(new URL("../supabase/seed/data/mp-photo-report.json", import.meta.url), JSON.stringify(report, null, 1));
