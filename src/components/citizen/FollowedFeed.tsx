@@ -15,7 +15,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useLocalValue } from "@/components/ui/useLocalValue";
 import { CATEGORIES } from "@/lib/categories";
 import { fetchFeed } from "@/lib/feed-api";
-import { fmtAgo } from "@/lib/format";
+import { fillNum, fmtAgo } from "@/lib/format";
 import { FEED_PERSONAL_KEY } from "@/lib/personalize";
 import { savePrefs } from "@/lib/push";
 
@@ -44,11 +44,19 @@ function FeedInner({ signedIn }: { signedIn: boolean }) {
     );
   }
   const rows = feed.data ?? [];
+  const picked = CATEGORIES.filter((c) => isFollowing("category", c)).length;
   return (
     <section aria-labelledby="home-feed" className="space-y-3">
       <h2 id="home-feed" className="jk-h2">{t.fdTitle}</h2>
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">{t.fdPickCats}</legend>
+      {/* Twelve topics are a lot of buttons above the news, so they open from one. */}
+      <details className="group">
+        <summary className={cx("inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-medium text-foreground hover:bg-slate-50 [&::-webkit-details-marker]:hidden", focusRing)}>
+          {t.fdPickCats}
+          {picked > 0 && <span className="rounded-full bg-civic/10 px-2 py-0.5 text-civic">{fillNum(t.fdPicked, { n: picked }, lang)}</span>}
+          <span aria-hidden className="transition-transform group-open:rotate-180 motion-reduce:transition-none">▾</span>
+        </summary>
+        <fieldset className="mt-2">
+        <legend className="sr-only">{t.fdPickCats}</legend>
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => {
             const on = isFollowing("category", c);
@@ -61,7 +69,8 @@ function FeedInner({ signedIn }: { signedIn: boolean }) {
             );
           })}
         </div>
-      </fieldset>
+        </fieldset>
+      </details>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" aria-pressed={personalized} onClick={() => { const on = !personalized; setPersonalized(on); void savePrefs({ personalization_enabled: on }).catch(() => toast("error", t.pzFeedFail)); }}>{personalized ? t.fdPersonalOff : t.fdPersonalOn}</Button>
         <span className="text-sm text-muted">{personalized ? t.fdOrderFollowed : t.fdOrderNewest}</span>
