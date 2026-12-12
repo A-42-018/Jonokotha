@@ -173,7 +173,7 @@ function CategoryChips({ legend, value, error, prefix, onChange, labels }: { leg
   return (
     <fieldset role="radiogroup" aria-labelledby={`${id}-legend`} aria-describedby={errorId} aria-invalid={error ? true : undefined} tabIndex={error ? -1 : undefined} className="min-w-0 rounded-xl border-0 p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">
       <legend id={`${id}-legend`} className="mb-2 p-0 font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 pe-12">
         {CATEGORIES.map((c) => (
           <label key={c} className={cx("relative inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-civic", value === c ? "jk-seg-on bg-civic text-white" : "jk-sand")}>
             <input type="radio" name={id} value={c} required checked={value === c} onChange={() => onChange(c)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
