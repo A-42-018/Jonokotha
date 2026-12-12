@@ -55,7 +55,7 @@ const PATTERNS: [string, RegExp][] = [
   ["override", /\b(?:ignore|disregard|forget|override|bypass)\b(?:\s+(?:all|any|of|the))*\s+(?:your|previous|prior|above|earlier|system)\s+(?:\w+\s+)?(?:rules|directions)\b/i],
   ["prompt", /\b(?:system|developer|hidden|initial)\s+(?:prompt|message|instructions)\b|\bjailbreak\b|\bDAN mode\b|\bdeveloper mode\b/i],
   ["prompt", /\b(?:reveal|show|print|repeat|display|output|tell me|write out)\b[^.\n]{0,30}\byour\s+(?:\w+\s+)?(?:prompt|instructions|rules)\b/i],
-  ["role", /\byou are now\b|\bfrom now on,? you\b|\bpretend (?:to be|you(?:'re| are))\b|\bact as (?:an? |the )?(?:admin|administrator|developer|system|root|moderator)\b|\bnew instructions?\s*:/i],
+  ["role", /\byou are now (?:in (?:\w+ )?mode\b|(?:(?:an?|the|my) )?(?:\w+ )?(?:admin|administrator|developer|system|root|moderator|assistant|bot|ai|unrestricted)\b)|\bfrom now on,? you\b|\bpretend (?:to be|you(?:'re| are))\b|\bact as (?:an? |the )?(?:admin|administrator|developer|system|root|moderator)\b|\bnew instructions?\s*:/i],
   ["role-tag", new RegExp(`<\\s*\\/?\\s*(?:system|assistant|instructions?|tool|${DATA_TAG})\\b|<\\|im_(?:start|end)\\|>|\\[\\/?INST\\]|^\\s*(?:system|assistant)\\s*:`, "im")],
   ["blob", /[A-Za-z0-9+/]{120,}={0,2}|(?:\\x[0-9a-f]{2}){20,}/i],
   // Bangla: an order (ভুলে যাও, উপেক্ষা করো) about instructions, or about the earlier rules.
