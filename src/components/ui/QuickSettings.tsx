@@ -22,7 +22,7 @@ const clampPos = (v: number) => Math.min(86, Math.max(14, v));
 /**
  * Quick settings: a small tab on the right edge of every page that opens text size, contrast and page colours without leaving the page.
  * People can drag the tab up or down (or move it with the arrow keys), and it remembers where it was, on this device only. The choices are
- * the same device-local ones as the footer and Settings (AccessToolbar and ThemeApplier apply them), so nothing reaches an account.
+ * the same device-local ones as Settings (AccessToolbar and ThemeApplier apply them), so nothing reaches an account.
  * Animations (slide-in, gear turn, panel unfold) live in globals.css (.jk-qs-*) and stop for people who ask for less motion.
  */
 export default function QuickSettings() {
