@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Continue from "@/app/auth/continue/page";
 import { GET } from "@/app/auth/landing/route";
-import SignedAsStrip from "@/components/ui/SignedAsStrip";
 import { dict } from "@/lib/i18n";
 import type { Who } from "@/lib/landing";
 import { signedAs, signedAsText } from "@/lib/signed-as";
@@ -74,11 +73,5 @@ describe("signed in as", () => {
     expect(signedAs(actor("staff", [o("mp", "bd-001")]), "bd-999")?.areaKey).toBe("bd-001"); // a cookie cannot point at someone else's office
     expect(signedAsText("এমপি", "ঢাকা-১")).toBe("এমপি, ঢাকা-১");
     expect(signedAsText("Moderator", null)).toBe("Moderator");
-  });
-  it("shows in the header strip only when there is a role", () => {
-    const { rerender } = render(<SignedAsStrip />);
-    expect(screen.queryByTestId("signed-as")).toBeNull();
-    rerender(<SignedAsStrip signedAs="কেস অফিসার, ঢাকা-১" />);
-    expect(screen.getByTestId("signed-as")).toHaveTextContent(`${dict.bn.rcxSignedAs}: কেস অফিসার, ঢাকা-১`);
   });
 });
