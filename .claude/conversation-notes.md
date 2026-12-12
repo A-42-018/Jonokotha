@@ -252,3 +252,6 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-12: "make a detailed prompt to fix the mobile view ... for my another developer". Outcome: .claude/prompt-mobile-ui-2026-12-12.md written and sent.
 - 2026-12-12: "Plan to add voice navigation system in all page". Outcome: plan in .claude/plan-voice-navigation-2026-12-12.md; nothing built.
 - 2026-12-12: "Yes, switch it on". Outcome: 0318 applied, voice_nav on, webbook updated.
+- 2026-12-13: "Yes, make sample" (tutorial videos). Outcome: 27 s "report a problem" sample in .claude/videos/ (not tracked), voice from the user's studio (Zephyr).
+- 2026-12-13: "voice over is okey but ... visual and script ... not complete to guide a new citizen". Outcome: full 20-scene script written for approval (.claude/videos/).
+- 2026-12-13: user angry that demo-mode bar showed in the video. Outcome: retaken without the bar and floating buttons (sample-2).
