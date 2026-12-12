@@ -256,3 +256,5 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-13: "voice over is okey but ... visual and script ... not complete to guide a new citizen". Outcome: full 20-scene script written for approval (.claude/videos/).
 - 2026-12-13: user angry that demo-mode bar showed in the video. Outcome: retaken without the bar and floating buttons (sample-2).
 - 2026-12-13: "commit all changes and update the webbook". Outcome: user-fixes merged into main (2 clashes resolved, checks pass), webbook 153 built / 39 partial / 1 planned (header trust chip was removed). Not pushed.
+- 2026-12-13: "our team tester want to test the full websites by hand... add a details section in webbook". Outcome: session webbook-testing started (testing guides + tracker).
+- 2026-12-13: "i need to go for sleep, asap push all". Outcome: testing section merged and main pushed; phone fix still unfinished, not included.
