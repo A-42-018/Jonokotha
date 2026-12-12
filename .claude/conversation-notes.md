@@ -245,3 +245,4 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-12: "Yes, apply 0316". Outcome: applied to production, both public points now equal.
 - 2026-12-12: "apply them" (0313-0315). Outcome: applied and recorded; webbook text updated.
 - 2026-12-12: "There is no roles based login/sign up interface ... research the bd govt websites ... then make a plan". Outcome: research done (web search only), plan written in .claude/plan-role-login-2026-12-12.md; nothing built.
+- 2026-12-12: "update the webbook with the new sign-in". Outcome: 3 entries added, rebuilt and checked.

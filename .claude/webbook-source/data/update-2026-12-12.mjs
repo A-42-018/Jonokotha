@@ -2,6 +2,7 @@
 import "./update-2026-12-11.mjs";
 import a from "./a.mjs"; import b from "./b.mjs"; import c from "./c.mjs"; import d from "./d.mjs";
 import e from "./e.mjs"; import f from "./f.mjs"; import g from "./g.mjs";
+import { E } from "./h.mjs";
 
 const ALL = [a, b, c, d, e, f, g].flat();
 const get = (id) => { const x = ALL.find((y) => y.id === id); if (!x) throw new Error("no entry " + id); return x; };
@@ -56,3 +57,19 @@ part("g-pilot", "src/lib/admin-pilot-api.ts", ["An administrator can now enter a
   x.note = [(x.note ? x.note[0] + " " : "") + "Its server voice now comes from ElevenLabs when configured (daily limit 1,000 characters), with Azure and then the browser voice as backups. No native Bangla speaker has listened to it yet.",
     (x.note ? x.note[1] + " " : "") + "এর সার্ভারের কণ্ঠ এখন সাজানো থাকলে ElevenLabs থেকে আসে (দিনে ১,০০০ অক্ষর সীমা), বিকল্প হিসেবে Azure ও পরে ব্রাউজারের কণ্ঠ। কোনো মাতৃভাষী বাংলা-ভাষী এখনো শোনেননি।"];
 }
+
+/** Role-based sign-in (branch role-login, merged 12 December 2026). */
+const built2 = (arr, id, name, what, help, who, jp, o) => arr.push(E(id, "built", name, what, help, who, jp, o));
+const NATIVE = ["The Bangla wording is marked as awaiting a native reader. The database and browser end-to-end tests have not been run here (no Docker); it was tried by hand with the six demo accounts.", "বাংলা লেখা মাতৃভাষী পাঠকের যাচাইয়ের অপেক্ষায় আছে। এখানে ডাটাবেস ও ব্রাউজারের পুরো পরীক্ষা চালানো যায়নি (ডকার নেই); ছয়টি ডেমো অ্যাকাউন্ট দিয়ে হাতে চেষ্টা করা হয়েছে।"];
+built2(e, "e-roledoors", ["Three sign-in doors by role", "ভূমিকা অনুযায়ী তিনটি প্রবেশদ্বার"],
+  ["The sign-in page has three doors: citizens (sign in or create an account), office staff (sign in only, or open an invitation) and the platform team (sign in only). Staff and platform doors have no sign-up, and say why.", "সাইন-ইন পাতায় তিনটি দরজা: নাগরিক (ঢোকা বা নতুন অ্যাকাউন্ট), অফিসের কর্মী (শুধু ঢোকা, বা আমন্ত্রণ খোলা) ও প্ল্যাটফর্ম দল (শুধু ঢোকা)। কর্মী ও প্ল্যাটফর্মের দরজায় নতুন অ্যাকাউন্ট খোলা যায় না, আর কারণটি লেখা আছে।"],
+  ["Nobody can make themselves an MP or an officer by choosing a door. The role always comes from the database.", "দরজা বেছে কেউ নিজেকে এমপি বা কর্মকর্তা বানাতে পারে না। ভূমিকা সবসময় ডাটাবেস থেকে আসে।"], ["c", "o", "a"], ["resp", "tech"],
+  { ev: "src/app/login/page.tsx · src/lib/strings/roleLogin.ts · src/lib/landing.ts", where: "/login", note: NATIVE });
+built2(e, "e-join", ["Invitation page for staff", "কর্মীদের জন্য আমন্ত্রণ-পাতা"],
+  ["An invited MP, office worker or agency officer opens a link, sees the role, the area or agency and who invited them, and accepts it. Expired, used, withdrawn and wrong-account invitations get a clear message.", "আমন্ত্রিত এমপি, অফিসের কর্মী বা সংস্থার প্রতিনিধি লিংক খুলে ভূমিকা, এলাকা বা সংস্থা ও আমন্ত্রণকারীর নাম দেখেন এবং গ্রহণ করেন। মেয়াদ শেষ, ব্যবহৃত, প্রত্যাহার বা ভুল অ্যাকাউন্টের আমন্ত্রণে পরিষ্কার বার্তা দেখায়।"],
+  ["Office accounts come only by invitation, so a stranger cannot join an office.", "অফিসের অ্যাকাউন্ট শুধু আমন্ত্রণে আসে, তাই অচেনা কেউ অফিসে ঢুকতে পারে না।"], ["o", "a"], ["resp", "tech"],
+  { ev: "src/app/join/[token]/page.tsx · src/lib/invitation-view.ts · src/app/api/v1/invitations/accept/route.ts", where: "/join/[token]", note: ["The page reads the invitation with the server’s own database access (read only, needs the token) because tokens are stored scrambled. Sending real invitation emails has not been tried.", "টোকেন এলোমেলো করে রাখা হয়, তাই পাতাটি সার্ভারের নিজস্ব ডাটাবেস-অধিকারে (শুধু পড়া, টোকেন লাগে) আমন্ত্রণ পড়ে। আসল আমন্ত্রণের ইমেইল পাঠানো এখনো চেষ্টা করা হয়নি।"] });
+built2(e, "e-landing", ["Each role lands on its own dashboard", "প্রতিটি ভূমিকা নিজের ড্যাশবোর্ডে পৌঁছায়"],
+  ["After any kind of sign-in, one rule sends each role home: citizens to their page, office managers and MPs to the office, case officers to their own cases, agency officers to the agency screen, moderators to moderation, administrators to the admin area. Someone with several roles chooses. The header says who you are signed in as.", "যেভাবেই ঢুকুন, একটি নিয়মে প্রতিটি ভূমিকা নিজের ঘরে যায়: নাগরিক নিজের পাতায়, অফিস ম্যানেজার ও এমপি অফিসে, কেস অফিসার নিজের কাজে, সংস্থার প্রতিনিধি সংস্থার পর্দায়, মডারেটর মডারেশনে, অ্যাডমিন অ্যাডমিন অংশে। একাধিক ভূমিকা থাকলে বেছে নিতে হয়। হেডারে লেখা থাকে কে হিসেবে ঢুকেছেন।"],
+  ["A person is never sent to a page their role cannot open.", "কাউকে এমন পাতায় পাঠানো হয় না যা তাঁর ভূমিকায় খোলা যায় না।"], ["c", "o", "a"], ["resp", "tech"],
+  { ev: "src/lib/landing.ts · src/app/auth/landing/route.ts · src/app/auth/continue", where: "/auth/landing", note: NATIVE });

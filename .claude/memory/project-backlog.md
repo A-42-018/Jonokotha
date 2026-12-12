@@ -193,3 +193,5 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 - 2026-12-12: migrations 0313, 0314, 0315 APPLIED to production with the user's yes (dry run rolled back first, then applied and recorded). The features stay Partial: not tried with real data. Nothing else changed.
 
 - 2026-12-12 (role-login session): branch `role-login` (not pushed, not merged), 3 commits for R1 (three-door /login), R2 (/join/[token] invitation page, also /invite?token= redirect) and R3 (role-aware landing via /auth/landing and src/lib/landing.ts, "continue as", header "signed in as" label). No migration. Checked: typecheck, lint, unit tests, build, bundle; six demo roles landed in the browser pane. NOT run: database/API suites and e2e (no Docker); accepting a real invitation not tried; Bangla wording awaits native review. R4 to R7 of .claude/plan-role-login-2026-12-12.md still open.
+
+- 2026-12-12: webbook updated for the role-based sign-in (3 new entries e-roledoors, e-join, e-landing): 154 built, 36 partial, 0 planned of 190. role-login merged to main and pushed (f9ff81f).
