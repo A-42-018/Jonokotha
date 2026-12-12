@@ -623,6 +623,19 @@ Office only; the database (`office_can`, `is_admin`) decides. Migrations 0111 to
 | `GET /office/audit-log?constituency=&before=&limit=` | Audit trail of one office, no before/after values, actors as office roles. Manager, MP, administrator. The read is itself recorded. |
 | `GET /liaison/cases`, `POST /liaison/referrals/{id}/acknowledge \| updates \| reference \| close` | Already existed; the agency liaison screen now uses them. |
 
+## AI priority sort (migration 0317, not yet applied)
+
+The office's "sort the problems with AI" button. Nothing calls it except a staff member pressing the button (or "sort again" on one row). Needs the
+feature switch `ai_priority_sort` (added off) and, on the page, `NEXT_PUBLIC_FLAG_AI_SORT=1`. It writes only suggestions (`ai_priorities`, `ai_priority_runs`);
+no case, event, notification or public view changes.
+
+| Route | What it does |
+|---|---|
+| `POST /office/ai-sort` `{constituency, redo?: [ref]}` | Office manager (`assign`) or administrator. Sends the redacted text of the open cases that have no up-to-date suggestion (newest first, at most 40, in batches of 10) to the model and stores one suggestion each: `level` (`urgent` is shown as "critical"), one-sentence `reason`, `facts`, `emergency`. A case is up to date while a fingerprint of what was sent is unchanged; `redo` sorts the named cases again and resets their decision. Returns `{sorted, left, items, lastRun}`. All or nothing. Errors: `unavailable` with `_` = `not_ready`, `no_key`, `timeout`, `refused`, `invalid_output` or `error`; `rule_not_met` with `_` = `daily_cap` (200 cases per area in 24 hours, failed runs counted) or `already_running`; `rate_limited` (4 a minute per user and per office). |
+| `POST /office/ai-sort/{ref}/decision` `{decision: "accept" \| "change" \| "ignore", level?}` | Staff who may `update` the case. `change` needs `level`. May be done again later; every decision is audited with who and when. Returns `{ref, decision, final_level, decided_at}`. |
+
+Emergencies found by the fixed rules (`src/lib/emergency.ts`) are stored as `urgent` whatever the model says, and stay first in the queue whatever staff choose as the level.
+
 ## Government structure (NT-G1, migration 0302)
 Public routes read only verified data and sit behind the server flag `gov_directory` (off until switched on: 404 `feature_disabled`). They are cached `public, max-age=60, s-maxage=300, stale-while-revalidate=600`. Admin routes are not behind the flag, so the data can be entered before it is shown. Every write is audited; a body or office holder is only ever public after a DIFFERENT person verified or published it (`rule_not_met` with `self_verification` or `self_review`).
 

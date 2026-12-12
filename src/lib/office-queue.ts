@@ -1,4 +1,6 @@
+import { priorityRank, type AiSort } from "./ai-sort";
 import type { Level } from "./ai/triage";
+import { detectEmergency } from "./emergency";
 import type { AgainData, NudgeData } from "./office-ops";
 
 /**
@@ -31,6 +33,8 @@ export interface QueueSignals {
   suggested: Record<string, Suggested>;
   again: AgainData | null;
   nudge: NudgeData | null;
+  /** Stored AI suggestions. Absent when the AI sort is switched off; null when they could not be read. */
+  ai?: AiSort | null;
 }
 export const NO_SIGNALS: QueueSignals = { state: null, satisfaction: null, suggested: {}, again: null, nudge: null };
 
@@ -42,13 +46,15 @@ export const TIMER_RANK: Record<TimerState, number> = { overdue: 0, due_soon: 1,
 /** Rank for "most urgent timer first": a case with no target comes last, because nothing is known about it. */
 export const timerRank = (t: QueueTimer | undefined) => (t?.state ? TIMER_RANK[t.state] : 5);
 
-export type SortMode = "newest" | "serious" | "due";
+/** "ai" is offered only once there is an AI suggestion to sort by (see CaseTable). */
+export type SortMode = "newest" | "serious" | "due" | "ai";
 export const SORT_MODES: readonly SortMode[] = ["newest", "serious", "due"];
 
-interface Sortable { ref: string; createdAt: string }
+interface Sortable { ref: string; createdAt: string; title?: string; description?: string }
 /**
  * Stable sort of the visible rows. "serious" uses the rule-based suggestion (its parts are on the case page); ties keep newest first.
- * "due" puts overdue first, then due soon, then the rest by next due time. Neither changes anything stored.
+ * "due" puts overdue first, then due soon, then the rest by next due time. "ai" puts emergencies found by the fixed rules first, then the office's
+ * choice or the AI suggestion, and falls back to the rules' level for a case without one. None of them changes anything stored.
  */
 export function sortRows<T extends Sortable>(rows: readonly T[], mode: SortMode, sig: QueueSignals): T[] {
   const byNew = (a: T, b: T) => b.createdAt.localeCompare(a.createdAt) || a.ref.localeCompare(b.ref);
@@ -59,6 +65,10 @@ export function sortRows<T extends Sortable>(rows: readonly T[], mode: SortMode,
     const ta = timer.get(a.ref), tb = timer.get(b.ref);
     return timerRank(ta) - timerRank(tb) || (ta?.next_due_at ?? "9").localeCompare(tb?.next_due_at ?? "9") || byNew(a, b);
   });
+  if (mode === "ai") {
+    const rank = new Map(copy.map((r) => [r.ref, priorityRank(sig.ai?.items[r.ref], sig.suggested[r.ref]?.level, detectEmergency(`${r.title ?? ""}\n${r.description ?? ""}`) !== null)]));
+    return copy.sort((a, b) => rank.get(b.ref)! - rank.get(a.ref)! || byNew(a, b));
+  }
   return copy.sort(byNew);
 }
 
