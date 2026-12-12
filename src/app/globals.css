@@ -343,6 +343,9 @@ html[data-contrast="high"] .jk-pf-active { outline: 2px solid currentColor; outl
   animation: jk-glow-spin 7s linear infinite, jk-glow-pulse 3.2s ease-in-out infinite;
 }
 .jk-glow:hover, .jk-glow:focus-visible { animation-duration: 3s, 1.8s; border-color: transparent; }
+/* Home village clip: the problem marks lift one after another, to show they can be chosen. */
+.jk-clip-pin { animation: jk-clip-pin 6s ease-in-out infinite; }
+@keyframes jk-clip-pin { 0%, 22%, 100% { transform: none; } 10% { transform: translateY(-4px) scale(1.18); } }
 @keyframes jk-glow-spin { to { --jk-glow-a: 360deg; } }
 @keyframes jk-glow-pulse {
   0%, 100% { box-shadow: var(--jk-sh-1), 0 0 18px 2px rgb(242 163 58 / 0.34), 0 0 40px 8px rgb(0 106 78 / 0.12); }

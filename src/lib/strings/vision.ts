@@ -25,6 +25,7 @@ export const vision = pair(
     vsPosterAlt: "রাস্তা, পুকুর, গাছ আর বাড়িঘরসহ একটি পরিষ্কার পাড়ার ছবি",
     vsHomeBody: "সমস্যাগুলো ঠিক হলে আপনার পাড়া কেমন হতে পারে, ঘুরে দেখুন।",
     vsHomeCta: "থ্রিডিতে দেখুন",
+    vsHomeHint: "লাল চিহ্নগুলো একেকটি সমস্যার বিষয়। থ্রিডিতে ঢুকে কোনো চিহ্নে চাপ দিলেই সেই সমস্যা জানাতে পারবেন।",
   },
   {
     vsTitle: "The neighbourhood we want",
@@ -49,5 +50,6 @@ export const vision = pair(
     vsPosterAlt: "A clean neighbourhood with roads, a pond, trees and houses",
     vsHomeBody: "Walk around what your neighbourhood could be once its problems are fixed.",
     vsHomeCta: "See it in 3D",
+    vsHomeHint: "Each red mark is a kind of problem. Open the 3D view and tap a mark to report it.",
   },
 );
