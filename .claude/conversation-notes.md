@@ -242,3 +242,4 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-11: "lets set the dadu helper text to speech elevenlabs voice api". Outcome: queued to the building session after the 16 features (Dadu voice switches from Azure to ElevenLabs).
 - 2026-12-12: "the key working?", "make dadu speak now", "Yes, merge and push". Outcome: ElevenLabs key checked; Dadu voice built; 16 features merged into main and pushed.
 - 2026-12-12: "open pr" then "Nothing, skip it". Outcome: no pull request needed (everything already in main); webbook rebuilt for the 16 features.
+- 2026-12-12: "Yes, apply 0316". Outcome: applied to production, both public points now equal.
