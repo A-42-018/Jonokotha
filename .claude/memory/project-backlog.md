@@ -195,3 +195,5 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 - 2026-12-12 (role-login session): branch `role-login` (not pushed, not merged), 3 commits for R1 (three-door /login), R2 (/join/[token] invitation page, also /invite?token= redirect) and R3 (role-aware landing via /auth/landing and src/lib/landing.ts, "continue as", header "signed in as" label). No migration. Checked: typecheck, lint, unit tests, build, bundle; six demo roles landed in the browser pane. NOT run: database/API suites and e2e (no Docker); accepting a real invitation not tried; Bangla wording awaits native review. R4 to R7 of .claude/plan-role-login-2026-12-12.md still open.
 
 - 2026-12-12: webbook updated for the role-based sign-in (3 new entries e-roledoors, e-join, e-landing): 154 built, 36 partial, 0 planned of 190. role-login merged to main and pushed (f9ff81f).
+
+- 2026-12-12 (AI security session): branch `ai-security` (not pushed, merged or deployed): input cleaning and redaction, one guarded model path with an hourly call budget, part of the CSP enforced, red-team set. No live model or database tests. Owner items and figures: `docs/aibc/ai-security.md`.
