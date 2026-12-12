@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { redactPii } from "../pii";
+import { takeEmbedCall } from "./budget";
 import { cleanText, redactForModel } from "./sanitize";
 
 /**
@@ -17,7 +18,7 @@ export const embeddingsConfigured = () => !!(process.env.EMBEDDINGS_BASE_URL && 
 export const contentHash = (text: string) => createHash("sha256").update(text).digest("hex");
 
 export class EmbeddingError extends Error {
-  constructor(public kind: "not_configured" | "timeout" | "http" | "bad_response", message: string) { super(message); }
+  constructor(public kind: "not_configured" | "over_budget" | "timeout" | "http" | "bad_response", message: string) { super(message); }
 }
 
 /** The only text that is ever embedded for an issue: redacted public fields. */
@@ -28,6 +29,7 @@ export function issueEmbeddingText(i: { title: string; description: string; area
 export async function embed(texts: string[], opts: { timeoutMs?: number } = {}): Promise<number[][]> {
   if (!embeddingsConfigured()) throw new EmbeddingError("not_configured", "Embeddings are not configured.");
   if (!texts.length) return [];
+  if (!(await takeEmbedCall())) throw new EmbeddingError("over_budget", "The hourly limit for embedding calls is used up.");
   const url = `${process.env.EMBEDDINGS_BASE_URL!.replace(/\/$/, "")}/embeddings`;
   let res: Response;
   try {

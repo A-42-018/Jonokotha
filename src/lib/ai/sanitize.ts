@@ -103,3 +103,26 @@ export function cleanOutput(value: unknown): unknown {
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, cleanOutput(v)]));
   return value;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const deep = (v: unknown, fn: (s: string) => string): unknown =>
+  typeof v === "string" ? fn(v) : Array.isArray(v) ? v.map((x) => deep(x, fn))
+    : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x, fn)])) : v;
+
+/** The personal-data scan of a model's answer: phone numbers, e-mail addresses and ID numbers are masked. Ids are left alone. */
+export function maskOutput(value: unknown): { value: unknown; found: string[] } {
+  const found = new Set<string>();
+  const out = deep(value, (s) => {
+    if (UUID.test(s)) return s;
+    const r = redactPii(s);
+    r.found.forEach((k) => found.add(k));
+    return r.text;
+  });
+  return { value: out, found: [...found] };
+}
+
+export const NOT_STORED = "[text not stored]";
+/** What of an answer may go in the run log: ids, codes, scores and yes/no values. Anything that reads as text is replaced. */
+export function logSafe(value: unknown): unknown {
+  return deep(value, (s) => (UUID.test(s) || (/^[A-Za-z0-9_.:-]{1,64}$/.test(s) && !/\d{7}/.test(s)) ? s : NOT_STORED));
+}
