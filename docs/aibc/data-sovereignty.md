@@ -13,6 +13,14 @@ public case content; the public issue page shows no personal data.
 - Browser speech-to-text may be processed by the browser vendor; typing is
   always available.
 
+## Office priority sort (on demand)
+When an office manager presses "Sort the problems with AI" (`POST /api/v1/office/ai-sort`), the model provider (Anthropic) processes, for each open case sent:
+category, title, description (first 1500 characters), area, duration, who is affected, the "me too" count and the number of photos and videos.
+Phone numbers, emails and ID-length numbers are removed first; no reference number, database id, reporter, staff name or file is sent. Nothing is sent on page
+load or on a new report. The model-call log keeps a hash of the input and not the answer. The stored suggestion (level, one-sentence reason, short facts) is
+visible only to that office and administrators and is deleted with the case. It is off by default (`ai_priority_sort`). Privacy notice wording: to be checked
+by the team before this is switched on.
+
 ## Read-aloud and the speech provider
 When a speech provider is configured (ElevenLabs, through `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`), it acts as a processor of the text that is read aloud:
 the server sends it that text and receives audio. Only public notice and reply text already on the screen is read, never a citizen's contact details. Phone numbers,
