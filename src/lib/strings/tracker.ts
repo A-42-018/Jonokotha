@@ -16,7 +16,7 @@ export const tracker = pair(
     tkSt_dropped: "বাদ দেওয়া হয়েছে",
     tkLate: "নির্ধারিত দিন পার হয়েছে",
     tkDue: "নির্ধারিত দিন: {date}",
-    tkUpdated: "হালনাগাদ: {date}",
+    tkUpdated: "শেষ বদল: {date}",
     tkCount: "{n}টি",
     tkSummary: "অবস্থা অনুযায়ী গুনতি",
     tkEmpty: "অফিস এখনো কোনো কাজের কথা প্রকাশ করেনি",

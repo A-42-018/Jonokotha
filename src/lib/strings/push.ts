@@ -22,7 +22,7 @@ export const push = pair(
     pushFail: "পুশ চালু করা গেল না। পরে আবার চেষ্টা করুন।",
     pushOtherDevice: "পুশ আপনার অন্য ডিভাইসে চালু আছে। এই ডিভাইসে চালু করতে নিচের বোতাম চাপুন।",
     pushQuietTitle: "নীরব সময়",
-    pushQuietLead: "এই সময়ে পুশ আসবে না। খবর অ্যাপের ভেতরে জমা থাকবে।",
+    pushQuietLead: "এই সময়ে পুশ আসবে না। খবর অ্যাপের ভেতরে রাখা থাকবে।",
     pushQuietOn: "নীরব সময় রাখুন",
     pushQuietFrom: "শুরু",
     pushQuietTo: "শেষ",

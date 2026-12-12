@@ -6,7 +6,7 @@ export const sentPage = pair(
     snCopy: "কপি করুন",
     snShare: "শেয়ার",
     snToday: "আজ",
-    snFiled: "জমা হয়েছে",
+    snFiled: "পাঠানো হয়েছে",
     snAck: "অফিসের সাড়া",
     snUpdate: "পরবর্তী আপডেট",
     snAbout: "প্রায় {time}",

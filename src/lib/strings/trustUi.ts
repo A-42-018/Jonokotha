@@ -10,7 +10,7 @@ export const trustUi = pair(
     tuLarger: "লেখা বড় করুন",
     tuContrast: "লেখা আরও স্পষ্ট",
     tuContrastOn: "স্পষ্ট লেখা চালু আছে",
-    tuA11yNote: "এই পছন্দ শুধু এই ফোন বা ব্রাউজারে থাকে। কোনো অ্যাকাউন্টে জমা হয় না।",
+    tuA11yNote: "এই পছন্দ শুধু এই ফোন বা ব্রাউজারে থাকে। কোনো অ্যাকাউন্টে রাখা হয় না।",
     // Trust band (U2)
     tuTrustTitle: "আপনি কীভাবে জানবেন কী ঘটছে",
     tuTrust1: "প্রতিটি সমস্যার নিজস্ব নম্বর",
@@ -38,7 +38,7 @@ export const trustUi = pair(
     tuStuckNoMail: "যোগাযোগের ঠিকানা এখনও ঠিক হয়নি। সাহায্যের পাতায় দেখুন।",
     tuStuckHelp: "সাহায্যের পাতা",
     tuThemesLink: "মানুষ কী বলছে",
-    tuThemesOffice: "বিষয়ভিত্তিক সারাংশ",
+    tuThemesOffice: "বিষয় ধরে ছোট করে বলা",
   },
   {
     tuBnTitle: "Bangla date",
