@@ -7,7 +7,7 @@ import { cx, ringOnDark } from "./cx";
 import { isActivePath } from "./nav";
 import MoreMenu from "./MoreMenu";
 import NotificationBell from "./NotificationBell";
-import TrustChip from "./TrustChip";
+import SignedAsStrip from "./SignedAsStrip";
 import { useLang } from "./useLang";
 import { useT } from "./useT";
 import { primaryNav } from "@/lib/nav-items";
@@ -70,7 +70,7 @@ export default function TopNav({ isStaff, userId = null, picker, account, signed
           {account}
         </div>
       </div>
-      <TrustChip signedAs={signedAs} />
+      <SignedAsStrip signedAs={signedAs} />
     </header>
   );
 }
