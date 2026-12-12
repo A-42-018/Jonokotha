@@ -133,7 +133,8 @@ export function HomeSnapshot({ t, lang, snap, areaName, sample }: { t: Dict; lan
 export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: Loaded<HomeIdea[]> }) {
   const empty = ideas.ok && ideas.data.length === 0;
   return (
-    <section aria-labelledby="home-ideas" className="jk-card jk-ideas flex flex-col gap-4 p-5 sm:p-6 lg:gap-5 lg:rounded-[1.75rem]! lg:p-8">
+    <section aria-labelledby="home-ideas" className="jk-card jk-ideas grid gap-4 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-8 lg:rounded-[1.75rem]! lg:p-8">
+      <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
       <div className="flex items-center gap-3">
         <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#fde3da] text-brick lg:size-14">
           <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" /><path d="M4.2 3.7l.8.8M19.8 3.7l-.8.8M2 10h1M21 10h1" /></svg>
@@ -161,6 +162,10 @@ export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: L
         </Link>
         <Link href="/ideas" className="inline-flex min-h-11 items-center font-semibold text-[#0b3d2e] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.hvIdeasAll}</Link>
       </div>
+      </div>
+      {/* The team's picture of neighbours planning together; decoration only. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/illustrations/home/ideas.webp" alt="" width={1120} height={630} loading="lazy" decoding="async" className="mx-auto h-auto w-full max-w-md lg:max-w-xl" />
     </section>
   );
 }
