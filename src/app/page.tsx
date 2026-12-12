@@ -10,7 +10,7 @@ import BeforeAfter from "@/components/citizen/BeforeAfterLazy";
 import HowItWorks from "@/components/citizen/HowItWorks";
 import CapabilityLabel from "@/components/ui/CapabilityLabel";
 import VisionCard from "@/components/vision/VisionCard";
-import { ChannelsExplainer, HomeFaq, TrustBand } from "@/components/citizen/TrustBlocks";
+import { HomeFaq, TrustBand } from "@/components/citizen/TrustBlocks";
 import { AreaRepCard, ExploreLinks, HomeSnapshot, PopularIdeas, SolvedCounter } from "@/components/citizen/HomeBlocks";
 import { getArea, getConstituencyId } from "@/lib/constituency-server";
 import { loadDisasterMode, type DisasterMode } from "@/lib/disaster";
@@ -96,11 +96,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           {isStaff && <Link href="/office" className="inline-flex min-h-11 items-center font-medium text-civic underline underline-offset-4">{t.officeCta}</Link>}
         </div>
       </div>
-      {/* Popular ideas beside the SMS and WhatsApp card (owner's reference). */}
-      <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
-        <PopularIdeas t={t} lang={lang} ideas={ideas} />
-        <ChannelsExplainer t={t} />
-      </div>
+      <PopularIdeas t={t} lang={lang} ideas={ideas} />
       <HomeFaq t={t} />
     </div>
   );

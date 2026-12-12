@@ -3,7 +3,7 @@ import type { Dict, Lang } from "@/lib/i18n";
 import { fmtNum } from "@/lib/format";
 import { SUPPORT_EMAIL } from "@/lib/legal";
 
-/** WP 7: trust band (U2), channels explainer (U6) and FAQ with "stuck?" (U10). Server components; every claim here is true of the build today. */
+/** WP 7: trust band (U2) and FAQ with "stuck?" (U10). Server components; every claim here is true of the build today. */
 /**
  * Trust band (owner's reference): a deep green panel with the heading, one line and two pill links, beside one white card with the
  * three rules as numbered rows. Phones stack the two. Every claim here is true of the build today.
@@ -33,29 +33,6 @@ export function TrustBand({ t, lang }: { t: Dict; lang: Lang }) {
           </li>
         ))}
       </ol>
-    </section>
-  );
-}
-
-/**
- * Channels card (owner's reference): a pale green card with a chat icon, a "planned" chip, the heading and one line. The reference
- * shows a phone-number field; there is no service behind one, so the same row honestly sends people to the report form today.
- */
-export function ChannelsExplainer({ t }: { t: Dict }) {
-  return (
-    <section aria-labelledby="home-channels" className="jk-channels jk-elev flex flex-col gap-4 rounded-3xl bg-[#e3efe6] p-5 sm:p-6 lg:gap-5 lg:rounded-[1.75rem] lg:p-8">
-      <div className="flex items-start justify-between gap-3">
-        <span aria-hidden className="relative block h-14 w-16 shrink-0 text-[#2f7d5b]">
-          <svg viewBox="0 0 64 56" className="size-full" fill="none"><path d="M6 8a6 6 0 0 1 6-6h22a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H18l-8 7v-7.4A6 6 0 0 1 6 22Z" fill="currentColor" /><path d="M14 12h18M14 18h12" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" /><circle cx="46" cy="38" r="14" fill="#25a04a" /><path d="M36.5 50.5 38 45" stroke="#25a04a" strokeWidth="5" strokeLinecap="round" /><path d="M41 33.5c0 5 4.5 9.5 9.5 9.5l1.5-2.5-3-1.5-1.5 1.5c-1.8-.8-3.2-2.2-4-4l1.5-1.5-1.5-3Z" fill="#fff" /></svg>
-        </span>
-        <p className="rounded-full bg-[#fbe3b4] px-3 py-1 text-[0.875rem] font-semibold text-[#7a4b07]">{t.tuChPlanned}</p>
-      </div>
-      <h2 id="home-channels" className="text-balance text-[1.625rem] font-bold leading-tight text-[#0b3d2e] lg:text-[2.25rem]">{t.tuChTitle}</h2>
-      <p className="max-w-md text-pretty text-[1.0625rem] leading-relaxed text-ink-2 lg:text-lg">{t.tuChBody}</p>
-      <div className="mt-auto flex flex-col gap-2 rounded-2xl border border-[#cfded3] bg-white p-1.5 sm:flex-row sm:items-center">
-        <p className="flex-1 px-3 py-2 text-[1rem] text-ink-2">{t.tuChNow}</p>
-        <Link href="/report" className="jk-cta jk-cta-green inline-flex min-h-12 items-center justify-center rounded-xl bg-[#1d5e3f] px-5 font-semibold text-white transition-colors hover:bg-[#164a31] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#1d5e3f]">{t.hmChGo}</Link>
-      </div>
     </section>
   );
 }

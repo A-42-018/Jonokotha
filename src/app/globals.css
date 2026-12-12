@@ -125,10 +125,6 @@ html[data-theme="dark"] .jk-cta { box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.6); 
 .jk-card.jk-rep { --jk-rep-bg: #f7f1e3; background: linear-gradient(180deg, #faf6ec, #f4ecda); }
 html[data-theme="dark"] .jk-card.jk-rep { --jk-rep-bg: var(--dk-surface); background: var(--dk-surface); }
 /* Channels card: pale green in light; in dark a surface with light text and a darker row. */
-html[data-theme="dark"] .jk-channels { background: var(--dk-surface); }
-html[data-theme="dark"] .jk-channels h2 { color: var(--foreground); }
-html[data-theme="dark"] .jk-channels > div:last-child { background: transparent; border-color: rgb(255 255 255 / 0.15); }
-html[data-contrast="high"] .jk-channels { background: #fff; border: 2px solid #000; }
 /* FAQ topic chips filter the questions with :has(); without it every question shows. */
 .jk-faq:has(#faq-topic-privacy:checked) details:not([data-topic="privacy"]),
 .jk-faq:has(#faq-topic-process:checked) details:not([data-topic="process"]),
