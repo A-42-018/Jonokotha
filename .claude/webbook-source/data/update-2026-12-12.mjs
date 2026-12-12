@@ -6,8 +6,8 @@ import e from "./e.mjs"; import f from "./f.mjs"; import g from "./g.mjs";
 const ALL = [a, b, c, d, e, f, g].flat();
 const get = (id) => { const x = ALL.find((y) => y.id === id); if (!x) throw new Error("no entry " + id); return x; };
 const addEv = (x, more) => { x.ev = x.ev ? x.ev + " · " + more : more; };
-const MIG = (n) => [`The database change (migration ${n}) is written but not yet applied to the live database, so this works only after the team applies it.`,
-  `ডাটাবেসের বদল (মাইগ্রেশন ${n.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d])}) লেখা আছে, কিন্তু চালু ডাটাবেসে এখনো প্রয়োগ হয়নি; দল তা প্রয়োগ করার পরই এটি কাজ করবে।`];
+const MIG = (n) => [`The database change (migration ${n}) was applied to the live database on 12 December 2026. It has not been tried with real data yet.`,
+  `ডাটাবেসের বদল (মাইগ্রেশন ${n.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d])}) ১২ ডিসেম্বর ২০২৬ তারিখে চালু ডাটাবেসে প্রয়োগ করা হয়েছে। আসল তথ্য দিয়ে এখনো চেষ্টা করা হয়নি।`];
 
 /** Planned -> Built. */
 function nowBuilt(id, ev, where, note) {

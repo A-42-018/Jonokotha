@@ -189,3 +189,5 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 - 2026-12-12 (tester-fixes session): branch `tester-fixes` (not pushed, not merged) fixes TEST-REPORT.md items B1-B15 in one commit each; B2 needs the NEW migration 0316 (written and unit-tested, NOT applied; apply before the next release, it also re-derives public points of existing reports); B16 skipped (needs an API/DB change); B9 `/office/[ref]` still answers 200 (root loading UI streams first).
 
 - 2026-12-12: migration 0316 (public map point uses the cell-centre latitude) APPLIED to production with the user's yes, after a rolled-back dry run; recorded in supabase_migrations as 0316. 0313, 0314, 0315 are still NOT applied (gap in the record is expected). Tester-fixes merged to main and pushed (d9ebf8d). Demo accounts: password set by the user's choice (not stored in tracked files).
+
+- 2026-12-12: migrations 0313, 0314, 0315 APPLIED to production with the user's yes (dry run rolled back first, then applied and recorded). The features stay Partial: not tried with real data. Nothing else changed.

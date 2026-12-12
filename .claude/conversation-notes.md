@@ -243,3 +243,4 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-12: "the key working?", "make dadu speak now", "Yes, merge and push". Outcome: ElevenLabs key checked; Dadu voice built; 16 features merged into main and pushed.
 - 2026-12-12: "open pr" then "Nothing, skip it". Outcome: no pull request needed (everything already in main); webbook rebuilt for the 16 features.
 - 2026-12-12: "Yes, apply 0316". Outcome: applied to production, both public points now equal.
+- 2026-12-12: "apply them" (0313-0315). Outcome: applied and recorded; webbook text updated.
