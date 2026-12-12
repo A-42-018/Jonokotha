@@ -77,7 +77,7 @@ describe("settings panel", () => {
   it("a visitor gets a sign-in link and no feed switch; the device modes still work", () => {
     stub({});
     render(<><EasyModes /><PersonalizationPanel signedIn={false} /></>);
-    expect(screen.getByRole("link", { name: /সাইন ইন/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /লগইন/ })).toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: t.pzFeedOn })).toBeNull();
     expect(screen.getByRole("checkbox", { name: t.pzVoice })).toBeInTheDocument();
   });

@@ -19,15 +19,15 @@ test.describe("citizen golden path", () => {
     await demo(page, "report");
 
     await page.getByRole("textbox", { name: "সবচেয়ে সহজ: নিজের ভাষায় বলুন" }).fill("পাড়ার রাস্তায় বড় গর্ত, রাতে দুর্ঘটনা হচ্ছে");
-    await page.getByRole("button", { name: "খসড়া তৈরি করুন" }).click();
+    await page.getByRole("button", { name: "লেখা সাজিয়ে দিন" }).click();
     await expect(page.getByText("✓ ").first()).toBeVisible();
     await expect(page.getByText("এআই-এর প্রস্তাব").first()).toBeVisible(); // AI-filled fields are labelled
 
-    // The footer button names the next step ("এবার বিবরণ", "এবার জায়গা", ...).
+    // The footer button names the next step ("এবার লেখা", "এবার জায়গা", ...).
     for (let i = 0; i < 4; i++) await page.getByRole("button", { name: /^এবার / }).click();
-    await expect(page.getByRole("heading", { name: "দেখে জমা দিন" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "দেখে পাঠান" })).toBeVisible();
     await expect(page.getByText("রাস্তায় বড় গর্ত").first()).toBeVisible();
-    await page.getByRole("button", { name: "জমা দিন" }).click();
+    await page.getByRole("button", { name: "পাঠান" }).click();
 
     await expect(page.getByRole("heading", { name: "আপনার সমস্যা পাঠানো হয়েছে" })).toBeVisible();
     await expect(page.getByText("JK-GOLD-1")).toBeVisible();
@@ -37,7 +37,7 @@ test.describe("citizen golden path", () => {
 
   test("Next on an empty step shows a clear error and does not advance", async ({ page }) => {
     await demo(page, "report");
-    await page.getByRole("button", { name: "এবার বিবরণ" }).click();
+    await page.getByRole("button", { name: "এবার লেখা" }).click();
     await expect(page.getByText("সমস্যাটি কোন ধরনের?").first()).toBeVisible();
     await expect(page.locator("[data-field-error]").first()).toBeVisible();
   });
@@ -48,7 +48,7 @@ test.describe("citizen golden path", () => {
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(page).toHaveURL(/\/report/);
-    await page.getByRole("button", { name: "সাইন ইন করে পাঠান" }).click();
+    await page.getByRole("button", { name: "লগইন করে পাঠান" }).click();
     await expect(page).toHaveURL(/\/login\?need=1&next=%2Freport/);
     await expect(page.getByLabel("ইমেইল").first()).toBeVisible(); // password sign-in and the email code each have one
   });
@@ -121,7 +121,7 @@ test.describe("role denial", () => {
     await demo(page, "no-access-citizen");
     await expect(page.getByRole("heading", { name: "এই পাতায় ঢোকার অনুমতি নেই" })).toBeVisible();
     await expect(page.getByText("citizen@example.test")).toBeVisible();
-    await expect(page.getByRole("button", { name: /অন্য অ্যাকাউন্টে সাইন ইন/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /অন্য অ্যাকাউন্টে লগইন/ })).toBeVisible();
   });
 
   test("a staff member on an admin page sees no-access too", async ({ page }) => {

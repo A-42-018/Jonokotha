@@ -102,7 +102,7 @@ describe("polls (F5.11, F7.6)", () => {
   it("signed-out visitors are asked to sign in instead of voting", async () => {
     stub({ "GET /polls": () => json(200, { data: [row] }), "GET /polls/PL-1": () => json(200, { data: detail() }) });
     render(<PollsPanel signedIn={false} loginHref="/login?next=/polls" constituency="demo-1" />);
-    expect(await screen.findByRole("link", { name: /সাইন ইন/ })).toHaveAttribute("href", "/login?next=/polls");
+    expect(await screen.findByRole("link", { name: /লগইন/ })).toHaveAttribute("href", "/login?next=/polls");
     expect(screen.queryByRole("radio")).toBeNull();
   });
   it("a second vote (409) is explained and the poll is read again", async () => {

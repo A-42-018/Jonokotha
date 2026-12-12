@@ -3,7 +3,7 @@ import { pair } from "./pair";
 /** Homepage redesign (docs/HOMEPAGE_REDESIGN_PLAN.md §5). Wording is a draft for native-speaker review. */
 export const homeRedesign = pair(
   {
-    hmHeroSub: "বলুন, লিখুন বা ছবি তুলুন। আমরা খসড়া করে দেব, আপনি দেখে জমা দেবেন।",
+    hmHeroSub: "বলুন, লিখুন বা ছবি তুলুন। আমরা লেখা সাজিয়ে দেব, আপনি দেখে পাঠাবেন।",
     hmCta: "বলুন বা ছবি তুলে সমস্যা জানান",
     hmNewHere: "নতুন? তিন ধাপে জেনে নিন",
     hmCatsTitle: "সমস্যার ধরন বাছুন",
@@ -17,9 +17,9 @@ export const homeRedesign = pair(
     hmHowTitle: "কীভাবে কাজ করে",
     hmHowMore: "বিস্তারিত",
     hmHow1: "জানান",
-    hmHow1Body: "ছবি তুলুন, বলুন বা লিখুন। আমরা খসড়া করে দেব।",
-    hmHow2: "জমা দিন",
-    hmHow2Body: "আপনি দেখে জমা দিলে এলাকার অফিস সমস্যাটি দেখতে পায়।",
+    hmHow1Body: "ছবি তুলুন, বলুন বা লিখুন। আমরা লেখা সাজিয়ে দেব।",
+    hmHow2: "পাঠান",
+    hmHow2Body: "আপনি দেখে পাঠালে এলাকার অফিস সমস্যাটি দেখতে পায়।",
     hmHow3: "অগ্রগতি দেখুন",
     hmHow3Body: "সমস্যা নম্বর দিয়ে যে কোনো সময় খোঁজ নিন।",
   },

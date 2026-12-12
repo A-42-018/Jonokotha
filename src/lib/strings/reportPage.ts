@@ -9,8 +9,8 @@ export const reportPage = pair(
     rpPickManual: "অথবা নিজে একটি ধরন বেছে নিন",
     rpSelected: "বেছে নেওয়া হয়েছে:",
     rpContinue: "এবার {step}",
-    rpDraftSignIn: "লেখা থেকে খসড়া বানাতে সাইন ইন করতে হয়। আপনার লেখা এই ফোনে রাখা আছে, ফিরে এসে পাবেন। চাইলে নিচে নিজে ধরন বেছে এগোতে পারেন।",
-    rpDraftSignInGo: "সাইন ইন করে খসড়া বানান",
+    rpDraftSignIn: "লেখা সাজাতে লগইন করতে হয়। আপনার লেখা এই ফোনে রাখা আছে, ফিরে এসে পাবেন। চাইলে নিচে নিজে ধরন বেছে এগোতে পারেন।",
+    rpDraftSignInGo: "লগইন করে লেখা সাজান",
   },
   {
     rpQuickTitle: "Quickest way: tell us in your own words",

@@ -13,7 +13,7 @@ export const homeSections = pair(
     hmFaqPick: "কোন ধরনের প্রশ্ন দেখবেন",
     hmFaqAll: "সব প্রশ্ন",
     hmFaqPrivacy: "গোপনীয়তা",
-    hmFaqProcess: "সমাধান প্রক্রিয়া",
+    hmFaqProcess: "সমাধান কীভাবে হয়",
     hmFaqTech: "এআই ও প্রযুক্তি",
     hmFaqMore: "উত্তর পাননি?",
     hmFaqHelp: "সাহায্যের পাতায় দেখুন",

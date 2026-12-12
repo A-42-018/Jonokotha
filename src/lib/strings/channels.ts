@@ -26,7 +26,7 @@ export const channels = pair(
     // settings panel
     chpTitle: "মেসেজে জানানো ও খবর",
     chpLead: "আপনার ফোন নম্বর জুড়লে WhatsApp বা এসএমএসে সমস্যা জানাতে পারবেন, চাইলে খবরও পাবেন।",
-    chpSignIn: "নম্বর জুড়তে সাইন ইন করুন",
+    chpSignIn: "নম্বর জুড়তে লগইন করুন",
     chpEmpty: "কোনো নম্বর জোড়া নেই।",
     chpChannel_whatsapp: "WhatsApp",
     chpChannel_sms: "এসএমএস",

@@ -3,12 +3,12 @@ import { pair } from "./pair";
 /** The sign-in page frame: heading, the welcome panel beside the form on wide screens, and the switch between password and emailed code. */
 export const loginPage = pair(
   {
-    lgTitle: "সাইন ইন করুন",
+    lgTitle: "লগইন করুন",
     lgTitleNew: "নতুন অ্যাকাউন্ট খুলুন",
     lgSub: "আপনার এলাকার সমস্যা জানাতে ও খোঁজ রাখতে",
     lgOrEmail: "অথবা ইমেইল দিয়ে",
-    lgUseCode: "পাসওয়ার্ড ছাড়া ইমেইলে কোড নিয়ে সাইন ইন করুন",
-    lgUsePassword: "পাসওয়ার্ড দিয়ে সাইন ইন করুন",
+    lgUseCode: "পাসওয়ার্ড ছাড়া ইমেইলে কোড নিয়ে লগইন করুন",
+    lgUsePassword: "পাসওয়ার্ড দিয়ে লগইন করুন",
     lgWelcome: "জনকথায় আপনাকে স্বাগতম",
     lgPoint1: "এলাকার সমস্যা সরাসরি আপনার এমপির কাছে জানান",
     lgPoint2: "পাঠানো রিপোর্ট এখন কোন ধাপে আছে, দেখুন",

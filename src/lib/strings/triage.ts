@@ -63,7 +63,7 @@ export const triageStrings = pair(
     tgsMatrix: "পরামর্শ ও অফিসের সিদ্ধান্ত",
     tgsPredicted: "পরামর্শ",
     tgsOffice: "অফিস",
-    tgsRef: "রেফারেন্স",
+    tgsRef: "সমস্যা নম্বর",
     tgsDiffTitle: "যেখানে মেলেনি",
     tgsDiffNone: "মিল না হওয়া কোনো মামলা নেই।",
     tgsNoData: "এখনও কোনো মামলা দেখা হয়নি।",

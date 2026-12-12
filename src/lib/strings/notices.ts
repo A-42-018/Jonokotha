@@ -108,7 +108,7 @@ export const notices = pair(
     ntcFollowingBody: "এই দপ্তরের খবর রাখছেন",
     ntcFollowKind: "এই ধরনের খবর রাখুন",
     ntcFollowingKind: "এই ধরনের খবর রাখছেন",
-    ntcFollowSignIn: "খবর রাখতে সাইন ইন করুন",
+    ntcFollowSignIn: "খবর রাখতে লগইন করুন",
     ntcFollowFail: "রাখা গেল না। আবার চেষ্টা করুন।",
     ntcRelated: "একই দপ্তরের আরও নোটিশ",
     ntcBack: "সব নোটিশ",

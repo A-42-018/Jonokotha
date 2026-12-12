@@ -13,7 +13,7 @@ export const askRedesign = pair(
     aqNoneInFilter: "এই ভাগে কোনো কথোপকথন নেই।",
     aqPickOne: "পড়তে তালিকা থেকে একটি কথোপকথন খুলুন।",
     aqPublicTag: "জনসমক্ষে",
-    aqRef: "রেফারেন্স: {ref}",
+    aqRef: "প্রশ্ন নম্বর: {ref}",
   },
   {
     aqSteps: "Steps to send a question",

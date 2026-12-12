@@ -36,8 +36,8 @@ export const PAGES: Page[] = [
   { slug: "terms", href: "/terms", label: { bn: "শর্তাবলি", en: "the terms" }, aliases: ["শর্ত", "শর্তাবলি", "নিয়ম ও শর্ত"] },
   { slug: "accessibility", href: "/accessibility", label: { bn: "সবার ব্যবহারের সুবিধা", en: "accessibility" }, aliases: ["অ্যাক্সেসিবিলিটি", "সবার ব্যবহারের সুবিধা", "সুবিধা বিবৃতি"] },
   { slug: "consultations", href: "/consultations", label: { bn: "মতামতের ডাক", en: "consultations" }, aliases: ["মতামতের ডাক", "মতামত", "কনসালটেশন"], flag: "consultations" },
-  { slug: "commitments", href: "/commitments", label: { bn: "প্রতিশ্রুতির তালিকা", en: "commitments" }, aliases: ["প্রতিশ্রুতি", "প্রতিশ্রুতির তালিকা"], flag: "commitments" },
-  { slug: "priorities", href: "/priorities", label: { bn: "অগ্রাধিকার", en: "priorities" }, aliases: ["অগ্রাধিকার", "অগ্রাধিকারের তালিকা"], flag: "priorities" },
+  { slug: "commitments", href: "/commitments", label: { bn: "কথা দেওয়া কাজ", en: "commitments" }, aliases: ["কথা দেওয়া কাজ", "প্রতিশ্রুতি", "প্রতিশ্রুতির তালিকা"], flag: "commitments" },
+  { slug: "priorities", href: "/priorities", label: { bn: "কোন কাজ আগে", en: "priorities" }, aliases: ["কোন কাজ আগে", "অগ্রাধিকার", "অগ্রাধিকারের তালিকা"], flag: "priorities" },
   { slug: "budget", href: "/budget", label: { bn: "বাজেট ও ব্যয়", en: "budget and spending" }, aliases: ["বাজেট", "বাজেট ও ব্যয়", "ব্যয়"], flag: "budget" },
   { slug: "budgeting", href: "/budgeting", label: { bn: "সবার ভোটে বাজেট", en: "participatory budgeting" }, aliases: ["সবার ভোটে বাজেট", "বাজেটে ভোট"], flag: "budgeting" },
   { slug: "openData", href: "/open-data", label: { bn: "খোলা তথ্য", en: "open data" }, aliases: ["খোলা তথ্য", "ওপেন ডেটা", "ডেটা"], flag: "openData" },
@@ -95,7 +95,7 @@ export function toTarget(p: Page, lang: Lang, signedIn: boolean, loginUrl: (path
   const needs = !!p.signedIn && !signedIn;
   const href = needs ? loginUrl(p.href) : p.href;
   const label = p.label[lang];
-  return { page: p, href, label, signedInRequired: needs, say: needs ? (lang === "bn" ? `${label} খুলতে আগে সাইন ইন করতে হবে। সাইন ইন পাতায় নিয়ে যাচ্ছি…` : `You need to sign in for ${label}. Taking you to sign in…`) : lang === "bn" ? `${label} খুলছি…` : `Opening ${label}…` };
+  return { page: p, href, label, signedInRequired: needs, say: needs ? (lang === "bn" ? `${label} খুলতে আগে লগইন করতে হবে। লগইন পাতায় নিয়ে যাচ্ছি…` : `You need to sign in for ${label}. Taking you to sign in…`) : lang === "bn" ? `${label} খুলছি…` : `Opening ${label}…` };
 }
 
 /**
