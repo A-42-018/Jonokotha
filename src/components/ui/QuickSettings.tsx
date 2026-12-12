@@ -11,6 +11,10 @@ import { cleanTheme, THEMES } from "@/lib/theme";
 const POS_KEY = "jk-qs-y";
 // Clear of the home hero's report bar above and the Dadu helper button below on every phone height we test (360-414 wide, 800-896 tall).
 const INITIAL_POS = 73;
+// The Dadu helper button reserves its own 6.5rem + its ~3rem height from the viewport bottom; below this many dvh (landscape
+// phones, short tablets) a plain "${pos}%" top would put this tab's default or dragged-low position on top of Dadu instead of
+// above it, since the two are not aware of each other. Capping how low this tab's centre can go keeps a gap between them.
+const MAX_TOP = "calc(100dvh - 12.5rem)";
 const INITIAL_SIZE: TextSize = "normal";
 const INITIAL_CONTRAST: Contrast = "normal";
 const clampPos = (v: number) => Math.min(86, Math.max(14, v));
@@ -88,7 +92,7 @@ export default function QuickSettings() {
         onPointerCancel={() => { start.current = null; setDrag(null); }}
         onKeyDown={onKeyDown}
         onClick={(e) => { if (e.detail === 0) setOpen((o) => !o); }}
-        style={{ top: `${pos}%` }}
+        style={{ top: `clamp(14%, ${pos}%, ${MAX_TOP})` }}
         className={`jk-qs-tab fixed end-0 z-40 flex h-14 w-11 -translate-y-1/2 touch-none select-none items-center justify-center rounded-s-2xl bg-brand-deep text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber ${drag !== null ? "cursor-grabbing" : "cursor-grab"} ${open ? "jk-qs-open" : ""}`}
       >
         <span aria-hidden className="jk-qs-grip absolute start-1 top-1/2 h-6 w-0.5 -translate-y-1/2 rounded-full bg-white/35" />
