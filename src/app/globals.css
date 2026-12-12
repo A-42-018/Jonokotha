@@ -71,10 +71,10 @@ main { font-size: 1.0625rem; line-height: 1.65; }
   .jk-h3 { font-size: 1.25rem; }
 }
 /* Soft card depth instead of grey borders (redesign §3.3). */
-/* The header is sticky from xl (1280px): keep anchors and keyboard focus clear of it. */
-@media (min-width: 80rem) { html { scroll-padding-top: 5rem; } }
-/* Below 1280px the fixed bottom tab bar (64px + raised report button + safe area) covers the foot of the screen: keyboard focus and anchors scroll clear of it (WCAG 2.4.11). */
-@media (width < 80rem) { html { scroll-padding-bottom: 7rem; } }
+/* The header is sticky from lg (1024px): keep anchors and keyboard focus clear of it. */
+@media (min-width: 64rem) { html { scroll-padding-top: 5rem; } }
+/* Below 1024px the fixed bottom tab bar (64px + raised report button + safe area) covers the foot of the screen: keyboard focus and anchors scroll clear of it (WCAG 2.4.11). */
+@media (width < 64rem) { html { scroll-padding-bottom: 7rem; } }
 
 /* Home hero: a soft sky (white with a faint green glow) that settles into the cream page, so the transparent-sky scene sits on it seamlessly. */
 .jk-hero { background: radial-gradient(60% 55% at 50% 0%, rgb(0 106 78 / 0.07), transparent 70%), linear-gradient(to bottom, #fff 0%, #fbfaf5 55%, var(--color-cream) 100%); }
