@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocalValue } from "./useLocalValue";
+import { useOverlapDodge } from "./useOverlapDodge";
 import { useTheme } from "./useTheme";
 import { useT } from "./useT";
 import { cleanContrast, cleanTextSize, CONTRAST_KEY, larger, smaller, TEXT_SIZE_KEY, type Contrast, type TextSize } from "@/lib/a11y-prefs";
@@ -40,6 +42,17 @@ export default function QuickSettings() {
   const tab = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const start = useRef<{ y: number; pos: number; moved: boolean } | null>(null);
+  const path = usePathname() ?? "/";
+  // Nudges the tab (and its panel) off whatever real page content — a heading, a button, a card — happens to
+  // land underneath its resting position on this page, instead of sitting on top of it. Only while at rest:
+  // never fights an active drag, and never overrides where someone has deliberately dragged it mid-gesture.
+  // Bounds mirror the tab's own [14%, MAX_TOP] CSS range (minus half its h-14 height, for the -translate-y-1/2
+  // centring), so useOverlapDodge never settles on an offset that this component's own clamp() would then
+  // silently cap to something else: that mismatch is what previously made the tab oscillate on pages dense
+  // enough that the search had to range far from its default spot.
+  const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+  const qsBounds = { minTop: vh * 0.14 - 28, maxTop: vh - 200 - 28 };
+  const dodge = useOverlapDodge(tab, drag === null, Math.round(vh * 0.4), "[data-qs-chrome]", [pos, path], qsBounds);
 
   useEffect(() => {
     if (!open) return;
@@ -77,7 +90,7 @@ export default function QuickSettings() {
   const themeLabel = { system: t.thSystem, light: t.thLight, dark: t.thDark } as const;
 
   return (
-    <div className="print:hidden">
+    <div data-qs-chrome className="print:hidden">
       <button
         ref={tab}
         type="button"
@@ -92,7 +105,7 @@ export default function QuickSettings() {
         onPointerCancel={() => { start.current = null; setDrag(null); }}
         onKeyDown={onKeyDown}
         onClick={(e) => { if (e.detail === 0) setOpen((o) => !o); }}
-        style={{ top: `clamp(14%, ${pos}%, ${MAX_TOP})` }}
+        style={{ top: `calc(clamp(14%, ${pos}%, ${MAX_TOP}) + ${dodge}px)` }}
         className={`jk-qs-tab fixed end-0 z-40 flex h-14 w-11 -translate-y-1/2 touch-none select-none items-center justify-center rounded-s-2xl bg-brand-deep text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber ${drag !== null ? "cursor-grabbing" : "cursor-grab"} ${open ? "jk-qs-open" : ""}`}
       >
         <span aria-hidden className="jk-qs-grip absolute start-1 top-1/2 h-6 w-0.5 -translate-y-1/2 rounded-full bg-white/35" />
@@ -108,7 +121,7 @@ export default function QuickSettings() {
         role="dialog"
         aria-labelledby={titleId}
         hidden={!open}
-        style={{ top: `clamp(12rem, ${pos}%, calc(100dvh - 14rem))` }}
+        style={{ top: `clamp(12rem, calc(clamp(12rem, ${pos}%, calc(100dvh - 14rem)) + ${dodge}px), calc(100dvh - 14rem))` }}
         className="jk-qs-panel jk-card fixed end-14 z-40 w-[min(20rem,calc(100vw-4.5rem))] -translate-y-1/2 space-y-4 rounded-2xl! p-4"
       >
         <div className="flex items-center justify-between gap-3">
