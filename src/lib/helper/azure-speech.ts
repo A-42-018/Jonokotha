@@ -1,3 +1,4 @@
+import { stripHidden } from "../ai/sanitize";
 import { redactPii } from "../pii";
 import { speakableBangla } from "./speech-text";
 import { elevenLabsConfig, elevenLabsSpeak } from "../tts";
@@ -24,7 +25,7 @@ export const azureConfigured = (): boolean => !!process.env.AZURE_SPEECH_KEY && 
 const xml = (s: string) => s.replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[c] as string);
 /** Plain speakable text: personal details out, markdown out, numbers in words (Bangla). */
 export function speakable(text: string, lang: Lang): string {
-  const clean = redactPii(text).text.replace(/[*_`#>\[\]]/g, " ").replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
+  const clean = redactPii(stripHidden(text)).text.replace(/[*_`#>\[\]]/g, " ").replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
   return lang === "bn" ? speakableBangla(clean) : clean;
 }
 export function ssml(text: string, lang: Lang): string {

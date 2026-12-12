@@ -12,6 +12,10 @@ Date: 2026-11-16. What the frontend checks, what it found, and what still needs 
 | Photo upload limits | `src/lib/image.ts`: only JPEG, PNG, WebP, decided by the file's first bytes (an SVG or HTML file renamed `.jpg` is refused), at most 15 MB before compression, at most 3 photos, caption at most 140 characters. Photos are re-encoded on the device (drops EXIF and GPS). | Unit and e2e tests. The server must repeat these limits (see below). |
 | CSP the UI needs | `src/lib/csp.ts` `buildCsp()`. The e2e test injects that header on ten pages (home, sign-in, explore with the map open, ideas, report wizard, office, and more) and fails on any `securitypolicyviolation`. | Zero violations. |
 
+## Sent today (2026-12-12)
+
+`src/proxy.ts` sends the policy. By default the full policy is report-only and, beside it, `object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` is enforced (`BASELINE_CSP` in `src/lib/csp.ts`). `CSP_MODE=enforce` enforces the full policy. On 2026-12-12 a local production build with that setting showed no violation in the browser console on the home, sign-in, area, 3D model, ideas, MP search and help pages. Not covered: signed-in pages, pages with real data, the map with tiles, video, and the deployed site. Point 1 below is history.
+
 ## Backend gaps (not changed by the frontend)
 
 1. **Send the CSP header.** Response headers belong to `src/proxy.ts` or `next.config.ts` (backend files). Proposed policy, from `buildCsp({ supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL })`:

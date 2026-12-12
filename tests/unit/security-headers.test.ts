@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { securityHeaders } from "@/lib/security-headers";
 
 describe("securityHeaders", () => {
-  it("is report-only by default and enforcing on request", () => {
-    expect(securityHeaders({})["Content-Security-Policy-Report-Only"]).toContain("frame-ancestors 'none'");
-    expect(securityHeaders({})["Content-Security-Policy"]).toBeUndefined();
+  it("enforces only the baseline by default, reports the full policy, and enforces it on request", () => {
+    expect(securityHeaders({})["Content-Security-Policy-Report-Only"]).toContain("script-src");
+    expect(securityHeaders({})["Content-Security-Policy"]).toBe("object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
     const e = securityHeaders({ CSP_MODE: "enforce" });
     expect(e["Content-Security-Policy"]).toContain("object-src 'none'");
     expect(e["Content-Security-Policy-Report-Only"]).toBeUndefined();
