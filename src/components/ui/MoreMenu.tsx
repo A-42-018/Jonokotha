@@ -1,15 +1,20 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cx, focusRing, ringOnDark } from "./cx";
+import { isActivePath } from "./nav";
 import { useT } from "./useT";
-import { moreNav } from "@/lib/nav-items";
+import { barNav, overflowNav } from "@/lib/nav-items";
 
-/** "More" disclosure for the pages that do not fit the desktop bar (polls, help and about, terms). Closes on Escape and outside click. */
-export default function MoreMenu({ path }: { path: string }) {
+/**
+ * The header's page list. On desktop it is "More": the pages that do not fit the bar. With `all` it is the menu button for phones and tablets: every page,
+ * the office link for staff, and (on phones, where the header has no room for it) the language switch. Closes on Escape and outside click.
+ */
+export default function MoreMenu({ path, all = false, isStaff = false }: { path: string; all?: boolean; isStaff?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const id = useId();
   useEffect(() => {
     if (!open) return;
     const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
@@ -18,19 +23,25 @@ export default function MoreMenu({ path }: { path: string }) {
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
   }, [open]);
-  const items = moreNav();
-  const active = items.some((i) => path === i.href || path.startsWith(`${i.href}/`));
+  const items = [
+    ...(all ? barNav() : []),
+    ...overflowNav(),
+  ].map((i) => ({ href: i.href, label: t[i.key] })).concat(all && isStaff ? [{ href: "/office", label: t.officeCta }] : []);
+  const active = !all && items.some((i) => isActivePath(path, i.href));
+  const row = cx("flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-100", focusRing);
   return (
     <div ref={box} className="relative">
-      <button type="button" aria-expanded={open} aria-controls="more-menu" onClick={() => setOpen((o) => !o)}
-        className={cx("inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-[0.9375rem] font-medium hover:bg-white/10", active ? "font-semibold text-white" : "text-white/90", ringOnDark)}>
-        {t.navMore} <span aria-hidden>▾</span>
+      <button type="button" aria-expanded={open} aria-controls={id} aria-label={all ? t.navMenu : undefined} onClick={() => setOpen((o) => !o)}
+        className={cx("inline-flex min-h-11 items-center gap-1 rounded-lg text-[0.9375rem] font-medium hover:bg-white/10", all ? "min-w-11 justify-center border border-white/50 text-xl text-white" : "whitespace-nowrap px-2.5", active ? "font-semibold text-white" : "text-white/90", ringOnDark)}>
+        {all ? <span aria-hidden>☰</span> : <>{t.navMore} <span aria-hidden>▾</span></>}
       </button>
       {open && (
-        <ul id="more-menu" aria-label={t.navMoreAria} className="absolute end-0 z-40 mt-1 w-56 rounded-xl border border-slate-200 bg-white p-1 text-foreground shadow-lg">
+        <ul id={id} aria-label={t.navMoreAria} className="absolute end-0 z-40 mt-1 max-h-[65vh] w-56 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 text-base text-foreground shadow-lg">
           {items.map((i) => (
-            <li key={i.href}><Link href={i.href} onClick={() => setOpen(false)} className={cx("flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-100", focusRing)}>{t[i.key]}</Link></li>
+            <li key={i.href}><Link href={i.href} aria-current={isActivePath(path, i.href) ? "page" : undefined} onClick={() => setOpen(false)} className={row}>{i.label}</Link></li>
           ))}
+          {/* Route handler (sets the cookie, redirects back), so a plain anchor is intended. */}
+          {all && <li className="border-t border-slate-200 sm:hidden"><a href="/lang" aria-label={t.navLangSwitch} className={row}>{t.switchLang}</a></li>}
         </ul>
       )}
     </div>

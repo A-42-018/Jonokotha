@@ -20,9 +20,10 @@ test.describe("golden path smoke", () => {
     await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
   });
 
-  test("language switch changes the page to English", async ({ page }) => {
+  test("language switch changes the page to English", async ({ page, isMobile }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: /language|ভাষা/i }).first().click();
+    if (isMobile) await page.getByRole("button", { name: "মেনু", exact: true }).click(); // phones: the switch is in the header menu
+    await page.getByRole("link", { name: /language|ভাষা/i }).filter({ visible: true }).first().click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 

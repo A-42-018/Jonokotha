@@ -80,7 +80,7 @@ for (const lang of ["bn", "en"] as const) {
   });
 
   test(`the main menu has the notices link and still fits (${lang})`, async ({ page, baseURL, viewport }) => {
-    test.skip((viewport?.width ?? 0) < 1280, "the menu bar is shown from 1280 px; phones use the bottom bar and the home links");
+    test.skip((viewport?.width ?? 0) < 1024, "the menu bar is shown from 1024 px; phones use the bottom bar and the home links");
     await demo(page, baseURL!, lang);
     await page.goto("/notices");
     await expect(page.locator("header nav").getByRole("link", { name: T.menu, exact: true })).toHaveAttribute("aria-current", "page");

@@ -27,3 +27,12 @@ export function moreNav(flags: { commitments: boolean; priorities: boolean } = F
     { href: "/terms", key: "navTerms" },
   ];
 }
+
+/** The few links the desktop bar shows by name. The logo already leads home; every other page is under "More". */
+const BAR = ["/area", "/notices", "/ideas", "/ask"];
+export function barNav(): NavItem[] {
+  return primaryNav().filter((i) => BAR.includes(i.href));
+}
+export function overflowNav(): NavItem[] {
+  return [...primaryNav().filter((i) => i.href !== "/" && !BAR.includes(i.href)), ...moreNav()];
+}
