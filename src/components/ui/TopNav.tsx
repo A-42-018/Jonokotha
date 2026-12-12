@@ -54,7 +54,7 @@ export default function TopNav({ isStaff, userId = null, picker, account, signed
             <li><MoreMenu path={path} /></li>
           </ul>
         </nav>
-        <div className="ms-auto flex min-w-0 shrink">{picker}</div>
+        <div className="ms-auto flex min-w-11 shrink">{picker}</div>
         <div className="flex shrink-0 items-center gap-1 text-sm xl:gap-2">
           {/* Wrappers hide: `hidden` loses to the inline-flex inside Badge and buttonClass. */}
           <div className="hidden 2xl:block"><Badge tone="warningOnDark">{t.demoBadge}</Badge></div>
@@ -63,9 +63,9 @@ export default function TopNav({ isStaff, userId = null, picker, account, signed
           <div className="hidden shrink-0 xl:block"><Link href="/report" className={cx("inline-flex min-h-11 items-center whitespace-nowrap rounded-full border-2 border-amber px-3.5 font-semibold 2xl:px-5 text-amber hover:bg-amber hover:text-ink", ringOnDark)}>{t.reportCta}</Link></div>
           {/* Route handler (sets the cookie, redirects back), so a plain anchor is intended. */}
           <a href="/lang" aria-label={t.navLangSwitch} className={cx("inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/50 px-2.5 text-sm font-medium text-white 2xl:px-3 hover:bg-white/10", ringOnDark)}>
-            {/* Under 360px the row has no room for the full name: a short code (the accessible name already carries the full language). */}
-            <span className="min-[360px]:hidden" aria-hidden="true">{short}</span>
-            <span className="max-[359px]:hidden">{t.switchLang}</span>
+            {/* Under 360px, or at a larger text size where the same row no longer fits, there is no room for the full name: a short code (the accessible name already carries the full language). */}
+            <span className="jk-lang-short min-[360px]:hidden" aria-hidden="true">{short}</span>
+            <span className="jk-lang-full max-[359px]:hidden">{t.switchLang}</span>
           </a>
           {account}
         </div>

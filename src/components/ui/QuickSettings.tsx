@@ -9,7 +9,8 @@ import { FLAGS } from "@/lib/flags-more";
 import { cleanTheme, THEMES } from "@/lib/theme";
 
 const POS_KEY = "jk-qs-y";
-const INITIAL_POS = 55;
+// Clear of the home hero's report bar above and the Dadu helper button below on every phone height we test (360-414 wide, 800-896 tall).
+const INITIAL_POS = 73;
 const INITIAL_SIZE: TextSize = "normal";
 const INITIAL_CONTRAST: Contrast = "normal";
 const clampPos = (v: number) => Math.min(86, Math.max(14, v));
