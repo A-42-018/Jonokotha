@@ -6,7 +6,7 @@ import { glossaryText } from "./glossary";
 import type { Prompt } from "./prompts";
 import { localName, localProvider, LocalModelError, localStructured } from "./ollama";
 import { takeAiCall } from "./budget";
-import { cleanOutput, DATA_RULE, prepareModelInput } from "./sanitize";
+import { cleanOutput, DATA_RULE, logSafe, maskOutput, prepareModelInput } from "./sanitize";
 
 /**
  * One way to call the model (masterplan §17): a forced tool call whose input schema comes from the Zod schema, the result
@@ -14,8 +14,9 @@ import { cleanOutput, DATA_RULE, prepareModelInput } from "./sanitize";
  * typed outcome instead of an exception. Callers use `outcome.ok` and otherwise take their manual path:
  *   timeout | refused | invalid_output | error | no_key
  * Callers redact their own text (src/lib/pii.ts). As a second net every input is also cleaned, redacted, cut and fenced as data here
- * (./sanitize.ts), every call is counted against the hourly budget (./budget.ts), and hidden characters are removed from the answer.
- * Only a hash of the input is stored.
+ * (./sanitize.ts), every call is counted against the hourly and daily budget (./budget.ts), and hidden characters and personal data are
+ * removed from the answer (personal data not when a file or photo was sent: reading it is then the job, and the caller checks the answer).
+ * The run log gets a hash of the input and, of the answer, only ids, codes, scores and counts, never its text.
  */
 export type AiOutcome<T> =
   | { ok: true; data: T; runId: string | null; latencyMs: number }
@@ -38,7 +39,7 @@ export interface RunOptions<T> {
   images?: { mediaType: "image/jpeg"; data: string }[];
   /** Use this model instead of ANTHROPIC_MODEL (cheap-model routing, ./cheap-first.ts). A local model ignores it. */
   model?: string;
-  /** false when the answer repeats the person's own page word for word: the run is logged without it. */
+  /** false when the answer repeats the person's own page word for word: the run is logged with nothing of it. */
   storeOutput?: boolean;
   maxTokens?: number;
   timeoutMs?: number;
@@ -81,7 +82,7 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
   const sent = prepareModelInput(o.input);
   const base = { agent: o.agent, model, promptId: o.prompt.id, promptVersion: o.prompt.version, inputHash: hashInput(sent.text), issueId: o.issueId ?? null, actorId: o.actorId ?? null, requestId: o.requestId ?? null };
   const finish = async (status: AiStatus, extra: { output?: unknown; usage?: { input: number; output: number } | null; errorClass?: string; latencyMs: number }) => {
-    const runId = await logAiRun({ ...base, status, output: extra.output ?? null, latencyMs: extra.latencyMs, usage: extra.usage ?? null, costUsd: costUsd(extra.usage ?? null), errorClass: extra.errorClass ?? null });
+    const runId = await logAiRun({ ...base, status, output: extra.output === undefined || extra.output === null ? null : logSafe(extra.output), latencyMs: extra.latencyMs, usage: extra.usage ?? null, costUsd: costUsd(extra.usage ?? null), errorClass: extra.errorClass ?? null });
     return runId;
   };
 
@@ -93,6 +94,15 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
   // Flagged text is still answered: blocking would silence real complaints. The flag is logged without the text.
   if (sent.flags.length) console.warn(JSON.stringify({ ts: new Date().toISOString(), warn: "ai_input_flagged", agent: o.agent, flags: sent.flags, request_id: o.requestId ?? null }));
 
+  // The answer as the schema will see it. A local model gets no files, so its answer is always scanned.
+  const checked = (answer: unknown) => {
+    const cleaned = cleanOutput(answer);
+    if (!local && (o.documents?.length || o.images?.length)) return cleaned;
+    const masked = maskOutput(cleaned);
+    if (masked.found.length) console.warn(JSON.stringify({ ts: new Date().toISOString(), warn: "ai_output_personal_data", agent: o.agent, kinds: masked.found, request_id: o.requestId ?? null }));
+    return masked.value;
+  };
+
   const started = Date.now();
   let usage: { input: number; output: number } | null = null;
   if (local) {
@@ -100,7 +110,7 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
       const r = await localStructured(local, { system: buildSystem(o.prompt, o.simpleLanguage).map((b) => b.text).join("\n"), input: sent.fenced, schema: o.schema, maxTokens: o.maxTokens ?? 600, timeoutMs: o.timeoutMs ?? 60_000 });
       const latencyMs = Date.now() - started;
       usage = r.usage;
-      const parsed = o.schema.safeParse(cleanOutput(r.content));
+      const parsed = o.schema.safeParse(checked(r.content));
       if (!parsed.success) return { ok: false, reason: "invalid_output", runId: await finish("invalid_output", { usage, latencyMs, errorClass: "schema" }) };
       return { ok: true, data: parsed.data, latencyMs, runId: await finish("ok", { output: parsed.data, usage, latencyMs }) };
     } catch (e) {
@@ -130,7 +140,7 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AiOutcome<T>> {
 
     if ((res.stop_reason as string) === "refusal") return { ok: false, reason: "refused", runId: await finish("refused", { usage, latencyMs }) };
     const block = res.content.find((b) => b.type === "tool_use" && b.name === o.tool.name);
-    const parsed = block && block.type === "tool_use" ? o.schema.safeParse(cleanOutput(block.input)) : null;
+    const parsed = block && block.type === "tool_use" ? o.schema.safeParse(checked(block.input)) : null;
     if (!parsed?.success) return { ok: false, reason: "invalid_output", runId: await finish("invalid_output", { usage, latencyMs, errorClass: block ? "schema" : "no_tool_call" }) };
     return { ok: true, data: parsed.data, latencyMs, runId: await finish("ok", { output: o.storeOutput === false ? null : parsed.data, usage, latencyMs }) };
   } catch (e) {
