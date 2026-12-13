@@ -22,7 +22,7 @@ describe("NoticeStripView", () => {
   it("shows one notice with a link, and urgent / sample labels in words", () => {
     motion(true);
     render(<NoticeStripView lang="en" items={items} labels={labels} />);
-    expect(screen.getByRole("region", { name: t.fpNsRegion })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: t.fpNsRegion })).toHaveClass("max-md:hidden"); // no strip on phones
     expect(screen.getByRole("link", { name: "First notice" })).toHaveAttribute("href", "/notices/NT-1");
     expect(screen.getByText(t.ntcUrgent)).toBeInTheDocument();
     expect(screen.queryByText("Second notice")).toBeNull();

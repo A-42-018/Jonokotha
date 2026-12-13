@@ -12,7 +12,7 @@ const QUERY = "(prefers-reduced-motion: reduce)";
 const watchMotion = (cb: () => void) => { const m = window.matchMedia(QUERY); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
 
 /**
- * The notice strip (b-strip): one current notice at a time with previous, next and a pause button. It starts paused for a person whose device asks for
+ * The notice strip (b-strip), tablet and desktop only: one current notice at a time with previous, next and a pause button. It starts paused for a person whose device asks for
  * less motion, and it never animates: the text is replaced, not slid. While it is playing it does not announce changes; paused, it does.
  */
 export default function NoticeStripView({ items, labels, lang }: { items: StripItem[]; labels: StripLabels; lang: Lang }) {
@@ -32,7 +32,7 @@ export default function NoticeStripView({ items, labels, lang }: { items: StripI
   const n = items[Math.min(i, items.length - 1)];
   const btn = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-line/50 bg-white px-3 text-sm font-semibold text-foreground hover:border-civic focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic";
   return (
-    <section role="region" aria-label={labels.region} className="jk-notice-strip flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-civic/30 bg-civic/5 px-3 py-1">
+    <section role="region" aria-label={labels.region} className="jk-notice-strip max-md:hidden flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-civic/30 bg-civic/5 px-3 py-1">
       <p aria-live={playing ? "off" : "polite"} className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-x-2 gap-y-1">
         {n.urgent && <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-white">{labels.urgent}</span>}
         <span className="text-sm text-muted">{n.kind}</span>
