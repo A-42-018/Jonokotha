@@ -22,9 +22,9 @@ const link = "inline-flex min-h-11 items-center text-civic underline";
 export default async function ForOffices() {
   const t = dict[await getLang()];
   const rows = [
-    { need: t.sxNeed1, does: t.sxDoes1, href: "/demo", check: t.sxCheckDemo },
-    { need: t.sxNeed2, does: t.sxDoes2, href: "/demo", check: t.sxCheckDemo },
-    { need: t.sxNeed3, does: t.sxDoes3, href: "/demo", check: t.sxCheckDemo },
+    { need: t.sxNeed1, does: t.sxDoes1, href: "/area", check: t.sxCheckArea },
+    { need: t.sxNeed2, does: t.sxDoes2, href: "/about", check: t.sxCheckAbout },
+    { need: t.sxNeed3, does: t.sxDoes3, href: "/area", check: t.sxCheckArea },
     { need: t.sxNeed4, does: t.sxDoes4, href: "/results", check: t.sxCheckResults },
     { need: t.sxNeed5, does: t.sxDoes5, href: "/funding", check: t.sxCheckFunding },
   ];
@@ -35,10 +35,8 @@ export default async function ForOffices() {
         <p className="text-muted">{t.sxFoLead}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <a href="#pilot" className={cx(buttonClass(), "jk-cta jk-cta-green !rounded-full")}>{t.sxCtaPilot}</a>
-          <Link href="/demo" className={cx(buttonClass({ variant: "secondary" }), "!rounded-full")}>{t.sxFoDemo}</Link>
           <Link href="/pricing" className={link}>{t.sxCtaPrices}</Link>
         </div>
-        <p className="text-sm text-muted">{t.sxFoDemoNote}</p>
       </div>
       <p role="note" className="rounded-2xl border border-amber/60 bg-amber/10 p-4">{t.sxFoNoPilot}</p>
 

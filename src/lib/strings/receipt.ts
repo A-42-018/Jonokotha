@@ -34,6 +34,7 @@ export const receipt = pair(
     rvManual: "সমস্যা নম্বর ও যাচাইয়ের কোড নিজে লিখে দেখুন",
     rvCode: "যাচাইয়ের কোড",
     rvCheck: "যাচাই করুন",
+    rvNeedBoth: "সমস্যা নম্বর আর যাচাইয়ের কোড, দুটিই লিখুন।",
     // Print letters
     prDate: "তারিখ",
     prRef: "সমস্যা নম্বর",
@@ -82,6 +83,7 @@ export const receipt = pair(
     rvManual: "Type the reference and check code yourself",
     rvCode: "Check code",
     rvCheck: "Check",
+    rvNeedBoth: "Type both the reference number and the check code.",
     prDate: "Date",
     prRef: "Reference",
     prPrint: "Print",

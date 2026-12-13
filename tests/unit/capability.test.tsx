@@ -40,16 +40,16 @@ describe("CapabilityLabel", () => {
     const { container } = render(<CapabilityLabel status="live" />);
     expect(container).toBeEmptyDOMElement();
   });
-  it("shows an icon and text for sample, demo and planned, in Bangla", () => {
+  it("draws nothing for example records and marks a planned feature, in Bangla", () => {
     render(<><CapabilityLabel status="sample" /><CapabilityLabel status="demo" /><CapabilityLabel status="planned" /></>);
-    expect(screen.getByText(dict.bn.capSample)).toHaveAttribute("title", dict.bn.capSampleHint);
-    expect(screen.getByText(dict.bn.capDemo)).toBeInTheDocument();
+    expect(screen.queryByText(dict.bn.capSample)).toBeNull();
+    expect(screen.queryByText(dict.bn.capDemo)).toBeNull();
     expect(screen.getByText(dict.bn.capPlanned)).toHaveAttribute("data-capability", "planned");
   });
   it("uses English when the page is English, and can show live on request", () => {
     document.documentElement.lang = "en";
     render(<><CapabilityLabel status="sample" /><CapabilityLabel status="live" showLive /></>);
-    expect(screen.getByText("Sample")).toBeInTheDocument();
+    expect(screen.queryByText("Sample")).toBeNull();
     expect(screen.getByText("Live")).toBeInTheDocument();
   });
 });

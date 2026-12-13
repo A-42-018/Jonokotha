@@ -3,6 +3,8 @@ import { DEMO_CONSTITUENCY } from "./demo-data";
 // Client-safe constituency helpers. The list itself lives in the database (search via /api/v1/constituencies/search);
 // the browser remembers only the key of the chosen seat.
 export const CONSTITUENCY_COOKIE = "constituency";
+/** Window event that opens the header's area picker (the report form asks for the area with it). */
+export const CHOOSE_AREA = "jk:choose-area";
 /** "demo-1" (sample area) or "bd-001".."bd-300" (real seats). */
 export const KEY_RE = /^(demo-\d{1,3}|bd-\d{3})$/;
 export interface Area { id: string; nameBn: string; nameEn: string; sample: boolean; vacant: boolean }

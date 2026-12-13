@@ -4,8 +4,8 @@ import { useT } from "@/components/ui/useT";
 import { freshness } from "@/lib/freshness";
 import { safeHref } from "@/lib/safe";
 
-/** Where a fact comes from and how old the check is: a link to the source, the check date, and one word (recent, old, no date). Sample data says so. */
-export default function SourceBadge({ name, url, checkedAt, sample }: { name: string; url?: string | null; checkedAt?: string | null; sample?: boolean }) {
+/** Where a fact comes from and how old the check is: a link to the source, the check date, and one word (recent, old, no date). */
+export default function SourceBadge({ name, url, checkedAt }: { name: string; url?: string | null; checkedAt?: string | null }) {
   const t = useT();
   const f = freshness(checkedAt);
   const href = safeHref(url ?? undefined);
@@ -16,7 +16,6 @@ export default function SourceBadge({ name, url, checkedAt, sample }: { name: st
       <span>{t.fbSource}: {href ? <a href={href} className="underline" target="_blank" rel="noreferrer">{name}</a> : name}</span>
       {f.date && <span>{t.fbChecked.replace("{date}", f.date)}</span>}
       <Badge tone={tone} icon={f.state === "fresh" ? "✓" : f.state === "old" ? "!" : "?"}>{word}</Badge>
-      {sample && <Badge tone="neutral">{t.fbSample}</Badge>}
     </span>
   );
 }

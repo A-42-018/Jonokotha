@@ -10,6 +10,7 @@ import { dict, getLang } from "@/lib/i18n";
 import { FLAGS as NOTICE_FLAGS } from "@/lib/flags";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { FLAGS } from "@/lib/flags-more";
+import { FLAGS_NT } from "@/lib/flags-nt";
 import { currentUser } from "@/lib/supabase/server";
 import { demoOn } from "@/lib/demo-mode-server";
 import { pageTitle } from "@/lib/page-title";
@@ -35,7 +36,7 @@ export default async function Area() {
       <NoticeStrip t={dict[lang]} lang={lang} constituency={constituency} />
       {disaster && <DisasterBanner t={dict[lang]} lang={lang} mode={disaster} />}
       {FLAGS.channels && <AreaAlerts constituency={constituency} />}
-      {(NOTICE_FLAGS.notices || demo) && (
+      {(NOTICE_FLAGS.notices || FLAGS_NT.homeNotices || demo) && (
         <Card title={dict[lang].ntcAreaTitle}>
           <p>{dict[lang].ntcAreaIntro}</p>
           <p><Link href={`/notices/area/${constituency}`} className="inline-flex min-h-11 items-center text-civic underline">{dict[lang].ntcAreaOpen}</Link></p>

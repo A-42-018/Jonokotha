@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Button from "@/components/ui/Button";
 import { useT } from "@/components/ui/useT";
+import { demoOnBrowser } from "@/lib/demo-mode";
 import { chunk, speechLang } from "@/lib/readaloud";
 import { speakableBangla } from "@/lib/helper/speech-text";
 import type { Lang } from "@/lib/helper/types";
@@ -15,7 +16,8 @@ import type { Lang } from "@/lib/helper/types";
  */
 let stopActive: (() => void) | null = null;
 let serverVoice: Promise<boolean> | null = null;
-const askServer = (): Promise<boolean> => (serverVoice ??= fetch("/api/v1/helper/speech").then((r) => (r.ok ? r.json() : null)).then((j: { data?: { available?: boolean } } | null) => j?.data?.available === true).catch(() => false));
+// Demo mode never calls the server voice (its request is a POST that is outside api()): the browser's own voice is used.
+const askServer = (): Promise<boolean> => demoOnBrowser() ? Promise.resolve(false) : (serverVoice ??= fetch("/api/v1/helper/speech").then((r) => (r.ok ? r.json() : null)).then((j: { data?: { available?: boolean } } | null) => j?.data?.available === true).catch(() => false));
 
 const FEMALE = /(female|zira|samantha|susan|hazel|heera|neerja|nabanita|tanishaa|veena|karen|moira|tessa|sonia|libby|jenny|aria)/i;
 function browserVoice(lang: Lang): SpeechSynthesisVoice | null {

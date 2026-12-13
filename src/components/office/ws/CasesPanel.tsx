@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import QueryProvider from "@/components/QueryProvider";
 import Badge from "@/components/ui/Badge";
+import { buttonClass } from "@/components/ui/Button";
 import PlannedPanel from "@/components/ui/PlannedPanel";
 import Select from "@/components/ui/Select";
 import { useLang } from "@/components/ui/useLang";
@@ -13,11 +14,11 @@ import { fetchOfficeIssues } from "@/lib/office-workspace-api";
 import Boundary, { label } from "./Boundary";
 
 /** Case list from GET /office/issues: "mine" is assigned=me, "all" the whole queue the office may see (RLS decides). */
-export default function CasesPanel(props: { mode: "mine" | "all" }) {
+export default function CasesPanel(props: { mode: "mine" | "all"; aiSort?: boolean }) {
   return <QueryProvider><Inner {...props} /></QueryProvider>;
 }
 
-function Inner({ mode }: { mode: "mine" | "all" }) {
+function Inner({ mode, aiSort }: { mode: "mine" | "all"; aiSort?: boolean }) {
   const t = useT();
   const lang = useLang();
   const [f, setF] = useState<"all" | "none">("all");
@@ -25,6 +26,8 @@ function Inner({ mode }: { mode: "mine" | "all" }) {
   const q = useQuery({ queryKey: ["office-issues", assigned ?? "all"], queryFn: () => fetchOfficeIssues(assigned), retry: false });
   return (
     <div className="space-y-4">
+      {/* Sorting shows its results in the overview's table, so this page leads there. */}
+      {aiSort && <Link href="/office#cases-h" className={buttonClass({ variant: "secondary" })}>{t.aisButton}</Link>}
       {mode === "all" && (
         <div className="max-w-xs">
           <Select label={t.odAssigned} value={f} onChange={(e) => setF(e.target.value === "none" ? "none" : "all")}
@@ -39,7 +42,6 @@ function Inner({ mode }: { mode: "mine" | "all" }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-muted">{t.owColRef}: <span dir="ltr">{r.ref}</span></span>
                   <Badge tone="info">{label(t, "owSt_", r.status)}</Badge>
-                  {r.is_sample && <Badge>{t.owSample}</Badge>}
                 </div>
                 <h2 className="mt-1 text-lg font-semibold">{r.title}</h2>
                 <p className="text-sm text-muted">{t.owColUpdated}: {fmtDate(r.updated_at, lang)}</p>

@@ -25,7 +25,7 @@ export function SourceLine({ url, checked, t, lang }: P & { url: string | null; 
 export function BodyCard({ b, t, lang }: P & { b: Pick<BodyRow, "slug" | "kind" | "name_bn" | "name_en"> & { is_demo?: boolean } }) {
   return (
     <li className="jk-card rounded-2xl p-4">
-      <p className="flex flex-wrap gap-2"><Badge>{kindName(b.kind, t)}</Badge>{b.is_demo && <Badge tone="warning">{t.gvpSample}</Badge>}</p>
+      <p className="flex flex-wrap gap-2"><Badge>{kindName(b.kind, t)}</Badge></p>
       <Link href={`/gov/${b.slug}`} className="inline-flex min-h-11 items-center text-lg font-semibold text-civic underline">{bodyName(b, lang)}</Link>
     </li>
   );
@@ -35,7 +35,7 @@ export function HolderCard({ h, t, lang, link = true }: P & { h: HolderRow; link
   const name = lang === "en" ? h.name_en : h.name_bn;
   return (
     <Card as="li">
-      <p className="flex flex-wrap gap-2"><Badge tone="info">{titleName(h.title, t)}</Badge>{h.is_demo && <Badge tone="warning">{t.gvpSample}</Badge>}</p>
+      <p className="flex flex-wrap gap-2"><Badge tone="info">{titleName(h.title, t)}</Badge></p>
       {link ? <Link href={`/gov/people/${h.id}`} className="inline-flex min-h-11 items-center text-lg font-semibold text-civic underline">{name}</Link> : <p className="text-lg font-semibold">{name}</p>}
       <p className="text-sm">{t.gvpTerm} {fmtDay(h.term_start, lang)} – {h.term_end ? fmtDay(h.term_end, lang) : t.gvpTermNow}</p>
       {h.portfolio_note && <p className="text-sm">{t.gvpPortfolio} {h.portfolio_note}</p>}

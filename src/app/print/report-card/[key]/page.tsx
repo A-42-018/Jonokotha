@@ -29,7 +29,6 @@ export default async function PrintReportCard({ params }: PageProps<"/print/repo
     <article className="jk-print-page mx-auto max-w-2xl space-y-5 bg-[#fff] p-4 text-[#000] print:p-0">
       <style>{`@media print{@page{size:A4;margin:14mm}}`}</style>
       <h1 className="text-3xl font-bold leading-snug">{fillNum(t.arcTitle, { area: lang === "en" ? area.data.nameEn : area.data.nameBn }, lang)}</h1>
-      {area.data.sample && <p className="border-2 border-[#000] p-2 font-semibold">{t.arcSample}</p>}
       <p>{fillNum(t.arcPrinted, { date: fmtDay(now.toISOString(), lang) }, lang)}</p>
       <table className="w-full border-collapse">
         <thead>

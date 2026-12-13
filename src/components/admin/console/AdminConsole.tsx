@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import QueryProvider from "@/components/QueryProvider";
+import { AreaFinder, PersonPicker } from "@/components/admin/console/Pickers";
 import Boundary from "@/components/office/ws/Boundary";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -79,6 +80,7 @@ function UsersInner() {
       <form onSubmit={submit} noValidate className="space-y-3 rounded-2xl border border-line bg-white p-4" aria-labelledby="ac-user-h">
         <h2 id="ac-user-h" className="jk-h2">{t.acUserFormTitle}</h2>
         <Input label={t.acUserId} dir="ltr" value={id} error={err.id} onChange={(e) => setId(e.target.value)} />
+        <PersonPicker onPick={setId} />
         <Select label={t.acUserRole} value={role} onChange={(e) => setRole(e.target.value as Role)} options={ROLES.map((r) => ({ value: r, label: get(t, `acRole_${r}`) }))} />
         <Select label={t.acUserStatus} value={status} onChange={(e) => setStatus(e.target.value as "active" | "suspended")} options={[{ value: "active", label: t.acStatus_active }, { value: "suspended", label: t.acStatus_suspended }]} />
         <Textarea label={t.acUserReason} hint={t.acUserReasonHint} rows={2} maxLength={300} value={reason} error={err.reason} onChange={(e) => setReason(e.target.value)} />
@@ -89,6 +91,7 @@ function UsersInner() {
         <p className="text-sm text-muted">{t.acInviteLead}</p>
         <Input label={t.acInviteEmail} type="email" inputMode="email" value={email} error={ierr.email} onChange={(e) => setEmail(e.target.value)} />
         <Input label={t.acInviteArea} hint={t.acInviteAreaHint} dir="ltr" value={area} error={ierr.area} onChange={(e) => setArea(e.target.value)} />
+        <AreaFinder onPick={setArea} />
         <Select label={t.acInviteRole} value={irole} onChange={(e) => setIrole(e.target.value as InviteRole)} options={INVITE_ROLES.map((r) => ({ value: r, label: get(t, `acInvRole_${r}`) }))} />
         <Button type="submit" loading={inv.isPending}>{t.acInviteSend}</Button>
         {inv.data && (

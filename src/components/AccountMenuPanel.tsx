@@ -6,7 +6,7 @@ const ICON = "size-5 shrink-0 text-civic";
 const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start font-medium text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-civic";
 
 /** The drop-down under the account button. Loaded when the button is first used, so no page pays for it up front (tests/e2e/perf.spec.ts). */
-export default function AccountMenuPanel({ email, avatar, role, labels, roleText, busy, onClose, onSignOut }: AccountPanelProps) {
+export default function AccountMenuPanel({ email, avatar, role, labels, roleText, work, busy, onClose, onSignOut }: AccountPanelProps) {
   return (
     <div role="menu" aria-label={labels.menu} className="absolute end-0 z-20 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-3 text-foreground shadow-lg">
       <div className="flex items-center gap-3">
@@ -20,9 +20,9 @@ export default function AccountMenuPanel({ email, avatar, role, labels, roleText
           {labels.profile}
         </Link>
         {(role === "staff" || role === "admin") && (
-          <Link href="/office" role="menuitem" onClick={onClose} className={item}>
+          <Link href={work?.href ?? "/office"} role="menuitem" onClick={onClose} className={item}>
             <svg aria-hidden viewBox="0 0 24 24" className={ICON} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></svg>
-            {labels.office}
+            {work?.label ?? labels.office}
           </Link>
         )}
         <Link href="/settings" role="menuitem" onClick={onClose} className={item}>

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { mayOpenOfficePage } from "@/lib/landing";
 import { mfaUrl } from "@/lib/mfa";
 import { currentUser, type CurrentUser, type Role } from "@/lib/supabase/server";
 
@@ -24,13 +25,14 @@ async function stepUp(cu: CurrentUser, path: string) {
 
 /**
  * Route guard for office pages. Signed out: redirect to sign-in that returns here.
- * Signed in without the role: `denied` carries who they are, so the page can render NoAccess.
+ * Signed in without an office role that has this page (see `mayOpenOfficePage`): `denied` carries who they are, so the page can render NoAccess.
  */
 export async function guardStaff(path: string) {
   const cu = await currentUser();
   if (!cu.user) redirect(loginUrl(path));
   await stepUp(cu, path);
-  const denied = cu.isStaff ? null : { email: cu.user.email ?? "", role: cu.role as Role };
+  const who = { platformRole: cu.actor?.role ?? "citizen", offices: cu.actor?.offices.map((o) => o.officeRole) ?? [] };
+  const denied = cu.isStaff && mayOpenOfficePage(who, path) ? null : { email: cu.user.email ?? "", role: cu.role as Role };
   return { ...cu, user: cu.user, denied };
 }
 

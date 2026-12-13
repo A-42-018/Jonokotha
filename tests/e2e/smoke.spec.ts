@@ -44,11 +44,11 @@ test.describe("golden path smoke", () => {
 });
 
 test.describe("phase 2 public pages", () => {
-  test("explore: loads the public list from the API, sample banner, search narrows the list, map tab opens", async ({ page }) => {
+  test("explore: loads the public list from the API, no sample banner, search narrows the list, map tab opens", async ({ page }) => {
     const item = (ref: string, title: string, lat: number) => ({ ref, title, category: "drainage", description: "d", area: "ওয়ার্ড ২", status: "submitted", legacy_status: "received", created_at: "2026-11-10T06:00:00Z", summary: null, similar_refs: [], constituency: "demo-1", is_sample: true, affected_count: 3, location: { lat, lng: 90.4, approximate: true } });
     await page.route("**/api/v1/issues?**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [item("JK-S-1", "ড্রেন বন্ধ হয়ে আছে", 23.8), item("JK-S-2", "রাস্তায় গর্ত", 23.81)], page: { next_cursor: null, limit: 50 }, request_id: "t" }) }));
     await page.goto("/area");
-    await expect(page.getByText("নমুনা: এখানকার").first()).toBeVisible();
+    await expect(page.getByText("নমুনা: এখানকার")).toHaveCount(0);
     await expect(page.getByText("২টি সমস্যা পাওয়া গেছে")).toBeVisible();
     await page.getByLabel("খুঁজুন").fill("গর্ত");
     await expect(page.getByText("১টি সমস্যা পাওয়া গেছে")).toBeVisible();
@@ -60,11 +60,11 @@ test.describe("phase 2 public pages", () => {
     await expect(page.getByRole("region", { name: /সমস্যার মানচিত্র/ })).toBeVisible();
   });
 
-  test("ideas: loads from the API, sample banner, tabs switch, support needs sign-in, new idea needs sign-in", async ({ page }) => {
+  test("ideas: loads from the API, no sample banner, tabs switch, support needs sign-in, new idea needs sign-in", async ({ page }) => {
     const idea = (ref: string, title: string, status: string) => ({ ref, constituency_key: "demo-1", category: "facilities", title, body: "বিবরণ", status, decision_note: null, created_at: "2026-11-10T06:00:00Z", is_sample: true, support_count: 7 });
     await page.route("**/api/v1/ideas?**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [idea("ID-1", "বাজারের পাশে টয়লেট", "under_consideration"), idea("ID-2", "স্কুলের পাশে গতিরোধক", "published")], page: { next_cursor: null, limit: 50 }, request_id: "t" }) }));
     await page.goto("/ideas");
-    await expect(page.getByText("নমুনা: এখানকার আইডিয়া").first()).toBeVisible();
+    await expect(page.getByText("নমুনা: এখানকার আইডিয়া")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /আমিও চাই.{0,3} জানাতে লগইন/ }).first()).toBeVisible();
     await page.getByRole("tab", { name: "বিবেচনায়" }).click();
     await expect(page.getByRole("tabpanel").filter({ hasText: "বিবেচনায় আছে" }).first()).toBeVisible();
@@ -89,9 +89,9 @@ test.describe("phase 2 public pages", () => {
     await page.route("**/api/v1/constituencies/demo-1/responsiveness", (r) => r.fulfill(ok({ constituency: "demo-1", is_sample: true, from: "2026-10-01", to: "2026-10-31", received: 10, answered: 7, pending: 3, median_hours_to_first_response: 52, method_url: "/mp/method", note: "" })));
     await page.route("**/api/v1/representatives/unknown", (r) => r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ code: "not_found", message: "x", field_errors: {}, request_id: "t" }) }));
     await page.goto("/mp");
-    await page.getByLabel("আপনার এলাকা বা ওয়ার্ডের নাম লিখুন").fill("ওয়ার্ড ৩");
+    await page.getByLabel("আপনার জেলা বা আসনের নাম লিখুন").fill("ওয়ার্ড ৩");
     await expect(page.getByRole("heading", { name: "নমুনা এমপি ১" })).toBeVisible();
-    await page.getByLabel("আপনার এলাকা বা ওয়ার্ডের নাম লিখুন").fill("ওয়ার্ড ৫");
+    await page.getByLabel("আপনার জেলা বা আসনের নাম লিখুন").fill("ওয়ার্ড ৫");
     await expect(page.getByText(/২টি নির্বাচনী এলাকার/)).toBeVisible();
     await page.goto(`/mp/${ID}`);
     await expect(page.getByText("সময়কাল:")).toBeVisible();

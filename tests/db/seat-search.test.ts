@@ -10,6 +10,17 @@ const ins = `insert into constituencies (key, name_bn, name_en, seat_no, distric
 const find = async (c: import("pg").Client, q: string) => (await c.query("select key, seat_status from search_constituencies($1)", [q])).rows as { key: string; seat_status: string }[];
 
 describe("search_constituencies (migration 0026)", () => {
+  it("lists a district's own seats before other seats of the same-named division (migration 0319)", () => withClient((c) => tx(c, async () => {
+    await c.query("delete from constituencies where seat_no is not null");
+    // Twenty-five seats of the Dhaka DIVISION with lower seat numbers than the Dhaka district seat: before 0319 they filled the 20 rows.
+    await c.query(`insert into constituencies (key, name_bn, name_en, seat_no, district, district_bn, division, division_bn, aliases, seat_status, is_demo)
+      select 'bd-' || n, 'টাঙ্গাইল-' || n, 'Tangail-' || n, n, 'Tangail', 'টাঙ্গাইল', 'Dhaka', 'ঢাকা', '{}', 'serving', false from generate_series(200, 224) n`);
+    await c.query(`insert into constituencies (key, name_bn, name_en, seat_no, district, district_bn, division, division_bn, aliases, seat_status, is_demo)
+      values ('bd-290','ঢাকা-১','Dhaka-1',290,'Dhaka','ঢাকা','Dhaka','ঢাকা','{}','serving',false)`);
+    await actAs(c, null);
+    for (const q of ["ঢাকা", "Dhaka"]) expect((await find(c, q))[0].key).toBe("bd-290");
+  })));
+
   it("finds seats by name, number, old spelling, Bangla digits, and either form of ড়", () => withClient((c) => tx(c, async () => {
     await c.query("delete from constituencies where seat_no is not null"); await c.query(ins);
     await actAs(c, null);

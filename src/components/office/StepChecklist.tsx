@@ -13,11 +13,11 @@ import { nextStep, stepProgress, type IssueStep } from "@/lib/office-ops";
 import { addStepTo, fetchSteps, removeStepFrom, setStepDone } from "@/lib/office-ops-api";
 
 /** Step checklist on one case, for work that passes through several agencies. Office only. Ticking a step never changes the case status. */
-export default function StepChecklist({ cref }: { cref: string }) {
-  return <QueryProvider><Inner cref={cref} /></QueryProvider>;
+export default function StepChecklist({ cref, readOnly = false }: { cref: string; readOnly?: boolean }) {
+  return <QueryProvider><Inner cref={cref} readOnly={readOnly} /></QueryProvider>;
 }
 
-function Inner({ cref }: { cref: string }) {
+function Inner({ cref, readOnly }: { cref: string; readOnly: boolean }) {
   const t = useT();
   const lang = useLang();
   const qc = useQueryClient();
@@ -50,7 +50,7 @@ function Inner({ cref }: { cref: string }) {
                     {steps.map((s) => (
                       <li key={s.id} className="flex items-start gap-2">
                         <label className="flex min-h-11 min-w-11 items-center justify-center">
-                          <input type="checkbox" className="size-5 accent-civic" checked={!!s.done_at} disabled={tick.isPending} onChange={(e) => tick.mutate({ id: s.id, done: e.target.checked })} />
+                          <input type="checkbox" className="size-5 accent-civic" checked={!!s.done_at} disabled={readOnly || tick.isPending} onChange={(e) => tick.mutate({ id: s.id, done: e.target.checked })} />
                           <span className="sr-only">{fillNum(t.ooStepTick, { n: s.position, title: s.title }, lang)}</span>
                         </label>
                         <div className="min-w-0 flex-1 py-2 text-sm">
@@ -58,7 +58,7 @@ function Inner({ cref }: { cref: string }) {
                           {s.agency_name && <p className="text-xs text-muted">{s.agency_name}</p>}
                           {s.done_at && <p className="text-xs text-leaf-strong">{fillNum(t.ooStepDoneAt, { date: fmtDate(s.done_at, lang) }, lang)}</p>}
                         </div>
-                        {!s.done_at && <Button variant="ghost" aria-label={fillNum(t.ooStepRemoveAria, { n: s.position }, lang)} disabled={del.isPending} onClick={() => del.mutate(s.id)}>{t.ooStepRemove}</Button>}
+                        {!readOnly && !s.done_at && <Button variant="ghost" aria-label={fillNum(t.ooStepRemoveAria, { n: s.position }, lang)} disabled={del.isPending} onClick={() => del.mutate(s.id)}>{t.ooStepRemove}</Button>}
                       </li>
                     ))}
                   </ol>
@@ -68,11 +68,11 @@ function Inner({ cref }: { cref: string }) {
           );
         }}
       </Boundary>
-      <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (title.trim().length >= 3) add.mutate(); }}>
+      {readOnly ? <p className="text-sm text-muted">{t.oaReadOnly}</p> : <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (title.trim().length >= 3) add.mutate(); }}>
         <Input label={t.ooStepTitle} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} />
         <Input label={t.ooStepAgency} value={agency} onChange={(e) => setAgency(e.target.value)} maxLength={200} />
         <Button type="submit" variant="secondary" loading={add.isPending} disabled={title.trim().length < 3}>{t.ooStepAdd}</Button>
-      </form>
+      </form>}
       {err && <p role="alert" className="text-sm text-danger">{err}</p>}
     </section>
   );

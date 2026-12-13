@@ -82,7 +82,6 @@ function ExploreInner({ constituency, signedIn, areaName }: { constituency: stri
   const heatQ = useHeat(AREA, filters.category);
   const issues = useMemo<ExploreIssue[]>(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const loadFailed = query.isError;
-  const hasSample = issues.some((i) => i.sample);
 
   const shown = useMemo(
     () => sortIssues(filterIssues(issues, filters, now, (c) => t.cats[c], (s) => t.statuses[s]), sort, origin),
@@ -97,7 +96,6 @@ function ExploreInner({ constituency, signedIn, areaName }: { constituency: stri
     return i.lat === undefined && at ? { ...i, lat: at.lat, lng: at.lng } : i;
   }), [shown]);
   const pick = placed.find((i) => i.ref === selected);
-  const pickDemoPlace = !!pick && shown.find((i) => i.ref === pick.ref)?.lat === undefined && pick.lat !== undefined;
   const wide = useWide();
   // Status chip counts: everything the other filters let through, before the status filter.
   const counts = useMemo(() => {
@@ -134,7 +132,6 @@ function ExploreInner({ constituency, signedIn, areaName }: { constituency: stri
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img loading="lazy" decoding="async" src={DEMO_PHOTOS[i.ref].src} alt={DEMO_PHOTOS[i.ref].alt[lang]} width={640} height={480} className="absolute inset-0 size-full object-cover" />
-                  <span className="absolute bottom-1.5 start-1.5 rounded-full bg-black/70 px-2 py-0.5 text-xs font-medium text-white">{t.arDemoPhoto}</span>
                 </>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -180,7 +177,7 @@ function ExploreInner({ constituency, signedIn, areaName }: { constituency: stri
               <div className="flex flex-wrap items-center gap-1.5">
                 <StatusChip status={pick.status} label={t.statuses[pick.status]} />
                 {pick.sample && <CapabilityLabel status="sample" />}
-                {pickDemoPlace && <span className="rounded-full bg-amber px-2 text-xs font-semibold text-ink">{t.arDemoPlace}</span>}
+                
               </div>
               {pick.lat === undefined && <p className="text-sm text-muted">{t.arNoPlace}</p>}
             </div>
@@ -246,7 +243,6 @@ function ExploreInner({ constituency, signedIn, areaName }: { constituency: stri
       </div>
       <p id="ar-follow-note" className="-mt-2 text-sm text-muted lg:text-end">{followingArea ? t.enFollowAreaOn : t.enFollowLocal}</p>
       {geo === "denied" && <p role="status" className="text-sm text-muted">{t.exLocationDenied}</p>}
-      {hasSample && <p className="rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">{t.exSampleBanner}</p>}
       {loadFailed && (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">
           <p>{t.exLoadError}</p>

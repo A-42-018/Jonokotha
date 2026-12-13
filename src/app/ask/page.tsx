@@ -47,7 +47,8 @@ export default async function Ask(props: PageProps<"/ask">) {
       <section aria-labelledby="faq" className="space-y-2">
         <h2 id="faq" className="jk-h2">{t.askFaqTitle}</h2>
         <p className="text-sm text-muted">{t.askFaqNote}</p>
-        {SAMPLE_FAQ.map((f) => (
+        {/* The example questions belong to the invented area only: they are not any real office's answers. */}
+        {constituency === DEMO_CONSTITUENCY.id && SAMPLE_FAQ.map((f) => (
           <Card key={f.id} as="details" className="group">
             <summary className="min-h-11 cursor-pointer py-2 font-medium">{lang === "bn" ? f.qBn : f.qEn}</summary>
             <p className="pb-2">{lang === "bn" ? f.aBn : f.aEn}</p>

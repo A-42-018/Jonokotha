@@ -43,7 +43,7 @@ export default async function PrintGovNotice({ params }: PageProps<"/print/notic
       {!withdrawn && n.summary_source === "ai_draft_reviewed" && <p className="text-sm">{t.ntcAiNote}</p>}
       <p className="text-sm">
         {t.ntcRef} {n.ref} · {n.issued_on ? `${t.ntcIssuedOn} ${fmtDay(n.issued_on, lang)}` : `${t.ntcPublished} ${fmtDay(n.published_at, lang)}`}
-        {n.closes_at ? ` · ${t.ntcCloses} ${fmtDay(n.closes_at, lang)}` : ""}{n.is_demo ? ` · ${t.ntcSample}` : ""}
+        {n.closes_at ? ` · ${t.ntcCloses} ${fmtDay(n.closes_at, lang)}` : ""}
       </p>
       {!withdrawn && <ListingNote n={n} t={t} />}
       <div className="flex flex-wrap gap-8">

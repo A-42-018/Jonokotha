@@ -1,3 +1,4 @@
+import { messagingReady } from "@/lib/channels-api";
 import Link from "next/link";
 import { HelpIcon } from "@/components/help/HelpParts";
 import SupportForm from "@/components/SupportForm";
@@ -16,7 +17,7 @@ export default async function Contact(props?: { searchParams?: Promise<{ [key: s
   const access = (await props?.searchParams)?.kind === "access";
   const links = [
     { href: "/help", label: t.hpTitle },
-    ...(FLAGS.channels ? [{ href: "/help/channels", label: t.chnTitle }] : []),
+    ...(FLAGS.channels && messagingReady() ? [{ href: "/help/channels", label: t.chnTitle }] : []),
     { href: "/privacy", label: t.hpPrivacyLink },
   ];
   return (

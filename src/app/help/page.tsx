@@ -93,7 +93,6 @@ export default async function Help() {
           </div>
           <div className="lg:hidden">{contact}</div>
           <div className="flex flex-wrap gap-x-4">
-            <Link href="/demo" className={more}>{t.hrDemo}</Link>
             <Link href="/privacy" className={more}>{t.hpPrivacyLink}</Link>
           </div>
         </div>

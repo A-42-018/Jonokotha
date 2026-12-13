@@ -3,6 +3,9 @@ import { HelpIcon } from "@/components/help/HelpParts";
 import { buttonClass } from "@/components/ui/Button";
 import { dict, getLang } from "@/lib/i18n";
 import { PUBLIC_METRICS } from "@/lib/metrics";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("mxTitle");
 
 export default async function Metrics() {
   const t = dict[await getLang()];
@@ -17,7 +20,7 @@ export default async function Metrics() {
       </div>
       <section aria-labelledby="mx-rules" className="jk-mint rounded-2xl px-4 py-3">
         <h2 id="mx-rules" className="flex items-center gap-2 font-semibold"><HelpIcon name="shield" className="size-5" />{t.b5MxRules}</h2>
-        <ul className="mt-1 list-disc space-y-1 ps-5 text-sm"><li>{t.mxNoRank}</li><li>{t.mxSmall}</li><li>{t.mxSample}</li></ul>
+        <ul className="mt-1 list-disc space-y-1 ps-5 text-sm"><li>{t.mxNoRank}</li><li>{t.mxSmall}</li></ul>
       </section>
       <div className="grid gap-4 sm:grid-cols-2">
         {PUBLIC_METRICS.map((m) => (

@@ -23,6 +23,6 @@ export function demoHeatmap(category: string | null, days = 30, cellM = 1000): H
   return {
     cells: shown.map((c) => ({ lat: c.lat, lng: c.lng, count: c.count, top_category: [...c.cats].sort((a, b) => b[1] - a[1])[0][0], previous_period_count: null, emerging: false })),
     cells_hidden: all.length - shown.length, min_group_size: MIN_GROUP, cell_size_m: cellM, period_days: days, category, generated_at: ago(0),
-    definition: "Sample data: invented example reports counted in square cells.", is_sample: true,
+    definition: "Reports counted in square cells.", is_sample: true,
   };
 }

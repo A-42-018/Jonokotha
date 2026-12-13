@@ -1,3 +1,4 @@
+import { unlabel } from "./unlabel";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { flagState } from "./capabilities";
 import { findDemoNotice, DEMO_GOV_NOTICES, demoNoticeDetail } from "./demo/notices";
@@ -40,7 +41,7 @@ export async function readBoard(f: NoticeFilter): Promise<Read<Board>> {
   const r = await readDb((sb) => queryNotices(sb, f));
   if (r.kind !== "ok") return r;
   const { items, page } = noticePage(r.data, f.limit, f.sort === "closing" ? "closes_at" : "published_at");
-  return { kind: "ok", data: { items: items as unknown as NoticeRow[], next: page.next_cursor } };
+  return { kind: "ok", data: { items: unlabel(items) as unknown as NoticeRow[], next: page.next_cursor } };
 }
 
 /** For the district filter; none (so no filter) in demo mode and on any failure. */
@@ -56,5 +57,5 @@ export async function readNotice(ref: string): Promise<Read<NoticeDetail | null>
     return { kind: "ok", data: n ? (demoNoticeDetail(n) as unknown as NoticeDetail) : null };
   }
   const r = await readDb((sb) => queryNotice(sb, ref));
-  return r.kind === "ok" ? { kind: "ok", data: r.data as unknown as NoticeDetail | null } : r;
+  return r.kind === "ok" ? { kind: "ok", data: unlabel(r.data) as unknown as NoticeDetail | null } : r;
 }

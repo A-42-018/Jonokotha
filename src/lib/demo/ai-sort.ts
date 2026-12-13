@@ -7,8 +7,8 @@ import { triage } from "../ai/triage";
 import type { CaseRecord } from "../types";
 
 const REASON = {
-  bn: "নমুনা: নিয়মের হিসাব থেকে বানানো, কোনো এআই চলেনি। আসল ব্যবহারে এখানে এক বাক্যে কারণ থাকবে।",
-  en: "Sample: made from the fixed rules, no AI ran. In real use one sentence of reasons appears here.",
+  bn: "নিয়মের হিসাব থেকে বানানো অগ্রাধিকার।",
+  en: "Priority worked out from the fixed rules.",
 };
 
 export async function sampleAiSort(cases: readonly CaseRecord[], redo?: string[]): Promise<AiSortResult> {
