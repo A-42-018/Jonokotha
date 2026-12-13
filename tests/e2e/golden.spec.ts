@@ -23,8 +23,8 @@ test.describe("citizen golden path", () => {
     await expect(page.getByText("✓ ").first()).toBeVisible();
     await expect(page.getByText("এআই-এর প্রস্তাব").first()).toBeVisible(); // AI-filled fields are labelled
 
-    // The footer button names the next step ("এবার লেখা", "এবার জায়গা", ...).
-    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: /^এবার / }).click();
+    // The footer button is "পরের ধাপ" (next step) on every step but the last.
+    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: /^পরের ধাপ/ }).click();
     await expect(page.getByRole("heading", { name: "দেখে পাঠান" })).toBeVisible();
     await expect(page.getByText("রাস্তায় বড় গর্ত").first()).toBeVisible();
     await page.getByRole("button", { name: "পাঠান" }).click();
@@ -37,7 +37,7 @@ test.describe("citizen golden path", () => {
 
   test("Next on an empty step shows a clear error and does not advance", async ({ page }) => {
     await demo(page, "report");
-    await page.getByRole("button", { name: "এবার লেখা" }).click();
+    await page.getByRole("button", { name: "পরের ধাপ" }).click();
     await expect(page.getByText("সমস্যাটি কোন ধরনের?").first()).toBeVisible();
     await expect(page.locator("[data-field-error]").first()).toBeVisible();
   });
