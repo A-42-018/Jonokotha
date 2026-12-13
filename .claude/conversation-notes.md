@@ -264,3 +264,4 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-13: "Keep the demo functions only in settings". Outcome: passed to audit-fixes session.
 - 2026-12-13: "Remove the section too from mobile view" (notice strip). Outcome: passed to audit-fixes session.
 - 2026-12-13: "Yes, merge and push" (audit fixes).
+- 2026-12-14 (ui-fixes branch): "fix it, its vibrating while i scrolling" (floating help, mic and settings buttons, with screenshots). Outcome: removed the scroll-driven dodge that moved the Dadu help button and the settings tab; they now stay put (DaduLauncher.tsx, QuickSettings.tsx). Checked in the browser at 1440 px (stable through a 6650 px scroll); phone width hides these buttons by design.
