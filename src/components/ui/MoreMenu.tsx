@@ -39,14 +39,14 @@ export default function MoreMenu({ path, all = false, isStaff = false, workRole 
       </button>
       {open && (
         <ul id={id} aria-label={t.navMoreAria} className="absolute end-0 z-40 mt-1 max-h-[65vh] w-56 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 text-base text-foreground shadow-lg">
+          {/* First, so a person who cannot read this language finds it without scrolling. Route handler (sets the cookie, redirects back), so a plain anchor is intended. */}
+          {all && <li className="border-b border-slate-200 sm:hidden"><a href="/lang" aria-label={t.navLangSwitch} className={cx(row, "font-semibold")}>{t.switchLang}</a></li>}
           {squeezed.map((i) => (
             <li key={i.href} className="xl:hidden"><Link href={i.href} aria-current={isActivePath(path, i.href) ? "page" : undefined} onClick={() => setOpen(false)} className={row}>{i.label}</Link></li>
           ))}
           {items.map((i) => (
             <li key={i.href}><Link href={i.href} aria-current={isActivePath(path, i.href) ? "page" : undefined} onClick={() => setOpen(false)} className={row}>{i.label}</Link></li>
           ))}
-          {/* Route handler (sets the cookie, redirects back), so a plain anchor is intended. */}
-          {all && <li className="border-t border-slate-200 sm:hidden"><a href="/lang" aria-label={t.navLangSwitch} className={row}>{t.switchLang}</a></li>}
         </ul>
       )}
     </div>

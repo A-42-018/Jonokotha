@@ -100,6 +100,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={lang} className={`${headBangla.variable} ${latin.variable} ${latinHead.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col">
         <I18nProvider lang={lang} dicts={{ [lang]: rootDict(lang) }}>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-white focus:px-4 focus:font-semibold focus:text-civic focus:shadow-lg focus:outline-2 focus:outline-civic">{t.skipToContent}</a>
         {inDemo && <DemoBanner text={demoText.banner[lang]} short={demoText.short[lang]} staff={demoText.staff[lang]} staffShort={demoText.staffShort[lang]} gallery={demoText.gallery[lang]} exit={demoText.exit[lang]} />}
         <AccessToolbar />
         <QuickSettingsLazy />
