@@ -14,25 +14,25 @@ import { fetchMyId } from "@/lib/office-api";
 import { assignQuestion, fetchOfficeQuestions, replyToQuestion, type OfficeQuestion } from "@/lib/office-workspace-api";
 import Boundary, { label, saveError } from "./Boundary";
 
-export default function QuestionsInbox() {
-  return <QueryProvider><Inner /></QueryProvider>;
+export default function QuestionsInbox({ readOnly = false }: { readOnly?: boolean }) {
+  return <QueryProvider><Inner readOnly={readOnly} /></QueryProvider>;
 }
 
-function Inner() {
+function Inner({ readOnly }: { readOnly: boolean }) {
   const t = useT();
   const q = useQuery({ queryKey: ["office-questions"], queryFn: fetchOfficeQuestions, retry: false });
   const me = useQuery({ queryKey: ["my-id"], queryFn: fetchMyId, retry: false });
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted">{t.owQAssignOther}</p>
+      <p className="text-sm text-muted">{readOnly ? t.oaReadOnly : t.owQAssignOther}</p>
       <Boundary q={q} isEmpty={(d) => d.length === 0} emptyTitle={t.owQEmpty}>
-        {(rows) => <ul className="space-y-3">{rows.map((r) => <li key={r.ref}><Item q={r} myId={me.data} /></li>)}</ul>}
+        {(rows) => <ul className="space-y-3">{rows.map((r) => <li key={r.ref}><Item q={r} myId={me.data} readOnly={readOnly} /></li>)}</ul>}
       </Boundary>
     </div>
   );
 }
 
-function Item({ q, myId }: { q: OfficeQuestion; myId?: string }) {
+function Item({ q, myId, readOnly }: { q: OfficeQuestion; myId?: string; readOnly: boolean }) {
   const t = useT();
   const lang = useLang();
   const toast = useToast();
@@ -54,7 +54,7 @@ function Item({ q, myId }: { q: OfficeQuestion; myId?: string }) {
     onSuccess: () => { toast("success", t.owSaved); setText(""); setKey(crypto.randomUUID()); void qc.invalidateQueries({ queryKey: ["office-thread", q.ref] }); void qc.invalidateQueries({ queryKey: ["office-questions"] }); },
     onError: (e) => toast("error", saveError(t, e)),
   });
-  const canAssign = !!myId && (mine || !q.assigned_to);
+  const canAssign = !readOnly && !!myId && (mine || !q.assigned_to);
   return (
     <article className="space-y-2 rounded-2xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -80,11 +80,11 @@ function Item({ q, myId }: { q: OfficeQuestion; myId?: string }) {
               </section>
             )}
           </Boundary>
-          <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (text.trim().length < 10) { setErr(t.owQReplyShort); return; } setErr(""); reply.mutate(); }}>
+          {!readOnly && <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (text.trim().length < 10) { setErr(t.owQReplyShort); return; } setErr(""); reply.mutate(); }}>
             <Textarea label={t.owQReply} value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={2000} error={err || undefined} />
             <p className="text-sm text-muted">{t.owPublicWarn}</p>
             <Button type="submit" disabled={reply.isPending}>{t.owQReplySend}</Button>
-          </form>
+          </form>}
         </div>
       )}
     </article>

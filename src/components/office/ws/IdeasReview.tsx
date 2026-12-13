@@ -15,21 +15,21 @@ import { decideIdea, decisionNeedsNote, fetchIdeasForReview, IDEA_DECISIONS, typ
 import IdeaLinksOffice from "./IdeaLinksOffice";
 import Boundary, { label, saveError } from "./Boundary";
 
-export default function IdeasReview({ constituency }: { constituency: string }) {
-  return <QueryProvider><Inner constituency={constituency} /></QueryProvider>;
+export default function IdeasReview({ constituency, readOnly = false }: { constituency: string; readOnly?: boolean }) {
+  return <QueryProvider><Inner constituency={constituency} readOnly={readOnly} /></QueryProvider>;
 }
 
-function Inner({ constituency }: { constituency: string }) {
+function Inner({ constituency, readOnly }: { constituency: string; readOnly: boolean }) {
   const t = useT();
   const q = useQuery({ queryKey: ["office-ideas", constituency], queryFn: () => fetchIdeasForReview(constituency), retry: false });
   return (
     <Boundary q={q} isEmpty={(d) => d.length === 0} emptyTitle={t.owIdeasEmpty}>
-      {(rows) => <ul className="space-y-3">{rows.map((r) => <li key={r.ref}><Row constituency={constituency} idea={r} /></li>)}</ul>}
+      {(rows) => <ul className="space-y-3">{rows.map((r) => <li key={r.ref}><Row constituency={constituency} idea={r} readOnly={readOnly} /></li>)}</ul>}
     </Boundary>
   );
 }
 
-function Row({ constituency, idea }: { constituency: string; idea: ApiIdea }) {
+function Row({ constituency, idea, readOnly }: { constituency: string; idea: ApiIdea; readOnly: boolean }) {
   const t = useT();
   const lang = useLang();
   const toast = useToast();
@@ -60,7 +60,7 @@ function Row({ constituency, idea }: { constituency: string; idea: ApiIdea }) {
       <h2 className="jk-h2">{i.title}</h2>
       <p className="whitespace-pre-line text-muted">{i.summary}</p>
       {i.reason && <p className="text-sm"><span className="font-medium">{t.owIdeaReason}:</span> {i.reason}</p>}
-      <form className="space-y-2 border-t border-line pt-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      {readOnly ? <p className="border-t border-line pt-3 text-sm text-muted">{t.oaReadOnly}</p> : <><form className="space-y-2 border-t border-line pt-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <Select label={t.owIdeaDecision} value={d} onChange={(e) => setD(e.target.value as IdeaDecision)}
           options={IDEA_DECISIONS.map((x) => ({ value: x, label: label(t, "owDecision_", x) }))} />
         <Textarea label={t.owIdeaReason} hint={t.owIdeaReasonHint} value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} error={err || undefined} optional={!decisionNeedsNote(d) && !pastThreshold} />
@@ -68,6 +68,7 @@ function Row({ constituency, idea }: { constituency: string; idea: ApiIdea }) {
         <Button type="submit" disabled={m.isPending}>{t.owIdeaSubmit}</Button>
       </form>
       <IdeaLinksOffice idea={idea.ref} />
+      </>}
     </article>
   );
 }

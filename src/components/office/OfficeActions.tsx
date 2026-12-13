@@ -80,7 +80,7 @@ export default function OfficeActions({ cref, status, enabled = OFFICE_ACTIONS, 
           ))}
         </div>
       ) : (
-        <p className="text-sm text-muted"><span aria-hidden>✓ </span>{t.oaNoActions}</p>
+        <p className="text-sm text-muted"><span aria-hidden>{enabled.length ? "✓ " : "🔒 "}</span>{enabled.length ? t.oaNoActions : t.oaNoRights}</p>
       )}
 
       <Dialog

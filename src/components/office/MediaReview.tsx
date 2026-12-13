@@ -15,11 +15,11 @@ type Reviewed = PublicMedia & { visibility?: string; moderation_status?: string 
 const NONE: MediaChecklist = { no_bystanders: false, no_children: false, no_plates: false, sound_ok: false };
 
 /** The case page of the office shows every ready photo and video of the case with its status, and lets staff approve for the office, approve for everyone (a video needs the four ticks) or reject (E5, E6). */
-export default function MediaReview({ cref }: { cref: string }) {
-  return <QueryProvider><Inner cref={cref} /></QueryProvider>;
+export default function MediaReview({ cref, readOnly = false }: { cref: string; readOnly?: boolean }) {
+  return <QueryProvider><Inner cref={cref} readOnly={readOnly} /></QueryProvider>;
 }
 
-function Inner({ cref }: { cref: string }) {
+function Inner({ cref, readOnly }: { cref: string; readOnly: boolean }) {
   const t = useT();
   const lang = useLang();
   const qc = useQueryClient();
@@ -51,7 +51,7 @@ function Inner({ cref }: { cref: string }) {
                 <li key={m.id} className="space-y-2 border-t border-line pt-3 first:border-0 first:pt-0">
                   <p className="text-sm font-medium">{fillNum(video ? t.omdVideoLabel : t.omdPhotoLabel, { n: i + 1 }, lang)} <span className="ml-1 rounded bg-slate-100 px-2 py-0.5 text-xs">{chip(m)}</span> <span className="rounded bg-slate-100 px-2 py-0.5 text-xs">{vis(m)}</span></p>
                   <div className="max-w-md"><MediaGallery items={[m]} refId={cref} signedIn /></div>
-                  {video && (
+                  {video && !readOnly && (
                     <fieldset className="space-y-1 text-sm">
                       <legend className="font-medium">{t.omdChecklistTitle}</legend>
                       {([["no_bystanders", t.omdCkBystanders], ["no_children", t.omdCkChildren], ["no_plates", t.omdCkPlates], ["sound_ok", t.omdCkSound]] as const).map(([k, label]) => (
@@ -59,11 +59,11 @@ function Inner({ cref }: { cref: string }) {
                       ))}
                     </fieldset>
                   )}
-                  <div className="flex flex-wrap gap-2">
+                  {!readOnly && <div className="flex flex-wrap gap-2">
                     <Button variant="secondary" loading={save.isPending} onClick={() => save.mutate({ id: m.id, vis: "office", status: "approved" })}>{t.omdApproveOffice}</Button>
                     <Button variant="success" loading={save.isPending} onClick={() => (video && !all ? setNote({ ok: false, text: t.omdNeedsChecklist }) : save.mutate({ id: m.id, vis: "public", status: "approved", list: video ? list : undefined }))}>{t.omdApprovePublic}</Button>
                     <Button variant="danger" loading={save.isPending} onClick={() => save.mutate({ id: m.id, vis: "private", status: "rejected" })}>{t.omdReject}</Button>
-                  </div>
+                  </div>}
                 </li>
               );
             })}

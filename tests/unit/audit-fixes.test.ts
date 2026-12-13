@@ -1,0 +1,45 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { simulate } from "@/lib/demo-sim";
+import type { Actor } from "@/lib/auth";
+import type { ChatResponse } from "@/lib/helper/types";
+import { caseRights } from "@/lib/office-actions";
+import { officeArea } from "@/lib/office-page";
+
+afterEach(() => { document.cookie = "jk_demo=; path=/; max-age=0"; });
+
+const actor = (officeRole: Actor["offices"][number]["officeRole"]): Actor => ({ id: "me", role: "staff", aal: "aal1", offices: [{ constituencyId: "c1", constituencyKey: "demo-1", officeRole }] });
+
+describe("what each office role is offered on a case", () => {
+  const issue = { constituencyId: "c1", assignedTo: "me" };
+  it("gives the manager every action", () => {
+    expect(caseRights(actor("office_manager"), issue)).toEqual({ actions: ["acknowledge", "request_info", "refer", "resolve"], assign: true, update: true });
+  });
+  it("gives the MP none, so no button can end in a refusal", () => {
+    expect(caseRights(actor("mp"), issue)).toEqual({ actions: [], assign: false, update: false });
+  });
+  it("gives a case officer only what their assigned case allows", () => {
+    expect(caseRights(actor("case_officer"), issue)).toEqual({ actions: ["request_info"], assign: false, update: true });
+    expect(caseRights(actor("case_officer"), { ...issue, assignedTo: "other" })).toEqual({ actions: [], assign: false, update: false });
+  });
+  it("gives nothing for another office's case", () => {
+    expect(caseRights(actor("office_manager"), { constituencyId: "c2", assignedTo: null }).actions).toEqual([]);
+  });
+});
+
+describe("staff pages work on the person's own office", () => {
+  it("ignores a picked area that is not one of their offices", () => {
+    expect(officeArea(["bd-010"], "bd-001")).toBe("bd-010");
+    expect(officeArea(["bd-010", "bd-011"], "bd-011")).toBe("bd-011");
+  });
+});
+
+describe("demo mode answers instead of the server", () => {
+  it("lets Mina answer a question", async () => {
+    const r = await simulate("/helper/chat", { method: "POST", body: { messages: [{ role: "user", text: "how do I report a problem" }], lang: "en", page: "/", voice: false } });
+    expect((r?.data as ChatResponse).blocks.length).toBeGreaterThan(0);
+  });
+  it("answers the paper scan and the opened-by list", async () => {
+    expect((await simulate("/ai/read-paper", { method: "POST", form: true }))?.data).toMatchObject({ available: true, legible: "all" });
+    expect((await simulate("/issues/JKD-2026-1001/openers", { method: "GET" }))?.data).toMatchObject({ roles: expect.any(Array) });
+  });
+});
