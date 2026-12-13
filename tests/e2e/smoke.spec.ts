@@ -89,9 +89,9 @@ test.describe("phase 2 public pages", () => {
     await page.route("**/api/v1/constituencies/demo-1/responsiveness", (r) => r.fulfill(ok({ constituency: "demo-1", is_sample: true, from: "2026-10-01", to: "2026-10-31", received: 10, answered: 7, pending: 3, median_hours_to_first_response: 52, method_url: "/mp/method", note: "" })));
     await page.route("**/api/v1/representatives/unknown", (r) => r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ code: "not_found", message: "x", field_errors: {}, request_id: "t" }) }));
     await page.goto("/mp");
-    await page.getByLabel("আপনার এলাকা বা ওয়ার্ডের নাম লিখুন").fill("ওয়ার্ড ৩");
+    await page.getByLabel("আপনার জেলা বা আসনের নাম লিখুন").fill("ওয়ার্ড ৩");
     await expect(page.getByRole("heading", { name: "নমুনা এমপি ১" })).toBeVisible();
-    await page.getByLabel("আপনার এলাকা বা ওয়ার্ডের নাম লিখুন").fill("ওয়ার্ড ৫");
+    await page.getByLabel("আপনার জেলা বা আসনের নাম লিখুন").fill("ওয়ার্ড ৫");
     await expect(page.getByText(/২টি নির্বাচনী এলাকার/)).toBeVisible();
     await page.goto(`/mp/${ID}`);
     await expect(page.getByText("সময়কাল:")).toBeVisible();
