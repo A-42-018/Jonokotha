@@ -100,13 +100,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={lang} className={`${headBangla.variable} ${latin.variable} ${latinHead.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col">
         <I18nProvider lang={lang} dicts={{ [lang]: rootDict(lang) }}>
-        {inDemo && <DemoBanner text={demoText.banner[lang]} gallery={demoText.gallery[lang]} exit={demoText.exit[lang]} />}
+        {inDemo && <DemoBanner text={demoText.banner[lang]} short={demoText.short[lang]} staff={demoText.staff[lang]} staffShort={demoText.staffShort[lang]} gallery={demoText.gallery[lang]} exit={demoText.exit[lang]} />}
         <AccessToolbar />
         <QuickSettingsLazy />
         <TopNav
           isStaff={isStaff}
           userId={userId}
           workRole={workRole}
+          voice={voiceNav}
+          demo={inDemo ? { gallery: demoText.gallery[lang], exit: demoText.exit[lang] } : null}
           picker={
             <ConstituencyPicker
               selected={await areaPromise}
