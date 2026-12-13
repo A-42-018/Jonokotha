@@ -19,6 +19,7 @@ import SamePhotoHint from "@/components/office/SamePhotoHint";
 import { readReferral } from "@/lib/referral";
 import { getCase } from "@/lib/store";
 import { guardStaff } from "@/lib/guard";
+import { HOME, homeRoles } from "@/lib/landing";
 
 export default async function Case({ params }: PageProps<"/office/[ref]">) {
   const { ref } = await params;
@@ -35,10 +36,13 @@ export default async function Case({ params }: PageProps<"/office/[ref]">) {
   const rights = caseRights(actor, { constituencyId: mine.constituency_id, assignedTo: mine.assigned_to });
   const referral = await readReferral(sb, ref);
   const agency = AGENCIES.find((a) => a.id === c.ai.agencyId);
+  // "Back" goes to this person's own start page: a liaison or officer has no office overview.
+  const role = actor ? homeRoles({ platformRole: actor.role, offices: actor.offices.map((o) => o.officeRole) })[0] : undefined;
+  const home = role && role !== "admin" && role !== "moderator" ? HOME[role] : "/office";
   return (
     <CaseFrame
       t={t}
-      back={<Link href="/office" className="inline-flex min-h-11 items-center text-civic underline focus-visible:outline-2 focus-visible:outline-civic">← {t.back}</Link>}
+      back={<Link href={home} className="inline-flex min-h-11 items-center text-civic underline focus-visible:outline-2 focus-visible:outline-civic">← {t.back}</Link>}
       header={(
         <header className="space-y-2">
           <h1 className="break-words jk-h1">{c.title}</h1>

@@ -22,7 +22,25 @@ export const HOME: Record<HomeRole | "citizen", string> = {
   agency_liaison: "/office/agency",
 };
 
-export interface Who { platformRole: PlatformRole; offices: readonly OfficeRole[] }
+export const PUBLISHER_HOME = "/publish";
+
+export interface Who { platformRole: PlatformRole; offices: readonly OfficeRole[]; /** Holds an active publisher membership of a government body. */ publisher?: boolean }
+
+/** The office pages of the two narrow jobs; an MP, an office manager and an admin see the whole office. The side menu and the page guard both use this. */
+const OFFICE_PAGES: Partial<Record<OfficeRole, readonly string[]>> = {
+  case_officer: ["/office", "/office/mine", "/office/issues", "/office/map", "/office/help"],
+  agency_liaison: ["/office/agency", "/office/help"],
+};
+/** One case (/office/JK-…): every office role may open it, and the page shows only what the database lets them read and do. */
+const CASE_PATH = /^\/office\/[A-Z]{2,}-/;
+
+/** May this account open this office page? A UI and guard rule only: the database decides what the page can read or change. */
+export function mayOpenOfficePage(w: Who, path: string): boolean {
+  if (w.platformRole === "admin") return true;
+  if (w.platformRole !== "staff") return false;
+  if (CASE_PATH.test(path)) return w.offices.length > 0;
+  return w.offices.some((r) => !OFFICE_PAGES[r] || OFFICE_PAGES[r]!.includes(path));
+}
 
 /** The working roles this account really holds, highest first. Empty for a plain citizen. */
 export function homeRoles(w: Who): HomeRole[] {
@@ -42,7 +60,7 @@ export function canOpen(w: Who, to: string): boolean {
   const p = pathOf(to);
   if (under(p, "/admin/moderation")) return w.platformRole === "admin" || w.platformRole === "moderator";
   if (under(p, "/admin")) return w.platformRole === "admin";
-  if (under(p, "/office")) return w.platformRole === "admin" || (w.platformRole === "staff" && w.offices.length > 0);
+  if (under(p, "/office")) return mayOpenOfficePage(w, p);
   return true;
 }
 
@@ -69,7 +87,8 @@ export function resolveLanding(w: Who, next?: string | null, as?: string | null)
   if (picked) return { kind: "go", to: HOME[picked] };
   const options: { role: HomeRole; to: string }[] = [];
   for (const role of roles) if (!options.some((o) => o.to === HOME[role])) options.push({ role, to: HOME[role] });
-  if (options.length === 0) return { kind: "go", to: HOME.citizen };
+  // A publisher has no office home; the publishing pages are their workplace.
+  if (options.length === 0) return { kind: "go", to: w.publisher ? PUBLISHER_HOME : HOME.citizen };
   if (options.length === 1) return { kind: "go", to: options[0].to };
   return { kind: "choose", options };
 }
