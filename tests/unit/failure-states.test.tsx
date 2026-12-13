@@ -22,6 +22,8 @@ describe("failureKind", () => {
     expect(failureKind({ status: 503 }, true)).toBe("server");
     expect(failureKind({ status: 422 }, true)).toBe("other");
     expect(failureKind(new Error("x"), true)).toBe("other");
+    // A bug in the page is not "no internet".
+    expect(failureKind(new TypeError("Cannot read properties of undefined (reading 'map')"), true)).toBe("other");
   });
 });
 
