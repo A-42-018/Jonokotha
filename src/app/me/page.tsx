@@ -8,6 +8,9 @@ import Card from "@/components/ui/Card";
 import { fill } from "@/components/ui/cx";
 import { dict, getLang } from "@/lib/i18n";
 import { getArea } from "@/lib/constituency-server";
+import { demoMyReports } from "@/lib/demo/home";
+import { demoText } from "@/lib/demo/text";
+import { demoOn } from "@/lib/demo-mode-server";
 import { fmtNum } from "@/lib/format";
 import { listMyReports, parseFilter, parsePage, type MyReport } from "@/lib/my-reports";
 import { myFollows, myIdeas, myQuestionList, myRecentActions, officeArea, officeToday, supportTotal } from "@/lib/profile-data";
@@ -31,6 +34,16 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
   const now = clock();
   const cu = await currentUser().catch(() => null);   // Supabase not configured: signed out
   const user = cu?.user ?? null;
+
+  if ((!cu || !user) && (await demoOn())) {
+    return (
+      <div className="mx-auto max-w-[62rem] space-y-4">
+        <h1 className="jk-h1">{t.meTitle}</h1>
+        <Card title={demoText.account[lang]}><p className="text-muted">{demoText.accountNote[lang]}</p></Card>
+        <CitizenPanel tab={parseTab(sp.tab, CITIZEN_TABS)} reports={demoMyReports(lang)} reportsFailed={false} filter={parseFilter(sp.status)} page={parsePage(sp.page)} follows={[]} ideas={[]} questions={[]} t={t} lang={lang} />
+      </div>
+    );
+  }
 
   if (!cu || !user) {
     return (
