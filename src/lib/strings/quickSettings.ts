@@ -1,6 +1,6 @@
 import { pair } from "./pair";
 
-/** The floating quick-settings tab on the right edge: its button, panel title, the move hint and the link to all settings. */
+/** Quick settings (the desktop tab and the header tools button on phones): its button, panel title, the move hint and the link to all settings. */
 export const quickSettings = pair(
   {
     qsOpen: "দ্রুত সেটিংস",
@@ -9,6 +9,7 @@ export const quickSettings = pair(
     qsColours: "পাতার রং",
     qsAll: "সব সেটিংস",
     qsClose: "বন্ধ করুন",
+    qsTools: "সহায়তা ও সেটিংস",
   },
   {
     qsOpen: "Quick settings",
@@ -17,5 +18,6 @@ export const quickSettings = pair(
     qsColours: "Page colours",
     qsAll: "All settings",
     qsClose: "Close",
+    qsTools: "Help and settings",
   },
 );
