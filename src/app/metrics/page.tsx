@@ -3,6 +3,9 @@ import { HelpIcon } from "@/components/help/HelpParts";
 import { buttonClass } from "@/components/ui/Button";
 import { dict, getLang } from "@/lib/i18n";
 import { PUBLIC_METRICS } from "@/lib/metrics";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("mxTitle");
 
 export default async function Metrics() {
   const t = dict[await getLang()];

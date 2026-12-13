@@ -4,6 +4,9 @@ import { demoOn } from "@/lib/demo-mode-server";
 import { fmtDate, fmtDay } from "@/lib/format";
 import { dict, getLang } from "@/lib/i18n";
 import { currentUser } from "@/lib/supabase/server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("fpOcPublicTitle");
 
 export const dynamic = "force-dynamic";
 

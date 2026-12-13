@@ -4,6 +4,9 @@ import { HelpIcon } from "@/components/help/HelpParts";
 import { R2 } from "@/lib/flags-r2";
 import { dict, getLang } from "@/lib/i18n";
 import { VOLUNTEER_RULES } from "@/lib/release2";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("r2AsConsentTitle");
 
 /** The paper consent sheet (F8.3): print it, read it aloud, and keep the signed copy. Texts are drafts until counsel and a native reviewer sign them off. */
 export default async function Consent() {

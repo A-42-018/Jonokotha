@@ -8,6 +8,9 @@ import { dict, getLang } from "@/lib/i18n";
 import { readMpWorks } from "@/lib/mp-works-read";
 import { byMonth, isLate, tabOf, TABS, worksOf } from "@/lib/mp-works-view";
 import { safeHref } from "@/lib/safe";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("navFindMp");
 
 export const dynamic = "force-dynamic";
 const link = "inline-flex min-h-11 items-center text-civic underline";

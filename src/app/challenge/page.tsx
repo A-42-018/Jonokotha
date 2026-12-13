@@ -2,6 +2,9 @@ import ChallengeForm from "@/components/ChallengeForm";
 import LegalMeta from "@/components/LegalMeta";
 import { dict, getLang } from "@/lib/i18n";
 import { SUPPORT_EMAIL } from "@/lib/legal";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("chTitle");
 
 export default async function Challenge({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   const lang = await getLang();

@@ -7,6 +7,9 @@ import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import { readBody, readBodyNotices, readHolder, readStats } from "@/lib/gov-public-api";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("gvpTitle");
 
 export const dynamic = "force-dynamic";
 const clock = () => new Date();
