@@ -13,6 +13,9 @@ import VisionCard from "@/components/vision/VisionCard";
 import { HomeFaq, TrustBand } from "@/components/citizen/TrustBlocks";
 import { AreaRepCard, ExploreLinks, HomeSnapshot, PopularIdeas, SolvedCounter } from "@/components/citizen/HomeBlocks";
 import { getArea, getConstituencyId } from "@/lib/constituency-server";
+import { demoHome } from "@/lib/demo/home";
+import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
+import { demoOn } from "@/lib/demo-mode-server";
 import { loadDisasterMode, type DisasterMode } from "@/lib/disaster";
 import { dict, getLang } from "@/lib/i18n";
 import { nowMs } from "@/lib/explore";
@@ -29,7 +32,8 @@ import type { CaseRecord } from "@/lib/types";
 export default async function Home({ searchParams }: PageProps<"/">) {
   const lang = await getLang();
   const t = dict[lang];
-  const area = await getArea();
+  const demo = await demoOn();
+  const area = demo ? { ...DEMO_CONSTITUENCY, sample: true, vacant: false } : await getArea();
   const areaName = lang === "bn" ? area.nameBn : area.nameEn;
   const trackError = (await searchParams).track === "invalid";
 
@@ -42,7 +46,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   let rep: Loaded<HomeRep | null> = { ok: false };
   let solved: Loaded<number> = { ok: false };
   let disaster: DisasterMode | null = null;
-  try {
+  if (demo) {
+    const d = demoHome(lang);
+    cases = d.cases;
+    snap = { ok: true, data: d.snapshot };
+    ideas = { ok: true, data: d.ideas };
+    rep = { ok: true, data: d.rep };
+    solved = { ok: true, data: d.solved };
+  } else try {
     const { sb, user, isStaff: staff } = await currentUser();
     isStaff = staff;
     signedIn = !!user;
@@ -54,7 +65,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="space-y-10 lg:space-y-14">
-      <NoticeStrip t={t} lang={lang} constituency={(await getConstituencyId()) ?? area.id} />
+      <NoticeStrip t={t} lang={lang} constituency={demo ? area.id : (await getConstituencyId()) ?? area.id} />
       {disaster && <DisasterBanner t={t} lang={lang} mode={disaster} />}
       <HomeHero t={t} areaName={areaName} />
       {/* The area at a glance comes straight after the hero, then the three other ways to take part (owner's order). */}
