@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { fmtNum } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
 
 export interface StripItem { ref: string; title: string; lang: "bn" | "en"; kind: string; urgent: boolean; sample: boolean }
 export interface StripLabels { region: string; prev: string; next: string; pause: string; play: string; count: string; all: string; urgent: string; sample: string }
@@ -13,7 +15,7 @@ const watchMotion = (cb: () => void) => { const m = window.matchMedia(QUERY); m.
  * The notice strip (b-strip): one current notice at a time with previous, next and a pause button. It starts paused for a person whose device asks for
  * less motion, and it never animates: the text is replaced, not slid. While it is playing it does not announce changes; paused, it does.
  */
-export default function NoticeStripView({ items, labels }: { items: StripItem[]; labels: StripLabels }) {
+export default function NoticeStripView({ items, labels, lang }: { items: StripItem[]; labels: StripLabels; lang: Lang }) {
   const [i, setI] = useState(0);
   // On the server and before the page is hydrated we assume reduced motion, so nothing moves until the browser says it is fine.
   const reduce = useSyncExternalStore(watchMotion, () => window.matchMedia(QUERY).matches, () => true);
@@ -42,8 +44,8 @@ export default function NoticeStripView({ items, labels }: { items: StripItem[];
       <div className="flex items-center gap-1">
         {many && (
           <>
-            <span className="px-1 text-sm text-muted" aria-hidden>{i + 1}/{items.length}</span>
-            <span className="sr-only">{labels.count.replace("{n}", String(i + 1)).replace("{total}", String(items.length))}</span>
+            <span className="px-1 text-sm text-muted" aria-hidden>{fmtNum(i + 1, lang)}/{fmtNum(items.length, lang)}</span>
+            <span className="sr-only">{labels.count.replace("{n}", fmtNum(i + 1, lang)).replace("{total}", fmtNum(items.length, lang))}</span>
             <button type="button" className={btn} aria-label={labels.prev} onClick={() => setI((x) => (x - 1 + items.length) % items.length)}><span aria-hidden>←</span></button>
             <button type="button" className={btn} aria-label={labels.next} onClick={() => setI((x) => (x + 1) % items.length)}><span aria-hidden>→</span></button>
             <button type="button" className={btn} aria-pressed={!playing} onClick={() => setChosen(!playing)}>{playing ? labels.pause : labels.play}</button>

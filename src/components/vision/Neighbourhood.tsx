@@ -95,7 +95,7 @@ export default function Neighbourhood({ labels, names }: { labels: Labels; names
             data-pin={category}
             aria-pressed={chosen?.[0] === category}
             onClick={() => { setChosen([category, name]); scene.current?.focus(category); }}
-            className="invisible absolute left-0 top-0 whitespace-nowrap rounded-2xl rounded-bl-sm bg-brick px-2.5 py-1 text-xs font-semibold text-white shadow-md focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-white aria-pressed:z-10 aria-pressed:bg-brick-dark sm:text-sm"
+            className="invisible absolute left-0 top-0 inline-flex min-h-11 items-center whitespace-nowrap rounded-2xl rounded-bl-sm bg-brick px-2.5 py-1 text-xs font-semibold text-white shadow-md focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-white aria-pressed:z-10 aria-pressed:bg-brick-dark sm:text-sm"
           >
             {name}
           </button>
