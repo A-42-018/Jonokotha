@@ -44,8 +44,8 @@ describe("Dadu's model layer", () => {
     expect(call.prompt.id).toBe("helper");
     expect(call.input).not.toContain("০১৭১২৩৪৫৬৭৮");
     expect(call.input).toContain("PAGE: /polls");
-    expect(call.input).toMatch(/ALLOWED_PAGES: .*\/report/);
-    expect(call.input).not.toMatch(/ALLOWED_PAGES: .*\/rti/);
+    expect(call.input).toMatch(/ALLOWED_PAGES:\n[\s\S]*\n\/report = /);
+    expect(call.input).not.toMatch(/\n\/rti = /);
   });
   it("lets the model choose the language for Latin letters, and keeps Bangla script in Bangla", async () => {
     ok({ text: "রিপোর্টের পাতায় যান।", known: true, pages: [], follow_ups: [], lang: "bn" });

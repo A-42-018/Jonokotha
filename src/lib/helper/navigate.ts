@@ -9,10 +9,11 @@ import type { Bi, Lang } from "./types";
  * so Dadu never sends anyone to a 404. Staff, admin and developer pages are not in the table. Pure and testable.
  */
 export type Slug = "home" | "report" | "me" | "area" | "projects" | "ideas" | "ideaNew" | "ask" | "mp" | "polls" | "notifications" | "settings" | "help" | "contact" | "about" | "privacy" | "terms" | "accessibility"
+  | "notices" | "askInbox" | "trust" | "login"
   | "consultations" | "commitments" | "priorities" | "budget" | "budgeting" | "openData" | "mpRecords" | "rti" | "volunteer" | "transparency";
 
-export interface Flags { consultations: boolean; commitments: boolean; priorities: boolean; budget: boolean; budgeting: boolean; openData: boolean; mpRecords: boolean; rti: boolean; assisted: boolean }
-export const liveFlags = (): Flags => ({ consultations: FLAGS.consultations, commitments: FLAGS.commitments, priorities: FLAGS.priorities, budget: R2.budget, budgeting: R2.budgeting, openData: R2.openData, mpRecords: R2.mpRecords, rti: R2.rti, assisted: R2.assisted });
+export interface Flags { consultations: boolean; commitments: boolean; priorities: boolean; budget: boolean; budgeting: boolean; openData: boolean; mpRecords: boolean; rti: boolean; assisted: boolean; /** The notice board (a build switch, like the others). Optional so older callers still type-check; missing means off. */ notices?: boolean }
+export const liveFlags = (): Flags => ({ consultations: FLAGS.consultations, commitments: FLAGS.commitments, priorities: FLAGS.priorities, budget: R2.budget, budgeting: R2.budgeting, openData: R2.openData, mpRecords: R2.mpRecords, rti: R2.rti, assisted: R2.assisted, notices: FLAGS.notices });
 
 interface Page { slug: Slug; href: string; label: Bi; /** Phrases (Bangla, after normalisation; English words that stay Latin). Longer phrases win. */ aliases: string[]; signedIn?: boolean; flag?: keyof Flags }
 
@@ -25,7 +26,9 @@ export const PAGES: Page[] = [
   { slug: "ideas", href: "/ideas", label: { bn: "আইডিয়ার পাতা", en: "the ideas page" }, aliases: ["আইডিয়া", "আইডিয়ার পাতা", "সব আইডিয়া"] },
   { slug: "ideaNew", href: "/ideas/new", label: { bn: "নতুন আইডিয়া দেওয়ার পাতা", en: "the new idea page" }, aliases: ["নতুন আইডিয়া", "আইডিয়া দিতে", "আইডিয়া দেওয়া", "আইডিয়া দেওয়ার", "নতুন আইডিয়া দিতে"], signedIn: true },
   { slug: "ask", href: "/ask", label: { bn: "এমপিকে প্রশ্ন করার পাতা", en: "the ask your MP page" }, aliases: ["এমপিকে প্রশ্ন", "এমপির কাছে প্রশ্ন", "প্রশ্ন করতে", "প্রশ্ন করা", "প্রশ্নের পাতা", "ask page"] },
+  { slug: "askInbox", href: "/ask/inbox", label: { bn: "আমার প্রশ্নগুলো", en: "my questions" }, aliases: ["আমার প্রশ্ন", "আমার প্রশ্নগুলো", "প্রশ্নের উত্তর", "my questions"], signedIn: true },
   { slug: "mp", href: "/mp", label: { bn: "এমপি খোঁজার পাতা", en: "find your MP" }, aliases: ["এমপি খুঁজতে", "এমপি খোঁজা", "আমার এমপি", "এমপি", "সংসদ সদস্য", "find mp"] },
+  { slug: "notices", href: "/notices", label: { bn: "নোটিশ বোর্ড", en: "the notice board" }, aliases: ["নোটিশ বোর্ড", "নোটিশ", "সরকারি নোটিশ", "notice board"], flag: "notices" },
   { slug: "polls", href: "/polls", label: { bn: "পোলের পাতা", en: "the polls" }, aliases: ["পোল", "পোলের পাতা", "জনমত"] },
   { slug: "notifications", href: "/notifications", label: { bn: "নোটিফিকেশন", en: "notifications" }, aliases: ["নোটিফিকেশন", "নোটিফিকেশনের পাতা"], signedIn: true },
   { slug: "settings", href: "/settings", label: { bn: "সেটিংস", en: "settings" }, aliases: ["সেটিংস", "ভাষা বদল", "ভাষা বদলাতে", "ডার্ক মোড"] },
@@ -33,6 +36,8 @@ export const PAGES: Page[] = [
   { slug: "contact", href: "/help/contact", label: { bn: "যোগাযোগের পাতা", en: "the contact page" }, aliases: ["যোগাযোগ", "যোগাযোগের পাতা", "যোগাযোগ করতে"] },
   { slug: "about", href: "/about", label: { bn: "জনকথা সম্পর্কে", en: "about Jonokotha" }, aliases: ["জনকথা সম্পর্কে", "সম্পর্কে", "আমাদের সম্পর্কে"] },
   { slug: "privacy", href: "/privacy", label: { bn: "গোপনীয়তা নীতি", en: "the privacy policy" }, aliases: ["গোপনীয়তা", "গোপনীয়তা নীতি", "প্রাইভেসি"] },
+  { slug: "trust", href: "/trust", label: { bn: "এআই ও আপনার তথ্য", en: "AI and your data" }, aliases: ["এআই ও আপনার তথ্য", "এআইয়ের নিয়ম"] },
+  { slug: "login", href: "/login", label: { bn: "লগইন পাতা", en: "the sign in page" }, aliases: ["লগইন পাতা", "সাইন ইন পাতা"] },
   { slug: "terms", href: "/terms", label: { bn: "শর্তাবলি", en: "the terms" }, aliases: ["শর্ত", "শর্তাবলি", "নিয়ম ও শর্ত"] },
   { slug: "accessibility", href: "/accessibility", label: { bn: "সবার ব্যবহারের সুবিধা", en: "accessibility" }, aliases: ["অ্যাক্সেসিবিলিটি", "সবার ব্যবহারের সুবিধা", "সুবিধা বিবৃতি"] },
   { slug: "consultations", href: "/consultations", label: { bn: "মতামতের ডাক", en: "consultations" }, aliases: ["মতামতের ডাক", "মতামত", "কনসালটেশন"], flag: "consultations" },

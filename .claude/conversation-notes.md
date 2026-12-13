@@ -264,3 +264,4 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-13: "Keep the demo functions only in settings". Outcome: passed to audit-fixes session.
 - 2026-12-13: "Remove the section too from mobile view" (notice strip). Outcome: passed to audit-fixes session.
 - 2026-12-13: "Yes, merge and push" (audit fixes).
+- 2026-12-14: "The Jonokata helper is not well trained. I asked some question, but the answer are not relatable." Outcome: session dadu-helper-quality (branch Update/dadu-helper-quality-0534bc, not pushed) found the causes and fixed the keyword brain, search, model input and prompt; diagnosis in docs/aibc/helper-relevance.md. Waiting for the user: 3 to 5 real questions they tried.
