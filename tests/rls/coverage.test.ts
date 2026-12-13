@@ -51,6 +51,8 @@ NT_VIEWS.push("public_area_events");
 NT_TABLES.push("idea_links", "area_event_outcomes");
 NT_VIEWS.push("public_idea_links", "public_event_outcomes");
 NT_VIEWS.push("public_notices", "public_notice_files", "public_notice_areas", "public_board_items");   // NT-N2 (0307)
+NT_TABLES.push("work_orders");   // engineer office (migration 0320): office staff read; engineers go through work_mine()
+NT_VIEWS.push("public_work_progress");
 // Case history, office work and sign-in (migrations 0099-0110). Their rules are tested in tests/db: event-chain, triage-shadow, office-operations, mfa-recovery.
 const OPS_TABLES = ["chain_meta", "issue_chain_heads", "chain_fingerprints", "issue_opens", "triage_shadow", "issue_steps", "mfa_recovery_codes"];
 // AI priority sort (0317): staff of the area read; only audited functions write. Tested in tests/db/ai-priority.test.ts.

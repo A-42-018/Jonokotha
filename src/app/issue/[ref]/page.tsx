@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import IssueView from "@/components/issue/IssueView";
 import GroupDict from "@/components/ui/GroupDict";
@@ -7,9 +8,10 @@ import { issueMetadata } from "@/lib/share";
 import { readReferral } from "@/lib/referral";
 import { getCase } from "@/lib/store";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
-import { demoCaseRecord } from "@/lib/demo/cases";
+import { DEMO_SOLVED_COOKIE, demoCaseRecord } from "@/lib/demo/cases";
 import { isDemoRef } from "@/lib/demo-mode";
 import { demoOn } from "@/lib/demo-mode-server";
+import { workOrdersOn } from "@/lib/work-orders-flag";
 
 /** Open Graph tags so links shared to WhatsApp/Facebook show title, category and area (never the description or reporter). */
 export async function generateMetadata({ params }: PageProps<"/issue/[ref]">): Promise<Metadata> {
@@ -26,7 +28,7 @@ export default async function Issue({ params }: PageProps<"/issue/[ref]">) {
   const lang = await getLang();
   // Simulated demo mode: an example ref is answered from code, never looked up in the database.
   const demo = isDemoRef(ref) && (await demoOn());
-  const c = demo ? demoCaseRecord(ref, lang) : await getCase(sb, ref);
+  const c = demo ? demoCaseRecord(ref, lang, (await cookies()).get(DEMO_SOLVED_COOKIE)?.value) : await getCase(sb, ref);
   if (!c) notFound();
   let signedIn = false;
   try { signedIn = !!(await currentUser()).user || (await demoOn()); } catch { /* signed out */ }
@@ -34,5 +36,6 @@ export default async function Issue({ params }: PageProps<"/issue/[ref]">) {
   const pt = demo ? null : (await sb.from("public_cases").select("public_lat,public_lng").eq("ref", ref).maybeSingle()).data as { public_lat: number | null; public_lng: number | null } | null;
   const place = pt?.public_lat != null && pt.public_lng != null ? { lat: pt.public_lat, lng: pt.public_lng, sample: false } : null;
   // The photo and video strings are page-scoped (see lib/client-dict.ts), so they ride with this page only.
-  return <GroupDict groups={["reportMedia"]}><IssueView c={c} t={dict[lang]} lang={lang} signedIn={signedIn} place={place} referral={signedIn && !demo ? await readReferral(sb, ref) : null} /></GroupDict>;
+  const work = await workOrdersOn(sb);
+  return <GroupDict groups={work ? ["reportMedia", "work"] : ["reportMedia"]}><IssueView c={c} t={dict[lang]} lang={lang} signedIn={signedIn} place={place} work={work} referral={signedIn && !demo ? await readReferral(sb, ref) : null} /></GroupDict>;
 }

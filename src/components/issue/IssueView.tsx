@@ -11,6 +11,7 @@ import MoreInfo from "@/components/issue/MoreInfo";
 import ProgressEvidence from "@/components/issue/ProgressEvidence";
 import ReferralStatus from "@/components/issue/ReferralStatus";
 import WhoOpened from "@/components/issue/WhoOpened";
+import WorkTimeline from "@/components/issue/WorkTimeline";
 import Badge from "@/components/ui/Badge";
 import TranslatedText from "@/components/ui/TranslatedText";
 import PlannedPanel from "@/components/ui/PlannedPanel";
@@ -27,11 +28,20 @@ import type { CaseRecord } from "@/lib/types";
 export type IssuePlace = { lat: number; lng: number; sample: boolean };
 
 /** Public issue page body. Reads public fields only; ai.* and timeline notes are never rendered. */
-export default function IssueView({ c, t, lang, signedIn = false, referral = null, place = null }: { c: CaseRecord; t: Dict; lang: Lang; signedIn?: boolean; referral?: ReferralInfo | null; place?: IssuePlace | null }) {
+export default function IssueView({ c, t, lang, signedIn = false, referral = null, place = null, work = false }: { c: CaseRecord; t: Dict; lang: Lang; signedIn?: boolean; referral?: ReferralInfo | null; place?: IssuePlace | null; work?: boolean }) {
   const photo = DEMO_PHOTOS[c.ref];
   const where = place ?? (photo?.at ? { ...photo.at, sample: true } : null);
   const description = <TranslatedText text={c.description} className="whitespace-pre-wrap break-words text-[1.0625rem] leading-relaxed" signedIn={signedIn} next={`/issue/${encodeURIComponent(c.ref)}`} />;
   const osm = where && `https://www.openstreetmap.org/?mlat=${where.lat}&mlon=${where.lng}#map=17/${where.lat}/${where.lng}`;
+  // The general "was it forwarded?" boxes. With a work order the work timeline replaces them (see WorkTimeline).
+  const official = <OfficialResponse t={t} lang={lang} />;
+  const older = (
+    <>
+      <ReferralStatus timeline={c.timeline} referral={referral} t={t} lang={lang} />
+      <ProgressEvidence refId={c.ref} signedIn={signedIn} />
+      {c.status === "referred" && <p role="note" className="rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">{t.isReferredNote}</p>}
+    </>
+  );
 
   return (
     <div className="jk-ip mx-auto max-w-[66rem] space-y-4">
@@ -73,12 +83,9 @@ export default function IssueView({ c, t, lang, signedIn = false, referral = nul
             <PlainSummary t={t} page="tracking" originalHref="/help" compact />
             {c.status === "received" && <IssueReplyNote t={t} lang={lang} constituencyId={c.constituencyId} category={c.category} />}
           </article>
-          <OfficialResponse t={t} lang={lang} />
-          <ReferralStatus timeline={c.timeline} referral={referral} t={t} lang={lang} />
-          <ProgressEvidence refId={c.ref} signedIn={signedIn} />
+          {work ? <WorkTimeline refId={c.ref} signedIn={signedIn} official={official} older={older} /> : <>{official}{older}</>}
           {signedIn && c.status !== "resolved" && <AddEvidence refId={c.ref} signedIn={signedIn} />}
           {c.statusDetail === "needs_information" && <MoreInfo refId={c.ref} signedIn={signedIn} />}
-          {c.status === "referred" && <p role="note" className="rounded-xl border border-amber/60 bg-amber/10 p-3 text-sm">{t.isReferredNote}</p>}
           {c.status === "resolved" && signedIn && <ResolutionFeedback refId={c.ref} />}
         </div>
         <div className="space-y-4">

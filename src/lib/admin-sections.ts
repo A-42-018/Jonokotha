@@ -9,6 +9,7 @@ export function adminSections(t: Dict) {
     { href: "/admin/constituencies", nav: t.acNavAreas, title: t.acAreasTitle, lead: t.acAreasLead, live: true },
     { href: "/admin/representatives", nav: t.acNavReps, title: t.acRepsTitle, lead: t.acRepsLead, live: true },
     { href: "/admin/verification", nav: t.adNavVerify, title: t.adVerifyTitle, lead: t.adVerifyLead, live: true },
+    { href: "/admin/engineer-offices", nav: t.wkaNav, title: t.wkaTitle, lead: t.wkaLead, live: true },
     { href: "/admin/categories", nav: t.acNavCats, title: t.acCatTitle, lead: t.acCatLead, live: true },
     { href: "/admin/moderation", nav: t.adNavMod, title: t.adModTitle, lead: t.adModLead, live: true },
     { href: "/admin/appeals", nav: t.acNavAppeals, title: t.acAppealsTitle, lead: t.acAppealsLead, live: false },

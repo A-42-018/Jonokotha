@@ -87,7 +87,14 @@ export async function listIssueMedia(sb: SupabaseClient, ref: string) {
   let q = svc.from("issue_media").select("id,storage_path,caption,width,height,visibility,moderation_status,created_at,media_type,duration_seconds,poster_path,bytes,mime_type,has_audio,scan_status").eq("issue_id", issueId).eq("upload_status", "ready").neq("scan_status", "infected").order("created_at");
   if (!all) q = q.eq("visibility", "public").eq("moderation_status", "approved");
   const { data: rows } = await q;
-  const ready = (rows ?? []).filter((r) => r.media_type !== "video" || r.moderation_status !== "rejected");
+  // Engineer photos (migration 0320) stay hidden from the reporter until the office publishes them. The reporter may read the issue above,
+  // so which unpublished work photos this viewer may see is asked of the database with the viewer's own session (row level security).
+  const { data: work } = await svc.from("issue_media").select("id,phase").eq("issue_id", issueId).neq("phase", "report");
+  const phaseOf = new Map((work ?? []).map((w) => [w.id as string, w.phase as "progress" | "completion"]));
+  const mine = all && phaseOf.size ? (await sb.from("issue_media").select("id").eq("issue_id", issueId).neq("phase", "report")).data ?? [] : [];
+  const allowed = new Set(mine.map((m) => m.id as string));
+  const ready = (rows ?? []).filter((r) => (r.media_type !== "video" || r.moderation_status !== "rejected")
+    && (!phaseOf.has(r.id) || allowed.has(r.id) || (r.visibility === "public" && r.moderation_status === "approved")));
   if (!ready.length) return [];
   const sign = async (bucket: string, paths: string[], seconds: number) => new Map(paths.length ? ((await svc.storage.from(bucket).createSignedUrls(paths, seconds)).data ?? []).map((s) => [s.path, s.signedUrl]) : []);
   const videos = ready.filter((r) => r.media_type === "video");
@@ -98,7 +105,7 @@ export async function listIssueMedia(sb: SupabaseClient, ref: string) {
     ? { id: r.id, type: "video" as const, url: videoUrls.get(r.storage_path) ?? null, poster_url: r.poster_path ? photoUrls.get(r.poster_path) ?? null : null, duration_seconds: r.duration_seconds as number | null,
         bytes: r.bytes as number | null, mime_type: r.mime_type as string | null, has_audio: r.has_audio as boolean | null, caption: r.caption, width: r.width, height: r.height,
         ...(all ? { visibility: r.visibility, moderation_status: r.moderation_status } : {}) }
-    : { id: r.id, type: "image" as const, url: photoUrls.get(r.storage_path) ?? null, caption: r.caption, width: r.width, height: r.height, ...(all ? { visibility: r.visibility, moderation_status: r.moderation_status } : {}) });
+    : { id: r.id, type: "image" as const, url: photoUrls.get(r.storage_path) ?? null, caption: r.caption, width: r.width, height: r.height, phase: phaseOf.get(r.id) ?? ("report" as const), ...(all ? { visibility: r.visibility, moderation_status: r.moderation_status } : {}) });
 }
 
 /** The old name, kept so existing callers keep working: it now returns videos as well, each with `type`. */

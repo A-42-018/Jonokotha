@@ -60,8 +60,8 @@ export const setAccount = (id: string, role: Role, status: "active" | "suspended
 export const INVITE_ROLES = ["case_officer", "office_manager", "mp", "agency_liaison"] as const;
 export type InviteRole = (typeof INVITE_ROLES)[number];
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-export const invite = (email: string, constituency: string, role: InviteRole) =>
-  api<{ id: string; expires_at: string; invite_token: string; emailed: boolean }>("/office/invitations", { body: { email: email.trim(), constituency: constituency.trim(), role } }).then((r) => r.data);
+export const invite = (email: string, constituency: string, role: InviteRole, agency_id?: string) =>
+  api<{ id: string; expires_at: string; invite_token: string; emailed: boolean }>("/office/invitations", { body: { email: email.trim(), constituency: constituency.trim(), role, ...(agency_id ? { agency_id } : {}) } }).then((r) => r.data);
 
 // ---- Knowledge: POST /admin/knowledge/ingest {rules?}: rebuild the index (idempotent) ----
 export const ingestKnowledge = () => api<Record<string, unknown>>("/admin/knowledge/ingest", { body: { rules: [] } }).then((r) => r.data);

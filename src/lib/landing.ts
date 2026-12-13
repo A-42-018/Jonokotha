@@ -29,7 +29,8 @@ export interface Who { platformRole: PlatformRole; offices: readonly OfficeRole[
 /** The office pages of the two narrow jobs; an MP, an office manager and an admin see the whole office. The side menu and the page guard both use this. */
 const OFFICE_PAGES: Partial<Record<OfficeRole, readonly string[]>> = {
   case_officer: ["/office", "/office/mine", "/office/issues", "/office/map", "/office/help"],
-  agency_liaison: ["/office/agency", "/office/help"],
+  // Engineer office work orders (migration 0320): a liaison of an executes_work agency also works from /engineer.
+  agency_liaison: ["/office/agency", "/office/help", "/engineer"],
 };
 /** One case (/office/JK-…): every office role may open it, and the page shows only what the database lets them read and do. */
 const CASE_PATH = /^\/office\/[A-Z]{2,}-/;
@@ -61,6 +62,7 @@ export function canOpen(w: Who, to: string): boolean {
   if (under(p, "/admin/moderation")) return w.platformRole === "admin" || w.platformRole === "moderator";
   if (under(p, "/admin")) return w.platformRole === "admin";
   if (under(p, "/office")) return mayOpenOfficePage(w, p);
+  if (p === "/engineer") return mayOpenOfficePage(w, p);
   return true;
 }
 
