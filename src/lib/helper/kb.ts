@@ -13,9 +13,12 @@ export interface KbEntry { id: string; title: Bi; text: Bi; page?: string }
 const stem = (w: string): string => { if (!/^[ঀ-৿]+$/.test(w)) return w; const s = w.replace(/(গুলো|গুলি|দের|েরা|তে|ের|কে|র|টি|টা|ে)$/, ""); return s.length >= 2 ? s : w; };
 const words = (s: string) => tokens(normalize(s)).map(stem);
 
+/** Pages made for office staff or for printing: not an answer to a citizen, so neither Dadu's search nor the model sees them (a question about notices must not land on "writing office notices"). */
+const NOT_FOR_CITIZENS = new Set(["/demo", "/publish", "/join", "/for-offices", "/print/board", "/print/report-card", "/print/poster", "/print/notice", "/print/[kind]/[ref]"]);
+
 export const KB: KbEntry[] = [
-  ...INTENTS.filter((i) => !i.social).map((i) => ({ id: `intent-${i.id}`, title: { bn: i.kw[0][0], en: i.id }, text: i.reply })),
-  ...Object.entries(GUIDES).filter(([route]) => route !== "/demo").map(([route, g]) => ({ id: `page-${route}`, title: g.title, text: { bn: `${g.what.bn} ${g.steps.map((s) => s.bn).join(" ")}`, en: `${g.what.en} ${g.steps.map((s) => s.en).join(" ")}` }, page: route })),
+  ...INTENTS.filter((i) => !i.social).map((i) => ({ id: `intent-${i.id}`, title: { bn: i.kw[0][0].replace(/\+/g, " "), en: i.id }, text: i.reply })),
+  ...Object.entries(GUIDES).filter(([route]) => !NOT_FOR_CITIZENS.has(route)).map(([route, g]) => ({ id: `page-${route}`, title: g.title, text: { bn: `${g.what.bn} ${g.steps.map((s) => s.bn).join(" ")}`, en: `${g.what.en} ${g.steps.map((s) => s.en).join(" ")}` }, page: route })),
 ];
 
 const INDEX = KB.map((e) => ({ e, ws: words(`${e.title.bn} ${e.title.en} ${e.text.bn} ${e.text.en}`), head: new Set(words(`${e.title.bn} ${e.title.en}`)) }));

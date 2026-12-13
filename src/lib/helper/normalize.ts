@@ -29,10 +29,16 @@ export const BANGLISH: Record<string, string> = {
   moyla: "ময়লা", moila: "ময়লা", aborjona: "আবর্জনা", garbage: "ময়লা", waste: "ময়লা", gondho: "দুর্গন্ধ",
   nai: "নেই", nei: "নেই", bondho: "বন্ধ", kharap: "খারাপ", jome: "জমে", porishkar: "পরিষ্কার", kon: "কোন", dekhe: "দেখে", ofise: "অফিস",
   gas: "গ্যাস", school: "স্কুল", iskul: "স্কুল", hospital: "হাসপাতাল", haspatal: "হাসপাতাল", bazar: "বাজার", mosha: "মশা",
+  // Everyday Banglish question and status words (matching only).
+  amar: "আমার", amader: "আমাদের", ami: "আমি", ki: "কী", kibhabe: "কীভাবে", kivabe: "কীভাবে", kibhave: "কীভাবে", kothay: "কোথায়", kothai: "কোথায়", koto: "কত", korbo: "করব", dekhbo: "দেখব", dekhte: "দেখতে", chai: "চাই", janabo: "জানাব", janate: "জানাতে", jante: "জানতে",
+  samossa: "সমস্যা", somosya: "সমস্যা", shomossha: "সমস্যা", shomoshya: "সমস্যা",
+  obostha: "অবস্থা", abostha: "অবস্থা", holo: "হলো", hoilo: "হলো", pathiyechi: "পাঠিয়েছি", pathaisi: "পাঠিয়েছি", pathalam: "পাঠালাম", uttor: "উত্তর", jobab: "জবাব", prosno: "প্রশ্ন", proshno: "প্রশ্ন",
+  notice: "নোটিশ", notices: "নোটিশ", nortis: "নোটিশ", notis: "নোটিশ", ghoshona: "ঘোষণা", password: "পাসওয়ার্ড", pasword: "পাসওয়ার্ড", account: "অ্যাকাউন্ট", bhule: "ভুলে", gechi: "গেছি", data: "ডেটা",
+  photo: "ছবি", photos: "ছবি", picture: "ছবি", chobi: "ছবি", lights: "বাতি", streetlight: "বাতি", lamp: "বাতি", complain: "সমস্যা", mucche: "মুছে", muche: "মুছে",
   hello: "হ্যালো", hi: "হ্যালো", hey: "হ্যালো", salam: "সালাম", assalamualaikum: "সালাম", nomoshkar: "নমস্কার",
 };
 /** Keys of the table that are plain English words (they map to Bangla for matching, but typing them does not make a message Banglish). */
-const ENGLISH_KEYS = new Set("report problem complaint idea ideas mp poll polls vote rti help guide login signin logout privacy terms about settings setting home back notification notifications project projects area budget contact language english land mutation deed office buy road bridge water electricity light drain garbage waste gas school hospital thanks thank hello hi hey".split(" "));
+const ENGLISH_KEYS = new Set("notice notices password account data photo photos picture lights lamp complain streetlight report problem complaint idea ideas mp poll polls vote rti help guide login signin logout privacy terms about settings setting home back notification notifications project projects area budget contact language english land mutation deed office buy road bridge water electricity light drain garbage waste gas school hospital thanks thank hello hi hey".split(" "));
 
 /** A greeting on its own is answered in the page language: "hi" on a Bangla page gets Bangla. */
 const GREETINGS = new Set("hi hello hey thanks thank".split(" "));
