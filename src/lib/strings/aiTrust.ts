@@ -16,7 +16,7 @@ export const aiTrust = pair(
     // Delivery labels
     dlLive: "পাঠানো হয়েছে",
     dlTest: "পরীক্ষা: কিছু পাঠানো হয়নি",
-    dlSimulated: "নমুনা: আসল কিছু পাঠানো হয়নি",
+    dlSimulated: "পাঠানো হয়নি",
     dlFailed: "পাঠানো যায়নি",
     dlPending: "অপেক্ষায়",
     dlSkipped: "পাঠানো হয়নি",
@@ -50,7 +50,7 @@ export const aiTrust = pair(
     atCheckedLimit: "This only matches numbers, dates, places, phone numbers and references. Read the whole text before you send it.",
     dlLive: "Sent",
     dlTest: "Test: nothing was sent",
-    dlSimulated: "Sample: nothing real was sent",
+    dlSimulated: "Not sent",
     dlFailed: "Could not be sent",
     dlPending: "Waiting",
     dlSkipped: "Not sent",

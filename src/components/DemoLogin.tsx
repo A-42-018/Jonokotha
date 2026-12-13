@@ -26,8 +26,8 @@ const TONE: Record<DemoRole, string> = {
 export default function DemoLogin({ bn, failed = false }: { bn: boolean; failed?: boolean }) {
   return (
     <form method="post" action="/api/demo-login" className="mt-6 space-y-2 border-t border-slate-200 pt-4">
-      <p className="text-sm text-slate-600">{bn ? "ডেমো লগইন (শুধু ডেভেলপমেন্টের জন্য) — যেকোনো ভূমিকায় এক চাপে ঢুকুন" : "Demo login (development only): one click for any role"}</p>
-      {failed && <p className="text-sm text-red-700" role="alert">{bn ? "ডেমো লগইন কাজ করেনি। এই ভূমিকার ডেমো অ্যাকাউন্ট হয়তো এখনো তৈরি হয়নি।" : "Demo login failed. The demo account for this role may not exist yet."}</p>}
+      <p className="text-sm text-slate-600">{bn ? "যেকোনো ভূমিকায় এক চাপে ঢুকুন (শুধু ডেভেলপমেন্টের জন্য)" : "Quick sign-in (development only): one click for any role"}</p>
+      {failed && <p className="text-sm text-red-700" role="alert">{bn ? "লগইন কাজ করেনি। এই ভূমিকার অ্যাকাউন্ট হয়তো এখনো তৈরি হয়নি।" : "Sign-in failed. The account for this role may not exist yet."}</p>}
       <div className="grid grid-cols-2 gap-2">
         {DEMO_ROLES.map((role) => {
           const l = LABELS[role];

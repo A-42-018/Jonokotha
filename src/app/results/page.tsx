@@ -39,7 +39,6 @@ function ResultCard({ r, t, lang }: { r: ResultItem; t: Dict; lang: Lang }) {
       </div>
       <h3 className="text-lg font-semibold leading-snug">
         {r.title}
-        {r.isDemo && <span className="ms-2 rounded-full bg-amber/25 px-2 py-0.5 align-middle text-[0.8125rem] font-medium text-amber-900">{t.rsSample}</span>}
       </h3>
       <p className="text-[0.9375rem] text-muted">
         {cat}{r.area ? ` · ${r.area}` : ""} · {t.rsResolvedOn}: {fmtDay(r.resolvedAt, lang)} · <strong className="text-st-done">{fillNum(t.rsDays, { n: r.days }, lang)}</strong>

@@ -11,7 +11,6 @@ export default function SampleCasePhoto({ refId, t, lang }: { refId: string; t: 
     <figure className="space-y-1">
       <div className="relative aspect-[4/3] max-w-md overflow-hidden rounded-xl bg-[#eef4ee]">
         <ZoomImage src={photo.src} alt={photo.alt[lang]} width={640} height={480} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" buttonClassName="absolute inset-0 block" />
-        <span className="pointer-events-none absolute bottom-2 start-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-medium text-white">{t.arDemoPhoto}</span>
       </div>
       <figcaption className="text-xs text-muted">
         <a href={photo.source} target="_blank" rel="noopener noreferrer" className="underline">{fill(t.ipPhotoBy, { author: photo.author, licence: photo.licence })}<span className="sr-only"> ({t.shNewTab})</span></a>

@@ -30,10 +30,10 @@ describe("MediaGallery (G1): videos are videos, not images", () => {
     render(<MediaGallery items={[{ id: "p1", url: "https://x.test/a.jpg", caption: "Repaired", width: 1, height: 1 }]} refId="JK-1" signedIn={false} />);
     expect(screen.getByAltText("Repaired")).toBeInTheDocument();
   });
-  it("a sample video with no file (demo mode) is labelled, never a broken player", () => {
+  it("a video with no file (demo mode) is never a broken player", () => {
     const { container } = render(<MediaGallery items={[video({ url: null } as Partial<PublicMedia>)]} refId="JK-1" signedIn={false} />);
     expect(container.querySelector("video")).toBeNull();
-    expect(screen.getByText(t.mgSample)).toBeInTheDocument();
+    expect(screen.queryByText(t.mgSample)).toBeNull();
   });
   it("estimates data in whole tenths of a megabyte, never below 0.1", () => {
     expect(videoMb(12_000_000)).toBe(12);

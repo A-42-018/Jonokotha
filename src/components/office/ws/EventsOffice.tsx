@@ -120,7 +120,6 @@ function EventCard({ e, constituency, onChange }: { e: OfficeEvent; constituency
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={TONE[e.status]}>{label(t, "aeoStatus_", e.status)}</Badge>
         <Badge tone="info">{label(t, "aeoKind_", e.kind)}</Badge>
-        {e.is_sample && <Badge>{t.aeoSample}</Badge>}
         <span className="text-sm text-muted" dir="ltr">{e.ref}</span>
       </div>
       <h3 className="jk-h2">{e.title}</h3>

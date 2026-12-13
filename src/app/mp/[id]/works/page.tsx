@@ -49,7 +49,6 @@ export default async function MpWorksPage({ params, searchParams }: PageProps<"/
             return (
               <li key={w.ref} className="rounded-lg border border-line p-3">
                 <h2 className="jk-h3 break-words">{w.title}</h2>
-                {w.is_demo && <p className="text-sm font-medium">{t.mpwSample}</p>}
                 <ul className="text-sm">
                   {w.location_text && <li className="break-words">{w.location_text}</li>}
                   {tab === "upcoming" && w.start_date && <li>{t.mpwStart} {fmtDay(w.start_date, lang)}</li>}

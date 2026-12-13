@@ -43,7 +43,7 @@ export default async function PrintBoard({ params }: PageProps<"/print/board/[ke
                 <p className="text-lg font-semibold leading-snug" lang={title.lang}>{title.text}</p>
                 <p className="text-sm">
                   {lang === "en" ? i.issuer_name_en : i.issuer_name_bn} · {fmtDay(i.starts_at ?? i.published_at, lang)}
-                  {i.item_type === "notice" ? ` · ${i.ref}` : ""}{i.is_demo ? ` · ${t.ntcSample}` : ""}
+                  {i.item_type === "notice" ? ` · ${i.ref}` : ""}
                 </p>
               </li>
             );

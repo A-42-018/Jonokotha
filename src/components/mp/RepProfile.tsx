@@ -1,7 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import Badge from "@/components/ui/Badge";
 import Button, { buttonClass } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
@@ -86,7 +85,6 @@ function ProfileInner({ id }: { id: string }) {
         {s && (
           <>
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              {s.is_sample && <Badge tone="warning">{t.mpStatsSample}</Badge>}
               <span className="text-sm text-muted">{fillNum(t.mpResponsePeriod, { from: fmtDay(s.from, lang), to: fmtDay(s.to, lang) }, lang)}</span>
             </div>
             <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[1fr_auto]">

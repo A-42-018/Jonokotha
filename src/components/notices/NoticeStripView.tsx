@@ -35,7 +35,6 @@ export default function NoticeStripView({ items, labels, lang }: { items: StripI
     <section role="region" aria-label={labels.region} className="jk-notice-strip flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-civic/30 bg-civic/5 px-3 py-1">
       <p aria-live={playing ? "off" : "polite"} className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-x-2 gap-y-1">
         {n.urgent && <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-white">{labels.urgent}</span>}
-        {n.sample && <span className="rounded-full bg-amber/25 px-2 py-0.5 text-xs font-medium">{labels.sample}</span>}
         <span className="text-sm text-muted">{n.kind}</span>
         <Link href={`/notices/${n.ref}`} lang={n.lang} className="inline-flex min-h-11 min-w-0 items-center font-semibold text-civic underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">
           <span className="line-clamp-2">{n.title}</span>

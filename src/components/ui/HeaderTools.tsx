@@ -8,13 +8,11 @@ import { minaHidden } from "./toolEvents";
 import { useT } from "./useT";
 import type { HeaderToolsProps } from "./HeaderToolsPanel";
 
-export type DemoTools = { gallery: string; exit: string };
-
 /**
  * Phones and tablets (under 1024px): the one header button for everything that floats on desktop (Mina, voice navigation, quick settings),
  * so that nothing ever sits on top of the page. The panel loads on the first press.
  */
-export default function HeaderTools({ voice, demo }: { voice: boolean; demo: DemoTools | null }) {
+export default function HeaderTools({ voice }: { voice: boolean }) {
   const t = useT();
   const id = useId();
   const path = usePathname() ?? "/";
@@ -45,7 +43,7 @@ export default function HeaderTools({ voice, demo }: { voice: boolean; demo: Dem
         className={cx("inline-flex size-11 items-center justify-center rounded-lg text-white hover:bg-white/10", ringOnDark)}>
         {mina ? <MinaFace /> : <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.5" /><circle cx="8" cy="17" r="2.5" /></svg>}
       </button>
-      {open && <Panel id={id} mina={mina} voice={voice} demo={demo} opener={btn} close={() => setOpenOn(null)} />}
+      {open && <Panel id={id} mina={mina} voice={voice} opener={btn} close={() => setOpenOn(null)} />}
     </div>
   );
 }

@@ -15,8 +15,8 @@ const violations = async (page: Page) => (await new AxeBuilder({ page }).withTag
 
 for (const lang of ["bn", "en"] as const) {
   const T = lang === "bn"
-    ? { title: "সরকারি নোটিশ", job: "নমুনা: স্বেচ্ছাসেবক নেওয়া হবে", water: "নমুনা: বর্ষায় পানি ফুটিয়ে পান করুন", listings: "চাকরি, দরপত্র ও সচেতনতা", archive: "পুরোনো", empty: "এখানে এখনও কোনো নোটিশ নেই", apply: "দেখান", search: "শিরোনাম বা স্মারক নম্বর দিয়ে খুঁজুন", none: "এই বাছাইয়ে কিছু পাওয়া যায়নি", follow: "খবর রাখতে লগইন করুন", print: "ছাপানোর পাতা", menu: "নোটিশ", warn: "শুধু সরকারি ওয়েবসাইটে আবেদন করুন। কেউ টাকা চাইলে তা প্রতারণা।", free: "সরকারি নোটিশ, বিনা খরচে ছাপা, এটি বিজ্ঞাপন নয়।", sort: "সাজানোর ধরন", alert: "জরুরি সতর্কবার্তা", partialText: "এই আসনের সব জায়গার তথ্য এখনও যোগ হয়নি। কিছু নোটিশ বাদ পড়তে পারে।" }
-    : { title: "Government notices", job: "Sample: volunteers wanted", water: "Sample: boil drinking water in the rains", listings: "Jobs, tenders and campaigns", archive: "Archive", empty: "No notice here yet", apply: "Show", search: "Search by title or memo number", none: "Nothing matches these filters", follow: "Sign in to follow", print: "Page for printing", menu: "Notices", warn: "Apply only on the official website. Anyone asking for money is a scam.", free: "Official notice, published free, not an advertisement.", sort: "Order", alert: "Urgent alerts", partialText: "Area data for this seat is partial. Some notices may be missing." };
+    ? { title: "সরকারি নোটিশ", job: "স্বেচ্ছাসেবক নেওয়া হবে", water: "বর্ষায় পানি ফুটিয়ে পান করুন", listings: "চাকরি, দরপত্র ও সচেতনতা", archive: "পুরোনো", empty: "এখানে এখনও কোনো নোটিশ নেই", apply: "দেখান", search: "শিরোনাম বা স্মারক নম্বর দিয়ে খুঁজুন", none: "এই বাছাইয়ে কিছু পাওয়া যায়নি", follow: "খবর রাখতে লগইন করুন", print: "ছাপানোর পাতা", menu: "নোটিশ", warn: "শুধু সরকারি ওয়েবসাইটে আবেদন করুন। কেউ টাকা চাইলে তা প্রতারণা।", free: "সরকারি নোটিশ, বিনা খরচে ছাপা, এটি বিজ্ঞাপন নয়।", sort: "সাজানোর ধরন", alert: "জরুরি সতর্কবার্তা", partialText: "এই আসনের সব জায়গার তথ্য এখনও যোগ হয়নি। কিছু নোটিশ বাদ পড়তে পারে।" }
+    : { title: "Government notices", job: "Volunteers wanted", water: "Boil drinking water in the rains", listings: "Jobs, tenders and campaigns", archive: "Archive", empty: "No notice here yet", apply: "Show", search: "Search by title or memo number", none: "Nothing matches these filters", follow: "Sign in to follow", print: "Page for printing", menu: "Notices", warn: "Apply only on the official website. Anyone asking for money is a scam.", free: "Official notice, published free, not an advertisement.", sort: "Order", alert: "Urgent alerts", partialText: "Area data for this seat is partial. Some notices may be missing." };
 
   test(`board, tabs and filters (${lang})`, async ({ page, baseURL }) => {
     await demo(page, baseURL!, lang);
@@ -94,9 +94,9 @@ test("MP works page: sample works in demo mode, tabs and no serious accessibilit
   await context.addCookies([{ name: "jk_demo", value: "1", url: baseURL! }]);
   await page.goto("/mp/sample/works");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "নমুনা রাস্তার কাজ" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "রাস্তার কাজ" })).toBeVisible();
   await page.getByRole("link", { name: "শেষ", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "নমুনা স্কুল মেরামত" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "স্কুল মেরামত" })).toBeVisible();
   const r = await new AxeBuilder({ page }).analyze();
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
 });

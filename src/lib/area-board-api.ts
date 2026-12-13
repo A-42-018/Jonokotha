@@ -3,6 +3,7 @@ import { flagState } from "./capabilities";
 import { DEMO_CONSTITUENCY } from "./demo-data";
 import { demoAreaBoard } from "./demo/notices";
 import { demoOn } from "./demo-mode-server";
+import { unlabel } from "./unlabel";
 import type { Read } from "./notices-api";
 import { supabaseServer } from "./supabase/server";
 
@@ -28,7 +29,7 @@ export async function readAreaBoard(key: string): Promise<Read<AreaBoardData | n
     const names = area.data as { name_bn: string; name_en: string };
     return {
       kind: "ok",
-      data: { ...names, unitsLoaded: coverage.error ? null : ((coverage.data as { units_loaded: boolean } | null)?.units_loaded ?? null), items: (board.data ?? []) as BoardItem[] },
+      data: { ...names, unitsLoaded: coverage.error ? null : ((coverage.data as { units_loaded: boolean } | null)?.units_loaded ?? null), items: unlabel((board.data ?? []) as BoardItem[]) },
     };
   } catch {
     return { kind: "error" };

@@ -79,7 +79,6 @@ function AreaRecordsInner() {
             { key: "n", header: t.arName, primary: true, cell: (r) => `${r.name_bn} / ${r.name_en}` },
             { key: "k", header: t.arKey, cell: (r) => <code dir="ltr">{r.key}</code> },
             { key: "d", header: t.arDistrict, cell: (r) => r.district ?? "—" },
-            { key: "s", header: t.arKind, cell: (r) => r.is_demo ? <Badge tone="warning">{t.capDemo}</Badge> : null },
             { key: "a", header: "", cell: (r) => <Button variant="secondary" type="button" onClick={() => pick(r)}>{t.arEdit}</Button> },
           ]}
         />
@@ -166,7 +165,7 @@ function KnowledgeSourcesInner() {
           rowKey={(r) => r.id}
           empty={<p className="rounded-xl border border-line bg-white p-3 text-muted">{t.ksEmpty}</p>}
           columns={[
-            { key: "n", header: t.ksName, primary: true, cell: (r) => <>{r.name}{r.is_demo && <> <Badge tone="warning">{t.capDemo}</Badge></>}</> },
+            { key: "n", header: t.ksName, primary: true, cell: (r) => r.name },
             { key: "l", header: t.ksLicense, cell: (r) => r.license_or_terms },
             { key: "f", header: t.ksFetched, nowrap: true, cell: (r) => r.fetched_at ? fmtDate(r.fetched_at, lang) : t.ksNever },
             { key: "s", header: t.apState, cell: (r) => <Badge tone={r.status === "active" ? "success" : "neutral"}>{get(t, `ks_${r.status}`)}</Badge> },

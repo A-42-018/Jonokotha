@@ -2,7 +2,7 @@ import type { Agency } from "./types";
 
 // Agencies are real bodies; entries link to their official sites (reachability checked 2026-11-16).
 // Which agency serves a given area, and contact channels, must still be verified per constituency.
-export const DEMO_CONSTITUENCY = { id: "demo-1", nameBn: "নমুনা নির্বাচনী এলাকা", nameEn: "Sample Constituency" };
+export const DEMO_CONSTITUENCY = { id: "demo-1", nameBn: "কল্পনগর নির্বাচনী এলাকা", nameEn: "Kolponagar Constituency" };
 
 const C = "2026-11-16";
 export const AGENCIES: Agency[] = [

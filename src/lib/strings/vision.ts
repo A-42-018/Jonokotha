@@ -5,7 +5,7 @@ export const vision = pair(
   {
     vsTitle: "যেমন পাড়া আমরা চাই",
     vsLead: "সমস্যাগুলো ঠিক হলে একটা পাড়া কেমন হতে পারে, থ্রিডিতে ঘুরে দেখুন। কোনো লাল চিহ্নে চাপ দিয়ে সেই বিষয়ের সমস্যা জানাতে পারেন।",
-    vsSample: "এটি কল্পিত নমুনা, কোনো আসল জায়গা নয়।",
+    vsSample: "এটি কল্পিত ছবি, কোনো আসল জায়গা নয়।",
     vsLoad: "থ্রিডি চালু করুন (প্রায় ১.৫ মেগাবাইট)",
     vsLoading: "থ্রিডি দৃশ্য আসছে…",
     vsFailed: "এই ফোন বা ব্রাউজারে থ্রিডি চালানো গেল না। নিচের তালিকা থেকে সমস্যা জানাতে পারেন।",
@@ -30,7 +30,7 @@ export const vision = pair(
   {
     vsTitle: "The neighbourhood we want",
     vsLead: "Look around, in 3D, at what a neighbourhood could be once its problems are fixed. Tap a red marker to report a problem of that kind.",
-    vsSample: "An imagined example, not a real place.",
+    vsSample: "An imagined scene, not a real place.",
     vsLoad: "Start 3D (about 1.5 MB)",
     vsLoading: "Loading the 3D view…",
     vsFailed: "3D could not start on this phone or browser. You can still report a problem from the list below.",

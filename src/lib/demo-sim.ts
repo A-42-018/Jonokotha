@@ -22,7 +22,7 @@ const bodyOf = (b: unknown) => (b && typeof b === "object" ? (b as Record<string
 // In-memory state of this page view. A reload starts again from the examples.
 const S = {
   affected: new Set<string>(), support: new Set<string>(), polls: new Map<string, string>(), votes: new Map<string, string>(), ballots: new Map<string, string[]>(), ranks: new Map<string, string[]>(),
-  follows: [{ id: "fl-1", type: "area", target: AREA_KEY, label: "Sample Constituency", created_at: ago(5) }] as { id: string; type: string; target: string; label?: string; created_at: string }[],
+  follows: [{ id: "fl-1", type: "area", target: AREA_KEY, label: "Kolponagar Constituency", created_at: ago(5) }] as { id: string; type: string; target: string; label?: string; created_at: string }[],
   comments: new Map<string, { id: string; body: string; status: string; created_at: string; mine: boolean }[]>(),
   asked: [] as { ref: string; title: string; body: string; at: string; replies: { author_kind: "citizen" | "office"; body: string; created_at: string }[] }[],
   videos: new Map<string, { id: string; seconds: number; bytes: number }>(), reported: [] as { ref: string; title: string }[], points: [] as { id: string; side: string; body: string; created_at: string; helpful_count: number }[], read: new Set<string>(), n: 0,
@@ -45,7 +45,7 @@ on("GET", "/issues/{ref}/media", (m, _q, _i, l) => {
   const photos = (findCase(m[1])?.photos ?? []).map((p, i) => ({ id: `${m[1]}-p${i + 1}`, type: "image", url: p.file, caption: tx(p.caption, l), width: 640, height: 400 }));
   const v = S.videos.get(m[1]);
   // A video sent in this page view comes back as a labelled sample: no real file exists (url null), the first sample photo stands in as the poster.
-  return ok(v ? [...photos, { id: v.id, type: "video", url: null, poster_url: photos[0]?.url ?? null, duration_seconds: v.seconds, bytes: v.bytes, mime_type: "video/mp4", has_audio: true, caption: tx(bi("নমুনা ভিডিও", "Sample video"), l), width: null, height: null }] : photos);
+  return ok(v ? [...photos, { id: v.id, type: "video", url: null, poster_url: photos[0]?.url ?? null, duration_seconds: v.seconds, bytes: v.bytes, mime_type: "video/mp4", has_audio: true, caption: tx(bi("ভিডিও", "Video"), l), width: null, height: null }] : photos);
 });
 on("POST", "/issues/{ref}/media", () => ok({ id: `demo-photo-${S.n++}` }));
 // Video in demo mode (G9): a slot with no real address, a "ready" answer, a labelled sample poster and a cancel. Nothing reaches storage.
@@ -110,7 +110,7 @@ on("POST", "/questions/{ref}/messages", (m, _q, i) => { S.asked.find((x) => x.re
 on("GET", "/representatives/lookup", (_m, _q, _i, l) => ok(demoLookup(l)));
 on("GET", `/representatives/${DEMO_REP_ID}`, (_m, _q, _i, l) => ok(demoRepDetail(l)));
 on("GET", "/constituencies/{key}/responsiveness", () => ok(demoResponsiveness()));
-on("GET", "/areas", (_m, q, _i, l) => ok(demoAreas(q.get("parent") ?? undefined, l)));
+on("GET", "/areas", (_m, q, _i, l) => ok(demoAreas(q.get("parent") ?? undefined)));
 on("GET", "/areas/{id}/constituencies", (_m, _q, _i, l) => ok(demoLookup(l)));
 
 // The area map's density layer, counted from the sample cases.
@@ -122,7 +122,7 @@ on("POST", "/helper/chat", async (_m, _q, i) => {
   return ok(reply(i.body as Parameters<typeof reply>[0], { signedIn: true, loginUrl: (p) => `/login?need=1&next=${encodeURIComponent(p)}` }));
 });
 // "I wrote it on paper": a labelled sample, so the photo is never sent.
-on("POST", "/ai/read-paper", (_m, _q, _i, l) => ok({ available: true, legible: "all", text: tx(bi("[নমুনা লেখা] আমাদের গলির ড্রেন বন্ধ, বৃষ্টি হলে পানি জমে থাকে।", "[Sample text] The drain in our lane is blocked and water stays after rain."), l) }));
+on("POST", "/ai/read-paper", (_m, _q, _i, l) => ok({ available: true, legible: "all", text: tx(bi("আমাদের গলির ড্রেন বন্ধ, বৃষ্টি হলে পানি জমে থাকে।", "The drain in our lane is blocked and water stays after rain."), l) }));
 // "Who opened my report" (by role) for a sample case.
 on("GET", "/issues/{ref}/openers", () => ok({ since: ago(5), roles: [{ role: "office_manager", opens: 2, first_on: ago(4), last_on: ago(2) }, { role: "case_officer", opens: 1, first_on: ago(2), last_on: ago(2) }] }));
 
@@ -142,7 +142,7 @@ on("GET", "/board/{key}", () => ok(demoBoard(), page(20)));
 on("GET", "/me/notice-feed", () => ok(DEMO_GOV_NOTICES, page(20)));
 
 // Helpers: AI assistants, feature flags -------------------------------------------------------------------------------------------------
-on("POST", "/ai/translate", (_m, _q, i, l) => { const to = String(bodyOf(i.body).to ?? (l === "bn" ? "en" : "bn")); return ok({ available: true, translation: `${tx(bi("[নমুনা অনুবাদ] ", "[Sample translation] "), to as Lang)}${String(bodyOf(i.body).text ?? "")}`, target: to, machine_translated: true }); });
+on("POST", "/ai/translate", (_m, _q, i, l) => { const to = String(bodyOf(i.body).to ?? (l === "bn" ? "en" : "bn")); return ok({ available: true, translation: String(bodyOf(i.body).text ?? ""), target: to, machine_translated: true }); });
 on("POST", "/ai/ideas/clarity", (_m, _q, _i, l) => ok({ available: true, suggestions: [{ text: tx(bi("সমস্যাটি কোথায় ঘটে তা এক লাইনে লিখুন।", "Say in one line where the problem happens."), l) }, { text: tx(bi("প্রস্তাবিত সমাধানের আনুমানিক খরচ বা সময় যোগ করুন।", "Add a rough cost or time for the proposed fix."), l) }] }));
 on("GET", "/features", () => ok(["consultations", "idea_arguments", "commitments", "priorities", "surveys", "participatory_budgets"].map((key) => ({ key, enabled: true, data_status: "demo" }))));
 

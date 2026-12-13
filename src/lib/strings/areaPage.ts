@@ -12,8 +12,8 @@ export const areaPage = pair(
     arDemoPhoto: "নমুনা ছবি",
     arDemoPlace: "নমুনা অবস্থান",
     arNoPlace: "এই সমস্যার জায়গা দেওয়া হয়নি, তাই মানচিত্রে নেই।",
-    arPhotoCredits: "নমুনা ছবিগুলোর সূত্র",
-    arPhotoCreditsNote: "এই ছবিগুলো নাগরিকদের তোলা নয়। ডেমোর জন্য উইকিমিডিয়া কমন্স থেকে নেওয়া একই ধরনের সমস্যার মুক্ত লাইসেন্সের ছবি, ছোট ও কেটে নেওয়া।",
+    arPhotoCredits: "ছবির সূত্র",
+    arPhotoCreditsNote: "উইকিমিডিয়া কমন্স থেকে নেওয়া মুক্ত লাইসেন্সের ছবি, ছোট ও কেটে নেওয়া।",
   },
   {
     arSearchPh: "Search places or problems…",
@@ -25,7 +25,7 @@ export const areaPage = pair(
     arDemoPhoto: "Sample photo",
     arDemoPlace: "Sample location",
     arNoPlace: "No place was given for this problem, so it is not on the map.",
-    arPhotoCredits: "Where the sample photos come from",
-    arPhotoCreditsNote: "These photos were not taken by citizens. For the demo they are freely licensed photos of the same kind of problem from Wikimedia Commons, resized and cropped.",
+    arPhotoCredits: "Photo credits",
+    arPhotoCreditsNote: "Freely licensed photos from Wikimedia Commons, resized and cropped.",
   },
 );

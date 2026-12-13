@@ -24,7 +24,6 @@ export default async function PrintPoster({ params }: PageProps<"/print/poster/[
       <style>{`@media print{@page{size:A4;margin:14mm}}`}</style>
       <h1 className="text-4xl font-bold leading-snug">{t.arcPosterTitle}</h1>
       <p className="text-2xl font-semibold">{lang === "en" ? area.data.nameEn : area.data.nameBn}</p>
-      {area.data.sample && <p className="border-2 border-[#000] p-2 font-semibold">{t.arcSample}</p>}
       <ol className="mx-auto w-fit space-y-2 text-start text-xl">
         {[t.arcStep1, t.arcStep2, t.arcStep3].map((step, i) => (
           <li key={step} className="flex items-center gap-3">
