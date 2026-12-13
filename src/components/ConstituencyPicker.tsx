@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { usePathname } from "next/navigation";
-import { areaAsked, markAreaAsked, type Area } from "@/lib/constituency";
+import { areaAsked, CHOOSE_AREA, markAreaAsked, type Area } from "@/lib/constituency";
 import type { Lang } from "@/lib/i18n";
 import type { Labels } from "./ConstituencyDialog";
 
@@ -21,9 +21,16 @@ export default function ConstituencyPicker({ selected, signedIn, lang, labels }:
     if (!Dialog) void import("./ConstituencyDialog").then((m) => setDialog(() => m.default));
   }
 
+  // Another part of the page (the report form) can ask for the picker.
+  useEffect(() => {
+    const ask = () => { setOpenCount((n) => n + 1); void import("./ConstituencyDialog").then((m) => setDialog(() => m.default)); };
+    window.addEventListener(CHOOSE_AREA, ask);
+    return () => window.removeEventListener(CHOOSE_AREA, ask);
+  }, []);
+
   // First sign-in: ask once if nothing has been chosen yet. Not inside the office and admin workspaces: staff work there first, and the office tour
   // opens its own dialog on the same visit (two stacked modals hid the page behind them).
-  const workspace = path === "/office" || path.startsWith("/office/") || path === "/admin" || path.startsWith("/admin/");
+  const workspace = path === "/office" || path.startsWith("/office/") || path === "/admin" || path.startsWith("/admin/") || path === "/publish" || path.startsWith("/publish/");
   useEffect(() => {
     if (signedIn && selected.sample && !workspace && !autoOpened.current && !areaAsked()) {
       autoOpened.current = true;

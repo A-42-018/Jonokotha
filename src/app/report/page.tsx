@@ -2,7 +2,8 @@ import Link from "next/link";
 import EmergencyNote from "@/components/EmergencyNote";
 import PlainSummary from "@/components/PlainSummary";
 import ReportForm from "@/components/ReportForm";
-import { getConstituencyId } from "@/lib/constituency-server";
+import { getArea, getConstituencyId } from "@/lib/constituency-server";
+import { messagingReady } from "@/lib/channels-api";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { FLAGS } from "@/lib/flags-more";
 import { CATEGORIES, type Category } from "@/lib/categories";
@@ -19,13 +20,19 @@ export default async function Report({ searchParams }: PageProps<"/report">) {
   const category = typeof raw === "string" && (CATEGORIES as readonly string[]).includes(raw) ? (raw as Category) : undefined;
   const { user } = await currentUser();
   // Draft first, sign in at send: a signed-out visitor can fill in the whole draft (it stays on the phone) and is asked to sign in only when sending.
-  const signedIn = !!user || (await demoOn());
+  const demo = await demoOn();
+  const signedIn = !!user || demo;
   const lang = await getLang();
+  // Nobody is placed in the sample area without saying so: until an area is chosen the report cannot be sent.
+  const chosen = await getConstituencyId();
+  const area = await getArea();
+  // The "report on WhatsApp" link shows only once a number really exists; otherwise it leads to "not switched on".
+  const messaging = FLAGS.channels && messagingReady();
   return (
     <>
-      {FLAGS.channels && <p className="mb-2 text-sm"><Link href="/help/channels" className="inline-flex min-h-11 items-center text-civic underline">{dict[lang].chnNavLink}</Link></p>}
+      {messaging && <p className="mb-2 text-sm"><Link href="/help/channels" className="inline-flex min-h-11 items-center text-civic underline">{dict[lang].chnNavLink}</Link></p>}
       <div className="mb-3"><PlainSummary t={dict[lang]} page="report" originalHref="/help" compact /></div>
-      <ReportForm lang={lang} constituencyId={(await getConstituencyId()) ?? DEMO_CONSTITUENCY.id} initialCategory={category} signedIn={signedIn} aside={<EmergencyNote t={dict[lang]} pill />} />
+      <ReportForm lang={lang} constituencyId={chosen ?? DEMO_CONSTITUENCY.id} areaChosen={demo || !!chosen} areaName={lang === "bn" ? area.nameBn : area.nameEn} initialCategory={category} signedIn={signedIn} aside={<EmergencyNote t={dict[lang]} pill />} />
     </>
   );
 }
