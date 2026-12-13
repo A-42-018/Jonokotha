@@ -46,6 +46,7 @@ describe("simulated demo mode", () => {
   it("drafts a report from a few words", () => {
     expect(demoDraft("মিরপুর ১১ এ রাস্তায় বড় গর্ত")).toMatchObject({ category: "roads", area: "মিরপুর ১১" });
     expect(demoDraft("Drain is blocked").category).toBe("drainage");
+    expect(demoDraft("Drain is blocked").area).toBe("");   // never invents a place
   });
 
   it("lists every feature with at least one link and a bilingual text", () => {

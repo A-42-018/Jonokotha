@@ -19,8 +19,8 @@ export function demoDraft(text: string): { title: string; description: string; a
   const clean = text.trim().replace(/\s+/g, " ");
   const title = clean.length > 70 ? `${clean.slice(0, 67).trimEnd()}…` : clean;
   const category = RULES.find(([re]) => re.test(clean))?.[1] ?? "other";
-  // The form needs a place name: use one the text mentions, else the sample constituency's first area (the person can change it).
+  // Only a place the text itself names; with none, the person fills it in (never invent a place).
   const bnText = toBn(clean);
-  const area = AREAS.find((a) => bnText.includes(a)) ?? "মিরপুর ১০";
+  const area = AREAS.find((a) => bnText.includes(a)) ?? "";
   return { title, description: clean, area, category };
 }

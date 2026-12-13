@@ -116,6 +116,16 @@ on("GET", "/areas/{id}/constituencies", (_m, _q, _i, l) => ok(demoLookup(l)));
 // The area map's density layer, counted from the sample cases.
 on("GET", "/analytics/heatmap", (_m, q) => ok(demoHeatmap(q.get("category"), Number(q.get("days")) || 30, Number(q.get("cell_m")) || 1000)));
 
+// Mina (the helper) answers with the same scripted brain as the server, in the browser: no model, no database, nothing sent.
+on("POST", "/helper/chat", async (_m, _q, i) => {
+  const { reply } = await import("./helper/chat");
+  return ok(reply(i.body as Parameters<typeof reply>[0], { signedIn: true, loginUrl: (p) => `/login?need=1&next=${encodeURIComponent(p)}` }));
+});
+// "I wrote it on paper": a labelled sample, so the photo is never sent.
+on("POST", "/ai/read-paper", (_m, _q, _i, l) => ok({ available: true, legible: "all", text: tx(bi("[নমুনা লেখা] আমাদের গলির ড্রেন বন্ধ, বৃষ্টি হলে পানি জমে থাকে।", "[Sample text] The drain in our lane is blocked and water stays after rain."), l) }));
+// "Who opened my report" (by role) for a sample case.
+on("GET", "/issues/{ref}/openers", () => ok({ since: ago(5), roles: [{ role: "office_manager", opens: 2, first_on: ago(4), last_on: ago(2) }, { role: "case_officer", opens: 1, first_on: ago(2), last_on: ago(2) }] }));
+
 // Me: follows, notifications, feed ------------------------------------------------------------------------------------------------------
 on("GET", "/me/follows", () => ok(S.follows));
 on("POST", "/me/follows", (_m, _q, i) => { const b = bodyOf(i.body); const f = { id: `fl-${S.n++}`, type: String(b.type), target: String(b.target), created_at: ago(0) }; S.follows.push(f); return ok(f); });

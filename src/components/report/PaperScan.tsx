@@ -1,11 +1,12 @@
 "use client";
 import { useRef, useState } from "react";
+import { api, ApiError } from "@/lib/api-client";
 import type { Dict } from "@/lib/i18n";
 
 type State = "" | "reading" | "done" | "partly" | "none" | "fail";
 
 /** P5-10: "I wrote it on paper". The photo is read into the text box, where the person checks it before anything else happens. */
-export default function PaperScan({ t, onText, onSignIn }: { t: Dict; onText: (text: string) => void; onSignIn: () => void }) {
+export default function PaperScan({ t, onText, onSignIn, note = true }: { t: Dict; onText: (text: string) => void; onSignIn: () => void; /** false when the caller shows `ppNote` itself. */ note?: boolean }) {
   const [state, setState] = useState<State>("");
   const input = useRef<HTMLInputElement>(null);
 
@@ -14,14 +15,16 @@ export default function PaperScan({ t, onText, onSignIn }: { t: Dict; onText: (t
     try {
       const form = new FormData();
       form.set("file", file);
-      const res = await fetch("/api/v1/ai/read-paper", { method: "POST", body: form });
-      if (res.status === 401) { setState(""); onSignIn(); return; }
-      const body = (await res.json()) as { data?: { available: boolean; text?: string; legible?: "all" | "partly" | "none" } };
-      if (!res.ok || !body.data?.available) { setState("fail"); return; }
-      if (body.data.legible === "none" || !body.data.text) { setState("none"); return; }
-      onText(body.data.text);
-      setState(body.data.legible === "partly" ? "partly" : "done");
-    } catch { setState("fail"); }
+      // Through api(): in demo mode the answer is a labelled sample and the photo never leaves the device.
+      const { data } = await api<{ available: boolean; text?: string; legible?: "all" | "partly" | "none" }>("/ai/read-paper", { form });
+      if (!data?.available) { setState("fail"); return; }
+      if (data.legible === "none" || !data.text) { setState("none"); return; }
+      onText(data.text);
+      setState(data.legible === "partly" ? "partly" : "done");
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) { setState(""); onSignIn(); return; }
+      setState("fail");
+    }
   }
 
   const message = { "": "", reading: t.ppReading, done: t.ppDone, partly: `${t.ppDone} ${t.ppPartly}`, none: t.ppNone, fail: t.ppFail }[state];
@@ -32,7 +35,7 @@ export default function PaperScan({ t, onText, onSignIn }: { t: Dict; onText: (t
       </button>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label={t.ppButton}
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void read(f); }} />
-      <p className="text-sm text-muted">{t.ppNote}</p>
+      {note && <p className="text-sm text-muted">{t.ppNote}</p>}
       <p role="status" className="text-sm font-medium">{message}</p>
     </div>
   );
