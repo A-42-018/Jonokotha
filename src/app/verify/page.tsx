@@ -12,7 +12,10 @@ import { supabaseServer } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 // A receipt link is for the holder; it is not for search engines.
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = dict[await getLang()];
+  return { title: `${t.rvTitle} — ${t.appName}`, robots: { index: false, follow: false } };
+}
 
 /** Public receipt check (WP 2): Authentic, Withdrawn or Cannot verify. Proves filing, not that the report is true. No personal data, no exact location. */
 export default async function VerifyPage({ searchParams }: PageProps<"/verify">) {
@@ -20,7 +23,9 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verify">)
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const ref = normaliseRef(one(sp.ref)), sig = one(sp.sig).trim();
   const lang = await getLang(), t = dict[lang];
-  const asked = !!(one(sp.ref) || sig);
+  // A sent but half-empty form says what to type, instead of showing nothing.
+  const missing = ("ref" in sp || "sig" in sp) && (!one(sp.ref).trim() || !sig);
+  const asked = !missing && !!(one(sp.ref) || sig);
   const r = asked ? (ref && sig ? await verifyReceipt(await supabaseServer(), ref, sig) : { state: "cannot_verify" as const }) : null;
   // Each answer has its own tint, icon and words, so it never rests on colour alone.
   const look = r?.state === "authentic" ? { box: "jk-mint border-civic", icon: "check" as const }
@@ -58,6 +63,7 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verify">)
           <p className="text-sm text-muted">{t.rcNoPersonal}</p>
         </section>
       )}
+      {missing && <p role="alert" className="mb-3 rounded-xl border border-danger/40 bg-danger/10 p-3 text-danger">{t.rvNeedBoth}</p>}
       <form method="get" action="/verify" className={cx("space-y-3", r && "border-t border-slate-200 pt-4")}>
         {r && <h2 className="font-semibold">{t.rvManual}</h2>}
         <label className="block text-sm font-medium">{t.rcRef}<input name="ref" defaultValue={one(sp.ref)} maxLength={40} autoComplete="off" className={input} placeholder="JK-2026-1" /></label>

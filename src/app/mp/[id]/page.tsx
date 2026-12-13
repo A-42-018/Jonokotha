@@ -3,6 +3,9 @@ import RepProfile from "@/components/mp/RepProfile";
 import { FLAGS_NT } from "@/lib/flags-nt";
 import { R2 } from "@/lib/flags-r2";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("navFindMp");
 
 export default async function RepProfilePage({ params }: PageProps<"/mp/[id]">) {
   const { id } = await params;

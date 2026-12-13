@@ -6,6 +6,9 @@ import CentreCard from "@/components/ui/CentreCard";
 import { cx } from "@/components/ui/cx";
 import { dict, getLang } from "@/lib/i18n";
 import { currentUser } from "@/lib/supabase/server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("paResetTitle");
 
 /** Landing page of the "forgot password" email. Without the session that link creates, it asks for a new link instead of showing a form that cannot work. */
 export default async function ResetPassword() {
