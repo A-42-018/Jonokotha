@@ -1,6 +1,6 @@
 import { api } from "@/lib/api-client";
 
-export type NoticeType = "issue_status" | "new_in_area" | "question_reply" | "question_message" | "idea_decision" | "announcement" | "project_update" | "gov_notice" | "area_event" | "sla_nudge" | R11Type;
+export type NoticeType = "issue_status" | "new_in_area" | "question_reply" | "question_message" | "idea_decision" | "announcement" | "project_update" | "gov_notice" | "area_event" | "sla_nudge" | "work_update" | "work_check" | R11Type;
 /** Release 1.1 types (B7.13). A server without the Phase 7 migrations rejects them in `muted_types`, so Settings offers them only when `GET /features` says Phase 7 is on. */
 export type R11Type = "consultation_opened" | "consultation_report" | "idea_update" | "area_alert" | "checkin_response";
 export interface ApiNotice { id: string; type: NoticeType; title: string; body: string; ref: string | null; read_at: string | null; created_at: string; en: { title?: string; body?: string } | null }
@@ -9,6 +9,7 @@ export type Kind = "status" | "reply" | "area" | "idea";
 export const KIND: Record<NoticeType, Kind> = {
   issue_status: "status", question_reply: "reply", question_message: "reply", new_in_area: "area", announcement: "area", project_update: "area", idea_decision: "idea",
   consultation_opened: "area", consultation_report: "area", idea_update: "idea", area_alert: "area", checkin_response: "area", gov_notice: "area", area_event: "area", sla_nudge: "status",
+  work_update: "status", work_check: "status",
 };
 /** A type this client does not know (a newer server) is shown as an area notice rather than breaking the list. */
 export const kindOf = (type: string): Kind => (KIND as Record<string, Kind>)[type] ?? "area";
@@ -21,6 +22,8 @@ export function noticeHref(n: Pick<ApiNotice, "type" | "ref">): string {
   if (n.type === "checkin_response" && n.ref) return `/projects/${n.ref}`;
   if (n.type === "gov_notice" && n.ref) return `/notices/${n.ref}`;
   if (n.type === "sla_nudge") return "/office";
+  if (n.type === "work_update") return "/engineer";                                  // engineer office: a new or returned work order
+  if (n.type === "work_check" && n.ref) return `/office/${n.ref}`;                    // MP office: work waiting to be checked, or declined
   return "/area";
 }
 export const noticeText = (n: ApiNotice, lang: "bn" | "en") => (lang === "en" && n.en?.title ? { title: n.en.title, body: n.en.body ?? "" } : { title: n.title, body: n.body });

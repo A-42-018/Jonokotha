@@ -10,6 +10,7 @@ import Dialog from "@/components/ui/Dialog";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/Toast";
+import { useFeature } from "@/components/ui/useFeature";
 import { useLang } from "@/components/ui/useLang";
 import { useT } from "@/components/ui/useT";
 import { fmtDate } from "@/lib/format";
@@ -29,8 +30,11 @@ export default function LiaisonPanel() {
 function Inner() {
   const t = useT();
   const q = useQuery({ queryKey: ["liaison-cases"], queryFn: fetchLiaisonCases, retry: false });
+  const work = useFeature("work_orders");
   return (
     <div className="space-y-4">
+      {/* An engineer office works from its own screen: work orders with stages and photos (migration 0320). */}
+      {work && <Link href="/engineer" className="inline-flex min-h-11 items-center font-medium text-civic underline">{t.wkeTitle}: {t.wkeLead}</Link>}
       <p role="note" className="rounded-2xl border border-line bg-slate-50 p-3 text-sm">{t.lsNotOfficial}</p>
       <Boundary q={q} isEmpty={(d) => d.length === 0} emptyTitle={t.l15NoCases}>
         {(rows) => <ul className="space-y-3">{rows.map((r) => <li key={r.referral_id}><Item r={r} /></li>)}</ul>}

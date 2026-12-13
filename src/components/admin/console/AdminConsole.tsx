@@ -20,6 +20,7 @@ import {
   type BoundarySource, type InviteRole, type RepField, type Role,
 } from "@/lib/admin-console-api";
 import { ApiError } from "@/lib/api-client";
+import { fetchSetup } from "@/lib/engineer-offices-api";
 import { belowFloor } from "@/lib/eval-floors";
 import { fillNum, fmtDate, fmtNum } from "@/lib/format";
 import type { Dict } from "@/lib/i18n";
@@ -63,17 +64,21 @@ function UsersInner() {
   const [email, setEmail] = useState("");
   const [area, setArea] = useState("");
   const [irole, setIrole] = useState<InviteRole>("case_officer");
-  const [ierr, setIerr] = useState<{ email?: string; area?: string }>({});
+  const [ierr, setIerr] = useState<{ email?: string; area?: string; agency?: string }>({});
+  // A liaison belongs to an agency; the server refuses the invitation without one.
+  const [agency, setAgency] = useState("");
+  const liaison = irole === "agency_liaison";
+  const dir = useQuery({ queryKey: ["engineer-offices"], queryFn: fetchSetup, enabled: liaison, retry: false });
   const inv = useMutation({
-    mutationFn: () => invite(email, area, irole),
+    mutationFn: () => invite(email, area, irole, liaison ? agency : undefined),
     onSuccess: () => { toast("success", t.acInviteDone); setEmail(""); },
     onError: (e) => toast("error", failText(t, e)),
   });
   function submitInvite(e: React.FormEvent) {
     e.preventDefault();
-    const x = { email: EMAIL_RE.test(email.trim()) ? undefined : t.acInviteEmailBad, area: area.trim() ? undefined : t.acInviteAreaBad };
+    const x = { email: EMAIL_RE.test(email.trim()) ? undefined : t.acInviteEmailBad, area: area.trim() ? undefined : t.acInviteAreaBad, agency: liaison && !agency ? t.wkaAgencyBad : undefined };
     setIerr(x);
-    if (!x.email && !x.area) inv.mutate();
+    if (!x.email && !x.area && !x.agency) inv.mutate();
   }
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -93,6 +98,7 @@ function UsersInner() {
         <Input label={t.acInviteArea} hint={t.acInviteAreaHint} dir="ltr" value={area} error={ierr.area} onChange={(e) => setArea(e.target.value)} />
         <AreaFinder onPick={setArea} />
         <Select label={t.acInviteRole} value={irole} onChange={(e) => setIrole(e.target.value as InviteRole)} options={INVITE_ROLES.map((r) => ({ value: r, label: get(t, `acInvRole_${r}`) }))} />
+        {liaison && <Select label={t.wkaPick} placeholder={t.wkaPickNone} value={agency} error={ierr.agency ?? (dir.isError ? t.wkaFailed : undefined)} onChange={(e) => setAgency(e.target.value)} options={(dir.data?.agencies ?? []).map((a) => ({ value: a.id, label: lang === "bn" ? a.name_bn : a.name_en }))} />}
         <Button type="submit" loading={inv.isPending}>{t.acInviteSend}</Button>
         {inv.data && (
           <div role="status" className="space-y-1 rounded-xl border border-line bg-slate-50 p-3 text-sm">

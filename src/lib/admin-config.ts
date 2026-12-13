@@ -68,8 +68,10 @@ export async function updateConstituency(c: Ctx): Promise<Result> {
 }
 export async function saveAgency(c: Ctx): Promise<Result> {
   const b = parse(z.strictObject({ key: KEY, name_bn: z.string().trim().min(1).max(200), name_en: z.string().trim().min(1).max(200), categories: z.array(SLUG).max(20).default([]), source: z.string().trim().min(2).max(200),
-    url: z.url({ protocol: /^https?$/ }).max(500).optional(), checked_at: z.iso.date(), jurisdiction_level: z.enum(["national", "division", "district", "upazila", "city", "union"]).optional(), contact_channel: z.string().trim().max(300).optional() }), c.body);
+    url: z.url({ protocol: /^https?$/ }).max(500).optional(), checked_at: z.iso.date(), jurisdiction_level: z.enum(["national", "division", "district", "upazila", "city", "union"]).optional(), contact_channel: z.string().trim().max(300).optional(), executes_work: z.boolean().optional() }), c.body);
   const out = await rpc<{ created: boolean }>(c.sb, "admin_upsert_agency", { p_key: b.key, p_name_bn: b.name_bn, p_name_en: b.name_en, p_categories: b.categories, p_source: b.source, p_url: b.url ?? null, p_checked: b.checked_at, p_level: b.jurisdiction_level ?? null, p_channel: b.contact_channel ?? null });
+  // An engineer office (migration 0320): it receives work orders, and only an administrator can give anyone an account in it.
+  if (b.executes_work !== undefined) await rpc(c.sb, "admin_set_agency_executes", { p_key: b.key, p_on: b.executes_work });
   return { status: out.created ? 201 : 200, data: out };
 }
 

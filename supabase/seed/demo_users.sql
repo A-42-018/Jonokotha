@@ -1,9 +1,11 @@
 -- Demo accounts for the dev-period one-click login (src/lib/demo.ts). Run in the Supabase SQL editor. Safe to run twice.
 -- One account per role except admin (never created here). Replace __DEMO_PASSWORD__ with the value of DEMO_PASSWORD from .env.local.
+-- The engineer account also needs migration 0320; switch the `work_orders` feature flag on to try the work order screens.
 -- Never commit the real value. Requires migrations 0006 (roles) and 0030 (office_members.agency_id).
 -- Remove these users and unset DEMO_LOGIN before real use:
 --   delete from auth.users where email in ('demo-citizen@jonokotha.test','demo-staff@jonokotha.test','demo-officer@jonokotha.test',
---     'demo-mp@jonokotha.test','demo-liaison@jonokotha.test','demo-moderator@jonokotha.test');
+--     'demo-mp@jonokotha.test','demo-liaison@jonokotha.test','demo-engineer@jonokotha.test','demo-moderator@jonokotha.test');
+--   delete from agencies where key = 'ag-sample-engineer';
 -- MFA: the MP and moderator accounts need TOTP once app_settings.enforce_mfa is true; until then they sign in with the password alone.
 create extension if not exists pgcrypto;
 do $$
@@ -15,6 +17,7 @@ begin
       ('demo-officer@jonokotha.test', 'staff'),
       ('demo-mp@jonokotha.test', 'staff'),
       ('demo-liaison@jonokotha.test', 'staff'),
+      ('demo-engineer@jonokotha.test', 'staff'),
       ('demo-moderator@jonokotha.test', 'moderator')
     ) as t(email, role) loop
     select id into uid from auth.users where email = r.email;
@@ -36,13 +39,18 @@ end $$;
 -- Office roles, all in the sample constituency only (scoped; no access elsewhere). The liaison belongs to LGED, so it sees only cases
 -- an office forwards to LGED; the case officer sees only cases assigned to it. Adding the MP makes demo-1 an area with an active MP,
 -- so if its office turns on "MP approval required", announcements and public replies wait for demo-mp.
+-- The engineer account belongs to a made-up office that carries out work. It is a sample, not a real government office.
+insert into agencies (key, name_bn, name_en, categories, source, checked_at, executes_work)
+values ('ag-sample-engineer', 'নমুনা প্রকৌশল অফিস', 'Sample Engineer Office', '{roads,drainage,water,flooding,facilities}', 'Demo sample, not a real office', current_date, true)
+on conflict (key) do update set executes_work = true;
 insert into office_members (user_id, constituency_id, office_role, agency_id)
 select u.id, c.id, m.office_role, (select id from agencies where key = m.agency_key)
 from (values
     ('demo-staff@jonokotha.test', 'office_manager', null),
     ('demo-officer@jonokotha.test', 'case_officer', null),
     ('demo-mp@jonokotha.test', 'mp', null),
-    ('demo-liaison@jonokotha.test', 'agency_liaison', 'ag-lged')
+    ('demo-liaison@jonokotha.test', 'agency_liaison', 'ag-lged'),
+    ('demo-engineer@jonokotha.test', 'agency_liaison', 'ag-sample-engineer')
   ) as m(email, office_role, agency_key)
 join auth.users u on u.email = m.email
 cross join constituencies c

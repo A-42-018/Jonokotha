@@ -23,7 +23,7 @@ export async function api<T>(path: string, init: ApiInit = {}, doFetch: typeof f
   // Demo mode (see demo-mode.ts): answer from code, never from the server. Loaded on demand, so normal pages carry none of it.
   if (demoOnBrowser()) {
     const { simulate } = await import("@/lib/demo-sim");
-    const sim = await simulate(path, { method: init.method ?? (init.body !== undefined || init.form ? "POST" : "GET"), body: init.body, form: !!init.form });
+    const sim = await simulate(path, { method: init.method ?? (init.body !== undefined || init.form ? "POST" : "GET"), body: init.body ?? init.form, form: !!init.form });
     if (sim) return { data: unlabel(sim.data) as T, page: sim.page, replayed: false };
   }
   const headers: Record<string, string> = {};

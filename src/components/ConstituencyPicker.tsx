@@ -30,7 +30,7 @@ export default function ConstituencyPicker({ selected, signedIn, lang, labels }:
 
   // First sign-in: ask once if nothing has been chosen yet. Not inside the office and admin workspaces: staff work there first, and the office tour
   // opens its own dialog on the same visit (two stacked modals hid the page behind them).
-  const workspace = path === "/office" || path.startsWith("/office/") || path === "/admin" || path.startsWith("/admin/") || path === "/publish" || path.startsWith("/publish/");
+  const workspace = path === "/office" || path.startsWith("/office/") || path === "/admin" || path.startsWith("/admin/") || path === "/publish" || path.startsWith("/publish/") || path === "/engineer";
   useEffect(() => {
     if (signedIn && selected.sample && !workspace && !autoOpened.current && !areaAsked()) {
       autoOpened.current = true;
