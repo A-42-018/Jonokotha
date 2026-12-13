@@ -62,6 +62,9 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
   const signOut = { label: t.signOut, busy: t.signingOut };
 
   if (isStaff) {
+    // A publisher without an office role works in the publishing pages, not the office.
+    const publisherOnly = role !== "admin" && !actor?.offices.length && !!actor?.gov?.length;
+    const workHref = publisherOnly ? "/publish" : "/office";
     const tab = parseTab(sp.tab, STAFF_TABS);
     const [office, today, actions] = await Promise.all([officeArea(sb, actor), officeToday(sb, actor, now), myRecentActions(sb, user.id)]);
     const menu: ProfileMenuItem[] = [
@@ -72,7 +75,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
     ];
     return (
       <div className="jk-pf mx-auto max-w-[62rem] space-y-4">
-        <Link href="/office" className={back}><span aria-hidden className="rtl:rotate-180">←</span>{t.pfBackOffice}</Link>
+        <Link href={workHref} className={back}><span aria-hidden className="rtl:rotate-180">←</span>{publisherOnly ? t.rnPublish : t.pfBackOffice}</Link>
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-5">
           <ProfileCard
             name={name} email={email} avatar={avatar} menu={menu} menuLabel={t.pfMenuAria} signOut={signOut}
@@ -80,8 +83,8 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
               <span className={`${chip} jk-pf-role bg-civic text-white`}>{role === "admin" ? t.roleAdmin : t.staffRole}</span>
               {office && <span className={`${chip} jk-pf-area bg-slate-100 text-ink-2`}>{PIN}{fill(t.pfOfficeChip, { name: office[lang] })}</span>}
             </>}
-            action={<Link href="/office" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-deep px-4 font-semibold text-white hover:bg-civic-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">
-              {t.pfOpenOffice}<span aria-hidden className="rtl:rotate-180">→</span>
+            action={<Link href={workHref} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-deep px-4 font-semibold text-white hover:bg-civic-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">
+              {publisherOnly ? t.rnPublish : t.pfOpenOffice}<span aria-hidden className="rtl:rotate-180">→</span>
             </Link>}
           />
           <StaffPanel today={today} hasOffice={!!actor?.offices.length} actions={actions} tab={tab} reports={reports} reportsFailed={reportsFailed} filter={filter} page={page} t={t} lang={lang} now={now} />

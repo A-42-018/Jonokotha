@@ -123,6 +123,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               avatar={avatar}
               role={role}
               roleText={signedRole}
+              work={workRole === "publisher" ? { href: "/publish", label: t.rnPublish } : null}
               labels={{ account: t.account, signIn: t.signIn, signOut: t.signOut, signingOut: t.signingOut, staff: t.staffRole, admin: t.roleAdmin, citizen: t.roleCitizen, profile: t.amProfile, settings: t.stTitle, office: t.officeCta, menu: t.amMenu }}
             />
           }

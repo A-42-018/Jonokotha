@@ -4,6 +4,7 @@ import type { Actor } from "@/lib/auth";
 import type { ChatResponse } from "@/lib/helper/types";
 import { caseRights } from "@/lib/office-actions";
 import { officeArea } from "@/lib/office-page";
+import { mayOpenOfficePage, resolveLanding } from "@/lib/landing";
 
 afterEach(() => { document.cookie = "jk_demo=; path=/; max-age=0"; });
 
@@ -41,5 +42,25 @@ describe("demo mode answers instead of the server", () => {
   it("answers the paper scan and the opened-by list", async () => {
     expect((await simulate("/ai/read-paper", { method: "POST", form: true }))?.data).toMatchObject({ available: true, legible: "all" });
     expect((await simulate("/issues/JKD-2026-1001/openers", { method: "GET" }))?.data).toMatchObject({ roles: expect.any(Array) });
+  });
+});
+
+describe("who may open which page", () => {
+  const officer = { platformRole: "staff" as const, offices: ["case_officer" as const] };
+  const publisher = { platformRole: "staff" as const, offices: [], publisher: true };
+  it("keeps a publisher without an office role out of the office and sends them to publishing", () => {
+    expect(mayOpenOfficePage(publisher, "/office")).toBe(false);
+    expect(mayOpenOfficePage(publisher, "/office/JK-2026-1001")).toBe(false);
+    expect(resolveLanding(publisher)).toEqual({ kind: "go", to: "/publish" });
+  });
+  it("keeps a case officer to their own pages, and lets them open a case", () => {
+    expect(mayOpenOfficePage(officer, "/office/staff")).toBe(false);
+    expect(mayOpenOfficePage(officer, "/office/settings")).toBe(false);
+    expect(mayOpenOfficePage(officer, "/office/mine")).toBe(true);
+    expect(mayOpenOfficePage(officer, "/office/JK-2026-1001")).toBe(true);
+    expect(resolveLanding(officer, "/office/audit")).toEqual({ kind: "go", to: "/office/mine" });
+  });
+  it("gives the manager and the MP the whole office", () => {
+    for (const r of ["office_manager", "mp"] as const) expect(mayOpenOfficePage({ platformRole: "staff", offices: [r] }, "/office/settings")).toBe(true);
   });
 });
