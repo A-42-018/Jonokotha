@@ -135,11 +135,11 @@ describe("links and demo samples", () => {
     expect(hitHref({ kind: "notice", ref: "NT-2026-1" })).toBe("/notices/NT-2026-1");
     expect(noticeHref({ type: "gov_notice", ref: "NT-2026-1" })).toBe("/notices/NT-2026-1");
   });
-  it("every demo notice is marked, comes from the Sample Ministry and links to a reserved domain", () => {
+  it("every demo notice is flagged in the data, comes from an invented ministry and links to a reserved domain", () => {
     for (const n of DEMO_GOV_NOTICES) {
       expect(n.is_demo).toBe(true);
-      expect(n.issuer_name_en).toBe("Sample Ministry");
-      expect(n.title_en.startsWith("Sample:")).toBe(true);
+      expect(n.issuer_name_en).toBe("Kolponagar Services Ministry");
+      expect(n.title_en).not.toMatch(/^sample/i);
       expect(new URL(n.source_url).hostname).toBe("example.test");
     }
   });

@@ -1,3 +1,5 @@
+import { unlabel, unlabelText } from "@/lib/unlabel";
+import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { demoHome, demoMyReports } from "@/lib/demo/home";
 import { isDemoRef } from "@/lib/demo-mode";
 import { afterEach, describe, expect, it } from "vitest";
@@ -77,5 +79,22 @@ describe("demo mode samples (citizen C8)", () => {
       expect(d.rep.is_demo).toBe(true);
       expect(d.snapshot.reported).toBeGreaterThanOrEqual(d.snapshot.inProgress + d.snapshot.resolved);
     }
+  });
+});
+
+describe("no sample announcements (owner's decision)", () => {
+  it("drops sample markers from stored titles and renames the old sample area, leaving other words alone", () => {
+    expect(unlabelText("নমুনা: বর্ষায় পানি ফুটিয়ে পান করুন")).toBe("বর্ষায় পানি ফুটিয়ে পান করুন");
+    expect(unlabelText("Sample: open meeting")).toBe("open meeting");
+    expect(unlabelText("ওয়ার্ড ৩ (নমুনা)")).toBe("ওয়ার্ড ৩");
+    expect(unlabelText("নমুনা প্রকল্প (ডেমো)")).toBe("প্রকল্প");
+    expect(unlabelText("নমুনা এলাকা, ৫ নম্বর ওয়ার্ড")).toBe("কল্পনগর, ৫ নম্বর ওয়ার্ড");
+    expect(unlabelText("Sample Constituency")).toBe("Kolponagar Constituency");
+    expect(unlabelText("The water sample: nobody collected it")).toBe("The water sample: nobody collected it");
+    expect(unlabel([{ title: "Sample: a", ref: "Sample: b" }])).toEqual([{ title: "a", ref: "Sample: b" }]);
+  });
+  it("demo samples carry no marker in their names or titles", () => {
+    const d = demoHome("bn");
+    expect(JSON.stringify([d, demoHome("en"), DEMO_CONSTITUENCY])).not.toMatch(/নমুনা|Sample /);
   });
 });

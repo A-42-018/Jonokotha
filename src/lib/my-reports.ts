@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Category, Status } from "./types";
+import { unlabel } from "./unlabel";
 
 /** Public fields of one of the citizen's own reports. No ai.* and no timeline notes, by design. */
 export interface MyReport { ref: string; title: string; category: Category; area: string; status: Status; createdAt: string }
@@ -51,5 +52,5 @@ type Row = { ref: string; title: string; category: Category; area: string | null
 export async function listMyReports(sb: SupabaseClient, userId: string): Promise<MyReport[]> {
   const { data, error } = await sb.from("cases").select("ref,title,category,area,status,created_at").eq("reporter_id", userId).order("created_at", { ascending: false }).limit(200);
   if (error) throw error;
-  return ((data ?? []) as Row[]).map((r) => ({ ref: r.ref, title: r.title, category: r.category, area: r.area ?? "", status: r.status, createdAt: r.created_at }));
+  return unlabel(((data ?? []) as Row[]).map((r) => ({ ref: r.ref, title: r.title, category: r.category, area: r.area ?? "", status: r.status, createdAt: r.created_at })));
 }

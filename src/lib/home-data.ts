@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { unlabel } from "./unlabel";
 
 /** Data for the home page blocks (masterplan 7.3), read on the server so the home page ships no extra JavaScript. Each block fails alone. */
 export type Loaded<T> = { ok: true; data: T } | { ok: false };
@@ -32,7 +33,7 @@ export async function loadPopularIdeas(sb: SupabaseClient, key: string, limit = 
     const { data, error } = await sb.from("public_ideas").select("ref,title,support_count,is_demo").eq("constituency_key", key)
       .order("support_count", { ascending: false }).order("created_at", { ascending: false }).limit(limit);
     if (error) return { ok: false };
-    return { ok: true, data: (data ?? []) as HomeIdea[] };
+    return { ok: true, data: unlabel((data ?? []) as HomeIdea[]) };
   } catch { return { ok: false }; }
 }
 

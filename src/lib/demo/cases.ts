@@ -70,7 +70,7 @@ export const DEMO_CASES: DemoCase[] = [
 ];
 
 const NEW_CASE = (ref: string): DemoCase => ({ ref, category: "other", detail: "submitted", days: 0, affected: 1, lat: B.lat, lng: B.lng, area: bi("আপনার এলাকা", "Your area"),
-  title: bi("আপনার নমুনা অভিযোগ", "Your sample report"), description: bi("এটি ডেমোতে পাঠানো নমুনা অভিযোগ; কোথাও জমা হয়নি।", "This is a sample report sent during the demo. It was not saved anywhere."), photos: [], steps: [{ status: "received", after: 0 }] });
+  title: bi("আপনার জানানো সমস্যা", "Your report"), description: bi("আপনার পাঠানো সমস্যাটি পাওয়া গেছে।", "Your report has been received."), photos: [], steps: [{ status: "received", after: 0 }] });
 export const findCase = (ref: string) => DEMO_CASES.find((c) => c.ref === ref);
 
 const NOTE: Record<Status, Bi> = {

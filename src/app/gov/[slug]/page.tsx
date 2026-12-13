@@ -46,7 +46,7 @@ export default async function GovBodyPage({ params, searchParams }: PageProps<"/
       <style>{`@media print{header,footer,nav{display:none!important}.jk-no-print{display:none!important}}`}</style>
       <p className="jk-no-print"><Link href="/gov" className="inline-flex min-h-11 items-center text-civic underline">{t.gvpBack}</Link></p>
       <header className="space-y-2">
-        <p className="flex flex-wrap gap-2"><Badge tone="info">{kindName(b.kind, t)}</Badge>{b.is_demo && <Badge tone="warning">{t.gvpSample}</Badge>}</p>
+        <p className="flex flex-wrap gap-2"><Badge tone="info">{kindName(b.kind, t)}</Badge></p>
         <h1 className="jk-h1">{bodyName(b, lang)}</h1>
         {b.website_url && hostOf(b.website_url) && <p><a href={b.website_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-civic underline">{t.gvpWebsite}: {hostOf(b.website_url)}</a></p>}
         <SourceLine url={b.source_url} checked={b.source_checked_at} t={t} lang={lang} />

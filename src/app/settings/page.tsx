@@ -29,7 +29,7 @@ export default async function Settings() {
         </div>
         <ResetDisplayButton />
       </div>
-      <SettingsPanel sample={!email && (await demoOn()) ? demoText.accountNote[lang] : undefined} area={await getArea()} email={email} role={role} statusUrl={safeStatusUrl(process.env.NEXT_PUBLIC_STATUS_URL)} govNoticeLabel={FLAGS.notices ? t.ntcMuteGov : undefined} />
+      <SettingsPanel sample={!email && (await demoOn()) ? demoText.account[lang] : undefined} area={await getArea()} email={email} role={role} statusUrl={safeStatusUrl(process.env.NEXT_PUBLIC_STATUS_URL)} govNoticeLabel={FLAGS.notices ? t.ntcMuteGov : undefined} />
     </div>
   );
 }

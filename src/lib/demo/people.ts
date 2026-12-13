@@ -21,27 +21,26 @@ export const findQuestion = (ref: string) => DEMO_QUESTIONS.find((q) => q.ref ==
 export const publicQuestion = (q: DemoQuestion, lang: Lang) => ({ ref: q.ref, constituency_key: AREA_KEY, title: tx(q.title, lang), body: tx(q.body, lang), status: q.status, created_at: ago(q.days), last_message_at: ago(q.replyDays ?? q.days), message_count: q.reply ? 2 : 1, is_sample: true });
 export const questionThread = (q: DemoQuestion, lang: Lang) => ({ ...publicQuestion(q, lang), visibility: "public" as const, messages: q.reply ? [{ author_kind: "office" as const, body: tx(q.reply, lang), created_at: ago(q.replyDays ?? 1) }] : [] });
 
-export const DEMO_FAQ_NOTE = bi("এই প্রশ্নগুলো নমুনা; বাস্তব উত্তর নয়।", "These questions are examples, not real answers.");
 
 // Representative ------------------------------------------------------------------------------------------------------------------------
-const area = (lang: Lang) => ({ key: AREA_KEY, name_bn: "নমুনা নির্বাচনী এলাকা", name_en: "Sample Constituency", district: lang === "bn" ? "ঢাকা" : "Dhaka", is_demo: true });
+const area = (lang: Lang) => ({ key: AREA_KEY, name_bn: "কল্পনগর নির্বাচনী এলাকা", name_en: "Kolponagar Constituency", district: lang === "bn" ? "কল্পনগর" : "Kolponagar", is_demo: true });
 export const DEMO_REP_ID = "demo-rep-1";
 const rep = (lang: Lang) => ({
-  id: DEMO_REP_ID, full_name: "Sample Representative", full_name_bn: "নমুনা প্রতিনিধি", party_name: "—", party_name_bn: "—", photo_path: null,
-  role_note: tx(bi("নমুনা তথ্য — বাস্তব ব্যক্তি নন।", "Sample record: not a real person."), lang), office_title: tx(bi("সংসদ সদস্য (নমুনা)", "Member of Parliament (sample)"), lang),
+  id: DEMO_REP_ID, full_name: "Member for Kolponagar", full_name_bn: "কল্পনগরের সংসদ সদস্য", party_name: "—", party_name_bn: "—", photo_path: null,
+  role_note: "", office_title: tx(bi("সংসদ সদস্য", "Member of Parliament"), lang),
   official_contact: "office@example.org", source_url: "https://example.org/jonokotha-sample", verified_at: ago(10), is_sample: true,
 });
 export const demoLookup = (lang: Lang) => ({ needs_manual_choice: false, matches: [{ constituency: area(lang), representatives: [rep(lang)] }] });
 export const demoRepDetail = (lang: Lang) => ({
   ...rep(lang), constituencies: [{ ...area(lang), valid_from: ago(300).slice(0, 10), valid_to: null }],
-  fields: [{ field: tx(bi("অফিসের ঠিকানা", "Office address"), lang), value: tx(bi("নমুনা সড়ক, মিরপুর, ঢাকা", "Sample Road, Mirpur, Dhaka"), lang), source_url: "https://example.org/jonokotha-sample", checked_at: ago(10) }],
+  fields: [{ field: tx(bi("অফিসের ঠিকানা", "Office address"), lang), value: tx(bi("কল্পনগর সড়ক", "Kolponagar Road"), lang), source_url: "https://example.org/jonokotha-sample", checked_at: ago(10) }],
   announcements: [{ ref: "JKD-AN-0601", title: tx(bi("শনিবার বিনামূল্যে স্বাস্থ্য পরীক্ষা", "Free health check on Saturday"), lang), body: tx(bi("সকাল ৯টা থেকে দুপুর ১টা পর্যন্ত।", "9 am to 1 pm."), lang), published_at: ago(1) }],
 });
-export const demoResponsiveness = () => ({ constituency: AREA_KEY, is_sample: true, from: ago(30), to: ago(0), received: 42, answered: 36, pending: 6, median_hours_to_first_response: 31, method_url: "/mp/method", note: "Sample figures." });
+export const demoResponsiveness = () => ({ constituency: AREA_KEY, is_sample: true, from: ago(30), to: ago(0), received: 42, answered: 36, pending: 6, median_hours_to_first_response: 31, method_url: "/mp/method", note: "" });
 
-export const demoAreas = (parent: string | undefined, lang: Lang) => parent
-  ? { level: "upazila", label_bn: "থানা/উপজেলা", label_en: "Thana/Upazila", areas: [{ id: "demo-mirpur", name_bn: "মিরপুর", name_en: "Mirpur" }] }
-  : { level: "district", label_bn: "জেলা", label_en: "District", areas: [{ id: "demo-dhaka", name_bn: "ঢাকা", name_en: lang === "bn" ? "Dhaka" : "Dhaka" }] };
+export const demoAreas = (parent: string | undefined) => parent
+  ? { level: "upazila", label_bn: "থানা/উপজেলা", label_en: "Thana/Upazila", areas: [{ id: "demo-mirpur", name_bn: "কল্পনগর সদর", name_en: "Kolponagar Sadar" }] }
+  : { level: "district", label_bn: "জেলা", label_en: "District", areas: [{ id: "demo-dhaka", name_bn: "কল্পনগর", name_en: "Kolponagar" }] };
 
 // Notifications -------------------------------------------------------------------------------------------------------------------------
 const N = (id: string, type: string, title: Bi, body: Bi, ref: string | null, days: number, read: boolean) => ({ id, type, title: title.bn, body: body.bn, ref, read_at: read ? ago(days - 1) : null, created_at: ago(days), en: { title: title.en, body: body.en } });

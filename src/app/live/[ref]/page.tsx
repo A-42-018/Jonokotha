@@ -31,7 +31,6 @@ export default async function Live({ params }: PageProps<"/live/[ref]">) {
       {outcome && (
         <section aria-labelledby="lv-outcome" className="jk-card space-y-2 rounded-2xl p-4">
           <h2 id="lv-outcome" className="jk-h2">{t.fpOcPublicTitle}</h2>
-          {outcome.is_demo && <p className="text-sm text-muted">{t.ntcSample}</p>}
           <p className="whitespace-pre-line break-words">{outcome.decided}</p>
           {outcome.follow_up && <p><strong>{t.fpOcPublicFollow}: </strong><span className="whitespace-pre-line break-words">{outcome.follow_up}</span></p>}
           <p className="text-sm text-muted">{t.fpOcPublicOn.replace("{date}", fmtDay(outcome.published_at, lang))}</p>

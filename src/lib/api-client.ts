@@ -1,6 +1,7 @@
 // Browser-side client for /api/v1 (docs/api-v1.md). One place for the envelope, the error format and Idempotency-Key.
 import { demoOnBrowser } from "@/lib/demo-mode";
 import { isMfaRequired, mfaUrl } from "@/lib/mfa";
+import { unlabel } from "@/lib/unlabel";
 import type { Emergency } from "@/lib/types";
 
 export interface Page { next_cursor: string | null; limit: number }
@@ -23,7 +24,7 @@ export async function api<T>(path: string, init: ApiInit = {}, doFetch: typeof f
   if (demoOnBrowser()) {
     const { simulate } = await import("@/lib/demo-sim");
     const sim = await simulate(path, { method: init.method ?? (init.body !== undefined || init.form ? "POST" : "GET"), body: init.body, form: !!init.form });
-    if (sim) return { data: sim.data as T, page: sim.page, replayed: false };
+    if (sim) return { data: unlabel(sim.data) as T, page: sim.page, replayed: false };
   }
   const headers: Record<string, string> = {};
   if (init.idempotencyKey) headers["Idempotency-Key"] = init.idempotencyKey;
@@ -47,7 +48,7 @@ export async function api<T>(path: string, init: ApiInit = {}, doFetch: typeof f
     if (isMfaRequired(err) && typeof window !== "undefined") window.location.assign(mfaUrl(window.location.pathname + window.location.search));
     throw err;
   }
-  return { data: json?.data as T, page: json?.page, replayed: res.headers.get("Idempotent-Replay") === "true" };
+  return { data: unlabel(json?.data) as T, page: json?.page, replayed: res.headers.get("Idempotent-Replay") === "true" };
 }
 
 export type SubmitBody = Record<string, unknown>;

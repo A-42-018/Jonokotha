@@ -2,10 +2,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Badge from "./Badge";
 import { cx, ringOnDark } from "./cx";
 import { isCurrentLink } from "./nav";
-import HeaderTools, { type DemoTools } from "./HeaderTools";
+import HeaderTools from "./HeaderTools";
 import MoreMenu from "./MoreMenu";
 import NotificationBell from "./NotificationBell";
 import { useLang } from "./useLang";
@@ -18,7 +17,7 @@ import { BAR_AT_LG, barNav, type MenuRole } from "@/lib/nav-items";
  * lg and up: logo, links and "More", picker, bell, report CTA, language, account. Only BAR_AT_LG links are named until xl (the rest move into
  * "More"), or the row stops fitting at 1024px. The header stays at the top of the screen at every width.
  */
-export default function TopNav({ isStaff, userId = null, picker, account, workRole = null, voice = false, demo = null }: { voice?: boolean; demo?: DemoTools | null; workRole?: MenuRole; isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; }) {
+export default function TopNav({ isStaff, userId = null, picker, account, workRole = null, voice = false }: { voice?: boolean; workRole?: MenuRole; isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; }) {
   const t = useT();
   const lang = useLang();
   const path = usePathname();
@@ -58,8 +57,7 @@ export default function TopNav({ isStaff, userId = null, picker, account, workRo
         <div className="ms-auto flex min-w-11 shrink">{picker}</div>
         <div className="flex shrink-0 items-center text-sm sm:gap-1 xl:gap-2">
           {/* Wrappers hide: `hidden` loses to the inline-flex inside Badge and buttonClass. */}
-          <div className="hidden 2xl:block"><Badge tone="warningOnDark">{t.demoBadge}</Badge></div>
-          <HeaderTools voice={voice} demo={demo} />
+          <HeaderTools voice={voice} />
           {/* Signed out on a phone the bell would only lead to sign-in: it makes room for the area name. */}
           <div className={userId ? undefined : "max-sm:hidden"}><NotificationBell userId={userId} /></div>
           {/* White, not a second warm colour: the one filled red button on a page stays the main report action (hero, bottom tab bar). */}

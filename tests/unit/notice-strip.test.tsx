@@ -32,7 +32,7 @@ describe("NoticeStripView", () => {
     render(<NoticeStripView lang="en" items={items} labels={labels} />);
     fireEvent.click(screen.getByRole("button", { name: t.fpNsNext }));
     expect(screen.getByText("Second notice")).toBeInTheDocument();
-    expect(screen.getByText(t.ntcSample)).toBeInTheDocument();
+    expect(screen.queryByText(t.ntcSample)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: t.fpNsPrev }));
     fireEvent.click(screen.getByRole("button", { name: t.fpNsPrev }));
     expect(screen.getByText("Third notice")).toBeInTheDocument();

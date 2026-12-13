@@ -10,7 +10,7 @@ import { dict } from "@/lib/i18n";
 import { LISTING_SORTS, NOTICE_KINDS, tenderId } from "@/lib/notice-rules";
 import { boardFilter, boardHref, closingDays, LISTING_KINDS, parseBoardQuery, type NoticeRow } from "@/lib/notices-board";
 
-/** NT-P1: the public notice board, with a fixed clock. Sample rows are invented and carry the sample mark. */
+/** NT-P1: the public notice board, with a fixed clock. Sample rows are invented; no mark is shown. */
 const bn = dict.bn, en = dict.en;
 const NOW = new Date("2027-03-10T06:00:00Z"); // 10 March, noon in Dhaka
 const row = (over: Partial<NoticeRow> = {}): NoticeRow => ({
@@ -57,11 +57,11 @@ describe("the address bar", () => {
 });
 
 describe("cards and banners", () => {
-  it.each([["bn", bn, "নমুনা চাকরির খবর"], ["en", en, "Sample job notice"]] as const)("shows title, issuer, origin and the sample mark (%s)", (lang, t, title) => {
+  it.each([["bn", bn, "নমুনা চাকরির খবর"], ["en", en, "Sample job notice"]] as const)("shows title, issuer and origin, with no sample mark (%s)", (lang, t, title) => {
     render(<NoticeList items={[row()]} now={NOW} t={t} lang={lang} label={t.ntcListAria} />);
     expect(screen.getByRole("link", { name: title })).toHaveAttribute("href", "/notices/NT-2027-1");
     expect(screen.getByText(t.ntcOriginCollector)).toBeInTheDocument();
-    expect(screen.getByText(t.ntcSample)).toBeInTheDocument();
+    expect(screen.queryByText(t.ntcSample)).toBeNull();
   });
   it("marks a withdrawn notice in words and gives its reason", () => {
     render(<><NoticeList items={[row({ state_label: "withdrawn", summary_bn: null, summary_en: null })]} now={NOW} t={en} lang="en" label="l" /><WithdrawnBanner reason="Wrong date" t={en} /></>);

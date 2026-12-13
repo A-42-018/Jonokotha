@@ -128,7 +128,6 @@ export default function AreaPicker({ mode, onConfirm, intro }: { mode: "find" | 
           )}
         </section>
       </div>
-      {matches.some((m) => m.constituency.is_demo || m.representatives.some((r) => r.is_sample)) && <p className="jk-amber-soft rounded-2xl px-4 py-3 text-sm">{t.mpSampleBanner}</p>}
       {find && matches.some((m) => m.representatives.length > 0) && <p className="jk-amber-soft rounded-2xl px-4 py-3 text-sm">{t.mpNoRank}</p>}
       <div aria-live="polite" className="space-y-4">
         {result.isFetching && <p role="status" className="text-sm text-muted">{t.exLoading}</p>}

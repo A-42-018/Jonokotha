@@ -2,7 +2,7 @@
 // domain, and every row carries is_demo. Built in code; nothing is read from or written to a database.
 import { ago, ahead, AREA_KEY, bi, dayOf, type Bi } from "./util";
 
-const ISSUER = { issuer_slug: "sample-ministry", issuer_name_bn: "নমুনা মন্ত্রণালয়", issuer_name_en: "Sample Ministry" };
+const ISSUER = { issuer_slug: "sample-ministry", issuer_name_bn: "কল্পনগর সেবা মন্ত্রণালয়", issuer_name_en: "Kolponagar Services Ministry" };
 
 function notice(n: number, kind: string, title: Bi, summary: Bi, o: { days: number; closesIn?: number; scope?: "national" | "constituency" }) {
   return {
@@ -14,11 +14,11 @@ function notice(n: number, kind: string, title: Bi, summary: Bi, o: { days: numb
 }
 
 export const DEMO_GOV_NOTICES = [
-  notice(1, "awareness", bi("নমুনা: বর্ষায় পানি ফুটিয়ে পান করুন", "Sample: boil drinking water in the rains"),
+  notice(1, "awareness", bi("বর্ষায় পানি ফুটিয়ে পান করুন", "Boil drinking water in the rains"),
     bi("এটি উদাহরণের জন্য লেখা নোটিশ। কোনো সরকারি দপ্তর এটি দেয়নি।", "An example notice. No government office issued it."), { days: 1 }),
-  notice(2, "job_circular", bi("নমুনা: স্বেচ্ছাসেবক নেওয়া হবে", "Sample: volunteers wanted"),
+  notice(2, "job_circular", bi("স্বেচ্ছাসেবক নেওয়া হবে", "Volunteers wanted"),
     bi("উদাহরণের নোটিশ। আবেদন করার মতো কোনো পদ আসলে নেই।", "An example notice. There is no real post to apply for."), { days: 3, closesIn: 12 }),
-  notice(3, "service_change", bi("নমুনা: সেবা কেন্দ্রের সময় বদল", "Sample: service centre hours change"),
+  notice(3, "service_change", bi("সেবা কেন্দ্রের সময় বদল", "Service centre hours change"),
     bi("উদাহরণের নোটিশ। একটি কল্পিত এলাকার কল্পিত সেবা কেন্দ্র।", "An example notice about an invented centre in an invented area."), { days: 5, scope: "constituency" }),
 ];
 
@@ -26,7 +26,7 @@ export const findDemoNotice = (ref: string) => DEMO_GOV_NOTICES.find((n) => n.re
 
 export const demoNoticeDetail = (n: (typeof DEMO_GOV_NOTICES)[number]) => ({
   notice: { ...n, country_code: "BD", body_bn: null, body_en: null, source_checked_at: dayOf(0), correction_of: null, correction_note: null, withdrawn_at: null, updated_at: n.published_at },
-  areas: n.scope_level === "constituency" ? [{ unit_code: null, unit_level: null, unit_name_bn: null, unit_name_en: null, constituency_key: AREA_KEY, constituency_name_bn: "নমুনা আসন", constituency_name_en: "Sample Constituency" }] : [],
+  areas: n.scope_level === "constituency" ? [{ unit_code: null, unit_level: null, unit_name_bn: null, unit_name_en: null, constituency_key: AREA_KEY, constituency_name_bn: "কল্পনগর নির্বাচনী এলাকা", constituency_name_en: "Kolponagar Constituency" }] : [],
   files: [] as unknown[],
 });
 
@@ -34,14 +34,14 @@ export const demoNoticeDetail = (n: (typeof DEMO_GOV_NOTICES)[number]) => ({
 export const demoAreaBoard = () => {
   const office = (item_type: "announcement" | "alert" | "event", n: number, title: Bi, summary: Bi, o: { days: number; startsIn?: number }) => ({
     item_type, ref: `SAMPLE-${n}`, kind: item_type === "event" ? "meeting" : item_type, title_bn: title.bn, title_en: title.en, summary_bn: summary.bn, summary_en: summary.en,
-    issuer_type: "mp_office", issuer_ref: AREA_KEY, issuer_name_bn: "নমুনা আসন", issuer_name_en: "Sample Constituency", origin: "office", verified_publisher: true,
+    issuer_type: "mp_office", issuer_ref: AREA_KEY, issuer_name_bn: "কল্পনগর নির্বাচনী এলাকা", issuer_name_en: "Kolponagar Constituency", origin: "office", verified_publisher: true,
     scope_level: "constituency", constituency_key: AREA_KEY, published_at: ago(o.days), issued_on: null, closes_at: o.startsIn === undefined ? null : ahead(o.startsIn),
     starts_at: o.startsIn === undefined ? null : ahead(o.startsIn), source_url: null, has_files: false, state_label: "active", is_demo: true,
   });
   return [
-    office("alert", 1, bi("নমুনা: আজ রাতে বিদ্যুৎ থাকবে না", "Sample: no electricity tonight"), bi("উদাহরণের সতর্কবার্তা।", "An example alert."), { days: 0 }),
-    office("announcement", 2, bi("নমুনা: অফিসে দেখা করার দিন", "Sample: office visiting day"), bi("উদাহরণের বার্তা। আসলে কোনো দিন ঠিক নেই।", "An example message. No real day is fixed."), { days: 2 }),
-    office("event", 3, bi("নমুনা: মতবিনিময় সভা", "Sample: open meeting"), bi("উদাহরণের সভা।", "An example meeting."), { days: 1, startsIn: 5 }),
+    office("alert", 1, bi("আজ রাতে বিদ্যুৎ থাকবে না", "No electricity tonight"), bi("উদাহরণের সতর্কবার্তা।", "An example alert."), { days: 0 }),
+    office("announcement", 2, bi("অফিসে দেখা করার দিন", "Office visiting day"), bi("উদাহরণের বার্তা। আসলে কোনো দিন ঠিক নেই।", "An example message. No real day is fixed."), { days: 2 }),
+    office("event", 3, bi("মতবিনিময় সভা", "Open meeting"), bi("উদাহরণের সভা।", "An example meeting."), { days: 1, startsIn: 5 }),
     ...demoBoard(),
   ];
 };

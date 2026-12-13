@@ -46,14 +46,14 @@ describe("home blocks (F5.2)", () => {
   const snap = (r: number, p: number, d: number): { ok: true; data: Snapshot } => ({ ok: true, data: { reported: r, inProgress: p, resolved: d, from: "2026-10-01T00:00:00Z", to: "2026-10-31T00:00:00Z", days: 30 } });
 
   it("shows counts with period, update time and the definition link; small groups are not shown as a number", () => {
-    render(<HomeSnapshot t={t} lang="bn" snap={snap(40, 3, 12)} areaName="এলাকা" sample />);
+    render(<HomeSnapshot t={t} lang="bn" snap={snap(40, 3, 12)} areaName="এলাকা" />);
     expect(screen.getByText(t.hvSnapFew)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: t.mxHow })).toHaveAttribute("href", "/metrics#area");
-    expect(screen.getByText(t.capSample)).toBeInTheDocument();
+    expect(screen.queryByText(t.capSample)).toBeNull();
     expect(screen.getByText(/গত ৩০ দিন/)).toBeInTheDocument();
   });
   it("snapshot error is an alert, never zeros", () => {
-    render(<HomeSnapshot t={t} lang="bn" snap={{ ok: false }} areaName="এলাকা" sample={false} />);
+    render(<HomeSnapshot t={t} lang="bn" snap={{ ok: false }} areaName="এলাকা" />);
     expect(screen.getByRole("alert")).toHaveTextContent(t.hvSnapError);
   });
   it("shownCount hides groups under five", () => { expect(shownCount(4)).toBeNull(); expect(shownCount(5)).toBe(5); expect(shownCount(0)).toBeNull(); });
@@ -122,7 +122,7 @@ describe("ProjectsList", () => {
     wrap();
     expect(await screen.findByText("সেতু")).toBeInTheDocument();
     expect(screen.getByText(t.pjSt_in_progress, { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByText(t.capSample)).toBeInTheDocument();
+    expect(screen.queryByText(t.capSample)).toBeNull();
     expect(screen.getAllByRole("link", { name: t.pjSource })).toHaveLength(1);
   });
 });

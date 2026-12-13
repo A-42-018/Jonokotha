@@ -105,7 +105,6 @@ function IdeasInner({ constituency, signedIn }: { constituency: string; signedIn
         <p>
           {t.idSupportNote}
           {target !== null && ` ${fillNum(t.irThreshNote, { t: target }, lang)}`}
-          {sample && <span className="block">{t.idSampleBanner}</span>}
         </p>
       </div>
       <Tabs variant="pills" label={t.idTabsAria} lead={search} below={chips} tabs={[

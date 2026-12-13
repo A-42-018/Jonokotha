@@ -5,12 +5,12 @@ import { dayOf } from "./util";
 const SRC = { source_url: "https://example.test/sample-list", source_checked_at: dayOf(0), is_demo: true };
 
 export const DEMO_BODIES = [
-  { slug: "sample-ministry", kind: "ministry", level: "national", parent_slug: null, name_bn: "নমুনা মন্ত্রণালয়", name_en: "Sample Ministry", website_url: null, ...SRC },
-  { slug: "sample-department", kind: "department", level: "national", parent_slug: "sample-ministry", name_bn: "নমুনা অধিদপ্তর", name_en: "Sample Department", website_url: null, ...SRC },
+  { slug: "sample-ministry", kind: "ministry", level: "national", parent_slug: null, name_bn: "কল্পনগর সেবা মন্ত্রণালয়", name_en: "Kolponagar Services Ministry", website_url: null, ...SRC },
+  { slug: "sample-department", kind: "department", level: "national", parent_slug: "sample-ministry", name_bn: "কল্পনগর সেবা অধিদপ্তর", name_en: "Kolponagar Services Department", website_url: null, ...SRC },
 ];
 
 export const DEMO_HOLDERS = [
-  { id: "00000000-0000-4000-8000-000000000801", body_slug: "sample-ministry", name_bn: "নমুনা ব্যক্তি", name_en: "Sample Person", title: "minister", portfolio_note: null,
+  { id: "00000000-0000-4000-8000-000000000801", body_slug: "sample-ministry", name_bn: "কল্পনগরের দায়িত্বপ্রাপ্ত ব্যক্তি", name_en: "Kolponagar office holder", title: "minister", portfolio_note: null,
     representative_id: null, term_start: dayOf(-200), term_end: null, status: "published", ...SRC },
 ];
 
@@ -24,4 +24,4 @@ export const demoStats = (slug: string) => {
     projects: { by_status: [{ status: "in_progress", count: 2 }], delayed_milestones: 1 },
   };
 };
-export const demoDivisions = () => ({ divisions: [{ division: "Sample Division", reported: 18 }], hidden_cells: 1 });
+export const demoDivisions = () => ({ divisions: [{ division: "Kolponagar", reported: 18 }], hidden_cells: 1 });

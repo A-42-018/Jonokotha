@@ -16,7 +16,6 @@ function Item({ i, t, lang }: { i: BoardItem; t: Dict; lang: Lang }) {
     <li className="jk-card rounded-2xl p-4">
       <p className="flex flex-wrap items-center gap-2">
         {i.item_type === "notice" && <Badge tone="info">{KIND_LABELS[i.kind as NoticeKind]?.[lang] ?? i.kind}</Badge>}
-        {i.is_demo && <Badge tone="warning">{t.ntcSample}</Badge>}
       </p>
       <h3 className="jk-h3" lang={title.lang}>{i.item_type === "notice" ? <Link href={`/notices/${i.ref}`} className={link}>{title.text}</Link> : title.text}</h3>
       {summary.text && <p lang={summary.lang} className="line-clamp-4 text-ink-2">{summary.text}</p>}

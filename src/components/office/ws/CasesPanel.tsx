@@ -42,7 +42,6 @@ function Inner({ mode, aiSort }: { mode: "mine" | "all"; aiSort?: boolean }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-muted">{t.owColRef}: <span dir="ltr">{r.ref}</span></span>
                   <Badge tone="info">{label(t, "owSt_", r.status)}</Badge>
-                  {r.is_sample && <Badge>{t.owSample}</Badge>}
                 </div>
                 <h2 className="mt-1 text-lg font-semibold">{r.title}</h2>
                 <p className="text-sm text-muted">{t.owColUpdated}: {fmtDate(r.updated_at, lang)}</p>

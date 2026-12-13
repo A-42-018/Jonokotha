@@ -9,8 +9,8 @@ const noSideScroll = (page: Page) => page.evaluate(() => document.documentElemen
 
 for (const lang of ["bn", "en"] as const) {
   const T = lang === "bn"
-    ? { title: "মন্ত্রণালয় ও সরকারি দপ্তর", body: "নমুনা মন্ত্রণালয়", stats: "কাজের হিসাব", structure: "গঠন", child: "নমুনা অধিদপ্তর", people: "দায়িত্বে যাঁরা", person: "নমুনা ব্যক্তি", note: "এই সংখ্যাগুলো দপ্তরের কাজের। কোনো ব্যক্তির মূল্যায়ন নয়।" }
-    : { title: "Ministries and government offices", body: "Sample Ministry", stats: "Work figures", structure: "Structure", child: "Sample Department", people: "People in charge", person: "Sample Person", note: "These figures describe the ministry, not an assessment of the person." };
+    ? { title: "মন্ত্রণালয় ও সরকারি দপ্তর", body: "কল্পনগর সেবা মন্ত্রণালয়", stats: "কাজের হিসাব", structure: "গঠন", child: "কল্পনগর সেবা অধিদপ্তর", people: "দায়িত্বে যাঁরা", person: "কল্পনগরের দায়িত্বপ্রাপ্ত ব্যক্তি", note: "এই সংখ্যাগুলো দপ্তরের কাজের। কোনো ব্যক্তির মূল্যায়ন নয়।" }
+    : { title: "Ministries and government offices", body: "Kolponagar Services Ministry", stats: "Work figures", structure: "Structure", child: "Kolponagar Services Department", people: "People in charge", person: "Kolponagar office holder", note: "These figures describe the ministry, not an assessment of the person." };
 
   test(`directory, one office and its people (${lang})`, async ({ page, baseURL }) => {
     await page.context().addCookies([{ name: "jk_demo", value: "1", url: baseURL! }, { name: "lang", value: lang, url: baseURL! }]);

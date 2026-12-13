@@ -1,23 +1,18 @@
 "use client";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import MinaFace from "@/components/dadu/MinaFace";
-import { setDemoCookie } from "@/lib/demo-mode";
 import { getRecognizer } from "@/lib/speech";
 import { focusRing } from "./cx";
-import type { DemoTools } from "./HeaderTools";
 import QuickSettingsControls from "./QuickSettingsControls";
 import { OPEN_MINA, OPEN_VOICE } from "./toolEvents";
 import { useT } from "./useT";
 
-export type HeaderToolsProps = { id: string; mina: boolean; voice: boolean; demo: DemoTools | null; opener: RefObject<HTMLButtonElement | null>; close: () => void };
+export type HeaderToolsProps = { id: string; mina: boolean; voice: boolean; opener: RefObject<HTMLButtonElement | null>; close: () => void };
 const never = () => () => {};
 
-/** What the header tools button opens: ask Mina, speak to navigate, text size and colours, and (in demo mode) the demo list and exit. */
-export default function HeaderToolsPanel({ id, mina, voice, demo, opener, close }: HeaderToolsProps) {
+/** What the header tools button opens: ask Mina, speak to navigate, text size and colours. */
+export default function HeaderToolsPanel({ id, mina, voice, opener, close }: HeaderToolsProps) {
   const t = useT();
-  const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
   const canListen = useSyncExternalStore(never, () => getRecognizer() !== null, () => true);
   useEffect(() => { box.current?.querySelector<HTMLElement>("button:not([disabled]), a")?.focus(); }, []);
@@ -28,7 +23,6 @@ export default function HeaderToolsPanel({ id, mina, voice, demo, opener, close 
     window.dispatchEvent(new CustomEvent(event, { detail: opener.current }));
   };
   const row = `flex min-h-12 w-full items-center gap-3 rounded-xl border border-line/40 px-3 text-start font-semibold text-foreground hover:border-civic ${focusRing}`;
-  const link = `inline-flex min-h-11 items-center font-semibold text-civic underline underline-offset-4 ${focusRing}`;
 
   return (
     <div ref={box} id={id} role="dialog" aria-label={t.qsTools}
@@ -45,12 +39,6 @@ export default function HeaderToolsPanel({ id, mina, voice, demo, opener, close 
         </button>
       )}
       <QuickSettingsControls onNavigate={close} />
-      {demo && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line/30 pt-2">
-          <Link href="/demo" onClick={close} className={link}>{demo.gallery}</Link>
-          <button type="button" className={link} onClick={() => { close(); setDemoCookie(false); router.push("/demo"); router.refresh(); }}>{demo.exit}</button>
-        </div>
-      )}
     </div>
   );
 }
