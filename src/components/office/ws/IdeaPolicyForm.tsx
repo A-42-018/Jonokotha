@@ -15,11 +15,11 @@ import { fetchPolicy, policyErrors, savePolicy } from "@/lib/ideas-r11-api";
 import Boundary from "./Boundary";
 
 /** Office setting: support threshold and answer time for ideas in the area (F7.5, B7.5). Citizens see both numbers. */
-export default function IdeaPolicyForm(props: { constituency: string }) {
+export default function IdeaPolicyForm(props: { constituency: string; readOnly?: boolean }) {
   return <QueryProvider><Inner {...props} /></QueryProvider>;
 }
 
-function Inner({ constituency }: { constituency: string }) {
+function Inner({ constituency, readOnly }: { constituency: string; readOnly?: boolean }) {
   const t = useT();
   const q = useQuery({ queryKey: ["idea-policy", constituency], queryFn: () => fetchPolicy(constituency), retry: false });
   if (q.data?.kind === "planned") return <PlannedPanel title={t.ipTitle} body={t.r1PlannedBody} />;
@@ -27,13 +27,13 @@ function Inner({ constituency }: { constituency: string }) {
     <Card as="section" title={t.ipTitle}>
       <p className="mb-3 text-muted">{t.ipLead}</p>
       <Boundary q={q} emptyTitle={t.ipNone}>
-        {(d) => d.kind === "ok" ? <Form constituency={constituency} start={d.data} /> : null}
+        {(d) => d.kind === "ok" ? <Form constituency={constituency} start={d.data} readOnly={readOnly} /> : null}
       </Boundary>
     </Card>
   );
 }
 
-function Form({ constituency, start }: { constituency: string; start: { support_threshold: number | null; response_days: number | null } }) {
+function Form({ constituency, start, readOnly }: { constituency: string; readOnly?: boolean; start: { support_threshold: number | null; response_days: number | null } }) {
   const t = useT();
   const lang = useLang();
   const toast = useToast();
@@ -48,9 +48,11 @@ function Form({ constituency, start }: { constituency: string; start: { support_
     onError: (e) => toast("error", e instanceof ApiError && e.status === 403 ? t.ipNoAccess : t.r1FailMsg),
   });
   const ok = Object.keys(all).length === 0;
+  const current = <p className="text-sm" role="status">{start.support_threshold === null ? t.ipNone : fillNum(t.ipCurrent, { t: start.support_threshold, d: start.response_days ?? 0 }, lang)}</p>;
+  if (readOnly) return <div className="space-y-2">{current}<p className="text-sm text-muted">{t.oaReadOnly}</p></div>;
   return (
     <form noValidate onSubmit={(e) => e.preventDefault()} className="space-y-3">
-      <p className="text-sm" role="status">{start.support_threshold === null ? t.ipNone : fillNum(t.ipCurrent, { t: start.support_threshold, d: start.response_days ?? 0 }, lang)}</p>
+      {current}
       <Input label={t.ipThreshold} inputMode="numeric" value={th} error={bad.threshold ? t.ipBad : undefined} onChange={(e) => setTh(e.target.value)} />
       <Input label={t.ipDays} inputMode="numeric" value={days} error={bad.days ? t.ipBad : undefined} onChange={(e) => setDays(e.target.value)} />
       <ConfirmAction label={t.ipSave} body={t.ipConfirm} disabled={!ok} loading={m.isPending} onConfirm={() => m.mutateAsync()} />

@@ -194,11 +194,11 @@ function MyAssisted() {
 }
 
 // Office ----------------------------------------------------------------------------------------------------------------------------------------------
-export function VolunteersOffice({ constituency }: { constituency: string }) {
-  return <QueryProvider><OfficeInner constituency={constituency} /></QueryProvider>;
+export function VolunteersOffice({ constituency, readOnly = false }: { constituency: string; readOnly?: boolean }) {
+  return <QueryProvider><OfficeInner constituency={constituency} readOnly={readOnly} /></QueryProvider>;
 }
 
-function OfficeInner({ constituency }: { constituency: string }) {
+function OfficeInner({ constituency, readOnly }: { constituency: string; readOnly: boolean }) {
   const t = useT();
   const lang = useLang();
   const toast = useToast();
@@ -217,7 +217,7 @@ function OfficeInner({ constituency }: { constituency: string }) {
         <div className="space-y-5">
           <section aria-labelledby="ov-v" className="space-y-3">
             <h2 id="ov-v" className="jk-h2">{t.r2AsVolunteers}</h2>
-            <Textarea label={t.r2AsDecisionNote} optional rows={2} maxLength={500} value={note} error={noteTooShort(note) ? t.r2NoteShort : undefined} onChange={(e) => setNote(e.target.value)} />
+            {readOnly ? <p className="text-sm text-muted">{t.oaReadOnly}</p> : <Textarea label={t.r2AsDecisionNote} optional rows={2} maxLength={500} value={note} error={noteTooShort(note) ? t.r2NoteShort : undefined} onChange={(e) => setNote(e.target.value)} />}
             <Boundary q={q} isEmpty={() => d.volunteers.length === 0} emptyTitle={t.r2AsNoVolunteers}>
               {() => (
                 <ul className="space-y-2">{d.volunteers.map((v) => {
@@ -229,11 +229,11 @@ function OfficeInner({ constituency }: { constituency: string }) {
                         <Badge tone={v.status === "active" ? "success" : v.status === "pending" ? "warning" : "neutral"}>{t[`r2AsSt_${v.status}`]}</Badge>
                         <span className="text-sm text-muted">{fmtDay(v.applied_at, lang)} · {fillNum(t.r2AsReports30, { n: v.reports_30d }, lang)}</span>
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      {!readOnly && <div className="flex flex-wrap gap-2">
                         {v.status === "pending" && <><ConfirmAction label={t.r2AsApprove} body={t.r2AsDecisionBody} disabled={shortNote} loading={dec.isPending} onConfirm={() => dec.mutateAsync({ id: v.id, d: "approve" })} /><ConfirmAction label={t.r2AsReject} variant="danger" body={t.r2AsDecisionBody} disabled={needNote} loading={dec.isPending} onConfirm={() => dec.mutateAsync({ id: v.id, d: "reject" })} /></>}
                         {v.status === "active" && <ConfirmAction label={t.r2AsSuspend} variant="danger" body={t.r2AsDecisionBody} disabled={needNote} loading={dec.isPending} onConfirm={() => dec.mutateAsync({ id: v.id, d: "suspend" })} />}
                         {v.status === "suspended" && <ConfirmAction label={t.r2AsReinstate} body={t.r2AsDecisionBody} disabled={shortNote} loading={dec.isPending} onConfirm={() => dec.mutateAsync({ id: v.id, d: "reinstate" })} />}
-                      </div>
+                      </div>}
                     </li>
                   );
                 })}</ul>
@@ -242,15 +242,15 @@ function OfficeInner({ constituency }: { constituency: string }) {
           </section>
           <section aria-labelledby="ov-k" className="space-y-3">
             <h2 id="ov-k" className="jk-h2">{t.r2AsKiosks}</h2>
-            <form noValidate onSubmit={(e) => { e.preventDefault(); if (k.label.trim().length >= 3) add.mutate(); }} className="space-y-3 rounded-2xl border border-line bg-white p-4">
+            {!readOnly && <form noValidate onSubmit={(e) => { e.preventDefault(); if (k.label.trim().length >= 3) add.mutate(); }} className="space-y-3 rounded-2xl border border-line bg-white p-4">
               <Input label={t.r2AsKioskLabel} maxLength={80} value={k.label} onChange={(e) => setK((s) => ({ ...s, label: e.target.value }))} />
               <Input label={t.r2AsKioskPlace} optional value={k.place} onChange={(e) => setK((s) => ({ ...s, place: e.target.value }))} />
               <Button type="submit" disabled={k.label.trim().length < 3} loading={add.isPending}>{t.r2AsKioskAdd}</Button>
-            </form>
+            </form>}
             <ul className="space-y-2">{d.kiosks.filter((x) => x.status !== "retired").map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white p-3">
                 <span className="min-w-0 break-words">{x.label}{x.place_text ? ` · ${x.place_text}` : ""}</span>
-                <ConfirmAction label={t.r2AsKioskRetire} variant="secondary" body={t.r2AsKioskRetireBody} loading={retire.isPending} onConfirm={() => retire.mutateAsync(x.id)} />
+                {!readOnly && <ConfirmAction label={t.r2AsKioskRetire} variant="secondary" body={t.r2AsKioskRetireBody} loading={retire.isPending} onConfirm={() => retire.mutateAsync(x.id)} />}
               </li>
             ))}</ul>
           </section>

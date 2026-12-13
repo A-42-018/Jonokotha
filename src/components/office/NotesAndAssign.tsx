@@ -15,15 +15,17 @@ import { ApiError } from "@/lib/api-client";
 import { fmtDate } from "@/lib/format";
 import { assignTo, currentAssignee, fetchMyId, fetchOfficeIssue, postNote, splitNotes } from "@/lib/office-api";
 
-export default function NotesAndAssign({ cref }: { cref: string }) {
-  return <QueryProvider><NotesInner cref={cref} /></QueryProvider>;
+type Props = { cref: string; canAssign?: boolean; /** The role may read this case but not write on it. */ readOnly?: boolean };
+
+export default function NotesAndAssign(props: Props) {
+  return <QueryProvider><NotesInner {...props} /></QueryProvider>;
 }
 
 /**
  * Internal notes (office only) are a separate block from public replies, on purpose: a public reply is confirmed first because the
  * citizen sees it. Assignment is to yourself: the API has no staff directory yet, so assigning to a colleague is a backend gap.
  */
-function NotesInner({ cref }: { cref: string }) {
+function NotesInner({ cref, canAssign = true, readOnly = false }: Props) {
   const t = useT();
   const lang = useLang();
   const toast = useToast();
@@ -51,8 +53,10 @@ function NotesInner({ cref }: { cref: string }) {
         <div className="space-y-3">
           {detail.isError && <p role="alert" className="text-sm">{t.ofToastFail}</p>}
           <p role="status" className="text-sm">{mine ? t.cpAssignedYou : assignee ? t.cpAssignedOther : t.odUnassignedLabel}</p>
-          <Button variant="secondary" loading={assign.isPending} disabled={mine || !me.data} onClick={() => assign.mutate()}>{t.cpAssignMe}</Button>
-          <p className="text-xs text-muted">{t.cpAssignNote}</p>
+          {canAssign && <>
+            <Button variant="secondary" loading={assign.isPending} disabled={mine || !me.data} onClick={() => assign.mutate()}>{t.cpAssignMe}</Button>
+            <p className="text-xs text-muted">{t.cpAssignNote}</p>
+          </>}
         </div>
       </Card>
 
@@ -61,8 +65,10 @@ function NotesInner({ cref }: { cref: string }) {
         {publicReplies.length === 0 ? <p className="text-sm text-muted">{t.cpPublicEmpty}</p> : (
           <ul className="mb-3 space-y-2">{publicReplies.map((r) => <li key={r.created_at}><p className="whitespace-pre-wrap break-words">{r.public_message}</p><p className="text-xs text-muted">{fmtDate(r.created_at, lang)}</p></li>)}</ul>
         )}
-        <Textarea label={t.cpReplyLabel} rows={4} maxLength={1000} hint={t.cpPublicWarn} value={reply} onChange={(e) => setReply(e.target.value)} />
-        <div className="mt-2"><Button disabled={reply.trim().length < 10} onClick={() => setConfirmReply(true)}>{t.cpReplySend}</Button></div>
+        {readOnly ? <p className="text-sm text-muted">{t.oaReadOnly}</p> : <>
+          <Textarea label={t.cpReplyLabel} rows={4} maxLength={1000} hint={t.cpPublicWarn} value={reply} onChange={(e) => setReply(e.target.value)} />
+          <div className="mt-2"><Button disabled={reply.trim().length < 10} onClick={() => setConfirmReply(true)}>{t.cpReplySend}</Button></div>
+        </>}
       </Card>
 
       <Card id="case-notes" tone="warning" className="scroll-mt-20" title={<span className="flex items-center gap-2"><HelpIcon name="lock" className="size-5" />{t.cpNotesTitle}</span>}>
@@ -70,8 +76,10 @@ function NotesInner({ cref }: { cref: string }) {
         {internal.length === 0 ? <p className="text-sm text-muted">{t.cpNoteEmpty}</p> : (
           <ul className="mb-3 space-y-2">{internal.map((n) => <li key={n.created_at} className="rounded-lg bg-white p-2"><p className="whitespace-pre-wrap break-words">{n.internal_note}</p><p className="text-xs text-muted">{fmtDate(n.created_at, lang)}</p></li>)}</ul>
         )}
-        <Textarea label={t.cpNoteLabel} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
-        <div className="mt-2"><Button variant="secondary" loading={addNote.isPending} disabled={note.trim().length < 3} onClick={() => addNote.mutate()}>{t.cpNoteAdd}</Button></div>
+        {readOnly ? <p className="text-sm text-muted">{t.oaReadOnly}</p> : <>
+          <Textarea label={t.cpNoteLabel} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
+          <div className="mt-2"><Button variant="secondary" loading={addNote.isPending} disabled={note.trim().length < 3} onClick={() => addNote.mutate()}>{t.cpNoteAdd}</Button></div>
+        </>}
       </Card>
 
       <Dialog open={confirmReply} onClose={() => setConfirmReply(false)} title={t.cpReplyConfirmTitle} description={t.cpReplyConfirmBody}
