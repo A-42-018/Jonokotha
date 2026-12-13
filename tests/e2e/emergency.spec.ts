@@ -24,7 +24,7 @@ async function sendReport(page: Page, lang: "bn" | "en") {
     await expect(draft).toBeEnabled({ timeout: 1000 });
   }).toPass({ timeout: 20_000 });
   await draft.click();
-  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: bn ? /^এবার / : /^Continue to / }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: bn ? /^পরের ধাপ/ : /^Next step/ }).click();
   await page.getByRole("button", { name: bn ? "পাঠান" : "Submit", exact: true }).click();
 }
 

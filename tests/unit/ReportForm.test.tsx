@@ -9,7 +9,7 @@ import { DRAFT_KEY } from "@/lib/report";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/report" }));
 
 const t = dict.bn;
-/** The footer button names the next step: "Continue to Details" on step 1, and so on. */
+/** The footer button reads "Next step" (পরের ধাপ) on every step but the last. */
 const next = (to: keyof typeof t.wizSteps) => ({ name: t.rpContinue.replace("{step}", t.wizSteps[to]) });
 const setup = () => render(<ToastProvider><ReportForm t={t} lang="bn" constituencyId="sample" /></ToastProvider>);
 

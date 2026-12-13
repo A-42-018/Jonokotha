@@ -31,7 +31,7 @@ async function chooseAndSend(user: ReturnType<typeof userEvent.setup>) {
   const input = document.querySelector('input[accept*="video/mp4"]') as HTMLInputElement;
   await user.upload(input, mp4());
   await user.click(await screen.findByRole("checkbox", { name: t.vdConsent }));
-  await user.click(screen.getByRole("button", { name: new RegExp(t.wizSteps.review) }));
+  await user.click(screen.getByRole("button", { name: new RegExp(t.rpContinue) }));
   await user.click(await screen.findByRole("button", { name: t.submit }));
 }
 
