@@ -42,6 +42,9 @@ export const waLink = (number: string, text?: string): string | null => {
 /** Short code or number as shown to people; only digits, plus and spaces are allowed so nothing odd is rendered. */
 export const showNumber = (n: string) => (/^[+\d][\d\s-]{2,18}$/.test(n.trim()) ? n.trim() : "");
 
+/** Is there a real number to send a report to? Until then nothing links to the message page. */
+export const messagingReady = () => { const n = platformNumbers(); return !!(showNumber(n.whatsapp) || showNumber(n.sms)); };
+
 // Area alerts (B7.4) ---------------------------------------------------------------------------------------------------------------------------------
 export interface AreaAlert { id?: string; title_bn: string; title_en?: string | null; body?: string | null; created_at: string }
 export const fetchAreaAlerts = (constituency: string): Promise<OrPlanned<AreaAlert[]>> => readOrPlanned<AreaAlert[]>(`/area-alerts?${new URLSearchParams({ constituency })}`).then((r) => (r.kind === "ok" && !Array.isArray(r.data) ? { ...r, data: [] } : r));
