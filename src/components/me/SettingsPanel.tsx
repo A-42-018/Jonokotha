@@ -32,7 +32,7 @@ function Group({ icon, title, children }: { icon: HelpIconName; title: string; c
 }
 
 /** Settings: four everyday groups first (language and area, display, notifications, privacy), then the rest. */
-export default function SettingsPanel({ area, email, role, statusUrl = null, govNoticeLabel }: { area?: Area; email: string | null; role: string | null; statusUrl?: string | null; govNoticeLabel?: string }) {
+export default function SettingsPanel({ area, email, role, statusUrl = null, govNoticeLabel, sample }: { area?: Area; email: string | null; role: string | null; statusUrl?: string | null; govNoticeLabel?: string; sample?: string }) {
   const t = useT();
   const toast = useToast();
   const [prefs, setPrefs] = useLocalValue(NOTIF_PREFS_KEY, NOTIF_PREFS);
@@ -72,6 +72,8 @@ export default function SettingsPanel({ area, email, role, statusUrl = null, gov
               <p className="break-all font-medium">{t.stAccount}: {email}{role ? ` · ${role}` : ""}</p>
               <ExportMyData />
             </>
+          ) : sample ? (
+            <p className="font-medium">{sample}</p>
           ) : (
             <div><p className="text-muted">{t.stSignedOut} {t.dtSignIn}</p><Link href="/login" className={link}>{t.signIn}</Link></div>
           )}

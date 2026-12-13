@@ -78,7 +78,6 @@ function ProjectCard({ p, constituency }: { p: ProjectItem; constituency: string
     <article className="space-y-2 rounded-2xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="info">{label(t, "owPStatus_", p.status)}</Badge>
-        {p.is_sample && <Badge>{t.owSample}</Badge>}
       </div>
       <h2 className="jk-h2">{p.title}</h2>
       <Button variant="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{t.owMilestones}<span className="sr-only">: {p.title}</span></Button>

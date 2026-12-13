@@ -21,7 +21,7 @@ export interface TourStep {
 export const DEMO_CASE_REF = "JKD-2026-0103";
 
 export const TOUR_STEPS: readonly TourStep[] = [
-  { n: 1, key: "dkTs1", href: "/demo", seconds: 15, status: "demo" },
+  { n: 1, key: "dkTs1", href: "/settings", seconds: 15, status: "demo" },
   { n: 2, key: "dkTs2", href: "/report", seconds: 45, status: "demo" },
   { n: 3, key: "dkTs3", href: `/issue/${DEMO_CASE_REF}`, seconds: 30, status: "demo" },
   { n: 4, key: "dkTs4", href: "/office", seconds: 45, status: "demo", needsSignIn: true },

@@ -21,7 +21,6 @@ export function StateChips({ n, t }: { n: Pick<NoticeRow, "is_urgent" | "state_l
       {n.is_urgent && <Badge tone="danger">{t.ntcUrgent}</Badge>}
       {n.state_label === "withdrawn" && <Badge tone="warning">{t.ntcWithdrawn}</Badge>}
       {n.state_label === "corrected" && <Badge tone="warning">{t.ntcCorrected}</Badge>}
-      {n.is_demo && <Badge tone="warning">{t.ntcSample}</Badge>}
     </>
   );
 }

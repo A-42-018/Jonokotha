@@ -5,5 +5,5 @@ import { officePage } from "@/lib/office-page";
 
 export default async function Page() {
   if (!R2.assisted) notFound();
-  return officePage("/office/volunteers", (x) => x.r2AsOfficeTitle, (x) => x.r2AsOfficeLead, (c) => <VolunteersOffice constituency={c} />);
+  return officePage("/office/volunteers", (x) => x.r2AsOfficeTitle, (x) => x.r2AsOfficeLead, (c, can) => <VolunteersOffice constituency={c} readOnly={!can.assign} />);
 }

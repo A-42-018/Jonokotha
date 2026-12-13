@@ -1,8 +1,18 @@
+import { api, ApiError } from "./api-client";
+import { can, type Actor, type OfficeAction as Permission } from "./auth";
 import type { Status } from "./types";
 
 /** Staff actions on a report. `request_info` does not change the public status. */
 export const OFFICE_ACTIONS = ["acknowledge", "request_info", "refer", "resolve"] as const;
 export type OfficeAction = (typeof OFFICE_ACTIONS)[number];
+
+const PERMISSION: Record<OfficeAction, Permission> = { acknowledge: "acknowledge", request_info: "request_information", refer: "forward", resolve: "resolve" };
+
+/** What this person may do on this case (the same rule as the database's office_can; a UI hint only). */
+export function caseRights(actor: Actor | null, issue: { constituencyId: string | null; assignedTo?: string | null }) {
+  const may = (p: Permission) => can(actor, p, issue);
+  return { actions: OFFICE_ACTIONS.filter((a) => may(PERMISSION[a])), assign: may("assign"), update: may("update") };
+}
 
 export const NOTE_MIN = 10;
 export const NOTE_MAX = 500;
@@ -63,10 +73,12 @@ export const submitToApi = (cref: string): SubmitAction => async (action, note) 
     request_info: ["request-information", { message: note.trim() }],
     resolve: ["resolve", { resolution_note: note.trim() }],
   }[action] as [string, Record<string, string>];
+  // Through api(), so demo mode answers from code and a real case is never touched.
   try {
-    const r = await fetch(`/api/v1/office/issues/${encodeURIComponent(cref)}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
-    if (r.ok) return "ok";
-    if (r.status === 401 || r.status === 403) return "forbidden";
-  } catch { /* fall through */ }
-  return "fail";
+    await api(`/office/issues/${encodeURIComponent(cref)}/${path}`, { body, signal: AbortSignal.timeout(15000) });
+    return "ok";
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return "forbidden";
+    return "fail";
+  }
 };

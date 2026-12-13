@@ -11,7 +11,6 @@ import { repPhotoUrl, sourceHost } from "@/lib/mp-api";
 
 const h2 = "text-[1.375rem] font-semibold leading-snug text-foreground lg:text-[1.75rem]";
 const link = "inline-flex min-h-11 items-center font-medium text-civic underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic";
-const sampleChip = (label: string) => <span className="ms-2 rounded-full bg-amber/25 px-2 py-0.5 align-middle text-[0.8125rem] font-medium text-amber-900">{label}</span>;
 const err = (msg: string) => <p role="alert" className="rounded-xl border border-amber/60 bg-amber/10 p-3 text-[0.9375rem] text-ink-2">{msg}</p>;
 
 const icon = (d: ReactNode) => <svg viewBox="0 0 24 24" className="size-6 lg:size-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
@@ -48,7 +47,7 @@ export function SolvedCounter({ t, lang, solved }: { t: Dict; lang: Lang; solved
  * update line with the definition link (F.7 rule). Groups under five are never shown as a number, and the bar appears only when all
  * three are shown, so it can never hint at a hidden count. The bar splits the reported total into in progress, resolved and the rest.
  */
-export function HomeSnapshot({ t, lang, snap, areaName, sample }: { t: Dict; lang: Lang; snap: Loaded<Snapshot>; areaName: string; sample: boolean }) {
+export function HomeSnapshot({ t, lang, snap, areaName }: { t: Dict; lang: Lang; snap: Loaded<Snapshot>; areaName: string }) {
   return (
     <section aria-labelledby="home-snap" className="space-y-3 lg:space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -57,7 +56,6 @@ export function HomeSnapshot({ t, lang, snap, areaName, sample }: { t: Dict; lan
           <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line/40 bg-white px-3 text-[0.9375rem] font-medium text-foreground">
             <svg aria-hidden viewBox="0 0 24 24" className="size-4 text-brick" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
             {areaName}
-            {sample && sampleChip(t.capSample)}
           </span>
         </div>
         {snap.ok && (
@@ -150,7 +148,7 @@ export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: L
         <ul className="divide-y divide-slate-100">
           {ideas.data.map((i) => (
             <li key={i.ref} className="flex items-center justify-between gap-3 py-3">
-              <Link href={`/ideas/${encodeURIComponent(i.ref)}`} className="min-h-11 min-w-0 content-center break-words text-[1.0625rem] font-medium text-foreground hover:text-civic hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{i.title}{i.is_demo && sampleChip(t.capSample)}</Link>
+              <Link href={`/ideas/${encodeURIComponent(i.ref)}`} className="min-h-11 min-w-0 content-center break-words text-[1.0625rem] font-medium text-foreground hover:text-civic hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{i.title}</Link>
               <span className="shrink-0 rounded-full bg-[#ddf1e3] px-3 py-1 text-[0.9375rem] font-medium text-ink">{fillNum(t.hvIdeasSupport, { n: i.support_count }, lang)}</span>
             </li>
           ))}
@@ -201,7 +199,7 @@ export function AreaRepCard({ t, lang, rep, areaName }: { t: Dict; lang: Lang; r
         </div>
         {!rep.ok ? <p role="alert" className="text-[1rem] text-ink-2 lg:text-lg">{t.hvRepError}</p> : !rep.data ? <p className="text-[1rem] leading-relaxed text-ink-2 lg:text-lg">{t.hvRepNone}</p> : (
           <>
-            <p className="break-words text-[1.125rem] font-semibold text-foreground lg:text-xl">{name}{rep.data.is_demo && sampleChip(t.capSample)}</p>
+            <p className="break-words text-[1.125rem] font-semibold text-foreground lg:text-xl">{name}</p>
             {role && <p className="text-[0.9375rem] text-ink-2">{role}</p>}
             <p className="text-[0.9375rem] text-muted">{t.mpVerified}{rep.data.verified_at && <> · {fillNum(t.mpVerifiedOn, { date: fmtDay(rep.data.verified_at, lang) }, lang)}</>}{host && <> · {t.mpSource}: {host}</>}{photo && <> · {t.mpPhotoCredit}</>}</p>
             <Link href={`/mp/${rep.data.id}`} className={btn}>{t.mpProfile}{arrow}</Link>

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AGENCIES } from "./demo-data";
 import type { Agency, CaseRecord, IntakeDraft, IssueStatus, Status } from "./types";
+import { unlabel } from "./unlabel";
 
 const tokens = (s: string) => new Set(s.toLowerCase().split(/[\s,।.]+/).filter((w) => w.length > 2));
 
@@ -64,12 +65,12 @@ export async function listCases(sb: SupabaseClient) {
   const { data } = await sb.from("public_cases").select(COLS).order("created_at", { ascending: false }).limit(100);
   const rows = (data ?? []) as unknown as Row[];
   const events = await eventsFor(sb, rows.map((r) => r.ref));
-  return rows.map((r) => toRecord(r, events));
+  return rows.map((r) => unlabel(toRecord(r, events)));
 }
 
 export async function getCase(sb: SupabaseClient, ref: string) {
   const { data } = await sb.from("public_cases").select(COLS).eq("ref", ref).maybeSingle();
-  return data ? toRecord(data as unknown as Row, await eventsFor(sb, [ref])) : undefined;
+  return data ? unlabel(toRecord(data as unknown as Row, await eventsFor(sb, [ref]))) : undefined;
 }
 
 export type TransitionFailure = "not_found" | "forbidden" | "invalid_transition" | "missing_field" | "rule_not_met" | "error";

@@ -33,7 +33,6 @@ export default function MediaGallery({ items, refId, signedIn }: { items: Public
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {m.poster_url && <img src={m.poster_url} alt={m.caption || fillNum(t.mgVideoAlt, { n: i + 1 }, lang)} loading="lazy" className="h-40 w-full rounded-lg object-cover" />}
-                  <p className="text-sm text-muted">{t.mgSample}</p>
                 </>
               )}
               <figcaption className="text-sm text-muted">

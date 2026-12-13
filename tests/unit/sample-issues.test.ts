@@ -95,7 +95,7 @@ describe("sample problems", () => {
     const shown = render(createElement(SampleCasePhoto, { refId: "JK-2026-0105", t: dict.en, lang: "en" }));
     expect(shown.getByRole("img").getAttribute("src")).toBe("/demo/issues/JKD-2026-0105.webp");
     expect(shown.getByRole("img").getAttribute("alt")).toBe(DEMO_PHOTOS["JK-2026-0105"].alt.en);
-    expect(shown.getByText(dict.en.arDemoPhoto)).toBeTruthy();
+    expect(shown.queryByText(dict.en.arDemoPhoto)).toBeNull();
     expect(shown.getByRole("link").getAttribute("href")).toBe(DEMO_PHOTOS["JK-2026-0105"].source);
     shown.unmount();
     expect(render(createElement(SampleCasePhoto, { refId: "JK-2026-4821", t: dict.en, lang: "en" })).container.innerHTML).toBe("");

@@ -4,6 +4,9 @@ import { PbDetail } from "@/components/r2/Pb";
 import { R2 } from "@/lib/flags-r2";
 import { currentUser } from "@/lib/supabase/server";
 import { demoOn } from "@/lib/demo-mode-server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("r2PbTitle");
 
 export const dynamic = "force-dynamic";
 

@@ -68,7 +68,6 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
                   <input
                     id="track-ref"
                     name="ref"
-                    required
                     autoComplete="off"
                     autoCapitalize="characters"
                     spellCheck={false}

@@ -62,6 +62,8 @@ function DatasetCard({ d }: { d: { slug: string; title_en: string; title_bn: str
   const t = useT();
   const lang = useLang();
   const title = lang === "bn" ? d.title_bn || d.title_en : d.title_en;
+  // The database holds the description in English only; the known lists have Bangla words here. A new list shows its English text.
+  const local = (t as unknown as Record<string, string | undefined>)[`r2OdDesc_${d.slug.replaceAll("-", "_")}`];
   return (
     <li>
       <article className="jk-card flex h-full flex-col gap-2 rounded-2xl p-4">
@@ -70,7 +72,7 @@ function DatasetCard({ d }: { d: { slug: string; title_en: string; title_bn: str
           <Chip tint="jk-chip-off" icon="clock">{t[`r2OdUpdate_${d.update_frequency}`]}</Chip>
         </div>
         <h2 className="jk-h3 break-words">{title}</h2>
-        <p className="text-sm text-muted" lang="en">{d.description_en}</p>
+        <p className="text-sm text-muted" lang={local ? undefined : "en"}>{local ?? d.description_en}</p>
         <div className="mt-auto flex flex-wrap gap-2 pt-2">
           <a href={datasetUrl(d.slug, "csv")} download aria-label={`${t.r2OdDownloadCsv}: ${title}`} className={`${buttonClass()} flex-1 !rounded-full`}>{t.r2OdDownloadCsv}</a>
           <Link href={`/open-data/${encodeURIComponent(d.slug)}`} aria-label={`${t.r2OdOpen}: ${title}`} className={`${buttonClass({ variant: "secondary" })} !rounded-full`}>{t.r2OdOpen}</Link>

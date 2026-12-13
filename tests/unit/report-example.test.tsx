@@ -44,7 +44,11 @@ describe("Try an example", () => {
     await user.click(screen.getByText(t.fpExTitle));
     await user.click(screen.getByRole("button", { name: t.fpExLabel3 }));
     await user.click(screen.getByRole("button", { name: t.draft }));
+    // The sample names no place and the demo draft invents none, so "review" stops at the place step for the person to fill it in.
     await user.click(await screen.findByRole("button", { name: t.rfToReview }));
+    await user.type(await screen.findByRole("textbox", { name: t.fArea }), "Ward 3");
+    await user.click(screen.getByRole("button", { name: new RegExp(t.rpContinue.replace("{step}", t.wizSteps.evidence)) }));
+    await user.click(await screen.findByRole("button", { name: new RegExp(t.rpContinue.replace("{step}", t.wizSteps.review)) }));
     await user.click(await screen.findByRole("button", { name: t.submit }));
     expect(await screen.findByText(t.fpExSendBlocked)).toBeInTheDocument();
     expect(fetchSpy).not.toHaveBeenCalledWith(expect.stringContaining("/issues"), expect.anything());

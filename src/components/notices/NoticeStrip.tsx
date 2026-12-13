@@ -26,5 +26,5 @@ export default async function NoticeStrip({ t, lang, constituency }: { t: Dict; 
     })
     .filter((n) => n.title);
   if (items.length === 0) return null;
-  return <NoticeStripView items={items} labels={{ region: t.fpNsRegion, prev: t.fpNsPrev, next: t.fpNsNext, pause: t.fpNsPause, play: t.fpNsPlay, count: t.fpNsCount, all: t.fpNsAll, urgent: t.ntcUrgent, sample: t.ntcSample }} />;
+  return <NoticeStripView lang={lang} items={items} labels={{ region: t.fpNsRegion, prev: t.fpNsPrev, next: t.fpNsNext, pause: t.fpNsPause, play: t.fpNsPlay, count: t.fpNsCount, all: t.fpNsAll, urgent: t.ntcUrgent, sample: t.ntcSample }} />;
 }

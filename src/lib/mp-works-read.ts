@@ -8,10 +8,10 @@ import { supabaseServer } from "./supabase/server";
 const MISSING = new Set(["42P01", "42883", "PGRST202", "PGRST205"]);
 export interface MpWorksPage { name_bn: string; name_en: string; works: MpWorks; steps: Step[] }
 
-/** One MP's works for the server page. `null` data: no such verified MP. Demo mode answers from labelled samples. */
+/** One MP's works for the server page. `null` data: no such verified MP. Demo mode answers from example records. */
 export async function readMpWorks(id: string): Promise<Read<MpWorksPage | null>> {
   if (!/^[A-Za-z0-9-]{1,64}$/.test(id)) return { kind: "ok", data: null };
-  if (await demoOn()) return { kind: "ok", data: { name_bn: "নমুনা সংসদ সদস্য", name_en: "Sample MP", ...demoMpWorks("sample") } };
+  if (await demoOn()) return { kind: "ok", data: { name_bn: "কল্পনগরের সংসদ সদস্য", name_en: "Member for Kolponagar", ...demoMpWorks("sample") } };
   try {
     const sb = await supabaseServer();
     if ((await flagState(sb, "mp_works"))?.enabled === false) return { kind: "planned" };

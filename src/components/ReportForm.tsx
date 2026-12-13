@@ -12,7 +12,6 @@ import {
 import { CATEGORIES, type Category } from "@/lib/categories";
 import CategoryPicker from "./report/CategoryPicker";
 import EvidenceStep, { type Photo } from "./report/EvidenceStep";
-import PublicNotice from "@/components/PublicNotice";
 import PrivacyWarning from "./report/PrivacyWarning";
 import ReportSuccess from "./ReportSuccess";
 import ReportQueued from "./offline/ReportQueued";
@@ -53,6 +52,7 @@ import { useT } from "./ui/useT";
 import { useKeyboardInset } from "./ui/useKeyboardInset";
 import { demoOnBrowser } from "@/lib/demo-mode";
 import { demoDraft } from "@/lib/demo/intake";
+import { CHOOSE_AREA } from "@/lib/constituency";
 
 export { hasPersonalNumber };
 
@@ -84,13 +84,15 @@ const MicIcon = () => (
 );
 
 /** `aside`: shown at the end of the title row (the report page passes the emergency pill). */
-export default function ReportForm(props: { t?: Dict; lang: Lang; constituencyId: string; initialCategory?: Category; signedIn?: boolean; aside?: React.ReactNode }) {
+type FormProps = { lang: Lang; constituencyId: string; initialCategory?: Category; signedIn?: boolean; aside?: React.ReactNode; /** false: no area was picked yet, so `constituencyId` is only the sample area and nothing may be sent. */ areaChosen?: boolean; areaName?: string };
+
+export default function ReportForm(props: FormProps & { t?: Dict }) {
   // The strings come from the page provider, not from a prop: a Dict prop from a server page would send the whole dictionary a second time (about 300 KB) in the page data.
   const fromPage = useT(props.lang);
   return <QueryProvider><ReportFormInner {...props} t={props.t ?? fromPage} /></QueryProvider>;
 }
 
-function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = true, aside }: { t: Dict; lang: Lang; constituencyId: string; initialCategory?: Category; signedIn?: boolean; aside?: React.ReactNode }) {
+function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = true, aside, areaChosen = true, areaName }: FormProps & { t: Dict }) {
   const toast = useToast();
   const schema = useMemo(() => reportSchema(t), [t]);
   const { register, control, setValue, reset, trigger, handleSubmit, getValues, getFieldState, formState: { errors } } = useForm<ReportValues, unknown, ReportData>({
@@ -268,6 +270,8 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
       setTimeout(() => document.querySelector("[data-field-error]")?.scrollIntoView({ block: "center" }), 0);
       return;
     }
+    // Words typed in the first box are not lost when the person goes on by hand.
+    if (step === 0 && quick.trim() && !getValues("description")?.trim()) setValue("description", quick.trim().slice(0, REPORT_DESC_MAX), { shouldDirty: true });
     setRestored(false);
     setStep((s) => Math.min(s + 1, LAST));
   }
@@ -345,6 +349,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
     // A sample from "Try an example" is never sent as a report.
     if (sampleActive) { toast("error", t.fpExSendBlocked); setStep(0); return Promise.resolve(); }
     if (video && !videoConsent) { toast("error", t.vdNeedConsent); setStep(3); return Promise.resolve(); }
+    if (!areaChosen) { toast("error", t.rpAreaNeeded); setStep(2); return Promise.resolve(); }
     // Draft first, sign in at send: the draft is already saved on the phone, so the sign-in page can return here to step 5.
     if (!signedIn) { window.location.assign(REPORT_LOGIN); return Promise.resolve(); }
     setFailure(null);
@@ -375,6 +380,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
     { key: "description", label: t.fDescription, step: 1, ...rowState("description", getValues("description") ?? ""), node: <span className="whitespace-pre-wrap break-words">{getValues("description") || "—"}</span> },
     { key: "extra", label: t.rxReviewRow, step: 1, ...rowState(null, `${isDuration(duration) ? duration : ""}${isAffected(who) ? who : ""}`, true), node: isDuration(duration) || isAffected(who) ? [isDuration(duration) ? durationLabel(t, duration) : "", isAffected(who) ? affectedLabel(t, who) : ""].filter(Boolean).join(" · ") : <span className="text-muted">—</span> },
     { key: "area", label: t.fArea, step: 2, ...rowState("area", getValues("area") ?? "", true), node: `${getValues("area") || "—"}${pin ? ` · ${t.lpPinPlaced}` : ""}` },
+    ...(areaName ? [{ key: "office", label: t.rpGoesTo, step: 2, ...rowState(null, areaChosen ? areaName : ""), node: areaChosen ? fill(t.rpOfficeOf, { area: areaName }) : <span className="font-medium">{t.rpAreaNeeded}</span> }] : []),
     { key: "evidence", label: t.wizSteps.evidence, step: 3, ...rowState(null, photos.length ? "x" : "", true), node: photos.length === 0 ? <span className="text-muted">{t.evNone}</span> : (
       <div className="space-y-2">
         <ul className="flex flex-wrap gap-2">
@@ -440,7 +446,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
             <Textarea
               label={t.rpQuickTitle}
               labelHidden
-              hint={t.quickHint}
+              hint={t.rpQuickShort}
               placeholder={t.quickPlaceholder}
               rows={3}
               maxLength={3000}
@@ -455,8 +461,7 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
               </div>
             )}
             {warn && hasPersonalNumber(quick) && <PrivacyWarning t={t} />}
-            <PaperScan t={t} onSignIn={() => setDraftNeedsSignIn(true)} onText={(text) => setQuick((q) => appendTranscript(q, text).slice(0, 3000))} />
-            <p className="jk-ai-draft text-sm text-muted">{t.fpAiDraftNote} <a href="/privacy" className="font-medium text-civic underline">{t.fpAiPrivacyLink}</a></p>
+            <PaperScan note={false} t={t} onSignIn={() => setDraftNeedsSignIn(true)} onText={(text) => setQuick((q) => appendTranscript(q, text).slice(0, 3000))} />
             <div className="flex flex-wrap justify-end gap-3">
               {!modes.voiceFirst && micButton}
               <Button className="jk-cta jk-cta-green" loading={busy === "draft"} disabled={quick.trim().length < 3 || busy !== ""} onClick={() => void makeDraft()}>
@@ -481,8 +486,17 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
                 {speech.problem === "unsupported" ? t.speakUnsupported : speech.problem === "denied" ? t.vDenied : speech.problem === "silence" ? t.vSilence : speech.problem === "network" ? t.vNetwork : t.vOther}
               </p>
             )}
-            {!speech.problem && <p className="jk-more text-sm text-muted">{t.vHint}</p>}
-            <p className="jk-ai-voice text-sm text-muted">{t.fpAiVoiceNote}</p>
+            {/* Phones: the long explanations stay one tap away, so the type pictures are not pushed two screens down. */}
+            <details className="text-sm text-muted">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-civic underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.rpAboutHelp}</summary>
+              <div className="space-y-2 pb-1">
+                <p>{t.quickHint}</p>
+                <p className="jk-ai-draft">{t.fpAiDraftNote} <a href="/privacy" className="font-medium text-civic underline">{t.fpAiPrivacyLink}</a></p>
+                <p>{t.vHint}</p>
+                <p className="jk-ai-voice">{t.fpAiVoiceNote}</p>
+                <p>{t.ppNote}</p>
+              </div>
+            </details>
             {failure?.where === "draft" && <FailureNote t={t} kind={failure.kind} onRetry={() => void makeDraft()} busy={busy === "draft"} signInHref={REPORT_LOGIN} />}
             {quickDone && <p role="status" className="text-sm font-medium text-leaf-strong">✓ {t.quickDone}</p>}
             {quickDone && (
@@ -526,6 +540,12 @@ function ReportFormInner({ t, lang, constituencyId, initialCategory, signedIn = 
 
       {step === 2 && (
         <div className="space-y-4">
+          {areaName && (
+            <div className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 ${areaChosen ? "border-line/40 bg-white" : "border-amber/60 bg-amber/10"}`}>
+              <p>{areaChosen ? <><span className="font-medium">{t.rpGoesTo}:</span> {fill(t.rpOfficeOf, { area: areaName })}</> : <span className="font-medium">{t.rpAreaAsk}</span>}</p>
+              <Button variant={areaChosen ? "ghost" : "secondary"} onClick={() => window.dispatchEvent(new Event(CHOOSE_AREA))}>{areaChosen ? t.rpAreaChange : t.rpAreaPick}</Button>
+            </div>
+          )}
           <LocationPicker pin={pin} onPin={setPin} onArea={(name) => setValue("area", name, { shouldDirty: true, shouldValidate: true })} />
           <SimilarNearby t={t} lang={lang} pin={pin} category={category} signedIn={signedIn} />
           {withBadge("area", <Input label={t.fArea} hint={t.fAreaHint} placeholder={t.fAreaPlaceholder} maxLength={130} autoComplete="street-address" error={errors.area?.message} {...field("area")} />)}

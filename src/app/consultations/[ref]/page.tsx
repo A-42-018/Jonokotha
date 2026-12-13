@@ -5,6 +5,9 @@ import { FLAGS } from "@/lib/flags";
 import { loginUrl } from "@/lib/guard";
 import { currentUser } from "@/lib/supabase/server";
 import { demoOn } from "@/lib/demo-mode-server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("coTitle");
 
 export const dynamic = "force-dynamic";
 

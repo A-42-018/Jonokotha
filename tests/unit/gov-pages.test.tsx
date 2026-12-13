@@ -34,11 +34,11 @@ describe("ministry figures (NT-M1)", () => {
 });
 
 describe("offices and people", () => {
-  it("shows a person's title, term and source, with the sample mark", () => {
+  it("shows a person's title, term and source, without a sample mark", () => {
     render(<ul><HolderCard h={DEMO_HOLDERS[0] as unknown as HolderRow} t={en} lang="en" /></ul>);
-    expect(screen.getByRole("link", { name: "Sample Person" })).toHaveAttribute("href", `/gov/people/${DEMO_HOLDERS[0].id}`);
+    expect(screen.getByRole("link", { name: "Kolponagar office holder" })).toHaveAttribute("href", `/gov/people/${DEMO_HOLDERS[0].id}`);
     expect(screen.getByText(en.gvaTitle_minister)).toBeInTheDocument();
-    expect(screen.getByText(en.gvpSample)).toBeInTheDocument();
+    expect(screen.queryByText(en.gvpSample)).toBeNull();
     expect(screen.getByRole("link", { name: /example\.test/ })).toHaveAttribute("rel", "noopener noreferrer");
   });
   it("links a body and drops a source that is not a plain https link", () => {

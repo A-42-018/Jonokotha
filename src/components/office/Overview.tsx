@@ -30,8 +30,9 @@ export default function Overview({ o, t, lang, signals = NO_SIGNALS }: { o: O; t
   const withoutTarget = signals.state?.totals.without_target ?? 0;
   return (
     <section aria-labelledby="od-h" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="od-h" className="jk-h2">{t.odOverview}</h2>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {/* The page already shows this title; here it only names the section for screen readers. */}
+        <h2 id="od-h" className="sr-only">{t.odOverview}</h2>
         <div className="flex flex-wrap gap-2">
           <Link href="/office/kpis" className={buttonClass({ variant: "secondary" })}>{t.mxOfficeLink}</Link>
           <Link href="/office/announcements" className={buttonClass({ variant: "secondary" })}>{t.odAnnouncements}</Link>

@@ -2,6 +2,9 @@ import { AlertStrip, HelpIcon } from "@/components/help/HelpParts";
 import { buttonClass } from "@/components/ui/Button";
 import { cx } from "@/components/ui/cx";
 import { dict, getLang } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("stOfflineTitle");
 
 /**
  * What the service worker shows when a page cannot be fetched (public/sw.js). It must work with no connection, so it uses only plain

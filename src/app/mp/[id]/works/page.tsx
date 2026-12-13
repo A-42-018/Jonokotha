@@ -8,6 +8,9 @@ import { dict, getLang } from "@/lib/i18n";
 import { readMpWorks } from "@/lib/mp-works-read";
 import { byMonth, isLate, tabOf, TABS, worksOf } from "@/lib/mp-works-view";
 import { safeHref } from "@/lib/safe";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("navFindMp");
 
 export const dynamic = "force-dynamic";
 const link = "inline-flex min-h-11 items-center text-civic underline";
@@ -46,7 +49,6 @@ export default async function MpWorksPage({ params, searchParams }: PageProps<"/
             return (
               <li key={w.ref} className="rounded-lg border border-line p-3">
                 <h2 className="jk-h3 break-words">{w.title}</h2>
-                {w.is_demo && <p className="text-sm font-medium">{t.mpwSample}</p>}
                 <ul className="text-sm">
                   {w.location_text && <li className="break-words">{w.location_text}</li>}
                   {tab === "upcoming" && w.start_date && <li>{t.mpwStart} {fmtDay(w.start_date, lang)}</li>}

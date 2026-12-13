@@ -21,7 +21,6 @@ export default async function Method() {
     [t.mrQ1, t.mpMethodBody1],
     [t.mrQ2, t.mpMethodBody2],
     [t.mrQ3, t.mpMethodBody3],
-    [t.mrQ4, t.mpMethodBody5],
   ];
   return (
     <div className="space-y-4">

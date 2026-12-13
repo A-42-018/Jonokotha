@@ -50,7 +50,7 @@ const smallTargets = (page: Page) => page.locator("main").evaluate((main) => [..
 /** Each screen and a text that shows its data has arrived. */
 const SCREENS: [name: string, ready: string | RegExp][] = [
   ["publisher", "NT-2026-9001"], ["publisher-new", /Sample Ministry|নমুনা মন্ত্রণালয়/], ["publisher-notice", "NT-2026-9001"], ["publisher-stats", /Sample Ministry|নমুনা মন্ত্রণালয়/],
-  ["publisher-team", /Sample Ministry|নমুনা মন্ত্রণালয়/], ["admin-notices", /Sample: office hours|নমুনা: অফিস খোলার সময়/], ["admin-notice-sources", "Sample source"],
+  ["publisher-team", /Sample Ministry|নমুনা মন্ত্রণালয়/], ["admin-notices", /office hours|অফিস খোলার সময়/], ["admin-notice-sources", "Sample source"],
   ["admin-gov", /Sample Ministry|নমুনা মন্ত্রণালয়/], ["admin-project-imports", /k1|Sample road work/], ["office-events", "নমুনা গণশুনানি"],
 ];
 
@@ -85,7 +85,7 @@ test("keyboard only: a publisher reaches the first notice and the save button of
     throw new Error("not reached with the Tab key");
   };
   await page.goto("/dev/screens/publisher");
-  const first = page.getByRole("link", { name: "Sample: office hours" }).first();
+  const first = page.getByRole("link", { name: "office hours" }).first();
   await expect(first).toBeVisible();
   await tabTo(first);
   await page.goto("/dev/screens/publisher-notice");

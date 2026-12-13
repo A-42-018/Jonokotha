@@ -18,9 +18,6 @@ import AccessToolbar from "@/components/ui/AccessToolbar";
 import QuickSettingsLazy from "@/components/ui/QuickSettingsLazy";
 import { ToastProvider } from "@/components/ui/Toast";
 import DaduLauncher from "@/components/dadu/DaduLauncher";
-import DemoBanner from "@/components/DemoBanner";
-import { demoOn } from "@/lib/demo-mode-server";
-import { demoText } from "@/lib/demo/text";
 import { getArea, getConstituencyId } from "@/lib/constituency-server";
 import { signedAs as whoAmI, signedAsText } from "@/lib/signed-as";
 import type { MenuRole } from "@/lib/nav-items";
@@ -64,7 +61,6 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const lang = await getLang();
   const t = dict[lang];
-  const inDemo = await demoOn();
   const areaPromise = getArea();   // started now so it runs while the user lookup waits on the database
   let email: string | null = null;
   let avatar: string | null = null;
@@ -100,13 +96,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={lang} className={`${headBangla.variable} ${latin.variable} ${latinHead.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col">
         <I18nProvider lang={lang} dicts={{ [lang]: rootDict(lang) }}>
-        {inDemo && <DemoBanner text={demoText.banner[lang]} gallery={demoText.gallery[lang]} exit={demoText.exit[lang]} />}
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-white focus:px-4 focus:font-semibold focus:text-civic focus:shadow-lg focus:outline-2 focus:outline-civic">{t.skipToContent}</a>
         <AccessToolbar />
         <QuickSettingsLazy />
         <TopNav
           isStaff={isStaff}
           userId={userId}
           workRole={workRole}
+          voice={voiceNav}
           picker={
             <ConstituencyPicker
               selected={await areaPromise}
@@ -121,6 +118,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               avatar={avatar}
               role={role}
               roleText={signedRole}
+              work={workRole === "publisher" ? { href: "/publish", label: t.rnPublish } : null}
               labels={{ account: t.account, signIn: t.signIn, signOut: t.signOut, signingOut: t.signingOut, staff: t.staffRole, admin: t.roleAdmin, citizen: t.roleCitizen, profile: t.amProfile, settings: t.stTitle, office: t.officeCta, menu: t.amMenu }}
             />
           }

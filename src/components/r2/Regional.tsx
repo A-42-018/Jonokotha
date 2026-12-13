@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import QueryProvider from "@/components/QueryProvider";
 import Boundary from "@/components/office/ws/Boundary";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import ConfirmAction from "@/components/ui/ConfirmAction";
 import Input from "@/components/ui/Input";
@@ -30,7 +29,7 @@ function Overview() {
   const q = useQuery({ queryKey: ["region-overview"], queryFn: () => fetchRegionOverview(), retry: false, enabled: hasUnits });
   const n = (v: number) => fmtNum(v, lang);
   const cols: Column<RegionalArea>[] = [
-    { key: "a", header: t.r2RgArea, primary: true, cell: (r) => <span>{lang === "bn" ? r.name_bn : r.name_en}{r.is_sample && <> <Badge tone="neutral">{t.r2Sample}</Badge></>}</span> },
+    { key: "a", header: t.r2RgArea, primary: true, cell: (r) => <span>{lang === "bn" ? r.name_bn : r.name_en}</span> },
     { key: "o", header: t.r2RgOpen, align: "end", cell: (r) => n(r.open_issues) },
     { key: "n", header: t.r2RgNew, align: "end", cell: (r) => n(r.new_30d) },
     { key: "r", header: t.r2RgResolved, align: "end", cell: (r) => n(r.resolved_30d) },
