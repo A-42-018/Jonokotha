@@ -258,3 +258,9 @@ WP 0.4 built in the working tree, no commit (see backlog).
 - 2026-12-13: "commit all changes and update the webbook". Outcome: user-fixes merged into main (2 clashes resolved, checks pass), webbook 153 built / 39 partial / 1 planned (header trust chip was removed). Not pushed.
 - 2026-12-13: "our team tester want to test the full websites by hand... add a details section in webbook". Outcome: session webbook-testing started (testing guides + tracker).
 - 2026-12-13: "i need to go for sleep, asap push all". Outcome: testing section merged and main pushed; phone fix still unfinished, not included.
+- 2026-12-13: "audit the full websites ui/Ux and wiring closely" (user going to class). Outcome: sessions audit-citizen and audit-staff started; reports go to .claude/audit/ (untracked).
+- 2026-12-13: "Make a sub fresh session and fix all them". Outcome: session audit-fixes started for all audit findings (own branch, no push).
+- 2026-12-13: "Why the strip again?... no demo notice and fake notice not allowed, keep demo data but dont tell them". Outcome: sent to audit-fixes session to remove all demo/sample labels.
+- 2026-12-13: "Keep the demo functions only in settings". Outcome: passed to audit-fixes session.
+- 2026-12-13: "Remove the section too from mobile view" (notice strip). Outcome: passed to audit-fixes session.
+- 2026-12-13: "Yes, merge and push" (audit fixes).

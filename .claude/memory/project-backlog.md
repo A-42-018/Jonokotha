@@ -206,3 +206,8 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 
 - 2026-12-12: migration 0318 APPLIED to production and switch voice_nav turned on (audited), with the user's yes; NEXT_PUBLIC_FLAG_VOICE_NAV=1 only in local .env.local. Webbook: 154 built, 39 partial of 193. No real microphone tried.
 - 2026-12-13: user-fixes (33 commits) merged into main locally; webbook updated. Waiting for the user: push to GitHub. Tutorial videos: clean sample done, full 20-scene script waiting for approval. Phone home page: floating mic/helper buttons still cover some content.
+- 2026-12-13: website audit finished (.claude/audit/report.md, untracked). Waiting for the user: fix the 9 serious findings. Includes: demo mode sends real writes from the office case page.
+- 2026-12-13: audit fixes ready on branch claude/festive-goldwasser-7f392d (17 commits, migration 0319 not applied). Phone pages checked in the browser. Waiting for the user to approve merge and push.
+- 2026-12-13 decision (user): no demo or sample banner or labels anywhere in the app UI; sample data stays.
+- 2026-12-13 decision (user): demo on/off and demo list only inside Settings.
+- 2026-12-13: demo/sample labels removed and demo controls moved to Settings (branch claude/festive-goldwasser-7f392d), checked in browser. Waiting for merge approval.
