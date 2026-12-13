@@ -3,7 +3,7 @@ import type { Dict } from "@/lib/i18n";
 /** One-tap demo sign-in (U1). Rendered only when the server has demo sign-in on (demoEnabled), which is for the demo deployment only. Posts to the existing /api/demo-login. */
 export default function DemoRoleEntry({ t, enabled }: { t: Dict; enabled: boolean }) {
   if (!enabled) return <p className="text-sm text-muted">{t.dkEntryOff}</p>;
-  const roles = [["citizen", t.dkRoleCitizen], ["staff", t.dkRoleStaff], ["mp", t.dkRoleMp]] as const;
+  const roles = [["citizen", t.dkRoleCitizen], ["staff", t.dkRoleStaff], ["mp", t.dkRoleMp], ["engineer", t.dkRoleEngineer]] as const;
   return (
     <form method="post" action="/api/demo-login" className="space-y-2" aria-labelledby="demo-entry">
       <h2 id="demo-entry" className="jk-h3">{t.dkEntryTitle}</h2>

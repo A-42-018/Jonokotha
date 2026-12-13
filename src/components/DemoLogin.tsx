@@ -11,6 +11,7 @@ const LABELS: Record<DemoRole, { bn: string; en: string; hintBn: string; hintEn:
   officer: { bn: "কেস অফিসার", en: "Case officer", hintBn: "শুধু নিজের দায়িত্বের সমস্যা", hintEn: "Assigned cases only" },
   mp: { bn: "এমপি", en: "MP", hintBn: "দেখা, বিশ্লেষণ, অনুমতি", hintEn: "View, analytics, approve" },
   liaison: { bn: "সংস্থার প্রতিনিধি", en: "Agency liaison", hintBn: "সংস্থায় পাঠানো সমস্যা", hintEn: "Cases sent to the agency" },
+  engineer: { bn: "প্রকৌশল অফিস", en: "Engineer office", hintBn: "কাজ করা ও ছবি দেওয়া", hintEn: "Do the work, add photos" },
   moderator: { bn: "মডারেটর", en: "Moderator", hintBn: "রিপোর্ট হওয়া লেখা যাচাই", hintEn: "Review reported content" },
 };
 
@@ -20,6 +21,7 @@ const TONE: Record<DemoRole, string> = {
   officer: "border-leaf-strong text-leaf-strong",
   mp: "border-leaf-strong text-leaf-strong",
   liaison: "border-leaf-strong text-leaf-strong",
+  engineer: "border-leaf-strong text-leaf-strong",
   moderator: "border-civic text-civic",
 };
 

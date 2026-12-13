@@ -3,7 +3,7 @@ import type { Category, Status } from "./types";
 import { unlabel } from "./unlabel";
 
 /** Public fields of one of the citizen's own reports. No ai.* and no timeline notes, by design. */
-export interface MyReport { ref: string; title: string; category: Category; area: string; status: Status; createdAt: string }
+export interface MyReport { ref: string; title: string; category: Category; area: string; status: Status; createdAt: string; /** Latest engineer work stage (migration 0320), when there is a work order. */ workStage?: string }
 
 export const PAGE_SIZE = 10;
 export const STATUS_FILTERS = ["all", "received", "acknowledged", "referred", "resolved"] as const;
@@ -53,4 +53,13 @@ export async function listMyReports(sb: SupabaseClient, userId: string): Promise
   const { data, error } = await sb.from("cases").select("ref,title,category,area,status,created_at").eq("reporter_id", userId).order("created_at", { ascending: false }).limit(200);
   if (error) throw error;
   return unlabel(((data ?? []) as Row[]).map((r) => ({ ref: r.ref, title: r.title, category: r.category, area: r.area ?? "", status: r.status, createdAt: r.created_at })));
+}
+
+/** Adds the current work stage to the reports that have a work order. The view answers for public reports and for one's own. */
+export async function withWorkStage(sb: SupabaseClient, reports: MyReport[]): Promise<MyReport[]> {
+  if (!reports.length) return reports;
+  const { data, error } = await sb.from("public_work_progress").select("case_ref,current_stage,created_at").in("case_ref", reports.map((r) => r.ref)).order("created_at");
+  if (error) return reports;   // the stage is an extra line; the list itself never fails because of it
+  const stage = new Map(((data ?? []) as { case_ref: string; current_stage: string }[]).map((d) => [d.case_ref, d.current_stage]));
+  return reports.map((r) => (stage.has(r.ref) ? { ...r, workStage: stage.get(r.ref) } : r));
 }

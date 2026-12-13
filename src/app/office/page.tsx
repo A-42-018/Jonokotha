@@ -1,3 +1,4 @@
+import Link from "next/link";
 import CaseTable from "@/components/office/CaseTable";
 import OfficeCharts from "@/components/office/OfficeCharts";
 import OfficeLive from "@/components/office/OfficeLive";
@@ -16,6 +17,8 @@ import { loadQueueSignals } from "@/lib/office-queue-service";
 import { OFFICE_PERMISSIONS } from "@/lib/auth";
 import { flagOrDemo } from "@/lib/demo-mode-server";
 import { AI_SORT } from "@/lib/flags-ai-sort";
+import WaitingCheck from "@/components/office/work/WaitingCheck";
+import { workOrdersOn } from "@/lib/work-orders-flag";
 
 export default async function Office() {
   const lang = await getLang();
@@ -36,11 +39,14 @@ export default async function Office() {
   const mayIn = (action: "assign" | "update") => actor?.role === "admin" || !!actor?.offices.some((o) => o.constituencyKey === area && OFFICE_PERMISSIONS[o.officeRole][action]);
   const aiSort = sortOn ? { constituency: area, canSort: mayIn("assign"), canDecide: mayIn("update") } : undefined;
   const now = nowMs();
+  const work = await workOrdersOn(sb);
   return (
     <div className="space-y-4">
       <h1 className="jk-h1">{t.odOverview}</h1>
       <OfficeTour />
       <OfficeLive />
+      {work && <WaitingCheck />}
+      {work && actor?.offices.some((o) => o.officeRole === "agency_liaison") && <p><Link href="/engineer" className="inline-flex min-h-11 items-center font-medium text-civic underline">{t.wkeTitle}: {t.wkeLead}</Link></p>}
       <Overview o={overviewStats(cases, now)} t={t} lang={lang} signals={signals} />
       <OfficeCharts cases={cases} t={t} lang={lang} />
       {cases.length === 0 ? <State kind="officeEmpty" title={t.emptyQueue} as="h2" /> : <CaseTable cases={cases} signals={signals} now={now} aiSort={aiSort} />}

@@ -33,8 +33,8 @@ function browserFiles(): Map<string, string> {
 }
 
 describe("browser dictionary split (lib/client-dict.ts)", () => {
-  test("the groups are office, admin, the three notices-track groups and the sales pages", () => {
-    expect([...ALL_GROUPS].sort()).toEqual(["admin", "notices", "office", "publisher", "reportMedia", "sales"]);
+  test("the groups are office, admin, the three notices-track groups, the sales pages and work orders", () => {
+    expect([...ALL_GROUPS].sort()).toEqual(["admin", "notices", "office", "publisher", "reportMedia", "sales", "work"]);
   });
   test("the root dictionary plus every group is the whole dictionary, in both languages", () => {
     for (const lang of ["bn", "en"] as const) {

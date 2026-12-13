@@ -11,7 +11,8 @@ import { getArea } from "@/lib/constituency-server";
 import { demoMyReports } from "@/lib/demo/home";
 import { demoOn } from "@/lib/demo-mode-server";
 import { fmtNum } from "@/lib/format";
-import { listMyReports, parseFilter, parsePage, type MyReport } from "@/lib/my-reports";
+import { listMyReports, parseFilter, parsePage, withWorkStage, type MyReport } from "@/lib/my-reports";
+import { workOrdersOn } from "@/lib/work-orders-flag";
 import { myFollows, myIdeas, myQuestionList, myRecentActions, officeArea, officeToday, supportTotal } from "@/lib/profile-data";
 import { currentUser } from "@/lib/supabase/server";
 import { accountAvatar, accountLabel } from "@/lib/accountLabel";
@@ -70,6 +71,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
   let reports: MyReport[] = [];
   let reportsFailed = false;
   try { reports = await listMyReports(sb, user.id); } catch { reportsFailed = true; }
+  if (await workOrdersOn(sb)) reports = await withWorkStage(sb, reports);
   const signOut = { label: t.signOut, busy: t.signingOut };
 
   if (isStaff) {

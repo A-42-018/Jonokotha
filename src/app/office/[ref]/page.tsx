@@ -20,9 +20,16 @@ import { readReferral } from "@/lib/referral";
 import { getCase } from "@/lib/store";
 import { guardStaff } from "@/lib/guard";
 import { HOME, homeRoles } from "@/lib/landing";
+import WorkOrderPanel from "@/components/office/work/WorkOrderPanel";
+import { DEMO_SOLVED_COOKIE, demoCaseRecord } from "@/lib/demo/cases";
+import { cookies } from "next/headers";
+import { isDemoRef } from "@/lib/demo-mode";
+import { demoOn } from "@/lib/demo-mode-server";
+import { workOrdersOn } from "@/lib/work-orders-flag";
 
 export default async function Case({ params }: PageProps<"/office/[ref]">) {
   const { ref } = await params;
+  if (isDemoRef(ref) && (await demoOn())) return <SampleCase refId={ref} />;
   const { sb, denied, actor } = await guardStaff(`/office/${ref}`);
   const lang = await getLang();
   const t = dict[lang];
@@ -35,6 +42,7 @@ export default async function Case({ params }: PageProps<"/office/[ref]">) {
   // Only offer what this role may actually do here; the database still refuses anything else.
   const rights = caseRights(actor, { constituencyId: mine.constituency_id, assignedTo: mine.assigned_to });
   const referral = await readReferral(sb, ref);
+  const work = await workOrdersOn(sb);
   const agency = AGENCIES.find((a) => a.id === c.ai.agencyId);
   // "Back" goes to this person's own start page: a liaison or officer has no office overview.
   const role = actor ? homeRoles({ platformRole: actor.role, offices: actor.offices.map((o) => o.officeRole) })[0] : undefined;
@@ -71,9 +79,29 @@ export default async function Case({ params }: PageProps<"/office/[ref]">) {
         <p className="whitespace-pre-wrap break-words">{c.description}</p>
       </section>
       <MediaReview cref={c.ref} readOnly={!rights.update} />
+      {work && <WorkOrderPanel cref={c.ref} settled={["resolved", "closed", "rejected", "duplicate"].includes(c.statusDetail ?? c.status)} />}
       <ReferralStatus timeline={c.timeline} referral={referral} t={t} lang={lang} staff />
       <NotesAndAssign cref={c.ref} canAssign={rights.assign} readOnly={!rights.update} />
       <AuditList entries={auditFromTimeline(c.timeline)} t={t} lang={lang} />
     </CaseFrame>
+  );
+}
+
+/** Simulated demo: the work order side of an example case. No sign-in and no database: every call is answered in the browser. */
+async function SampleCase({ refId }: { refId: string }) {
+  const lang = await getLang();
+  const t = dict[lang];
+  const c = demoCaseRecord(refId, lang, (await cookies()).get(DEMO_SOLVED_COOKIE)?.value);
+  if (!c) notFound();
+  return (
+    <div className="mx-auto max-w-2xl space-y-4">
+      <header className="space-y-2">
+        <h1 className="jk-h1">{c.title}</h1>
+        <p className="flex flex-wrap items-center gap-x-3 text-sm text-slate-600"><span>{c.ref}</span><span>{c.area}</span><span>{t.wkSample}</span></p>
+      </header>
+      <section className="jk-card p-4"><p className="whitespace-pre-wrap break-words">{c.description}</p></section>
+      <WorkOrderPanel cref={c.ref} settled={c.status === "resolved"} />
+      <p><Link href={`/issue/${c.ref}`} className="inline-flex min-h-11 items-center text-civic underline">{t.wkoCitizenView}</Link></p>
+    </div>
   );
 }

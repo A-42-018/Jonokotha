@@ -46,7 +46,7 @@
  {
   "ref": "JK-2026-0111",
   "category": "facilities",
-  "status": "in_progress",
+  "status": "referred_to_authority",
   "title": "ফুটওভার ব্রিজের রেলিং ভাঙা",
   "area": "কালশী",
   "description": "ব্রিজের এক পাশের রেলিং নেই। শিশু ও বয়স্কদের পার হওয়া ঝুঁকিপূর্ণ।",
@@ -211,7 +211,7 @@
  {
   "ref": "JK-2026-0103",
   "category": "electricity",
-  "status": "in_progress",
+  "status": "referred_to_authority",
   "title": "রাতে গলির রাস্তার বাতি জ্বলে না",
   "area": "শেওড়াপাড়া",
   "description": "গলির তিনটি বাতি এক মাস ধরে নষ্ট। রাতে চলাচল ঝুঁকিপূর্ণ, বিশেষ করে নারী ও শিশুদের জন্য।",
@@ -321,7 +321,7 @@
  {
   "ref": "JK-2026-0105",
   "category": "water",
-  "status": "under_review",
+  "status": "referred_to_authority",
   "title": "ট্যাপের পানি ঘোলা ও দুর্গন্ধযুক্ত",
   "area": "মিরপুর ১২",
   "description": "তিন দিন ধরে ট্যাপে ঘোলা পানি আসছে। ফুটিয়ে খেলেও গন্ধ যায় না।",

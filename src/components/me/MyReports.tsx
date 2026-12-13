@@ -88,6 +88,7 @@ export default function MyReports({ reports, filter, page, base, extra, t, lang 
                     <span>{r.area || t.mrNoArea}</span>
                     <span>{t.mrReportedOn}: {fmtDate(r.createdAt, lang)}</span>
                   </span>
+                  {r.workStage && <span className="block text-sm font-medium text-ink-2">{t.wkcTitle}: {(t as unknown as Record<string, string>)[`wkStage_${r.workStage}`] ?? r.workStage}</span>}
                 </Link>
               </Card>
             ))}

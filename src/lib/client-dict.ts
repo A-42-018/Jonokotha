@@ -44,6 +44,8 @@ import { areaScore } from "./strings/areaScore";
 import { actionCards } from "./strings/actionCards";
 import { accountMenu } from "./strings/accountMenu";
 import { seatPicker } from "./strings/seatPicker";
+import { work } from "./strings/work";
+import { workAdmin } from "./strings/workAdmin";
 
 /**
  * Which strings the browser receives. Server components read the whole dictionary; only client components need strings
@@ -51,17 +53,19 @@ import { seatPicker } from "./strings/seatPicker";
  * and admin groups out, and `app/office/layout.tsx` / `app/admin/layout.tsx` add their own group back (nested providers
  * merge). tests/unit/client-dict.test.ts guards the split: no client file outside the workspaces may use a group key.
  */
-export type DictGroup = "office" | "admin" | "notices" | "publisher" | "reportMedia" | "sales";
+export type DictGroup = "office" | "admin" | "notices" | "publisher" | "reportMedia" | "sales" | "work";
 
 export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
   office: [office, office11, office15, officeOps, officeWs, officeMedia, officeEvents, liaison, referral, triageStrings, finishPlannedOffice, aiSortStrings],
-  admin: [admin, adminConsole, adminPilot, adminRest, triageStrings, govAdmin, noticesAdmin, finishPlannedAdmin],
+  admin: [admin, adminConsole, adminPilot, adminRest, triageStrings, govAdmin, noticesAdmin, finishPlannedAdmin, workAdmin],
   // Notices track (page-scoped): the string files are added by NT-P1 (notices), NT-M2 (publisher) and NT-V1/NT-V2 (reportMedia: the media gallery now, the recorder later).
   notices: [notices, govPages, mpWorks],
   publisher: [publisher],
   reportMedia: [mediaGallery, videoPlus],
   // /for-offices only (BM-4).
   sales: [sales],
+  // Engineer office work orders (migration 0320): the office/engineer panels and the citizen's work timeline.
+  work: [work],
 };
 
 /**
@@ -84,6 +88,7 @@ const KEYS: Record<DictGroup, Set<string>> = {
   publisher: keysOf("publisher"),
   reportMedia: keysOf("reportMedia"),
   sales: keysOf("sales"),
+  work: keysOf("work"),
 };
 const SERVER_KEYS = SERVER_ONLY.flatMap((p) => Object.keys(p.bn));
 const ROOT_LEFT_OUT = new Set([...(Object.keys(KEYS) as DictGroup[]).flatMap((g) => [...KEYS[g]]), ...SERVER_KEYS]);
