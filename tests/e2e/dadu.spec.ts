@@ -37,9 +37,13 @@ async function fakeSpeech(page: Page, phrase: string) {
   }, phrase);
 }
 
+// Under 1024px there is no floating button: Mina is the first entry of the header tools button.
+const phone = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
+const launcher = (page: Page) => page.locator(phone(page) ? "[data-header-tools]" : "[data-dadu-launcher]");
 const open = async (page: Page, path = "/about") => {
   await page.goto(path);
-  await page.locator("[data-dadu-launcher]").click();
+  await launcher(page).click();
+  if (phone(page)) await page.getByRole("button", { name: /মিনাকে ডাকুন|Call Mina/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
 };
 
@@ -50,7 +54,7 @@ test("the launcher opens the panel; Escape closes it and returns focus", async (
   await expect(page.getByText("মিনা ভুল করতে পারেন")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.locator("[data-dadu-launcher]")).toBeFocused();
+  await expect(launcher(page)).toBeFocused();
 });
 
 test("typed questions are answered with links and chips; typed chat never moves the page", async ({ page }) => {
