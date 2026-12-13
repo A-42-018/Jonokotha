@@ -24,20 +24,20 @@ export const DEMO_CASES: DemoCase[] = [
     description: bi("ড্রেন পরিষ্কার না হওয়ায় সামান্য বৃষ্টিতেই পানি রাস্তায় উঠে যায়। ড্রেনে প্লাস্টিক আর ময়লা জমে আছে।", "The drain is not cleaned, so even light rain pushes water onto the road. Plastic and rubbish are packed into it."),
     photos: [photo("drain-before", "ড্রেনের অবস্থা", "The drain today")],
     steps: [{ status: "received", after: 0 }, { status: "acknowledged", after: 1 }, { status: "referred", after: 3 }] },
-  { ref: "JKD-2026-0103", category: "electricity", detail: "in_progress", days: 9, affected: 27, lat: B.lat + 0.006, lng: B.lng - 0.004, area: bi("শেওড়াপাড়া", "Shewrapara"),
+  { ref: "JKD-2026-0103", category: "electricity", detail: "referred_to_authority", days: 9, affected: 27, lat: B.lat + 0.006, lng: B.lng - 0.004, area: bi("শেওড়াপাড়া", "Shewrapara"),
     title: bi("রাতে গলির রাস্তার বাতি জ্বলে না", "Street lights in the lane are dark at night"),
     description: bi("গলির তিনটি বাতি এক মাস ধরে নষ্ট। রাতে চলাচল ঝুঁকিপূর্ণ, বিশেষ করে নারী ও শিশুদের জন্য।", "Three lights in the lane have been out for a month. Walking at night is risky, especially for women and children."),
     photos: [photo("light-before", "রাতের গলি", "The lane at night")],
-    steps: [{ status: "received", after: 0 }, { status: "acknowledged", after: 2 }] },
+    steps: [{ status: "received", after: 0 }, { status: "acknowledged", after: 2 }, { status: "referred", after: 3 }] },
   { ref: "JKD-2026-0104", category: "waste", detail: "resolved", days: 30, affected: 55, lat: B.lat - 0.007, lng: B.lng - 0.002, area: bi("পল্লবী", "Pallabi"),
     title: bi("বাজারের পাশে ময়লার ভাগাড় সরানো হয়নি", "Rubbish heap beside the market not collected"),
     description: bi("বাজারের পাশে ময়লা জমে দুর্গন্ধ ছড়াচ্ছে। মাছি আর মশার উপদ্রব বেড়েছে।", "Rubbish has piled up next to the market and smells. Flies and mosquitoes are getting worse."),
     photos: [photo("waste-before", "ময়লার স্তূপ", "The rubbish heap"), photo("waste-after", "পরিষ্কারের পর, নতুন ডাস্টবিন", "After clearing, with new bins")],
     steps: [{ status: "received", after: 0 }, { status: "acknowledged", after: 1 }, { status: "referred", after: 3 }, { status: "resolved", after: 20 }] },
-  { ref: "JKD-2026-0105", category: "water", detail: "under_review", days: 3, affected: 14, lat: B.lat + 0.009, lng: B.lng + 0.007, area: bi("মিরপুর ১২", "Mirpur 12"),
+  { ref: "JKD-2026-0105", category: "water", detail: "referred_to_authority", days: 3, affected: 14, lat: B.lat + 0.009, lng: B.lng + 0.007, area: bi("মিরপুর ১২", "Mirpur 12"),
     title: bi("ট্যাপের পানি ঘোলা ও দুর্গন্ধযুক্ত", "Tap water is cloudy and smells"),
     description: bi("তিন দিন ধরে ট্যাপে ঘোলা পানি আসছে। ফুটিয়ে খেলেও গন্ধ যায় না।", "For three days the tap has run cloudy water. The smell stays even after boiling."),
-    photos: [], steps: [{ status: "received", after: 0 }] },
+    photos: [], steps: [{ status: "received", after: 0 }, { status: "acknowledged", after: 1 }, { status: "referred", after: 1 }] },
   { ref: "JKD-2026-0106", category: "safety", detail: "submitted", days: 2, affected: 22, lat: B.lat + 0.001, lng: B.lng + 0.01, area: bi("মিরপুর ১১", "Mirpur 11"),
     title: bi("স্কুলের সামনে স্পিডব্রেকার দরকার", "Speed breaker needed outside the school"),
     description: bi("স্কুল ছুটির সময় দ্রুতগতির গাড়ি যায়। গত মাসে একটি শিশু অল্পের জন্য বেঁচেছে।", "Cars speed past at school closing time. A child narrowly escaped last month."),
@@ -58,10 +58,10 @@ export const DEMO_CASES: DemoCase[] = [
     title: bi("খোলা জায়গায় ময়লা পোড়ানোর ধোঁয়া", "Smoke from burning rubbish in the open"),
     description: bi("প্রতি সন্ধ্যায় খালি জমিতে ময়লা পোড়ানো হয়। শ্বাসকষ্টে ভুগছে বয়স্করা।", "Rubbish is burned on the empty plot every evening. Older people struggle to breathe."),
     photos: [], steps: [{ status: "received", after: 0 }] },
-  { ref: "JKD-2026-0111", category: "facilities", detail: "in_progress", days: 24, affected: 41, lat: B.lat - 0.005, lng: B.lng - 0.011, area: bi("কালশী", "Kalshi"),
+  { ref: "JKD-2026-0111", category: "facilities", detail: "referred_to_authority", days: 24, affected: 41, lat: B.lat - 0.005, lng: B.lng - 0.011, area: bi("কালশী", "Kalshi"),
     title: bi("ফুটওভার ব্রিজের রেলিং ভাঙা", "Broken railing on the footbridge"),
     description: bi("ব্রিজের এক পাশের রেলিং নেই। শিশু ও বয়স্কদের পার হওয়া ঝুঁকিপূর্ণ।", "One side of the footbridge has no railing. Crossing is risky for children and older people."),
-    photos: [], steps: [{ status: "received", after: 0 }, { status: "acknowledged", after: 5 }] },
+    photos: [], steps: [{ status: "received", after: 0 }, { status: "acknowledged", after: 5 }, { status: "referred", after: 16 }] },
   { ref: "JKD-2026-0112", category: "roads", detail: "submitted", days: 0, affected: 4, lat: B.lat + 0.005, lng: B.lng + 0.012, area: bi("মিরপুর ২", "Mirpur 2"),
     title: bi("ফুটপাত দখল করে দোকান বসানো হয়েছে", "Shops occupy the footpath"),
     description: bi("ফুটপাত দখলের কারণে মানুষ রাস্তায় নেমে হাঁটতে বাধ্য হচ্ছে।", "Because the footpath is blocked, people have to walk on the road."),
@@ -80,16 +80,21 @@ const NOTE: Record<Status, Bi> = {
   resolved: bi("কাজ শেষ হয়েছে।", "The work is finished."),
 };
 
-/** The public case page record for an example ref (what `getCase` returns for a real one). */
-export function demoCaseRecord(ref: string, lang: Lang): CaseRecord | undefined {
+/** Simulated work orders live in the browser. This cookie tells the server-rendered sample pages which cases were confirmed solved there. */
+export const DEMO_SOLVED_COOKIE = "jk_demo_solved";
+
+/** The public case page record for an example ref (what `getCase` returns for a real one). `solved` is the cookie's value: refs joined by dots. */
+export function demoCaseRecord(ref: string, lang: Lang, solved = ""): CaseRecord | undefined {
   // A report "sent" during the demo gets a ref in the 9xxx range; show it as a freshly received example.
   const c = findCase(ref) ?? (/^JKD-2026-9\d{3}$/.test(ref) ? NEW_CASE(ref) : undefined);
   if (!c) return undefined;
-  const last = c.steps[c.steps.length - 1].status;
+  const now = solved.split(".").includes(c.ref) && c.steps[c.steps.length - 1].status !== "resolved";
+  const steps: typeof c.steps = now ? [...c.steps, { status: "resolved", after: c.days }] : c.steps;
+  const last = steps[steps.length - 1].status;
   return {
     ref: c.ref, title: tx(c.title, lang), category: c.category, description: tx(c.description, lang), area: tx(c.area, lang), constituencyId: "demo-1",
-    status: last, statusDetail: c.detail, createdAt: ago(c.days),
-    timeline: c.steps.map((s) => ({ status: s.status, at: ago(c.days - s.after), note: tx(NOTE[s.status], lang) })),
+    status: last, statusDetail: now ? "resolved" : c.detail, createdAt: ago(c.days),
+    timeline: steps.map((s) => ({ status: s.status, at: ago(c.days - s.after), note: tx(NOTE[s.status], lang) })),
     ai: { summary: "", similarRefs: [], agencyId: "ag-office", confidence: 0.8 },
   };
 }

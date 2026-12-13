@@ -8,6 +8,7 @@ import { commitFull, commitRow, DEMO_ANNOUNCEMENTS, DEMO_COMMENTS, DEMO_COMMITME
 import { consultFull, consultReport, consultRow, DEMO_CONSULTS, DEMO_PBS, DEMO_ROUNDS, findConsult, findPb, findRound, pbCycle, pbFull, roundFull, roundResults, roundRow } from "./demo/consult";
 import { DEMO_NOTICES, DEMO_QUESTIONS, demoAreas, demoLookup, demoRepDetail, demoResponsiveness, findQuestion, publicQuestion, questionThread, DEMO_REP_ID } from "./demo/people";
 import { ago, AREA_KEY, bi, tx, type Lang } from "./demo/util";
+import { demoAddPhoto, demoCaseMedia, demoCheckWork, demoEngineerAction, demoEngineerOrders, demoEngineerPhotos, demoOfficeWork, demoRemovePhoto, demoSendWork, demoWaitingWork, demoWorkProgress } from "./demo/work";
 
 export interface SimInit { method: string; body?: unknown; form?: boolean }
 export interface SimResult { data: unknown; page?: Page }
@@ -42,12 +43,24 @@ on("GET", "/issues/{ref}", (m, _q, _i, l) => { const c = findCase(m[1]); if (!c)
 on("POST", "/issues", (_m, _q, i) => { const b = bodyOf(i.body); const ref = nextRef("JKD-2026-"); S.reported.push({ ref, title: String(b.title ?? "") }); return ok({ ref, status: "submitted", pii_removed: [] }); });
 for (const method of ["POST", "DELETE"]) on(method, "/issues/{ref}/affected", (m, _q, i) => { const c = findCase(m[1]); const base = c?.affected ?? 1; if (i.method === "POST") S.affected.add(m[1]); else S.affected.delete(m[1]); return ok({ affected_count: base + (S.affected.has(m[1]) ? 1 : 0) }); });
 on("GET", "/issues/{ref}/media", (m, _q, _i, l) => {
-  const photos = (findCase(m[1])?.photos ?? []).map((p, i) => ({ id: `${m[1]}-p${i + 1}`, type: "image", url: p.file, caption: tx(p.caption, l), width: 640, height: 400 }));
+  // As on the server, an engineer photo that is not published yet is listed for the office screens only.
+  const photos = demoCaseMedia(m[1], l, typeof location !== "undefined" && location.pathname.startsWith("/office"));
   const v = S.videos.get(m[1]);
   // A video sent in this page view comes back as a labelled sample: no real file exists (url null), the first sample photo stands in as the poster.
   return ok(v ? [...photos, { id: v.id, type: "video", url: null, poster_url: photos[0]?.url ?? null, duration_seconds: v.seconds, bytes: v.bytes, mime_type: "video/mp4", has_audio: true, caption: tx(bi("ভিডিও", "Video"), l), width: null, height: null }] : photos);
 });
 on("POST", "/issues/{ref}/media", () => ok({ id: `demo-photo-${S.n++}` }));
+// Engineer office work orders (migration 0320): one sample order at each stage, see demo/work.ts.
+on("GET", "/issues/{ref}/progress", (m, _q, _i, l) => ok(demoWorkProgress(m[1], l)));
+on("GET", "/office/issues/{ref}/work-order", (m, _q, _i, l) => ok(demoOfficeWork(m[1], l)));
+on("POST", "/office/issues/{ref}/work-order", (m, _q, i) => ok(demoSendWork(m[1], bodyOf(i.body))));
+on("GET", "/office/work-orders", (_m, _q, _i, l) => ok(demoWaitingWork(l), page()));
+on("POST", "/office/work-orders/{id}/{action}", (m, _q, i) => ok(demoCheckWork(m[1], m[2], bodyOf(i.body))));
+on("GET", "/engineer/work-orders", (_m, _q, _i, l) => ok(demoEngineerOrders(l), page()));
+on("GET", "/engineer/work-orders/{id}/photos", (m, _q, _i, l) => ok(demoEngineerPhotos(m[1], l)));
+on("POST", "/engineer/work-orders/{id}/photos", (m, _q, i) => ok(demoAddPhoto(m[1], i.body instanceof FormData ? i.body.get("phase") : null)));
+on("DELETE", "/engineer/work-orders/{id}/photos/{photo}", (m) => ok(demoRemovePhoto(m[1], m[2])));
+on("POST", "/engineer/work-orders/{id}/{action}", (m, _q, i) => ok(demoEngineerAction(m[1], m[2], bodyOf(i.body))));
 // Video in demo mode (G9): a slot with no real address, a "ready" answer, a labelled sample poster and a cancel. Nothing reaches storage.
 on("POST", "/issues/{ref}/video", (m, _q, i) => { const id = `demo-video-${S.n++}`; S.videos.set(m[1], { id, seconds: Number(bodyOf(i.body).duration_seconds ?? 10), bytes: Number(bodyOf(i.body).bytes ?? 5_000_000) }); return ok({ id, upload: { path: "demo", token: "demo", signed_url: "demo:", method: "PUT", max_bytes: 20_000_000 } }); });
 on("POST", "/issues/{ref}/video/{id}/complete", (m) => ok({ id: m[2], status: "ready", mime_type: "video/mp4", has_audio: true }));
@@ -144,7 +157,7 @@ on("GET", "/me/notice-feed", () => ok(DEMO_GOV_NOTICES, page(20)));
 // Helpers: AI assistants, feature flags -------------------------------------------------------------------------------------------------
 on("POST", "/ai/translate", (_m, _q, i, l) => { const to = String(bodyOf(i.body).to ?? (l === "bn" ? "en" : "bn")); return ok({ available: true, translation: String(bodyOf(i.body).text ?? ""), target: to, machine_translated: true }); });
 on("POST", "/ai/ideas/clarity", (_m, _q, _i, l) => ok({ available: true, suggestions: [{ text: tx(bi("সমস্যাটি কোথায় ঘটে তা এক লাইনে লিখুন।", "Say in one line where the problem happens."), l) }, { text: tx(bi("প্রস্তাবিত সমাধানের আনুমানিক খরচ বা সময় যোগ করুন।", "Add a rough cost or time for the proposed fix."), l) }] }));
-on("GET", "/features", () => ok(["consultations", "idea_arguments", "commitments", "priorities", "surveys", "participatory_budgets"].map((key) => ({ key, enabled: true, data_status: "demo" }))));
+on("GET", "/features", () => ok(["consultations", "idea_arguments", "commitments", "priorities", "surveys", "participatory_budgets", "work_orders"].map((key) => ({ key, enabled: true, data_status: "demo" }))));
 
 /** Answers an /api/v1 call from code. `undefined` means "not simulated": reads then go to the real server; writes never do. */
 export async function simulate(path: string, init: SimInit): Promise<SimResult | undefined> {

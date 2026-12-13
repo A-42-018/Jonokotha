@@ -18,7 +18,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/office">)
     isStaff = me.isStaff;
     if (me.actor) who = { platformRole: me.actor.role, offices: me.actor.offices.map((o) => o.officeRole) };
   } catch { /* database unreachable: show the plain frame */ }
-  if (!isStaff) return <div className="min-w-0"><GroupDict groups={["office", "reportMedia"]}>{children}</GroupDict></div>;
+  if (!isStaff) return <div className="min-w-0"><GroupDict groups={["office", "reportMedia", "work"]}>{children}</GroupDict></div>;
   const all = [
     { href: "/office", label: t.owNavOverview, exact: true },
     { href: "/office/mine", label: t.owNavMine },
@@ -49,11 +49,11 @@ export default async function OfficeLayout({ children }: LayoutProps<"/office">)
   ];
   // Only the pages this role can open; a staff account with no office role (a publisher) gets no office menu at all.
   const links = all.filter((l) => mayOpenOfficePage(who, l.href));
-  if (links.length === 0) return <div className="min-w-0"><GroupDict groups={["office", "reportMedia"]}>{children}</GroupDict></div>;
+  if (links.length === 0) return <div className="min-w-0"><GroupDict groups={["office", "reportMedia", "work"]}>{children}</GroupDict></div>;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
       <PanelSidebar aria={t.rfOfficeNav} title={t.appName} links={links} />
-      <div className="min-w-0"><GroupDict groups={["office", "reportMedia"]}>{children}</GroupDict></div>
+      <div className="min-w-0"><GroupDict groups={["office", "reportMedia", "work"]}>{children}</GroupDict></div>
     </div>
   );
 }

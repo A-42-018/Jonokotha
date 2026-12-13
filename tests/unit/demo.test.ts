@@ -16,7 +16,7 @@ describe("demo login", () => {
   });
   it("accepts every demo role but never admin or arbitrary roles", () => {
     for (const role of DEMO_ROLES) expect(parseDemoRole(role)).toBe(role);
-    expect(DEMO_ROLES).toEqual(["citizen", "staff", "officer", "mp", "liaison", "moderator"]);
+    expect(DEMO_ROLES).toEqual(["citizen", "staff", "officer", "mp", "liaison", "engineer", "moderator"]);
     for (const bad of ["admin", "regional_admin", "office_manager", "", null, undefined, "STAFF", "staff ", "toString", "__proto__"]) expect(parseDemoRole(bad)).toBeNull();
   });
   it("gives each role its own demo account, none of them an admin", () => {

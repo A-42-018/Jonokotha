@@ -46,7 +46,7 @@ export default function Tabs({ tabs, label, value, defaultValue, onChange, varia
 
   const pills = variant === "pills";
   const list = (
-      <div role="tablist" aria-label={label} onKeyDown={onKey} className={pills ? "jk-sand flex shrink-0 gap-1 overflow-x-auto rounded-full p-1" : "flex overflow-x-auto border-b border-line"}>
+      <div role="tablist" aria-label={label} onKeyDown={onKey} className={pills ? "jk-sand flex shrink-0 gap-1 overflow-x-auto rounded-full p-1" : "flex overflow-x-auto overflow-y-hidden border-b border-line"}>
         {tabs.map((x) => {
           const active = x.id === current;
           return (

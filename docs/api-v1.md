@@ -780,3 +780,26 @@ Counted from records the platform already keeps; no new tables. Sample data is n
 |---|---|---|
 | `GET /office/plan/statement?constituency=&month=YYYY-MM` | The office's own staff, administrators | `{constituency, name_bn, name_en, month, plan: {plan, status, price_bdt} \| null, usage: {reports, ai: {runs, cost_usd, unpriced, tokens_in, tokens_out}, sms: {segments, cost_usd, unpriced}, whatsapp: {…}, storage: {added_bytes, total_bytes, unsized_files}}}`. 503 where the migrations are not applied |
 | `GET /admin/usage?month=YYYY-MM` | Administrators | `{month, offices: [the same per office]}` for every office with a plan or a real report |
+
+## Engineer office work orders (migration 0320)
+Behind the `work_orders` flag (off by default). An engineer office is an agency with `executes_work`, set by an administrator on `/admin/engineer-offices`; only an administrator can invite to it, move a member into it, or switch a suspended account back on. Stages: `sent` → `accepted` → `inspected` → `scheduled` → `in_progress` → `done` → `verified` (also `returned`, `declined`, `cancelled`). The issue stays `referred_to_authority` until the office verifies the work.
+
+| Method and path | Who (per minute, user/IP) | Effect | Audit |
+|---|---|---|---|
+| `GET /office/issues/{ref}/work-order` | office scope (60/90) | `{orders, offices, category}`: this report's work orders, newest first, and the engineer offices with an account in its area | |
+| `POST /office/issues/{ref}/work-order` | manager with `forward` (20/40) | `{agency_id, instructions?, due_date?, public?, share_photos?}`. Forwards the report and creates the order. 409 `work_open`, 409 `no_engineer` | `work.send` |
+| `GET /office/work-orders?stage=` | office scope (30/60) | Orders in the caller's areas, by default `done` (waiting for the check) | |
+| `POST /office/work-orders/{id}/verify` | manager with `resolve` (30/60) | `{note, photo_ids[]}`: publishes the chosen work photos and resolves the report. The person who submitted the work is refused (409 `self_review`) | `work.verified` |
+| `POST /office/work-orders/{id}/return` | same | `{reason}`: back to the engineer office | `work.returned` |
+| `GET /engineer/work-orders` | engineer account (60/90) | The office's orders in the caller's areas: report text, area, instructions, dates; the exact spot only while open. Never the reporter | |
+| `POST /engineer/work-orders/{id}/stage` | that order's engineer office (30/60) | `{stage: accepted\|inspected\|scheduled\|in_progress, note?, scheduled_date?}`; forwards only; the note is public when the order is | `work.<stage>` |
+| `POST /engineer/work-orders/{id}/decline` | same | `{reason}`, only before work starts | `work.declined` |
+| `GET /engineer/work-orders/{id}/photos` | same (60/90) | Work photos, and report photos the office shared while the order is open; 5-minute links | |
+| `POST /engineer/work-orders/{id}/photos` | same (20/40) | Multipart `file`, `phase: progress\|completion`, `caption?`; re-encoded, private until verified; at most 8 per order | `work.photo_add` |
+| `DELETE /engineer/work-orders/{id}/photos/{photo}` | same (20/40) | Before the work is submitted | `work.photo_remove` |
+| `POST /engineer/work-orders/{id}/submit` | same (30/60) | `{note}`; needs at least one completion photo (409 `photo_needed`) | `work.done` |
+| `GET /issues/{ref}/progress` | public (60 IP) | Dated steps: `agency_name, stage, note, created_at, scheduled_date, due_date, current_stage`. A private report only for its reporter. Never names a person | |
+| `GET /admin/engineer-offices` | administrator (30/60) | `{enabled, areas, agencies}`: every agency with its engineer accounts and waiting invitations | read is recorded |
+| `POST /admin/engineer-offices` | administrator (20/60) | `{key, executes_work}`: mark or unmark an agency as an engineer office | `agency.executes_work` |
+
+The setup screen reuses `POST /admin/agencies` (new office, with `executes_work`), `POST /office/invitations` (`role: agency_liaison`, `agency_id`), its revoke route and `POST /office/staff/{id}/status`. The invited person opens `/invite?token=…`, which redirects to `/join/{token}`; they sign in with the invited address and accept there (`POST /invitations/accept`).

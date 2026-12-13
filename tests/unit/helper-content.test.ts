@@ -34,7 +34,7 @@ describe("Dadu's Bangla follows the language rules", () => {
 });
 
 describe("every public page has a guide", () => {
-  const PRIVATE = new Set(["admin", "office", "dev", "api", "auth", "lang", "mfa", "land"]);
+  const PRIVATE = new Set(["admin", "office", "engineer", "dev", "api", "auth", "lang", "mfa", "land"]);
   const found: string[] = [];
   (function walk(dir: string, route: string) {
     for (const name of readdirSync(dir)) {

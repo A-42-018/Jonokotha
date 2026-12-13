@@ -29,7 +29,7 @@ export async function uploadPhotos(ref: string, photos: PhotoIn[], up = uploadPh
   return (await uploadPhotosTracked(ref, photos, up)).length;
 }
 
-export interface PublicPhoto { id: string; type?: "image"; url: string | null; caption: string | null; width: number | null; height: number | null }
+export interface PublicPhoto { id: string; type?: "image"; url: string | null; caption: string | null; width: number | null; height: number | null; phase?: "report" | "progress" | "completion" }
 export interface PublicVideo { id: string; type: "video"; url: string | null; poster_url: string | null; duration_seconds: number | null; bytes: number | null; mime_type: string | null; has_audio: boolean | null; caption: string | null; width: number | null; height: number | null }
 /** What the media route returns: photos and videos (a video has `type: "video"`). */
 export type PublicMedia = PublicPhoto | PublicVideo;
