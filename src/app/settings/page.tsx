@@ -1,3 +1,4 @@
+import DemoSettings from "@/components/demo/DemoSettings";
 import SettingsPanel from "@/components/me/SettingsPanel";
 import { ResetDisplayButton } from "@/components/me/DeviceChoices";
 import { FLAGS } from "@/lib/flags";
@@ -30,6 +31,7 @@ export default async function Settings() {
         <ResetDisplayButton />
       </div>
       <SettingsPanel sample={!email && (await demoOn()) ? demoText.account[lang] : undefined} area={await getArea()} email={email} role={role} statusUrl={safeStatusUrl(process.env.NEXT_PUBLIC_STATUS_URL)} govNoticeLabel={FLAGS.notices ? t.ntcMuteGov : undefined} />
+      <DemoSettings lang={lang} />
     </div>
   );
 }

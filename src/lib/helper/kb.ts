@@ -15,7 +15,7 @@ const words = (s: string) => tokens(normalize(s)).map(stem);
 
 export const KB: KbEntry[] = [
   ...INTENTS.filter((i) => !i.social).map((i) => ({ id: `intent-${i.id}`, title: { bn: i.kw[0][0], en: i.id }, text: i.reply })),
-  ...Object.entries(GUIDES).map(([route, g]) => ({ id: `page-${route}`, title: g.title, text: { bn: `${g.what.bn} ${g.steps.map((s) => s.bn).join(" ")}`, en: `${g.what.en} ${g.steps.map((s) => s.en).join(" ")}` }, page: route })),
+  ...Object.entries(GUIDES).filter(([route]) => route !== "/demo").map(([route, g]) => ({ id: `page-${route}`, title: g.title, text: { bn: `${g.what.bn} ${g.steps.map((s) => s.bn).join(" ")}`, en: `${g.what.en} ${g.steps.map((s) => s.en).join(" ")}` }, page: route })),
 ];
 
 const INDEX = KB.map((e) => ({ e, ws: words(`${e.title.bn} ${e.title.en} ${e.text.bn} ${e.text.en}`), head: new Set(words(`${e.title.bn} ${e.title.en}`)) }));

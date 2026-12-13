@@ -1,6 +1,6 @@
 // Simulated demo mode. While the `jk_demo=1` cookie is set, the browser-side API client answers from code (src/lib/demo-sim.ts)
 // instead of calling the server, so every feature can be tried with example data and nothing is read from or written to the database.
-// The mode is per browser, never per account: it is a cookie the visitor sets on /demo and clears again with the banner button.
+// The mode is per browser, never per account: it is a cookie the visitor sets and clears in Settings.
 
 export const DEMO_COOKIE = "jk_demo";
 const MAX_AGE = 60 * 60 * 8; // eight hours, then the browser forgets it

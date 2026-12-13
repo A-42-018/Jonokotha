@@ -51,12 +51,11 @@ describe("/pricing", () => {
 });
 
 describe("/for-offices", () => {
-  it.each(["bn", "en"] as const)("in %s claims no customer, links the demo and carries the estimator and the form", async (l) => {
+  it.each(["bn", "en"] as const)("in %s claims no customer, links no demo and carries the estimator and the form", async (l) => {
     lang = l;
-    const t = dict[l];
     render(await ForOffices());
     expect(screen.getByRole("note")).toHaveTextContent(dict[l].sxFoNoPilot);
-    expect(screen.getByRole("link", { name: t.sxFoDemo })).toHaveAttribute("href", "/demo");
+    expect(document.querySelector('a[href^="/demo"]')).toBeNull();
     expect(document.getElementById("pilot")).not.toBeNull();
     expect(document.getElementById("estimate")).not.toBeNull();
   });
