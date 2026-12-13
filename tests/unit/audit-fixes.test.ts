@@ -1,3 +1,5 @@
+import { demoHome, demoMyReports } from "@/lib/demo/home";
+import { isDemoRef } from "@/lib/demo-mode";
 import { afterEach, describe, expect, it } from "vitest";
 import { simulate } from "@/lib/demo-sim";
 import type { Actor } from "@/lib/auth";
@@ -62,5 +64,18 @@ describe("who may open which page", () => {
   });
   it("gives the manager and the MP the whole office", () => {
     for (const r of ["office_manager", "mp"] as const) expect(mayOpenOfficePage({ platformRole: "staff", offices: [r] }, "/office/settings")).toBe(true);
+  });
+});
+
+describe("demo mode samples (citizen C8)", () => {
+  it("the home page and the sample account are built from example records only", () => {
+    for (const lang of ["bn", "en"] as const) {
+      const d = demoHome(lang);
+      expect(d.cases.length).toBeGreaterThan(0);
+      expect([...d.cases, ...demoMyReports(lang)].every((c) => isDemoRef(c.ref))).toBe(true);
+      expect(d.ideas.every((i) => i.is_demo)).toBe(true);
+      expect(d.rep.is_demo).toBe(true);
+      expect(d.snapshot.reported).toBeGreaterThanOrEqual(d.snapshot.inProgress + d.snapshot.resolved);
+    }
   });
 });
