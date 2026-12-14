@@ -48,12 +48,14 @@ const ROLE_MORE = ["/area", "/projects", "/help", "/about", "/terms"];
 
 /** The few links the desktop bar shows by name, Home first; every other page is under "More". */
 const BAR = ["/", "/area", "/notices", "/ideas", "/ask"];
-/** How many of them are named between 1024px and 1280px; the rest of the bar moves into "More" there. */
-export const BAR_AT_LG = 4;
+export { BAR_AT_LG } from "./nav-bar";
 export function barNav(role: MenuRole = null): NavItem[] {
   if (!role) return primaryNav().filter((i) => BAR.includes(i.href));
   return [{ href: "/", key: "navHome" }, ...ROLE_BAR[role], ...primaryNav().filter((i) => i.href === "/notices")];
 }
+/** What the header needs, worked out on the server so the menu lists (and this file) stay out of the browser's first load. */
+export interface NavData { bar: NavItem[]; overflow: NavItem[] }
+export function navFor(role: MenuRole = null): NavData { return { bar: barNav(role), overflow: overflowNav(role) }; }
 export function overflowNav(role: MenuRole = null): NavItem[] {
   if (role) return [...primaryNav(), ...moreNav()].filter((i) => ROLE_MORE.includes(i.href));
   return [...primaryNav().filter((i) => !BAR.includes(i.href)), ...moreNav()];

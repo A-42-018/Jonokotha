@@ -9,7 +9,8 @@ import MoreMenu from "./MoreMenu";
 import NotificationBell from "./NotificationBell";
 import { useLang } from "./useLang";
 import { useT } from "./useT";
-import { BAR_AT_LG, barNav, type MenuRole } from "@/lib/nav-items";
+import { BAR_AT_LG } from "@/lib/nav-bar";
+import type { MenuRole, NavData } from "@/lib/nav-items";
 
 /**
  * The one header, a deep green band (redesign §2b) with a marigold wordmark and report button. Always ONE row. Phones and tablets (under 1024px):
@@ -17,12 +18,12 @@ import { BAR_AT_LG, barNav, type MenuRole } from "@/lib/nav-items";
  * lg and up: logo, links and "More", picker, bell, report CTA, language, account. Only BAR_AT_LG links are named until xl (the rest move into
  * "More"), or the row stops fitting at 1024px. The header stays at the top of the screen at every width.
  */
-export default function TopNav({ isStaff, userId = null, picker, account, workRole = null, voice = false }: { voice?: boolean; workRole?: MenuRole; isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; }) {
+export default function TopNav({ isStaff, userId = null, picker, account, nav, workRole = null, voice = false }: { nav: NavData; voice?: boolean; workRole?: MenuRole; isStaff: boolean; userId?: string | null; picker: ReactNode; account: ReactNode; }) {
   const t = useT();
   const lang = useLang();
   const path = usePathname();
   const items = [
-    ...barNav(workRole).map((i) => ({ href: i.href, label: t[i.key] })),
+    ...nav.bar.map((i) => ({ href: i.href, label: t[i.key] })),
     ...(isStaff && !workRole ? [{ href: "/office", label: t.officeCta }] : []),
   ];
   return (
@@ -51,7 +52,7 @@ export default function TopNav({ isStaff, userId = null, picker, account, workRo
                 </li>
               );
             })}
-            <li><MoreMenu path={path} workRole={workRole} /></li>
+            <li><MoreMenu path={path} nav={nav} hasRole={!!workRole} /></li>
           </ul>
         </nav>
         <div className="ms-auto flex min-w-11 shrink">{picker}</div>
@@ -72,7 +73,7 @@ export default function TopNav({ isStaff, userId = null, picker, account, workRo
             </span>
             <span aria-hidden="true" lang="en" className={lang === "en" ? "font-semibold text-white" : "text-white/65 group-hover:text-white"}>EN</span>
           </a>
-          <div className="lg:hidden"><MoreMenu path={path} all isStaff={isStaff} workRole={workRole} /></div>
+          <div className="lg:hidden"><MoreMenu path={path} nav={nav} all isStaff={isStaff} hasRole={!!workRole} /></div>
           {account}
         </div>
       </div>
