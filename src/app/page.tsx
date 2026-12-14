@@ -5,6 +5,7 @@ import ActionCards from "@/components/citizen/ActionCards";
 import DisasterBanner from "@/components/citizen/DisasterBanner";
 import NoticeStrip from "@/components/notices/NoticeStrip";
 import CategoryGrid from "@/components/citizen/CategoryGrid";
+import HomeFilm from "@/components/citizen/HomeFilm";
 import HomeHero from "@/components/citizen/HomeHero";
 import BeforeAfter from "@/components/citizen/BeforeAfterLazy";
 import HowItWorks from "@/components/citizen/HowItWorks";
@@ -76,6 +77,24 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       {/* The area at a glance comes straight after the hero, then the three other ways to take part (owner's order). */}
       <HomeSnapshot t={t} lang={lang} snap={snap} areaName={areaName} />
       <ActionCards t={t} trackError={trackError} />
+      <section aria-labelledby="home-film" className="space-y-3 lg:space-y-4">
+        <div className="space-y-1">
+          <h2 id="home-film" className="text-[1.375rem] font-semibold leading-snug text-foreground lg:text-[1.75rem]">{t.hmFilmTitle}</h2>
+          <p className="text-[0.9375rem] text-muted">{t.hmFilmLead}</p>
+        </div>
+        <div className="jk-card overflow-hidden lg:grid lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+          <HomeFilm label={t.hmFilmPlay} title={t.hmFilmName} />
+          <div className="flex flex-col justify-center gap-3 p-5 lg:gap-4 lg:p-7">
+            <p className="font-heading text-[1.25rem] font-bold leading-snug text-foreground lg:text-[1.625rem]">{t.hmFilmPanel}</p>
+            <ul className="space-y-2 text-[1.0625rem] leading-relaxed text-ink-2 lg:text-lg">
+              {[t.hmFilm1, t.hmFilm2, t.hmFilm3].map((x) => (
+                <li key={x} className="flex gap-3"><span aria-hidden className="font-bold text-civic">✓</span>{x}</li>
+              ))}
+            </ul>
+            <p className="border-t border-line pt-3 text-sm text-muted">{t.hmFilmNote}</p>
+          </div>
+        </div>
+      </section>
       <SolvedCounter t={t} lang={lang} solved={solved} />
       <CategoryGrid t={t} />
       <HowItWorks t={t} lang={lang} />
