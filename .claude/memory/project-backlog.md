@@ -220,3 +220,5 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 - 2026-12-14 (merge-all): all five finished branches merged into main and pushed for live deploy (see conversation notes). Open: first-load JS budget (155.2 KB gzip against 150 KB, perf.spec.ts); the helper second round of answer-quality fixes is not merged yet.
 
 - 2026-12-14 (merge-all-2): vision-credits and first-load-budget merged into main; the first-load budget item is closed (148.2 KB against 150 KB).
+
+- 2026-12-14 (readme branch Update/readme-34909f, from the coordinating session): README rewrite CLAIMED by the readme implementer. Owns only README.md, README.bn.md, docs/README.md and docs/screenshots/*.png; no code changes. Branch cut from origin/main 114635f; not pushed, not merged.
