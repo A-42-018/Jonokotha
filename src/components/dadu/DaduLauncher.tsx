@@ -14,12 +14,10 @@ export default function DaduLauncher({ label, short }: { label: string; short: s
   const path = usePathname() ?? "/";
   const [Panel, setPanel] = useState<ComponentType<PanelProps> | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
-  // Nudges the button off whatever real page content — a heading, a card, the hero's own report button —
-  // happens to land underneath its resting spot on this page, instead of sitting on top of it. Bounded to
-  // under a third of the viewport so it still rests in the lower, thumb-reachable part of the screen. Ignores
-  // both helpers' own chrome: QuickSettings reacts to Dadu (see floatingOverlap.ts), not the other way round,
-  // so the two never end up chasing each other.
-  const dodge = useOverlapDodge(btn, true, typeof window !== "undefined" ? Math.round(window.innerHeight * 0.3) : 220, "[data-dadu-chrome],[data-qs-chrome]", [path]);
+  // The button rests at a fixed spot. It used to be nudged off page content found underneath it, re-measured on every
+  // scroll frame; the nudge changed as the page moved, so the button (and the mic button stacked above it) jittered
+  // while scrolling. `enabled: false` holds the shift at 0, so nothing moves.
+  const dodge = useOverlapDodge(btn, false, 0, "[data-dadu-chrome],[data-qs-chrome]", [path]);
   const opener = useRef<HTMLElement | null>(null);
   const show = () => void import("./DaduPanel").then((m) => setPanel(() => m.default));
   useEffect(() => {
