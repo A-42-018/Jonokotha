@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Neighbourhood from "@/components/vision/Neighbourhood";
+import VisionCredits from "@/components/vision/VisionCredits";
 import { CATEGORIES } from "@/lib/categories";
 import { dict, getLang } from "@/lib/i18n";
 import { vision } from "@/lib/strings/vision";
@@ -51,6 +52,11 @@ export default async function Vision() {
           ))}
         </ul>
       </section>
+
+      {/* Required by the licence of three outside models (CC BY 4.0), see docs/vision/CREDITS.md: keep a credit on this page, even if it is kept small. */}
+      <footer>
+        <VisionCredits labels={{ link: v.vsCreditsLink, title: v.vsCredits, licence: v.vsCreditsLicence, close: v.vsClose }} />
+      </footer>
     </div>
   );
 }
