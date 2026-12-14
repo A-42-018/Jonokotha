@@ -1,6 +1,6 @@
 // Owner's decision: the app shows example records without announcing them. Rows already in the database may still carry
 // "নমুনা:" / "(sample)" markers or the old sample area name; this removes them on the way to the screen. The database is not changed.
-import { DEMO_CONSTITUENCY } from "./demo-data";
+import { DEMO_CONSTITUENCY } from "./demo-constituency";
 
 const WORD = "(?:নমুনা|ডেমো|sample|demo)";
 const PREFIX = new RegExp(`^\\s*${WORD}(?:\\s*\\(${WORD}\\))?\\s*[:：—–]\\s*`, "i");

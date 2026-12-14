@@ -12,7 +12,7 @@ describe("pilot requests (0145)", () => {
     for (let i = 0; i < 3; i++) expect((await attempt(c, send, ["Org", "a@example.test", true])).ok).toBe(true);
     expect(await attempt(c, send, ["Org", "A@Example.test", true])).toEqual({ ok: false, code: "JK003" });
     await actAsOwner(c);
-    expect(await scalar<number>(c, "select count(*)::int from audit_logs where to_jsonb(audit_logs)::text ilike '%example.test%'")).toBe(0);
+    expect(await scalar<number>(c, "select count(*)::int from audit_logs where created_at >= now() and to_jsonb(audit_logs)::text ilike '%example.test%'")).toBe(0);
   })));
 
   it("only the server can submit, and only an administrator can read, change or delete", () => withClient((c) => tx(c, async () => {

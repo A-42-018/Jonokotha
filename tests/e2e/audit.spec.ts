@@ -79,6 +79,8 @@ test("keyboard only: every stop in the report wizard shows a focus ring", async 
     const stop = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return null;
+      // The Next.js dev-tools badge (a <nextjs-portal> with its own shadow DOM) exists only under `next dev`; it is not the app's UI.
+      if (el.tagName === "NEXTJS-PORTAL") return null;
       const cs = getComputedStyle(el);
       const ring = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none";
       // Choice rows (radio/checkbox) draw the ring on the label via :has(:focus-visible).

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { isDevServer } from "./prod-only";
 import { buildCsp } from "../../src/lib/csp";
 
 /** Phase 3.6: safe rendering of user text, the CSP the UI needs (no violations), and upload limits in the UI. */
@@ -26,6 +27,7 @@ const CSP_PAGES = ["/", "/login", "/area", "/ideas", "/mp", "/help", "/offline",
 
 test("the app runs under the proposed Content-Security-Policy with zero violations", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop-1280", "same policy on every viewport");
+  test.skip(await isDevServer(page.request), "React's development build uses eval, which the policy forbids; check it against the production build (npm run build, then npm start)");
   test.setTimeout(180_000); // ten pages one after another; with no database behind the server some take several seconds each
   const csp = buildCsp({ supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://localhost:54321" });
   await page.route("**/*", async (route) => {
