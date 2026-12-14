@@ -19,6 +19,8 @@ export function loginUrl(path: string): string {
  */
 async function stepUp(cu: CurrentUser, path: string) {
   if (!cu.isStaff) return;
+  // A two-step (aal2) session always passes mfa_ok() (it is true when the token says aal2), so that case needs no trip to the database.
+  if (cu.actor?.aal === "aal2") return;
   const { data } = await cu.sb.rpc("mfa_ok");
   if (data === false) redirect(mfaUrl(path));
 }
