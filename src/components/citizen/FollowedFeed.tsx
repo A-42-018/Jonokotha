@@ -32,6 +32,9 @@ function FeedInner({ signedIn }: { signedIn: boolean }) {
   const [now] = useState(() => Date.now());
   const [personalized, setPersonalized] = useLocalValue<boolean>(FEED_PERSONAL_KEY, true);
   const { isFollowing, toggle } = useFollows(signedIn);
+  // Topics whose request is still on its way: only that button waits, the others stay tappable (the tick itself shows at once).
+  const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
+  const flip = (c: string, on: boolean) => setBusy((s) => { const n = new Set(s); if (on) n.add(c); else n.delete(c); return n; });
   const feed = useQuery({ queryKey: ["feed", personalized], queryFn: () => fetchFeed(personalized), enabled: signedIn });
   const why = (w: "issue" | "area" | "category" | null) => (w ? (t[`fdWhy_${w}` as keyof typeof t] as string) : t.fdWhy_none);
 
@@ -61,8 +64,8 @@ function FeedInner({ signedIn }: { signedIn: boolean }) {
           {CATEGORIES.map((c) => {
             const on = isFollowing("category", c);
             return (
-              <button key={c} type="button" aria-pressed={on} disabled={toggle.isPending}
-                onClick={() => toggle.mutate({ type: "category", target: c }, { onError: () => toast("error", t.enActionFail) })}
+              <button key={c} type="button" aria-pressed={on} disabled={busy.has(c)}
+                onClick={() => { flip(c, true); toggle.mutate({ type: "category", target: c }, { onError: () => toast("error", t.enActionFail), onSettled: () => flip(c, false) }); }}
                 className={cx("min-h-11 rounded-full border px-4 text-sm font-medium", on ? "border-civic bg-civic/10 text-civic ring-1 ring-civic" : "border-line bg-white text-foreground hover:bg-slate-50", focusRing)}>
                 {on ? "✓ " : ""}{t.cats[c]}
               </button>
