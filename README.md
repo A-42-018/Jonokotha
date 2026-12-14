@@ -37,7 +37,7 @@ Jonokotha is a Bangla-first, mobile-first web app (installable, like an app) whe
 
 | | |
 |---|---|
-| **What AI does here** | Drafts a report from what a person says, helps the office with a summary, a reply draft, similar cases and a suggested agency, explains pages as a helper (Dadu / Mina), and summarises official notices. |
+| **What AI does here** | Drafts a report from what a person says, helps the office with a summary, a reply draft, similar cases and a suggested agency, explains pages as a helper (Mina), and summarises official notices. |
 | **What AI never does** | Reject a report, rank citizens, guess political opinion, judge who is believable, recognise faces, decide who is eligible. No such feature exists in the code. |
 | **Where a person decides** | The citizen reviews and sends every draft. Staff accept, edit or dismiss every suggestion. A reviewer checks every AI notice summary against the original before it is published. |
 | **How it is secured** | Keys stay on the server. Text is cleaned, personal data removed and fenced as data before any model call; the answer is checked against a fixed shape and rules; every run is logged without the text. [Details and honest gaps](#ai-security). |
@@ -79,7 +79,7 @@ States used below: **Core** (on by default), **Flag** (built, off until a switch
 | Consultations, community priorities, commitments with evidence | Flag (`RELEASE11`) |
 | Participatory budgeting, open data, right-to-information help, MP records, assisted reporting for volunteers | Flag (`RELEASE2`) |
 | Government notices, area notice boards, ministries and offices, MP works and events, print sheets with QR codes | Flag (`NOTICES_TRACK`); [status in `docs/notices.md`](docs/notices.md) |
-| Dadu / Mina site helper, with optional voice | Flag (`DADU`, `DADU_AI`, `DADU_VOICE`) |
+| Mina site helper, with optional voice | Flag (`DADU`, `DADU_AI`, `DADU_VOICE`) |
 | "The neighbourhood we want": an imagined clean neighbourhood in 3D, each marker leads to a report of that type ([`/vision`](src/app/vision/page.tsx), credits [below](#credits)) | Core |
 | Receipts you can verify (`/verify`), trust and daily fingerprint page, transparency hub, funding and pricing pages, accessibility, privacy and terms pages | Core |
 | Bangla and English interface, installable app with an offline page, accessibility checks in CI | Core |
@@ -230,7 +230,7 @@ AI is used for drafts and suggestions, never for decisions. Everything below is 
 | Duplicate finder | Candidate duplicates with reasons; embeddings (BAAI/bge-m3) when a key is set, otherwise word overlap | Scoped to office and category; staff decide; embedding quality **not measured** |
 | Insight, themes, plain summaries | Short notes on counts, themes with links to source texts | Dropped if a number is not in the data; no judgement of people |
 | Translation, transcription | Machine translation, speech to text | Labelled as machine output; typing always works |
-| Dadu / Mina helper | Answers questions about the site from the site's own text | A keyword brain answers everyone; the model layer only for signed-in people; says when unsure |
+| Mina helper | Answers questions about the site from the site's own text | A keyword brain answers everyone; the model layer only for signed-in people; says when unsure |
 | Notice summaries | Drafts a summary of an official notice | A reviewer checks it against the original before publishing |
 | Page reading | Copies the words from a photo of a written complaint | The citizen checks the text; nothing is stored; the photo is sent unredacted and the screen says so |
 | Explainable triage gauges | How serious / how sure, from fixed rules | **No model.** Withheld when evidence is thin ([doc](docs/aibc/explainable-triage.md)) |
@@ -271,7 +271,7 @@ flowchart TD
   N -->|dismiss| P["Nothing happens"]
 ```
 
-**The helper (Dadu / Mina)** has two layers. The keyword brain answers everyone and no model is involved; the model layer sees only what is left over.
+**The helper (Mina)** has two layers. The keyword brain answers everyone and no model is involved; the model layer sees only what is left over.
 
 ```mermaid
 flowchart TD
@@ -445,7 +445,7 @@ Development partners and NGOs are funders of pilots rather than subscribers. Pri
 | City Corporation | 150,000 to 300,000 | Core + Release 1.1 + Release 2 |
 | Utility | To be decided | Referral queue |
 
-Add-ons: Dadu voice helper, API and MCP integration, setup, training, SMS and WhatsApp messages, paid surveys, print kits (prices to be decided). Safety features are never a paid extra: emergency detection and the 999 notice, privacy controls, data export and deletion, accessibility. What each plan includes: [`pricing.md`](docs/business/pricing.md). The plans exist in the product as migrations `0140` to `0142`, not yet applied to production, and no payment is collected.
+Add-ons: Mina voice helper, API and MCP integration, setup, training, SMS and WhatsApp messages, paid surveys, print kits (prices to be decided). Safety features are never a paid extra: emergency detection and the 999 notice, privacy controls, data export and deletion, accessibility. What each plan includes: [`pricing.md`](docs/business/pricing.md). The plans exist in the product as migrations `0140` to `0142`, not yet applied to production, and no payment is collected.
 
 **Unit economics** (a model built on assumptions, not a measurement; [`unit-economics.md`](docs/business/unit-economics.md)): about BDT 5 of AI per report is the planning figure (not measured). One MP office costs about **BDT 7,800 a month** to serve (hosting 800, AI 3,000, support 2,500, moderation 1,500) against the BDT 20,000 plan, about 61% left toward fixed costs. The platform base cost is about USD 100 a month (about BDT 12,500; Vercel Pro USD 20, Supabase Pro USD 25, the rest assumed).
 
