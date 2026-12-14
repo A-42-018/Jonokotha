@@ -10,6 +10,8 @@ import SiteFooter from "@/components/SiteFooter";
 import I18nProvider from "@/components/ui/I18nProvider";
 import PersonalizationApplier from "@/components/ui/PersonalizationApplier";
 import ThemeApplier from "@/components/ui/ThemeApplier";
+import { FLAGS as MORE_FLAGS } from "@/lib/flags-more";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import QueueSync from "@/components/offline/QueueSync";
 import MainShell from "@/components/ui/MainShell";
 import OfflineBanner from "@/components/ui/OfflineBanner";
@@ -93,7 +95,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   let voiceNav = false;
   if (VOICE_NAV) try { voiceNav = (await flagState(await supabaseServer(), "voice_nav"))?.enabled === true; } catch { /* no database: no button */ }
   return (
-    <html lang={lang} className={`${headBangla.variable} ${latin.variable} ${latinHead.variable} ${body.variable}`}>
+    // suppressHydrationWarning: the theme script below sets `data-theme` on <html> before React starts, so the server's markup and the page differ by that one attribute.
+    <html lang={lang} className={`${headBangla.variable} ${latin.variable} ${latinHead.variable} ${body.variable}`} suppressHydrationWarning>
+      {MORE_FLAGS.darkMode && <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} /></head>}
       <body className="flex min-h-screen flex-col">
         <I18nProvider lang={lang} dicts={{ [lang]: rootDict(lang) }}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-white focus:px-4 focus:font-semibold focus:text-civic focus:shadow-lg focus:outline-2 focus:outline-civic">{t.skipToContent}</a>
