@@ -4,7 +4,8 @@ import type { Dict, Lang } from "@/lib/i18n";
 import { KIND_LABELS } from "@/lib/notice-rules";
 import { pickText } from "@/lib/notices-board";
 import { readBoard } from "@/lib/notices-api";
-import NoticeStripView, { type StripItem } from "./NoticeStripView";
+import NoticeStripView from "./NoticeStripLazy";
+import type { StripItem } from "./NoticeStripView";
 
 /**
  * A slim strip of the current notices for the top of the home and area pages (b-strip). It shows nothing at all unless the notices page switch is on
