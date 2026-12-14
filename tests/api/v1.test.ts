@@ -133,6 +133,10 @@ describe("creating issues", () => {
   it("limits creation per signed-in user across requests (429 with Retry-After)", async () => {
     const u = await makeUser("citizen");
     as(u);
+    // The count is per fixed one-minute window (consume_rate_limit): seven requests that straddle a minute boundary are counted in two windows and
+    // the sixth is allowed. Start in the first seconds of a window so the whole run falls inside one.
+    const sec = new Date().getSeconds();
+    if (sec >= 50) await new Promise((r) => setTimeout(r, (61 - sec) * 1000));
     const statuses: number[] = [];
     let retry: string | null = null;
     for (let i = 0; i < 7; i++) {
