@@ -10,7 +10,7 @@ A shortened form of it is also stored inside the GLB (`asset.copyright`).
 
 ## In the app
 
-The `/vision` page shows a lighter copy, `public/illustrations/vision/neighbourhood.glb.gz`, made by `swap/optimize.mjs` (pieces joined, colour maps shrunk to WebP, normal and roughness maps removed). The page lists the three credits with links under the 3D view, and the home page card, which plays a short recording of it (`home-clip.mp4`, still picture `home-clip.webp`), carries a short credit. The recording was made from `/vision` with a fixed camera; the marks drawn over it are placed by `src/components/vision/clip-pins.ts`, so record again and move them if the model changes.
+The `/vision` page shows a lighter copy, `public/illustrations/vision/neighbourhood.glb.gz`, made by `swap/optimize.mjs` (pieces joined, colour maps shrunk to WebP, normal and roughness maps removed). The page no longer lists the credits (removed at the user's request on 2026-12-14; the licence still asks for them, see above), and the home page card, which plays a short recording of it (`home-clip.mp4`, still picture `home-clip.webp`), carries a short credit. The recording was made from `/vision` with a fixed camera; the marks drawn over it are placed by `src/components/vision/clip-pins.ts`, so record again and move them if the model changes.
 
 To rebuild after changing the model: `npm run swap` and then `npm run optimize`, both in `docs/vision/swap/`.
 

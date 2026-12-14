@@ -1,3 +1,4 @@
+import ScrollToTop from "@/components/ui/ScrollToTop";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { dict, getLang } from "@/lib/i18n";
 
@@ -6,6 +7,7 @@ export default async function Loading() {
   return (
     <div role="status" aria-busy="true" className="min-h-[100svh] space-y-4">
       <span className="sr-only">{t.stLoading}</span>
+      <ScrollToTop />
       <Skeleton className="h-8 w-24" />
       <Skeleton className="h-32 w-full" />
       <div className="jk-card p-4 sm:p-5">

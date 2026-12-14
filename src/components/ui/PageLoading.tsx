@@ -1,3 +1,4 @@
+import ScrollToTop from "./ScrollToTop";
 import { dict, getLang } from "@/lib/i18n";
 import { Skeleton } from "./Skeleton";
 
@@ -7,6 +8,7 @@ export default async function PageLoading({ shape }: { shape: "list" | "detail" 
   return (
     <div role="status" aria-busy="true" className="min-h-[100svh] space-y-4">
       <span className="sr-only">{t.stLoading}</span>
+      <ScrollToTop />
       <Skeleton className="h-8 w-48" />
       {shape === "list" ? (
         <>
