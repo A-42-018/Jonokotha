@@ -5,13 +5,13 @@ import { cx, focusRing } from "./cx";
 import { AreaIcon, BoardIcon, ChatIcon, FlagIcon, HomeIcon, IdeaIcon, ListIcon, PenIcon, PeopleIcon, PersonIcon, PlusIcon, ShieldIcon } from "./NavIcons";
 import { isActivePath, isCurrentLink, tabBarHidden } from "./nav";
 import { useT } from "./useT";
-import { barNav, type MenuRole } from "@/lib/nav-items";
+import type { MenuRole, NavItem } from "@/lib/nav-items";
 
 /**
  * Phone navigation (below lg). Five equal cells; the centre one is the raised report button.
  * Hidden on typing flows (/report, /login). MainShell adds the matching bottom padding.
  */
-export default function BottomTabBar({ workRole = null }: { workRole?: MenuRole }) {
+export default function BottomTabBar({ workRole = null, bar = [] }: { workRole?: MenuRole; /** The job's own pages (navFor(role).bar); only a person with a working role needs it. */ bar?: NavItem[] }) {
   const path = usePathname();
   const t = useT();
   if (tabBarHidden(path)) return null;
@@ -34,7 +34,7 @@ export default function BottomTabBar({ workRole = null }: { workRole?: MenuRole 
 
   // With a working role: home, up to three pages of the job and "me". No report button.
   if (workRole) {
-    const job = barNav(workRole).filter((i) => i.href !== "/" && i.href !== "/notices").slice(0, 3);
+    const job = bar.filter((i) => i.href !== "/" && i.href !== "/notices").slice(0, 3);
     const icons: Record<string, React.ReactNode> = {
       "/office": <BoardIcon />, "/admin": <BoardIcon />, "/office/issues": <ListIcon />, "/office/mine": <ListIcon />, "/office/map": <AreaIcon />,
       "/office/ideas": <IdeaIcon />, "/office/questions": <ChatIcon />, "/office/agency": <ListIcon />, "/publish": <PenIcon />,

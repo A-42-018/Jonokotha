@@ -1,5 +1,5 @@
 import Link from "next/link";
-import VisionClip from "./VisionClip";
+import VisionClip from "./VisionClipLazy";
 import { CLIP_PINS } from "./clip-pins";
 import { dict } from "@/lib/i18n";
 import { vision } from "@/lib/strings/vision";

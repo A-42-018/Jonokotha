@@ -1,27 +1,21 @@
 "use client";
-import Link from "next/link";
-import { useEffect } from "react";
-import State, { btnPrimary, btnSecondary } from "@/components/ui/State";
-import { failureKind } from "@/lib/failure";
-import { failureLines } from "@/components/ui/FailureNote";
+import { useEffect, useState, type ComponentType } from "react";
 import { useT } from "@/components/ui/useT";
 
-export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
+type Props = { error: unknown; retry: () => void };
+
+/** Only needed when something breaks, so the full screen (illustration, the plain-language failure lines) is a separate chunk fetched when this renders,
+ * outside every page's first-load JavaScript (tests/e2e/perf.spec.ts). Until it arrives, or if it cannot (offline), a short message and the retry button show. */
+export default function ErrorPage(props: Props) {
   const t = useT();
-  useEffect(() => { console.error(error); }, [error]);
-  const kind = failureKind(error);
-  if (kind !== "other") {
-    const [what, safe, next] = failureLines(t, kind);
-    return (
-      <State kind={kind === "offline" ? "offline" : "error"} title={what} body={`${safe} ${next}`} live="assertive">
-        <button type="button" onClick={() => retry()} className={btnPrimary}>{t.stRetry}</button>
-      </State>
-    );
-  }
+  const [View, setView] = useState<ComponentType<Props> | null>(null);
+  useEffect(() => { console.error(props.error); }, [props.error]);
+  useEffect(() => { void import("@/components/ui/RootErrorView").then((m) => setView(() => m.default), () => { /* keep the short message */ }); }, []);
+  if (View) return <View {...props} />;
   return (
-    <State kind="error" title={t.stErrorTitle} body={t.stErrorBody} live="assertive">
-      <button type="button" onClick={() => retry()} className={btnPrimary}>{t.stRetry}</button>
-      <Link href="/" className={btnSecondary}>{t.stGoHome}</Link>
-    </State>
+    <section role="alert" className="mx-auto flex max-w-md flex-col items-center gap-3 py-8 text-center">
+      <h1 className="text-xl font-semibold">{t.stErrorTitle}</h1>
+      <button type="button" onClick={() => props.retry()} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-civic px-5 font-semibold text-white hover:bg-civic-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{t.stRetry}</button>
+    </section>
   );
 }

@@ -6,7 +6,7 @@ import MoreMenu from "@/components/ui/MoreMenu";
 import ProjectsList from "@/components/projects/ProjectsList";
 import { dict } from "@/lib/i18n";
 import { loadSnapshot, shownCount, type Snapshot } from "@/lib/home-data";
-import { barNav, moreNav, overflowNav, primaryNav } from "@/lib/nav-items";
+import { barNav, moreNav, navFor, overflowNav, primaryNav } from "@/lib/nav-items";
 
 const t = dict.bn;
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
@@ -31,11 +31,12 @@ describe("navigation (F5.1)", () => {
     expect(barNav().map((i) => i.href)).toContain("/ask");
   });
   it("More menu opens, lists polls and help, and closes on Escape", async () => {
-    render(<MoreMenu path="/" />);
+    render(<MoreMenu path="/" nav={navFor()} />);
     const btn = screen.getByRole("button", { name: new RegExp(t.navMore) });
     expect(btn).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(btn);
-    expect(screen.getByRole("link", { name: t.navPolls })).toHaveAttribute("href", "/polls");
+    // The list's code loads on the first press, so it appears a moment later.
+    expect(await screen.findByRole("link", { name: t.navPolls })).toHaveAttribute("href", "/polls");
     expect(screen.getByRole("link", { name: t.navHelp })).toHaveAttribute("href", "/help");
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("link", { name: t.navPolls })).toBeNull();
