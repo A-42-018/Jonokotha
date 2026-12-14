@@ -212,3 +212,4 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 - 2026-12-13 decision (user): demo on/off and demo list only inside Settings.
 - 2026-12-13: demo/sample labels removed and demo controls moved to Settings (branch claude/festive-goldwasser-7f392d), checked in browser. Waiting for merge approval.
 - 2026-12-13: audit fixes merged and pushed. Still open: apply migration 0319 (Dhaka search) to the live database; hide the junk test report; check the demo-login setting on the host.
+- 2026-12-14 (speed-fix branch, not pushed, not merged): speed work in progress. Biggest finding: the Vercel function runs in iad1 (Washington) while the database is far away in Asia (region to be confirmed in the Supabase dashboard); every database call costs a transocean round trip. Code now makes fewer and parallel calls; the region change needs the user's decision (docs/performance/).
