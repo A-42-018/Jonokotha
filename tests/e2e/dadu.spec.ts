@@ -70,6 +70,23 @@ test("typed questions are answered with links and chips; typed chat never moves 
   expect(new URL(page.url()).pathname).toBe("/about");
 });
 
+test("a tap on an answer link opens the page and closes the panel; the conversation is kept", async ({ page }) => {
+  await lang(page, "bn"); await mockChat(page);
+  await open(page);
+  await page.getByLabel("আপনার প্রশ্ন").fill("সমস্যা জানাব কীভাবে?");
+  await page.getByRole("button", { name: "পাঠান" }).click();
+  const link = page.getByRole("dialog").getByRole("link", { name: /সমস্যা জানানোর পাতা/ });
+  // A new tab leaves the panel open.
+  const [tab] = await Promise.all([page.context().waitForEvent("page"), link.click({ modifiers: ["ControlOrMeta"] })]);
+  await tab.close();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await link.click();
+  await page.waitForURL(/\/report$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await open(page);
+  await expect(page.getByRole("dialog").getByText("সমস্যা জানাতে রিপোর্টের পাতায় যান।")).toBeVisible();
+});
+
 test("emergency words show the guidance in a red alert", async ({ page }) => {
   await lang(page, "bn"); await mockChat(page);
   await open(page);
