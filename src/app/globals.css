@@ -162,9 +162,9 @@ html[data-theme="dark"] .jk-skyline { color: #1a6a50; }
   }
 }
 
-/* Simple-language mode (F5.15): extra explanations are hidden, the task and its buttons stay; pictures get bigger. */
+/* Simple-language mode (F5.15): extra explanations are hidden, the task and its buttons stay. It must not resize the home action-card pictures (the owner's wide scenes: tests/e2e/home-cards-simple.spec.ts); only the old square card icons get bigger. */
 html[data-simple="true"] .jk-more { display: none; }
-html[data-simple="true"] main img[src^="/illustrations/card-"], html[data-simple="true"] main img[src^="/illustrations/home/card-"] { width: 8rem; height: 8rem; }
+html[data-simple="true"] main img[src^="/illustrations/card-"] { width: 8rem; height: 8rem; }
 
 /*
  * Dark theme (F7.10). Switched on by data-theme="dark" on <html> (ThemeApplier, behind the darkMode flag).
