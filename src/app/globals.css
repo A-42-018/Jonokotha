@@ -115,7 +115,7 @@ html[data-theme="dark"] .jk-card { background: var(--dk-surface); }
 .jk-cta-green { --jk-cta-tint: 15 81 50; }
 html[data-theme="dark"] .jk-cta { box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.6); }
 @media (prefers-reduced-motion: reduce) { .jk-raise, .jk-raise:hover { transition: none; transform: none; } }
-/* Home action cards (lg+): a 6px gradient top band drawn as the border, so it follows the rounded corners. */
+/* Home action cards (sm+): a 6px gradient top band drawn as the border, so it follows the rounded corners. */
 .jk-action-idea { --jk-accent: linear-gradient(90deg, #f29a7e, #c2410c); }
 .jk-action-ask { --jk-accent: linear-gradient(90deg, #3a9d5d, #006a4e); }
 .jk-action-track { --jk-accent: linear-gradient(90deg, #0f8b8d, #0b3d2e); }
@@ -141,7 +141,7 @@ html[data-theme="dark"] :is(.jk-ideas, .jk-faq) :is(.divide-slate-100, .divide-s
 html[data-theme="dark"] .jk-faq .border-slate-200 { border-color: rgb(255 255 255 / 0.1); }
 @media (min-width: 64rem) { .jk-ba-wrap > .jk-card { aspect-ratio: 16 / 10; height: 100%; } }
 @media (min-width: 96rem) { .jk-ba-wrap > .jk-card { aspect-ratio: 16 / 9; } }
-@media (min-width: 64rem) {
+@media (min-width: 40rem) {
   .jk-card.jk-action { border-top: 6px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--jk-accent) border-box; }
   html[data-theme="dark"] .jk-card.jk-action { background: linear-gradient(var(--dk-surface), var(--dk-surface)) padding-box, var(--jk-accent) border-box; }
   /* The card picture runs edge to edge under the band: no corners of its own, also in the dark theme. */

@@ -6,10 +6,10 @@ const focus = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visi
 
 /**
  * Three ways to take part besides reporting (redesign §4.3 row 4): share an idea, ask your MP, track a report.
- * Desktop (lg+, the owner's design sheet option 1): white cards with a gradient top band that follows the rounded corners
+ * From 640px up (the owner's design sheet option 1; a zoomed or narrow desktop window is often under 1024px, so the picture must not wait for lg): white cards with a gradient top band that follows the rounded corners
  * (.jk-action in globals.css), the owner's scene as a full-width picture on a soft tint, then title, one line and the action:
  * a peach pill for the idea, a solid green pill for the question, and a reference-number field with a teal button for tracking.
- * Phones and tablets: compact rows, so the area status is not pushed a screen down. The track card is a plain GET form to /issue/find.
+ * 640px to 1023px: one card per row, the scene on the left and the text beside it. lg+: three columns, scene on top. Under 640px (phones): compact rows with a small square, so the area status is not pushed a screen down. The track card is a plain GET form to /issue/find.
  */
 export default function ActionCards({ t, trackError }: { t: Dict; trackError: boolean }) {
   const cards = [
@@ -20,17 +20,17 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
   // a small cropped square on phones. It sits on a soft tint, which stays light in the dark theme (the art is drawn for light).
   const art = (name: string, disc: string) => {
     const set = (ext: string) => [480, 800, 1200].map((w) => `${ART}/card-${name}-wide-${w}.${ext} ${w}w`).join(", ");
-    const sizes = "(min-width: 120rem) 600px, (min-width: 64rem) 33vw, 64px";
+    const sizes = "(min-width: 120rem) 600px, (min-width: 64rem) 33vw, (min-width: 40rem) 44vw, 64px";
     return (
       <picture className="contents">
         <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
-        <img src={`${ART}/card-${name}-wide-800.webp`} srcSet={set("webp")} sizes={sizes} alt="" width={1200} height={670} loading="lazy" decoding="async" className={`size-16 shrink-0 rounded-xl object-cover lg:aspect-[1200/670] lg:h-auto lg:w-full lg:rounded-none lg:object-contain ${disc}`} />
+        <img src={`${ART}/card-${name}-wide-800.webp`} srcSet={set("webp")} sizes={sizes} alt="" width={1200} height={670} loading="lazy" decoding="async" className={`size-16 shrink-0 rounded-xl object-cover sm:aspect-[1200/670] sm:h-auto sm:w-[42%] sm:rounded-none sm:object-contain lg:w-full ${disc}`} />
       </picture>
     );
   };
-  const shell = "jk-card jk-action overflow-hidden lg:flex lg:flex-col lg:rounded-[2rem]! jk-raise";
-  const title = "block font-heading text-[1.1875rem] font-semibold leading-snug text-foreground lg:text-[1.5rem] lg:font-bold";
-  const body = "block text-[0.9375rem] leading-snug text-ink-2 lg:mt-1.5 lg:text-[1.0625rem] lg:leading-relaxed";
+  const shell = "jk-card jk-action overflow-hidden sm:rounded-[2rem]! lg:flex lg:flex-col jk-raise";
+  const title = "block font-heading text-[1.1875rem] font-semibold leading-snug text-foreground sm:text-[1.3125rem] lg:text-[1.5rem] lg:font-bold";
+  const body = "block text-[0.9375rem] leading-snug text-ink-2 sm:mt-1 lg:mt-1.5 lg:text-[1.0625rem] lg:leading-relaxed";
   return (
     <section aria-labelledby="home-actions" className="pt-2 lg:pt-4">
       {/* Section heading: gives the cards their own space, centred like the hero copy. */}
@@ -42,27 +42,27 @@ export default function ActionCards({ t, trackError }: { t: Dict; trackError: bo
       <ul className="grid gap-3 lg:grid-cols-3 lg:gap-6 2xl:gap-8">
         {cards.map((c) => (
           <li key={c.key} className={`${shell} ${c.accent}`}>
-            <Link href={c.href} className={`group flex h-full items-center gap-3 rounded-2xl p-3 lg:flex-1 lg:rounded-[2rem]! lg:flex-col lg:items-stretch lg:gap-0 lg:p-0 ${focus}`}>
+            <Link href={c.href} className={`group flex h-full items-center gap-3 rounded-2xl p-3 sm:items-stretch sm:gap-0 sm:rounded-[2rem]! sm:p-0 lg:flex-1 lg:flex-col ${focus}`}>
               {art(c.key, c.disc)}
-              <span className="min-w-0 flex-1 lg:flex lg:flex-col lg:px-7 lg:pb-7 lg:pt-5">
+              <span className="min-w-0 flex-1 sm:flex sm:flex-col sm:px-6 sm:py-5 lg:px-7 lg:pb-7 lg:pt-5">
                 <span className={title}>{c.title}</span>
-                <span className={`jk-more lg:pb-6 ${body}`}>{c.body}</span>
-                <span className={`jk-lift hidden min-h-12 w-fit items-center gap-2 rounded-full px-6 font-semibold transition-colors lg:mt-auto lg:inline-flex ${c.cta}`}>
+                <span className={`jk-more sm:pb-4 lg:pb-6 ${body}`}>{c.body}</span>
+                <span className={`jk-lift hidden min-h-12 w-fit items-center gap-2 rounded-full px-6 font-semibold transition-colors sm:mt-auto sm:inline-flex ${c.cta}`}>
                   {c.label}
                   <span aria-hidden className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none rtl:rotate-180 rtl:group-hover:-translate-x-1">→</span>
                 </span>
               </span>
-              <span aria-hidden className="text-3xl leading-none text-civic lg:hidden rtl:rotate-180">›</span>
+              <span aria-hidden className="text-3xl leading-none text-civic sm:hidden rtl:rotate-180">›</span>
             </Link>
           </li>
         ))}
         <li id="track" className={`${shell} jk-action-track`}>
-          <div className="flex items-start gap-3 p-3 lg:flex-1 lg:flex-col lg:items-stretch lg:gap-0 lg:p-0">
+          <div className="flex items-start gap-3 p-3 sm:items-stretch sm:gap-0 sm:p-0 lg:flex-1 lg:flex-col">
             {art("track", "bg-[#d3eef0]")}
-            <div className="min-w-0 flex-1 lg:flex lg:flex-col lg:px-7 lg:pb-7 lg:pt-5">
+            <div className="min-w-0 flex-1 sm:flex sm:flex-col sm:px-6 sm:py-5 lg:px-7 lg:pb-7 lg:pt-5">
               <h3 className={title}>{t.hmTrackTitle}</h3>
               <p className={body}>{t.hmTrackBody}</p>
-              <form action="/issue/find" method="get" className="mt-3 space-y-1 lg:mt-auto lg:pt-5">
+              <form action="/issue/find" method="get" className="mt-3 space-y-1 sm:mt-auto sm:pt-4 lg:pt-5">
                 <label htmlFor="track-ref" className="block text-[0.9375rem] font-medium text-foreground lg:text-sm lg:text-ink-2">{t.refId}</label>
                 <div className="flex gap-2">
                   <input
