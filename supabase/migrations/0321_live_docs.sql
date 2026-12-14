@@ -1,5 +1,5 @@
 -- The live /docs module (pitch deck, technical whitepaper and live figures on one public page).
--- Run and tested on a local Supabase only (tests/api/docs.test.ts); NOT applied to the live project. Needs 0004, 0006 (is_admin), 0010 (audit_write),
+-- Tested on a local Supabase (tests/api/docs.test.ts). Applied to the production database on 2026-12-15: do not edit, fix in a later number. Needs 0004, 0006 (is_admin), 0010 (audit_write),
 -- 0031 (feature_flags), 0034 (product_events). Every statement can be re-run safely.
 --
 -- Rules the database itself enforces:

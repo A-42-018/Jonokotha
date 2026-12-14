@@ -804,7 +804,7 @@ Behind the `work_orders` flag (off by default). An engineer office is an agency 
 
 The setup screen reuses `POST /admin/agencies` (new office, with `executes_work`), `POST /office/invitations` (`role: agency_liaison`, `agency_id`), its revoke route and `POST /office/staff/{id}/status`. The invited person opens `/invite?token=…`, which redirects to `/join/{token}`; they sign in with the invited address and accept there (`POST /invitations/accept`).
 
-## Live docs page (migration 0321, not yet applied)
+## Live docs page (migration 0321, applied to production on 2026-12-15)
 
 The public page `/docs` and its data. An administrator can switch it off or give it a start and an end; while it is closed, everyone else
 gets 404 `feature_disabled` from these routes and the database itself returns no content. Before the migration is applied, `GET /docs` answers
