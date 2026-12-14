@@ -11,7 +11,7 @@ import { FLAGS as NOTICE_FLAGS } from "@/lib/flags";
 import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { FLAGS } from "@/lib/flags-more";
 import { FLAGS_NT } from "@/lib/flags-nt";
-import { currentUser } from "@/lib/supabase/server";
+import { sessionUser } from "@/lib/supabase/server";
 import { demoOn } from "@/lib/demo-mode-server";
 import { pageTitle } from "@/lib/page-title";
 
@@ -27,7 +27,7 @@ export default async function Area() {
   let disaster: DisasterMode | null = null;
   const demo = await demoOn();
   try {
-    const { sb, user } = await currentUser();
+    const { sb, user } = await sessionUser();
     signedIn = !!user || demo;
     disaster = await loadDisasterMode(sb, constituency);
   } catch { /* signed out */ }
