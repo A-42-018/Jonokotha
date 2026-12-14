@@ -12,6 +12,25 @@ import Card from "../ui/Card";
 const VideoRecorder = dynamic(() => import("./VideoRecorder"), { ssr: false });
 
 const noSubscribe = () => () => undefined;
+
+/** The chosen video, shown so a person can see what will be sent. It is played from the phone itself; nothing is uploaded to show it. */
+function ChosenPlayer({ file, label, aria }: { file: File; label: string; aria: string }) {
+  const player = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const el = player.current;
+    if (!el || typeof URL.createObjectURL !== "function") return;
+    const u = URL.createObjectURL(file);
+    el.src = u;
+    return () => { el.removeAttribute("src"); el.load(); URL.revokeObjectURL(u); };
+  }, [file]);
+  return (
+    <figure className="space-y-1">
+      <video ref={player} controls playsInline preload="metadata" aria-label={aria} className="max-h-80 w-full rounded-xl bg-black object-contain" />
+      <figcaption className="text-sm font-medium">{label}</figcaption>
+    </figure>
+  );
+}
+
 /** What this browser can do, read after the page is up (the server and the first paint say no, so they agree). */
 const canRecord = () => typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 const canShrink = () => typeof MediaRecorder !== "undefined" && typeof HTMLCanvasElement !== "undefined" && "captureStream" in HTMLCanvasElement.prototype;
@@ -132,6 +151,7 @@ export default function VideoPicker({ t, lang, video, consent, onVideo, onConsen
       )}
       {video && (
         <div className="space-y-2">
+          <ChosenPlayer file={video.file} label={t.vdPlayer} aria={t.vdPlayerAria} />
           <p className="text-sm">{fillNum(t.vdChosen, { sec: video.seconds, mb: mbOf(video.file.size) }, lang)}</p>
           <label className="flex min-h-11 items-start gap-2 text-sm">
             <input type="checkbox" className="mt-1 size-5" checked={consent} onChange={(e) => onConsent(e.target.checked)} />
