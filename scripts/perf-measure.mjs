@@ -70,7 +70,7 @@ await flow("Ideas page", "/ideas", { cookie: citizen });
 await flow("Office queue (/office), office manager", "/office", { cookie: office });
 await flow("API: list public issues", "/api/v1/issues?limit=20", { cookie: citizen });
 await flow("API: list constituencies", "/api/v1/constituencies/search?q=dh", { cookie: citizen });
-const post = (i) => ({ cookie: citizen, method: "POST", headers: { "content-type": "application/json", "idempotency-key": `perf-${LABEL}-${Date.now()}-${i}` }, body: JSON.stringify({ title: "Broken road near the market", category: "roads", description: "The road near the market has a large hole that floods when it rains and is unsafe at night.", area: "Dhaka", constituencyId: "demo-1" }) });
+const post = (i) => ({ cookie: citizen, method: "POST", headers: { "content-type": "application/json", "idempotency-key": `perf-${Date.now().toString(36)}-${i}` }, body: JSON.stringify({ title: "Broken road near the market", category: "roads", description: "The road near the market has a large hole that floods when it rains and is unsafe at night.", area: "Dhaka", constituencyId: "demo-1" }) });
 await flow("API: submit a report (POST /api/v1/issues)", "/api/v1/issues", post, 3);
 
 console.log(`\n### ${LABEL} (median of ${N}, report submit of 3; milliseconds; simulated one-way database delay ${DELAY} ms)\n\n| Flow | Status | Database calls | First byte | Complete | Slowest |\n|---|---|---|---|---|---|`);
