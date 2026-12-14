@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import EngineerBoard from "@/components/office/work/EngineerBoard";
+import TutorialButton from "@/components/help/TutorialButton";
 import NoAccess from "@/components/ui/NoAccess";
 import { demoOn } from "@/lib/demo-mode-server";
 import { guardStaff } from "@/lib/guard";
@@ -18,6 +19,7 @@ export default async function Engineer({ searchParams }: PageProps<"/engineer">)
   }
   return (
     <div className="mx-auto max-w-2xl space-y-4">
+      <TutorialButton id="engineer" />
       <header className="space-y-1">
         <h1 className="jk-h1">{t.wkeTitle}</h1>
         <p className="text-muted">{t.wkeLead}</p>

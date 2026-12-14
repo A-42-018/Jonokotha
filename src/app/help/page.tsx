@@ -1,19 +1,26 @@
 import Link from "next/link";
+import TutorialGrid from "@/components/help/TutorialGrid";
 import { AlertStrip, HelpIcon, type HelpIconName } from "@/components/help/HelpParts";
 import { buttonClass } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { cx } from "@/components/ui/cx";
 import { DADU } from "@/lib/flags-dadu";
+import { R2 } from "@/lib/flags-r2";
 import { fmtNum } from "@/lib/format";
 import { dict, getLang } from "@/lib/i18n";
 import { pageTitle } from "@/lib/page-title";
+import { TUTORIALS, TUTORIAL_TEXT } from "@/lib/tutorials";
 
 export const generateMetadata = pageTitle("hpTitle");
 
 export default async function Help() {
   const lang = await getLang();
   const t = dict[lang];
+  const tv = TUTORIAL_TEXT[lang];
+  // A video is listed only when the feature it teaches is on.
+  const videos = TUTORIALS.filter((v) => v.for === "citizen" && (v.id !== "mina" || DADU.on) && (v.id !== "information" || R2.rti)).map((v) => v.id);
   const sections: { id: string; title: string; icon: HelpIconName }[] = [
+    { id: "videos", title: tv.title, icon: "video" },
     { id: "how", title: t.hpHowTitle, icon: "question" },
     { id: "safe", title: t.hpSafetyTitle, icon: "shield" },
     { id: "official", title: t.hpOfficialTitle, icon: "globe" },
@@ -66,6 +73,11 @@ export default async function Help() {
               </div>
             </Card>
           )}
+          <section id="videos" aria-labelledby="videos-title" className="jk-card scroll-mt-24 space-y-3 p-4 sm:p-5">
+            <h2 id="videos-title" className={heading}><HelpIcon name="video" />{tv.title}</h2>
+            <p className="text-muted">{tv.lead}</p>
+            <TutorialGrid ids={videos} />
+          </section>
           <section id="how" aria-labelledby="how-title" className="jk-card scroll-mt-24 space-y-3 p-4 sm:p-5">
             <h2 id="how-title" className={heading}><HelpIcon name="question" />{t.hpHowTitle}</h2>
             <ol className="grid gap-3 md:grid-cols-3">
