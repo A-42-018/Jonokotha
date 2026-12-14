@@ -33,6 +33,8 @@ const WP15_TABLES = ["project_evidence"];
 const WP11_TABLES = ["voice_themes", "voice_theme_sources"];
 // BM-4 (0145): no policy and no grant on purpose; every read and write goes through a function.
 const BM_TABLES = ["pilot_requests"];
+// The live /docs page (0321): no client may read or write them; the access rules are tested in tests/db/docs.test.ts.
+const DOCS_TABLES = ["docs_settings", "docs_sections", "docs_section_versions", "docs_team_members"];
 // BM-2 (0140 to 0142): the price list is public; subscriptions have no policy and no grant. Rules are tested in tests/db/plans.test.ts.
 BM_TABLES.push("plans", "plan_features", "office_subscriptions");
 // SEC-1 (0148): no policy and no grant; only the server's service role calls consume_ip_rate_limit.
@@ -74,7 +76,7 @@ PUBLIC_VIEWS.push("public_disaster_modes");
 describe("RLS coverage guard", () => {
   it("every public table has RLS enabled and RLS tests", () => withClient(async (c) => {
     const { rows } = await c.query("select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'");
-    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES, ...OPS_TABLES, ...NT_TABLES, ...BM_TABLES].sort());
+    expect(rows.map((r) => r.relname).sort()).toEqual([...COVERED, ...PHASE6_TABLES, ...PHASE7_TABLES, ...PHASE8_TABLES, ...WP3_TABLES, ...WP15_TABLES, ...WP11_TABLES, ...OPS_TABLES, ...NT_TABLES, ...BM_TABLES, ...DOCS_TABLES].sort());
     expect(rows.filter((r) => !r.relrowsecurity).map((r) => r.relname)).toEqual([]);
   }));
 

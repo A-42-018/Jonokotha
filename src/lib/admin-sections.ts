@@ -26,6 +26,7 @@ export function adminSections(t: Dict) {
     { href: "/admin/plans", nav: t.plnAdminNav, title: t.plnAdminTitle, lead: t.plnAdminLead, live: true },
     { href: "/admin/pilot-requests", nav: t.prqNav, title: t.prqTitle, lead: t.prqLead, live: true },
     { href: "/admin/stats", nav: t.adNavStats, title: t.adStatsTitle, lead: t.adStatsLead, live: true },
+    { href: "/admin/docs", nav: t.dxNav, title: t.dxTitle, lead: t.dxLead, live: true },
     { href: "/admin/demo", nav: t.acNavDemo, title: t.acDemoTitle, lead: t.acDemoLead, live: false },
     ...(FLAGS_NT.govAdmin ? [{ href: "/admin/gov", nav: t.gvaNav, title: t.gvaTitle, lead: t.gvaLead, live: true }] : []),
     ...(FLAGS_NT.govAdmin ? [
