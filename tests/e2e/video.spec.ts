@@ -120,7 +120,9 @@ for (const [name, size] of [["375", { width: 375, height: 812 }], ["1280", { wid
     await open(page, 3);
     await page.getByRole("button", { name: RECORD }).click();
     await expect(page.getByRole("button", { name: START, exact: true })).toBeVisible();
+    // Playwright scrolls the Start button into view, which can leave a button half under the sticky header; axe then reads it as partly covered (target-size).
+    await page.evaluate(() => window.scrollTo(0, 0));
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-    expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   });
 }

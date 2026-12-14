@@ -42,8 +42,10 @@ for (const lang of ["bn", "en"] as const) {
     await expect(page.getByText("JK-EM-1")).toBeVisible();
     // The normal success heading is not shown until the person chooses to go on.
     await expect(page.getByRole("heading", { name: lang === "bn" ? "আপনার সমস্যা পাঠানো হয়েছে" : /Your report has been sent/i })).toHaveCount(0);
+    // The checks above scroll the page; a call button half under the sticky header would be reported as partly covered (target-size).
+    await page.evaluate(() => window.scrollTo(0, 0));
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-    expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+    expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
     // Touch targets of the call buttons are large.
     const box = await call("999").boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
