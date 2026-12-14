@@ -803,3 +803,22 @@ Behind the `work_orders` flag (off by default). An engineer office is an agency 
 | `POST /admin/engineer-offices` | administrator (20/60) | `{key, executes_work}`: mark or unmark an agency as an engineer office | `agency.executes_work` |
 
 The setup screen reuses `POST /admin/agencies` (new office, with `executes_work`), `POST /office/invitations` (`role: agency_liaison`, `agency_id`), its revoke route and `POST /office/staff/{id}/status`. The invited person opens `/invite?token=…`, which redirects to `/join/{token}`; they sign in with the invited address and accept there (`POST /invitations/accept`).
+
+## Live docs page (migration 0321, not yet applied)
+
+The public page `/docs` and its data. An administrator can switch it off or give it a start and an end; while it is closed, everyone else
+gets 404 `feature_disabled` from these routes and the database itself returns no content. Before the migration is applied, `GET /docs` answers
+with the built-in text, no team and no figures.
+
+| Method and path | Who (per minute, user/IP) | Effect | Audit |
+|---|---|---|---|
+| `GET /docs` | public (60 IP) | `{state, sections[{key, group, title, body, updated_at}], team, stats}`. Figures are counts only; under 5 is `null`; example records are not counted | |
+| `GET /docs/export` | public (30 IP) | The page as one Markdown file | |
+| `GET /docs/team/{id}/photo` | public (240 IP) | A member's photo (JPEG), only while the page is open | |
+| `GET /admin/docs` | administrator (120 user) | Settings, every section with built-in, draft and published text, members, figures | |
+| `POST /admin/docs` | administrator (60) | `{action: access, enabled, starts_at, ends_at, duration?: {amount, unit: hours\|days}}`, `{action: move, key, step: -1\|1}` or `{action: team_name, name}` | `docs.access`, `docs.order`, `docs.team_name` |
+| `GET /admin/docs/sections/{key}` | administrator (120) | The last 30 published versions | |
+| `POST /admin/docs/sections/{key}` | administrator (60) | `{action: save\|publish, heading, text}`, `{action: discard\|unpublish}` or `{action: restore, version}` (restores as a draft) | `docs.publish`, `docs.unpublish` |
+| `POST /admin/docs/team` | administrator (60) | `{id?, name, role, email?, show_email}`; `show_email` is off unless set and needs an email; at most 20 members | `docs.member_add`, `docs.member_edit` |
+| `POST /admin/docs/team/{id}` | administrator (60) | `{action: delete\|remove_photo}` or `{action: move, step}` | `docs.member_delete`, `docs.member_photo` |
+| `POST /admin/docs/team/{id}/photo` | administrator (20) | Multipart `file`; cut to 320x320 JPEG, metadata removed | `docs.member_photo` |

@@ -46,6 +46,7 @@ import { accountMenu } from "./strings/accountMenu";
 import { seatPicker } from "./strings/seatPicker";
 import { work } from "./strings/work";
 import { workAdmin } from "./strings/workAdmin";
+import { docsAdmin } from "./strings/docsAdmin";
 
 /**
  * Which strings the browser receives. Server components read the whole dictionary; only client components need strings
@@ -57,7 +58,7 @@ export type DictGroup = "office" | "admin" | "notices" | "publisher" | "reportMe
 
 export const GROUP_PARTS: Record<DictGroup, readonly { bn: object }[]> = {
   office: [office, office11, office15, officeOps, officeWs, officeMedia, officeEvents, liaison, referral, triageStrings, finishPlannedOffice, aiSortStrings],
-  admin: [admin, adminConsole, adminPilot, adminRest, triageStrings, govAdmin, noticesAdmin, finishPlannedAdmin, workAdmin],
+  admin: [admin, adminConsole, adminPilot, adminRest, triageStrings, govAdmin, noticesAdmin, finishPlannedAdmin, workAdmin, docsAdmin],
   // Notices track (page-scoped): the string files are added by NT-P1 (notices), NT-M2 (publisher) and NT-V1/NT-V2 (reportMedia: the media gallery now, the recorder later).
   notices: [notices, govPages, mpWorks],
   publisher: [publisher],

@@ -71,7 +71,7 @@ export const GUIDES: Record<string, Guide> = {
   "/about": g(b("জনকথা সম্পর্কে", "About Jonokotha"), b("জনকথা কী, কী করা যায় আর কী করা যায় না, এখানে লেখা আছে।", "What Jonokotha is, what it does and does not do."), []),
   "/privacy": g(b("গোপনীয়তা নীতি", "Privacy policy"), b("আপনার তথ্য কীভাবে রাখা হয়, তা এখানে লেখা আছে।", "How your information is kept is written here."), []),
   "/trust": g(b("এআই ও আপনার তথ্য", "Responsible AI and your data"), b("এআই আর আপনার তথ্য নিয়ে আমরা যা বলি, তার প্রতিটির পাশে লেখা আছে কোথায় গিয়ে তা মিলিয়ে দেখা যায়।", "Next to each claim about AI and your data, this page says where to check it."), []),
-  "/docs": g(b("কারিগরি তথ্য", "Technical docs"), b("এই পাতা ইংরেজিতে লেখা। এখানে এআই কীভাবে কাজ করে আর কী মাপা হয়েছে, তা আছে।", "How the AI works and what was measured, for reviewers. This page is in English."), []),
+  "/docs": g(b("লাইভ ডকস", "Live docs"), b("এই পাতা ইংরেজিতে লেখা। বিচারক ও বিনিয়োগকারীদের জন্য পরিকল্পনা, কারিগরি তথ্য আর এখনকার সংখ্যা এখানে আছে।", "The pitch, the technical details and live figures, for judges and investors. This page is in English."), []),
   "/vision": g(b("যেমন পাড়া আমরা চাই", "The neighbourhood we want"), b("সমস্যা ঠিক হলে একটা পাড়া কেমন হতে পারে, তা এখানে থ্রিডিতে দেখা যায়। এটি কল্পিত ছবি।", "An imagined neighbourhood in 3D, showing what it could be like once problems are fixed."),
     [b("টেনে ঘুরিয়ে দেখুন।", "Drag to look around."), b("লাল চিহ্নে চাপ দিলে সেই বিষয়ের সমস্যা জানানো যায়।", "Tap a red marker to report a problem of that kind.")]),
   "/terms": g(b("শর্তাবলি", "Terms"), b("ব্যবহারের শর্ত এখানে লেখা আছে।", "The terms of use are written here."), []),
