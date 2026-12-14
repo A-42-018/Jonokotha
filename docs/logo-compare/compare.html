@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jonokotha logo comparison</title>
+<style>
+  :root { --ink:#1b2a22; --muted:#5b6b62; --line:#d9ddd6; --bg:#f4f5f0; --green:#0b3d2e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 36px 0 12px; }
+  p.lead { color:var(--muted); margin:0 0 8px; }
+  .grid3 { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .card img.big { width:100%; max-width:300px; display:block; margin:0 auto 12px; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px; background:#e6efe9; color:var(--green); }
+  .card h3 { margin:6px 0 4px; font-size:16px; }
+  .card p { margin:0; color:var(--muted); font-size:13.5px; }
+  .tabs { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+  .strip { border-radius:10px; padding:8px 8px 0; }
+  .strip.light { background:#dee1e6; } .strip.dark { background:#202124; }
+  .tab { display:flex; align-items:center; gap:8px; height:34px; padding:0 12px; width:230px; border-radius:9px 9px 0 0; font-size:12.5px; }
+  .light .tab { background:#fff; color:#202124; } .dark .tab { background:#35363a; color:#e8eaed; }
+  .tab img { width:16px; height:16px; }
+  .tab span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .label { font-size:12px; color:var(--muted); margin:6px 0 0; }
+  .sizes { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+  .sizes .row { display:flex; align-items:flex-end; gap:18px; margin-bottom:10px; }
+  .sizes figure { margin:0; text-align:center; font-size:11.5px; color:var(--muted); }
+  .zoom { image-rendering: pixelated; }
+  .phone { background: linear-gradient(160deg,#2a4a6b,#16283d); border-radius:18px; padding:18px 14px; display:grid; grid-template-columns: repeat(4, 1fr); gap:14px 8px; }
+  .app { text-align:center; color:#fff; font-size:10.5px; }
+  .app .ph { width:100%; aspect-ratio:1; border-radius:22%; background:rgba(255,255,255,.18); margin-bottom:4px; }
+  .app img { width:100%; display:block; border-radius:22%; margin-bottom:4px; }
+  .note { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-top:14px; }
+  .note ul { margin:6px 0 0; padding-left:20px; } .note li { margin:3px 0; }
+  @media (max-width: 760px) { .grid3, .tabs, .sizes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Jonokotha logo comparison</h1>
+  <p class="lead">Three candidates for the browser tab, the phone home screen and the installed app. All images on this sheet come from the two artworks: yours (<code>their-logo.jpeg</code>) and the family and tree from the site header (mine). Nothing was redrawn; the small sizes are plain downscales of the 512 px master.</p>
+
+  <h2>1. The three candidates</h2>
+  <div class="grid3">
+    <div class="card"><img class="big" src="assets/their-512.png" alt="Your logo, as designed"><span class="tag">A</span><h3>Your logo, as designed</h3><p>Bubble with জ, family, tree and the জনকথা wordmark. Gradient and white outline as in your file.</p></div>
+    <div class="card"><img class="big" src="assets/theirj-512.png" alt="Your logo, bubble only"><span class="tag">B</span><h3>Your logo, bubble only</h3><p>A crop of your own artwork without the wordmark, so the bubble and জ are larger. Meant for the tab and the home screen.</p></div>
+    <div class="card"><img class="big" src="assets/mine-512.png" alt="Header artwork"><span class="tag">C</span><h3>Mine: header artwork</h3><p>The family and tree already used in the site header, on the same deep green. Matches the header exactly, no জ and no speech bubble.</p></div>
+  </div>
+
+  <h2>2. In a browser tab (16 px, real size)</h2>
+  <div class="tabs">
+    <div><div class="strip light"><div class="tab"><img src="assets/their-16.png" alt=""><span>জনকথা — Jonokotha</span></div></div><div class="strip dark"><div class="tab"><img src="assets/their-16.png" alt=""><span>জনকথা — Jonokotha</span></div></div><p class="label">A: as designed</p></div>
+    <div><div class="strip light"><div class="tab"><img src="assets/theirj-16.png" alt=""><span>জনকথা — Jonokotha</span></div></div><div class="strip dark"><div class="tab"><img src="assets/theirj-16.png" alt=""><span>জনকথা — Jonokotha</span></div></div><p class="label">B: bubble only</p></div>
+    <div><div class="strip light"><div class="tab"><img src="assets/mine-16.png" alt=""><span>জনকথা — Jonokotha</span></div></div><div class="strip dark"><div class="tab"><img src="assets/mine-16.png" alt=""><span>জনকথা — Jonokotha</span></div></div><p class="label">C: header artwork</p></div>
+  </div>
+
+  <h2>3. Small sizes: real size, then 4× zoom</h2>
+  <div class="sizes">
+    <div class="card"><div class="row"><figure><img src="assets/their-16.png" width="16" height="16" alt=""><br>16</figure><figure><img src="assets/their-32.png" width="32" height="32" alt=""><br>32</figure><figure><img src="assets/their-48.png" width="48" height="48" alt=""><br>48</figure></div><div class="row"><img class="zoom" src="assets/their-16.png" width="64" height="64" alt=""><img class="zoom" src="assets/their-32.png" width="128" height="128" alt=""></div><p class="label">A: as designed</p></div>
+    <div class="card"><div class="row"><figure><img src="assets/theirj-16.png" width="16" height="16" alt=""><br>16</figure><figure><img src="assets/theirj-32.png" width="32" height="32" alt=""><br>32</figure><figure><img src="assets/theirj-48.png" width="48" height="48" alt=""><br>48</figure></div><div class="row"><img class="zoom" src="assets/theirj-16.png" width="64" height="64" alt=""><img class="zoom" src="assets/theirj-32.png" width="128" height="128" alt=""></div><p class="label">B: bubble only</p></div>
+    <div class="card"><div class="row"><figure><img src="assets/mine-16.png" width="16" height="16" alt=""><br>16</figure><figure><img src="assets/mine-32.png" width="32" height="32" alt=""><br>32</figure><figure><img src="assets/mine-48.png" width="48" height="48" alt=""><br>48</figure></div><div class="row"><img class="zoom" src="assets/mine-16.png" width="64" height="64" alt=""><img class="zoom" src="assets/mine-32.png" width="128" height="128" alt=""></div><p class="label">C: header artwork</p></div>
+  </div>
+
+  <h2>4. On a phone home screen (180 px icon)</h2>
+  <div class="grid3">
+    <div class="phone"><div class="app"><div class="ph"></div>Maps</div><div class="app"><img src="assets/their-180.png" alt="">জনকথা</div><div class="app"><div class="ph"></div>Mail</div><div class="app"><div class="ph"></div>Camera</div><div class="app"><div class="ph"></div>Notes</div><div class="app"><div class="ph"></div>Photos</div><div class="app"><div class="ph"></div>Clock</div><div class="app"><div class="ph"></div>Files</div></div>
+    <div class="phone"><div class="app"><div class="ph"></div>Maps</div><div class="app"><img src="assets/theirj-180.png" alt="">জনকথা</div><div class="app"><div class="ph"></div>Mail</div><div class="app"><div class="ph"></div>Camera</div><div class="app"><div class="ph"></div>Notes</div><div class="app"><div class="ph"></div>Photos</div><div class="app"><div class="ph"></div>Clock</div><div class="app"><div class="ph"></div>Files</div></div>
+    <div class="phone"><div class="app"><div class="ph"></div>Maps</div><div class="app"><img src="assets/mine-180.png" alt="">জনকথা</div><div class="app"><div class="ph"></div>Mail</div><div class="app"><div class="ph"></div>Camera</div><div class="app"><div class="ph"></div>Notes</div><div class="app"><div class="ph"></div>Photos</div><div class="app"><div class="ph"></div>Clock</div><div class="app"><div class="ph"></div>Files</div></div>
+  </div>
+
+  <div class="note">
+    <strong>What to look at</strong>
+    <ul>
+      <li><b>A</b> is your design and the most distinctive on a home screen, but at 16 px the family, tree and wordmark are too small to read; only the green square with the yellow ring survives.</li>
+      <li><b>B</b> uses the same artwork with the wordmark removed so the জ stays legible when small. It is a crop, so it keeps your look.</li>
+      <li><b>C</b> matches the site header exactly, but it is a different idea from your bubble logo and does not carry the জ.</li>
+      <li>Whichever you choose goes into the browser tab icon, the Apple home-screen icon and the installable-app icons. Tell me A, B or C and I will set it up.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
