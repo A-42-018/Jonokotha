@@ -1,5 +1,5 @@
 -- The live /docs module (pitch deck, technical whitepaper and live figures on one public page).
--- Written WITHOUT database access: NOT applied, NOT run against a Supabase project. Needs 0004, 0006 (is_admin), 0010 (audit_write),
+-- Run and tested on a local Supabase only (tests/api/docs.test.ts); NOT applied to the live project. Needs 0004, 0006 (is_admin), 0010 (audit_write),
 -- 0031 (feature_flags), 0034 (product_events). Every statement can be re-run safely.
 --
 -- Rules the database itself enforces:
