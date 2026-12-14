@@ -36,16 +36,10 @@ export default function QuickSettings() {
   const panel = useRef<HTMLDivElement>(null);
   const start = useRef<{ y: number; pos: number; moved: boolean } | null>(null);
   const path = usePathname() ?? "/";
-  // Nudges the tab (and its panel) off whatever real page content — a heading, a button, a card — happens to
-  // land underneath its resting position on this page, instead of sitting on top of it. Only while at rest:
-  // never fights an active drag, and never overrides where someone has deliberately dragged it mid-gesture.
-  // Bounds mirror the tab's own [14%, MAX_TOP] CSS range (minus half its h-14 height, for the -translate-y-1/2
-  // centring), so useOverlapDodge never settles on an offset that this component's own clamp() would then
-  // silently cap to something else: that mismatch is what previously made the tab oscillate on pages dense
-  // enough that the search had to range far from its default spot.
-  const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-  const qsBounds = { minTop: vh * 0.14 - 28, maxTop: vh - 200 - 28 };
-  const dodge = useOverlapDodge(tab, drag === null, Math.round(vh * 0.4), "[data-qs-chrome]", [pos, path], qsBounds);
+  // The tab rests where the person left it (or its default spot). It used to be nudged off page content found
+  // underneath it, re-measured on every scroll frame, which made it (and Dadu) jitter while scrolling. `enabled: false`
+  // holds the shift at 0, so nothing moves on its own.
+  const dodge = useOverlapDodge(tab, false, 0, "[data-qs-chrome]", [pos, path]);
 
   useEffect(() => {
     if (!open) return;

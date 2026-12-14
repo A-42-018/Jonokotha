@@ -68,7 +68,7 @@ test.describe("record and send a video (NT-V2)", () => {
     // the camera is released as soon as recording stops
     expect(await page.evaluate(() => document.querySelectorAll("video").length)).toBe(0);
     await page.getByRole("checkbox", { name: CONSENT }).check();
-    await page.getByRole("button", { name: "এবার দেখুন", exact: true }).click({ timeout: 15_000 });
+    await page.getByRole("button", { name: "পরের ধাপ", exact: true }).click({ timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "দেখে পাঠান" })).toBeVisible();
     await page.getByRole("button", { name: "পাঠান", exact: true }).click({ timeout: 15_000 });
     await expect(page.getByText("ভিডিও পাঠানো হয়েছে।")).toBeVisible({ timeout: 30_000 });
@@ -83,7 +83,7 @@ test.describe("record and send a video (NT-V2)", () => {
     await recordThreeSeconds(page);
     await page.getByRole("checkbox", { name: CONSENT }).check();
     await context.setOffline(true);
-    await page.getByRole("button", { name: "এবার দেখুন", exact: true }).click({ timeout: 15_000 });
+    await page.getByRole("button", { name: "পরের ধাপ", exact: true }).click({ timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "দেখে পাঠান" })).toBeVisible();
     await page.getByRole("button", { name: "পাঠান", exact: true }).click({ timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "সমস্যাটি ফোনে রাখা হয়েছে" })).toBeVisible();
@@ -106,7 +106,7 @@ test.describe("record and send a video (NT-V2)", () => {
     const seen: string[] = []; await mockApi(page, seen, { slotStatus: 429 });
     await recordThreeSeconds(page);
     await page.getByRole("checkbox", { name: CONSENT }).check();
-    await page.getByRole("button", { name: "এবার দেখুন", exact: true }).click({ timeout: 15_000 });
+    await page.getByRole("button", { name: "পরের ধাপ", exact: true }).click({ timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "দেখে পাঠান" })).toBeVisible();
     await page.getByRole("button", { name: "পাঠান", exact: true }).click({ timeout: 15_000 });
     await expect(page.getByText("আজকের জন্য ভিডিও পাঠানোর সীমা শেষ।")).toBeVisible({ timeout: 30_000 });
