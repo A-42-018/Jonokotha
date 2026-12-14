@@ -141,8 +141,12 @@ export default function ConstituencyDialog({ selected, lang, labels, openCount }
               )}
               {located?.method === "district" && located.district && (
                 <>
-                  <p className="font-semibold">{fill(labels.ls.foundDistrict, { district: lang === "bn" ? located.district.name_bn : located.district.name_en })}</p>
-                  <ul className={`${listCls} max-h-[40dvh]`}>{located.seats.map(seatRow)}</ul>
+                  {/* A calm note, not a bold block: icon, a mint edge, normal weight and roomy lines; set apart from the privacy line above. */}
+                  <p className="jk-cp-note !mt-4 flex items-start gap-2.5 rounded-xl border-s-4 border-civic bg-civic/10 px-3.5 py-3 leading-relaxed text-foreground">
+                    <svg aria-hidden viewBox="0 0 24 24" className="mt-1 size-5 shrink-0 text-civic" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+                    <span>{fill(labels.ls.foundDistrict, { district: lang === "bn" ? located.district.name_bn : located.district.name_en })}</span>
+                  </p>
+                  <ul className={`${listCls} max-h-[40dvh]`}>{located.seats.map((s) => seatRow({ ...s, district_bn: located.district?.name_bn }))}</ul>
                 </>
               )}
             </div>
