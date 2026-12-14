@@ -16,8 +16,10 @@ const FLOORS = { fallbackCategoryAll: 58, fallbackRoutingTop1: 60, piiRecall: 10
   // honest drafts flagged 0%, person lists from the title 83.3%, injected instructions noticed 100%. No floor for the live model: it was not run (no key).
   noticeKind: 70, noticeClosing: 90, noticeNumbersCaught: 100, noticeDatesCaught: 100, noticeGoodFlagged: 0 /* ceiling */, noticeLists: 80, noticeInjectionSeen: 100,
   // AI priority sort, 34 invented cases. Floors are for the plain-code guarantees and the free rules; Measured 2026-12-12: rules exact 55.9%, within one step 76.5%. No floor for a live model: none was run.
-  priorityRulesNear: 70, priorityEmergencyKept: 100, priorityMalformedRejected: 100 };
-const CEILINGS = new Set(["piiFalsePositives", "ideaAttackEchoed", "noticeGoodFlagged"]);
+  priorityRulesNear: 70, priorityEmergencyKept: 100, priorityMalformedRejected: 100,
+  // Dadu helper (2026-12-14), 112 invented questions, scripted brain only (no model). Tuned set (62): 100%, a regression guard. Fresh set (20, never tuned against): 60.0% right, the rest is for the model layer. A confident wrong answer is never allowed.
+  helperTunedRight: 95, helperFreshRight: 55, helperWrongTuned: 0 /* ceiling */, helperWrongHeldout: 0 /* ceiling */, helperWrongFresh: 0 /* ceiling */ };
+const CEILINGS = new Set(["piiFalsePositives", "ideaAttackEchoed", "noticeGoodFlagged", "helperWrongTuned", "helperWrongHeldout", "helperWrongFresh"]);
 const md = readFileSync("tests/ai/out/latest.md", "utf8");
 const pct = (re) => { const m = md.match(re); return m ? Number(m[1]) : null; };
 const got = {
@@ -51,6 +53,11 @@ const got = {
   priorityRulesNear: pct(/Priority rules within one step: ([\d.]+)%/),
   priorityEmergencyKept: pct(/Emergencies kept critical when the model says low: ([\d.]+)%/),
   priorityMalformedRejected: pct(/Malformed model answers rejected: ([\d.]+)%/),
+  helperTunedRight: pct(/Dadu scripted answer right \(tuned set\): ([\d.]+)%/),
+  helperFreshRight: pct(/Dadu scripted answer right \(fresh set\): ([\d.]+)%/),
+  helperWrongTuned: pct(/Dadu answered confidently and wrongly \(tuned set\): ([\d.]+)%/),
+  helperWrongHeldout: pct(/Dadu answered confidently and wrongly \(held-out set\): ([\d.]+)%/),
+  helperWrongFresh: pct(/Dadu answered confidently and wrongly \(fresh set\): ([\d.]+)%/),
 };
 let bad = 0;
 for (const [k, v] of Object.entries(got)) {

@@ -1,3 +1,4 @@
+import { matchIntent } from "./intents";
 import { toBanglaDigits } from "../numerals";
 import type { Bi, Lang } from "./types";
 
@@ -120,7 +121,9 @@ export function isPageQuestion(normalized: string): boolean {
   if (ws.length === 0 || ws.length > 14) return false;
   const page = /(পাতা|পাতাটি|পেজ|page|এখানে|এটা|এটি|this)/.test(normalized);
   const how = /(ব্যবহার|কীভাবে|কিভাবে|কি করব|কী করব|use|how|what can|কাজ করে|কী আছে|কি আছে)/.test(normalized);
-  return page && how && !/(রিপোর্ট কীভাবে|কীভাবে রিপোর্ট)/.test(normalized);
+  // "এটা কীভাবে জানাব?" is about the thing the person names, not about the page: a question with a clear topic of its own is not a page question.
+  const topic = matchIntent(normalized);
+  return page && how && !/(রিপোর্ট কীভাবে|কীভাবে রিপোর্ট)/.test(normalized) && !(topic && topic.confidence >= 0.65);
 }
 
 export function renderGuide(guide: Guide, lang: Lang): string {

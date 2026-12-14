@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { parse, run } from "@/lib/api";
-import { reply } from "@/lib/helper/chat";
+import { needsModel, reply } from "@/lib/helper/chat";
 import { loginUrl } from "@/lib/guard";
 import { helperAi } from "@/lib/ai/helper";
 import { styleFor } from "@/lib/ai/style";
@@ -23,10 +23,14 @@ export async function POST(req: Request) {
     const b = parse(Body, c.body);
     const out = reply(b, { signedIn: !!c.user, loginUrl });
     // The model layer: only for a signed-in person, only with its own switch on (unlike other routes, a missing row means OFF here), only for what the scripted brain answered weakly.
-    const weak = out.source === "kb" || out.intent === "out_of_scope" || (out.source === "rules" && out.confidence < 0.8 && !out.intent.startsWith("nav_") && out.intent !== "page_help");
-    if (weak && c.user && aiAvailable() && (await flagState(c.sb, "helper_ai"))?.enabled === true) {
+    // When the model layer is skipped for a question the keywords could not settle, say why in the log (no question text): this is how an operator finds out that the helper is running on keywords only.
+    const weak = needsModel(out);
+    const why = !weak ? null : !c.user ? "signed_out" : !aiAvailable() ? "no_key" : (await flagState(c.sb, "helper_ai"))?.enabled === true ? null : "switch_off";
+    if (why) console.info(JSON.stringify({ ts: new Date().toISOString(), info: "helper_ai_skipped", why, intent: out.intent, request_id: c.rid }));
+    if (weak && !why && c.user) {
       const last = [...b.messages].reverse().find((m) => m.role === "user")?.text ?? "";
-      const ai = await helperAi(last, out.lang, b.page, liveFlags(), { actorId: c.user.id, requestId: c.rid, simpleLanguage: (await styleFor(c.sb, c.user.id)).simpleLanguage, pageLang: b.lang });
+      const ai = await helperAi(last, out.lang, b.page, liveFlags(), {
+        history: b.messages.slice(0, -1).slice(-4), actorId: c.user.id, requestId: c.rid, simpleLanguage: (await styleFor(c.sb, c.user.id)).simpleLanguage, pageLang: b.lang });
       if (ai) return { data: { ...out, blocks: ai.blocks, lang: ai.lang, source: "ai" as const, intent: "ai_answer", mood: "talk" as const } };
     }
     return { data: out };
