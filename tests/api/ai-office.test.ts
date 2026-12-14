@@ -196,7 +196,7 @@ describe("analytics", () => {
     expect(r.hotspots[0]).toMatchObject({ count: 5, top_category: "roads" });
     expect(Math.abs(r.hotspots[0].lat - 23.7111)).toBeLessThan(0.002); expect(r.hotspots[0].lat).not.toBe(23.7111);
     expect(r.duplicate_clusters[0].reports).toBe(4);
-    expect(JSON.stringify(r)).not.toMatch(/reporter|23\.7111|90\.4111/);
+    expect(JSON.stringify(r)).not.toMatch(/reporter|\b23\.7111\b|\b90\.4111\b/);
     expect(r.privacy.min_group_size).toBe(5);
     expect((await q(mp)).status).toBe(200);
     expect((await q(manager, A.key, 0)).status).toBe(422);

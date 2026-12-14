@@ -367,7 +367,7 @@ describe("messaging channels: link, webhooks, conversation, cost (B7.2, B7.4)", 
     expect((await issues()).data).toHaveLength(0);
     const d = await call(waHook, "POST", "/x", wa("m-draft", "আমাদের পাড়ার রাস্তায় বড় গর্ত, রাতে দুর্ঘটনা হচ্ছে। ফোন 01712345678"));
     expect(d.status).toBe(200);
-    expect(sent.at(-1)!.text).toMatch(/খসড়া/);
+    expect(sent.at(-1)!.text).toMatch(/আপনার লেখা/);   // the reply shows the person their own words (plain-words pass, 1dc4c4a, replaced খসড়া)
     expect((await issues()).data, "nothing created yet").toHaveLength(0);
     const { data: conv } = await admin.from("channel_conversations").select("state,draft").eq("link_id", linkId).single();
     expect(conv!.state).toBe("awaiting_confirm"); expect(JSON.stringify(conv!.draft)).not.toContain("01712345678");
