@@ -15,6 +15,7 @@ import { applyDraft, draftNotice, hasInstruction, looksLikePersonList, PERSON_LI
 import { extractClosingDate, guessKind } from "../../src/lib/ingest/notice-candidates";
 import { baselineThemes, vetThemes, type VoiceItem } from "../../src/lib/themes/core";
 import { evalPriority } from "./priority.eval";
+import { evalHelper } from "./helper.eval";
 
 type Case = { id: string; lang: "bn" | "en" | "banglish"; text: string; category: string; agency: string; area: string; dup_group?: string; pii?: { kind: string; value: string }[]; note?: string };
 const data = JSON.parse(readFileSync("tests/ai/dataset.v0.json", "utf8")) as { version: string; cases: Case[] };
@@ -318,6 +319,9 @@ it("evaluation", async () => {
 
   // 9. AI priority sort: the free rules against the model path on labelled cases ----------------------------------------------------
   out.push(...(await evalPriority()));
+
+  // 10. Dadu, the helper: realistic citizen questions against the scripted brain (and, with EVAL_AI=1, the model layer) ------------
+  out.push(...(await evalHelper()));
 
   out.push("## Not yet measurable", "", "- Routing top-3 and citation validity: the Routing Agent (RAG with citations) is Phase 2; today routing is a category lookup in the sourced directory.", "- Hallucination rate beyond the number check, and reply-draft quality: Office Copilot is Phase 2.", "- Bangla-vs-English parity is the per-language table above; the Banglish group is small (15 cases).", "");
   const md = out.join("\n");

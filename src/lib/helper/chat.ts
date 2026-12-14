@@ -23,7 +23,19 @@ export interface Ctx { signedIn: boolean; flags?: Flags; loginUrl: (path: string
 
 const text = (t: string): Block => ({ type: "text", text: t });
 export { starters };
-export const unknownText = (lang: Lang) => (lang === "bn" ? "এ বিষয়ে আমি নিশ্চিত নই। নিচের কিছু বেছে নিন, বা সাহায্যের পাতা দেখুন।" : "I am not sure about that. Pick one of these, or see the help page.");
+export const unknownText = (lang: Lang) => (lang === "bn"
+  ? "এ বিষয়ে আমি নিশ্চিত নই। আমি জনকথা ব্যবহারে সাহায্য করি: সমস্যা জানানো, এমপি খোঁজা, রিপোর্টের অবস্থা, গোপনীয়তা বা লগইন। নিচের কিছু বেছে নিন, বা সাহায্যের পাতা দেখুন।"
+  : "I am not sure about that. I can help with using Jonokotha: reporting a problem, finding your MP, the status of a report, privacy or signing in. Pick one of these, or see the help page.");
+
+/** Intents that are settled by what the person said or did, not by a keyword guess: the model layer never overrides them. */
+const SETTLED = new Set(["greet", "thanks", "who", "emergency", "page_help"]);
+/**
+ * Should the optional model layer (src/lib/ai/helper.ts) try this question? Yes unless the scripted brain was sure: a spoken page change, an emergency, a greeting,
+ * a page guide, or a keyword match with a score of 3 or more (confidence 0.95). Before 2026-12-14 a score of 2 (0.8) counted as sure, and a single common word such as "report"
+ * reached 0.8, so the model never saw the questions the keywords got wrong.
+ */
+export const needsModel = (out: Pick<ChatResponse, "source" | "intent" | "confidence">): boolean =>
+  out.source === "kb" || out.intent === "out_of_scope" || (out.source === "rules" && out.confidence < 0.9 && !out.intent.startsWith("nav_") && !SETTLED.has(out.intent));
 
 function links(slugs: Slug[] | undefined, lang: Lang, flags: Flags): Block[] {
   return (slugs ?? []).flatMap((s) => { const p = pageBySlug(s, flags); return p ? [{ type: "link", href: p.href, label: p.label[lang] } as Block] : []; });
@@ -62,6 +74,8 @@ export function reply(req: ChatRequest, ctx: Ctx): ChatResponse {
   if (m) {
     const i = m.intent;
     // "I want to …" without a question word goes straight to the page, but only by voice (typed chat never moves the page).
+    // An answer about a page behind a switch that is off says so, instead of describing a page nobody can open.
+    if (i.flag && !flags[i.flag]) return done([text(lang === "bn" ? "এই সুবিধা এখনো চালু হয়নি। সাহায্যের পাতায় জনকথায় এখন কী কী আছে, তা দেখতে পারেন।" : "This feature is not switched on yet. The help page shows what Jonokotha has now."), ...links(["help"], lang, flags)], i.id, m.confidence, "rules");
     const blocks: Block[] = [text(i.reply[lang]), ...links(i.links, lang, flags)];
     if (i.chips?.length) blocks.push({ type: "chips", items: i.chips.map((c) => ({ label: c[lang], send: c[lang] })) });
     return done(blocks, i.id, m.confidence, "rules", i.mood ?? (i.id === "thanks" ? "happy" : "talk"));
@@ -89,5 +103,5 @@ export function reply(req: ChatRequest, ctx: Ctx): ChatResponse {
   return done([text(unknownText(lang)), { type: "chips", items: starters(req.page, lang) }, { type: "handoff", links: [{ href: "/help", label: lang === "bn" ? "সাহায্যের পাতা" : "Help page" }, { href: "/help/contact", label: lang === "bn" ? "যোগাযোগ" : "Contact" }] }], "out_of_scope", 0, "rules", "sorry");
 }
 
-const ROUTE_SLUG: Record<string, Slug> = { "/": "home", "/report": "report", "/me": "me", "/area": "area", "/projects": "projects", "/ideas": "ideas", "/ideas/new": "ideaNew", "/ask": "ask", "/mp": "mp", "/polls": "polls", "/notifications": "notifications", "/settings": "settings", "/help": "help", "/help/contact": "contact", "/about": "about", "/privacy": "privacy", "/terms": "terms", "/accessibility": "accessibility", "/consultations": "consultations", "/commitments": "commitments", "/priorities": "priorities", "/budget": "budget", "/budgeting": "budgeting", "/open-data": "openData", "/mp-records": "mpRecords", "/rti": "rti", "/volunteer": "volunteer", "/transparency": "transparency" };
+const ROUTE_SLUG: Record<string, Slug> = { "/": "home", "/report": "report", "/me": "me", "/area": "area", "/projects": "projects", "/ideas": "ideas", "/ideas/new": "ideaNew", "/ask": "ask", "/ask/inbox": "askInbox", "/notices": "notices", "/trust": "trust", "/login": "login", "/mp": "mp", "/polls": "polls", "/notifications": "notifications", "/settings": "settings", "/help": "help", "/help/contact": "contact", "/about": "about", "/privacy": "privacy", "/terms": "terms", "/accessibility": "accessibility", "/consultations": "consultations", "/commitments": "commitments", "/priorities": "priorities", "/budget": "budget", "/budgeting": "budgeting", "/open-data": "openData", "/mp-records": "mpRecords", "/rti": "rti", "/volunteer": "volunteer", "/transparency": "transparency" };
 const slugForRoute = (r: string): Slug | undefined => ROUTE_SLUG[r];
