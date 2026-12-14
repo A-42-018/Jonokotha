@@ -101,7 +101,7 @@ export default function DaduPanel({ page, onClose }: { page: string; onClose: ()
             ) : (
               <div className="max-w-[92%] space-y-2 rounded-2xl rounded-es-sm bg-slate-100 px-3 py-2">
                 <span className="sr-only">{t.ddBot}</span>
-                {m.blocks?.map((b, i) => <BlockView key={i} b={b} t={t} onSend={(s) => void send(s, false)} />)}
+                {m.blocks?.map((b, i) => <BlockView key={i} b={b} t={t} onSend={(s) => void send(s, false)} onLeave={onClose} />)}
                 {m.source === "ai" && <p data-no-speech className="text-xs text-muted">✨ {t.ddAiNote}</p>}
                 <div data-no-speech><DaduSpeak text={textOf(m)} lang={lang} auto={!!m.spoken && m.id === msgs[msgs.length - 1]?.id} /></div>
               </div>
@@ -142,11 +142,13 @@ export default function DaduPanel({ page, onClose }: { page: string; onClose: ()
   );
 }
 
-function BlockView({ b, t, onSend }: { b: Block; t: ReturnType<typeof useT>; onSend: (s: string) => void }) {
+/** `onLeave` closes the panel: on a phone it covers the whole screen and would hide the page just opened. It hangs on `onNavigate`, not `onClick`,
+ * so opening a link in a new tab (Ctrl, Cmd or middle click) leaves the panel as it is. */
+function BlockView({ b, t, onSend, onLeave }: { b: Block; t: ReturnType<typeof useT>; onSend: (s: string) => void; onLeave: () => void }) {
   if (b.type === "text") return <p className="whitespace-pre-line">{b.text}</p>;
   if (b.type === "emergency") return <div role="alert" className="rounded-lg border border-danger/40 bg-danger/5 p-2"><p className="font-semibold text-danger">{t.ddEmergency}</p><p>{b.text}</p></div>;
-  if (b.type === "link" && safeHref(b.href)) return <p data-no-speech><Link href={b.href} className="inline-flex min-h-11 items-center text-civic underline">{t.ddOpen}: {b.label} →</Link></p>;
-  if (b.type === "handoff") return <p data-no-speech className="text-sm">{t.ddHandoff}: {b.links.filter((l) => safeHref(l.href)).map((l, i) => <span key={l.href}>{i > 0 && " · "}<Link href={l.href} className="inline-flex min-h-11 items-center text-civic underline">{l.label}</Link></span>)}</p>;
+  if (b.type === "link" && safeHref(b.href)) return <p data-no-speech><Link href={b.href} onNavigate={onLeave} className="inline-flex min-h-11 items-center text-civic underline">{t.ddOpen}: {b.label} →</Link></p>;
+  if (b.type === "handoff") return <p data-no-speech className="text-sm">{t.ddHandoff}: {b.links.filter((l) => safeHref(l.href)).map((l, i) => <span key={l.href}>{i > 0 && " · "}<Link href={l.href} onNavigate={onLeave} className="inline-flex min-h-11 items-center text-civic underline">{l.label}</Link></span>)}</p>;
   if (b.type === "chips") return <div data-no-speech className="flex flex-wrap gap-2">{b.items.map((c) => <Button key={c.label} variant="secondary" type="button" onClick={() => onSend(c.send)}>{c.label}</Button>)}</div>;
   return null;
 }
