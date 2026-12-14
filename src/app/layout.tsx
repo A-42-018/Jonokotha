@@ -12,9 +12,8 @@ import PersonalizationApplier from "@/components/ui/PersonalizationApplier";
 import ThemeApplier from "@/components/ui/ThemeApplier";
 import { FLAGS as MORE_FLAGS } from "@/lib/flags-more";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
-import QueueSync from "@/components/offline/QueueSync";
 import MainShell from "@/components/ui/MainShell";
-import OfflineBanner from "@/components/ui/OfflineBanner";
+import ShellIdle from "@/components/ui/ShellIdle";
 import TopNav from "@/components/ui/TopNav";
 import AccessToolbar from "@/components/ui/AccessToolbar";
 import QuickSettingsLazy from "@/components/ui/QuickSettingsLazy";
@@ -22,9 +21,9 @@ import { ToastProvider } from "@/components/ui/Toast";
 import DaduLauncher from "@/components/dadu/DaduLauncher";
 import { areaByKey, getArea, getConstituencyId } from "@/lib/constituency-server";
 import { signedAs as whoAmI, signedAsText } from "@/lib/signed-as";
-import type { MenuRole } from "@/lib/nav-items";
+import { navFor, type MenuRole } from "@/lib/nav-items";
 import { DADU } from "@/lib/flags-dadu";
-import VoiceNavButton from "@/components/voice/VoiceNavButton";
+import VoiceNavButton from "@/components/voice/VoiceNavLazy";
 import { VOICE_NAV } from "@/lib/flags-voice-nav";
 import { flagState } from "@/lib/capabilities";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
@@ -112,6 +111,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           isStaff={isStaff}
           userId={userId}
           workRole={workRole}
+          nav={navFor(workRole)}
           voice={voiceNav}
           picker={
             <ConstituencyPicker
@@ -134,13 +134,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         />
           <PersonalizationApplier />
           <ThemeApplier />
-          <OfflineBanner />
           <RegisterSW />
           <ToastProvider>
-            <QueueSync />
+            <ShellIdle />
             <MainShell footer={<SiteFooter t={t} />}>{children}</MainShell>
           </ToastProvider>
-          <BottomTabBar workRole={workRole} />
+          <BottomTabBar workRole={workRole} bar={workRole ? navFor(workRole).bar : []} />
           {DADU.on && <DaduLauncher label={t.ddLaunch} short={t.ddLaunchShort} />}
           {voiceNav && <VoiceNavButton signedIn={!!userId} />}
         </I18nProvider>

@@ -31,7 +31,8 @@ describe("notification bell live path (WP 17 f)", () => {
     const calls = stub({ "GET /me/notifications": () => unread(n)() });
     render(<NotificationBell userId="u-1" />);
     await flush();
-    expect(calls).toHaveLength(1);
+    // the counting code is fetched after the page is up (bellCount.ts), so the first read follows a module load
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
     expect(await screen.findByRole("link", { name: /১টি না-পড়া/ })).toBeInTheDocument();
     n = 4;
     await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS); });
