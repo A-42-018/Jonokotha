@@ -42,10 +42,11 @@ async function claimsUser(sb: Sb): Promise<SessionUser | null> {
   return null;
 }
 
-async function build<U extends SessionUser>(sb: Sb, user: U | null) {
-  if (!user) return { sb, user: null, role: null, isStaff: false, actor: null as Actor | null };
+async function build<U extends SessionUser>(sb: Sb, user: U | null, early?: ReturnType<typeof fetchActorRows>) {
+  if (!user) { early?.catch(() => null); return { sb, user: null, role: null, isStaff: false, actor: null as Actor | null }; }
   // One read of the profile and the memberships (in parallel) serves both the role and the actor.
-  const rows = await fetchActorRows(sb, user.id);
+  // `early` is the same read already started for this very person (see currentUser below); a different person's rows are never used.
+  const rows = await (early ?? fetchActorRows(sb, user.id));
   const r = rows.profile?.role;
   const role: Role = r === "admin" ? "admin" : r === "staff" ? "staff" : "citizen";
   const isStaff = role !== "citizen";
@@ -80,5 +81,11 @@ export async function currentUser(requestId?: string, opts: { verifyWithServer?:
   if (!requestId) return currentUserOnce();
   const sb = await supabaseServer(requestId);
   if (opts.verifyWithServer === false) return build(sb, (await claimsUser(sb)) as unknown as User | null);
-  return build(sb, (await sb.auth.getUser()).data.user);
+  // The full check (a trip to the auth server) and the read of the person's roles do not depend on each other, but the roles are looked up by
+  // person, so the token is read locally first to know whom to look up. The rows are used only when the server confirms that same person.
+  const claimed = await claimsUser(sb).catch(() => null);
+  const early = claimed ? fetchActorRows(sb, claimed.id) : undefined;
+  early?.catch(() => null);   // a failure is reported where the rows are awaited; until then it must not count as unhandled
+  const user = (await sb.auth.getUser()).data.user;
+  return build(sb, user, user && claimed && user.id === claimed.id ? early : undefined);
 }
