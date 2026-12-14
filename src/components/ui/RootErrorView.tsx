@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
-import State, { btnPrimary, btnSecondary } from "@/components/ui/State";
+import State, { btnPrimary, btnSecondary } from "./State";
 import { failureKind } from "@/lib/failure";
-import { failureLines } from "@/components/ui/FailureNote";
-import { useT } from "@/components/ui/useT";
+import { failureLines } from "./FailureNote";
+import { useT } from "./useT";
 
-export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
+/** The root error screen's full body (illustration, plain-language lines). Loaded by src/app/error.tsx only when an error actually happens. */
+export default function RootErrorView({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useT();
   useEffect(() => { console.error(error); }, [error]);
   const kind = failureKind(error);
