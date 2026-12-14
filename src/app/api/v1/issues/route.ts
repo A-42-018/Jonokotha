@@ -36,9 +36,11 @@ export async function POST(req: Request) {
       constituencyId = m[0].key;
     }
     const input = { ...parsed, constituencyId: constituencyId ?? "demo-1" };
-    await assertConstituency(c.sb, input.constituencyId);
+    // Started now and awaited inside submitIssue, together with its other reads, before anything is stored.
+    const area = assertConstituency(c.sb, input.constituencyId);
+    area.catch(() => undefined);
     try {
-      const ref = await submitIssue(c.sb, c.user!.id, input);
+      const ref = await submitIssue(c.sb, c.user!.id, input, area);
       const emergency = detectEmergency(`${input.title}\n${input.description}`);
       if (emergency) await flagEmergency(c.sb, "issue", ref);
       return { status: 201, data: { ref, status: "submitted", ...(emergency ? { emergency } : {}) } };

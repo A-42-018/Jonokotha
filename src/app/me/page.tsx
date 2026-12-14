@@ -68,9 +68,15 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
   const filter = parseFilter(sp.status);
   const page = parsePage(sp.page);
 
+  // Every read that does not need the list of reports starts now, so the page waits for the slowest one instead of the sum of them
+  // (each is a trip to the database; the list of reports used to go first and the rest followed one step behind it).
+  const staffParts = isStaff ? Promise.all([officeArea(sb, actor), officeToday(sb, actor, now), myRecentActions(sb, user.id)]) : null;
+  const citizenParts = isStaff ? null : Promise.all([getArea(), myFollows(sb, user.id), myIdeas(sb, user.id), myQuestionList(sb, user.id)]);
   let reports: MyReport[] = [];
   let reportsFailed = false;
   try { reports = await listMyReports(sb, user.id); } catch { reportsFailed = true; }
+  // The "me too" total and the work stage both need the references of the reports, and do not need each other.
+  const supportPart = isStaff ? null : supportTotal(sb, reports.map((r) => r.ref));
   if (await workOrdersOn(sb)) reports = await withWorkStage(sb, reports);
   const signOut = { label: t.signOut, busy: t.signingOut };
 
@@ -79,7 +85,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
     const publisherOnly = role !== "admin" && !actor?.offices.length && !!actor?.gov?.length;
     const workHref = publisherOnly ? "/publish" : "/office";
     const tab = parseTab(sp.tab, STAFF_TABS);
-    const [office, today, actions] = await Promise.all([officeArea(sb, actor), officeToday(sb, actor, now), myRecentActions(sb, user.id)]);
+    const [office, today, actions] = await staffParts!;
     const menu: ProfileMenuItem[] = [
       { href: "/me", label: t.pfOfficeActivity, active: tab === "recent" },
       { href: "/me?tab=mine#activity", label: `${t.pfMyPersonal}${reportsFailed ? "" : ` (${fmtNum(reports.length, lang)})`}`, active: tab === "mine" },
@@ -108,13 +114,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
   }
 
   const tab = parseTab(sp.tab, CITIZEN_TABS);
-  const [area, support, follows, ideas, questions] = await Promise.all([
-    getArea(),
-    supportTotal(sb, reports.map((r) => r.ref)),
-    myFollows(sb, user.id),
-    myIdeas(sb, user.id),
-    myQuestionList(sb, user.id),
-  ]);
+  const [[area, follows, ideas, questions], support] = await Promise.all([citizenParts!, supportPart!]);
   const n = (v: number | null) => (v === null ? "–" : fmtNum(v, lang));
   return (
     <div className="jk-pf mx-auto max-w-[62rem] space-y-4">

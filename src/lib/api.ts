@@ -135,13 +135,18 @@ export async function run(req: Request, params: Record<string, string>, opts: Op
   const ip0 = clientIp(req);
   try {
     const ip = ip0;
-    if (opts.limit?.ip) {
-      const r = await sharedRateLimit(opts.name, ip, opts.limit.ip);
-      if (!r.ok) throw new ApiError("rate_limited", "Too many requests. Try again shortly.", {}, { "Retry-After": String(r.retryAfterSec) });
-    }
+    // The per-address count is a trip to the database in production. It starts now and is awaited together with the sign-in lookup below,
+    // so the two waits overlap instead of adding up; the handler still never runs before this answer is in.
+    const ipCheck = opts.limit?.ip ? sharedRateLimit(opts.name, ip, opts.limit.ip) : null;
+    ipCheck?.catch(() => null);   // a failure is reported where it is awaited, not as an unhandled rejection while another step throws first
+    const refuseIp = async () => {
+      const r = ipCheck ? await ipCheck : null;
+      if (r && !r.ok) throw new ApiError("rate_limited", "Too many requests. Try again shortly.", {}, { "Retry-After": String(r.retryAfterSec) });
+    };
     if (opts.rawBody && Number(req.headers.get("content-length") ?? 0) > (opts.maxBytes ?? 16 * 1024)) throw new ApiError("payload_too_large", `Body is limited to ${opts.maxBytes} bytes.`);
     const { data: body, raw } = opts.rawBody ? { data: {}, raw: "" } : await readBody(req, opts.maxBytes ?? 16 * 1024);
-    const { sb, user, actor } = await currentUser(rid);
+    // Reads check the token locally (no trip to the auth server); anything that changes data keeps the full server check.
+    const [{ sb, user, actor }] = await Promise.all([currentUser(rid, { verifyWithServer: req.method !== "GET" && req.method !== "HEAD" }), refuseIp()]);
     actorId = user?.id; reqSb = sb;
     // CSRF, second layer (the first is SameSite=Lax on the session cookie): a browser request that changes data must come from this site.
     // Requests without an Origin header (server-to-server, tests, curl) are not browser cross-site requests and carry no ambient cookies of a victim.
@@ -154,19 +159,28 @@ export async function run(req: Request, params: Record<string, string>, opts: Op
     }
     if (opts.auth === "required" && !user) throw new ApiError("unauthenticated", "Sign in to continue.");
 
-    if (user && opts.limit?.user) {
-      const scope = opts.name.toLowerCase().replace(/[^a-z0-9]+/g, ":").replace(/^:|:$/g, "").slice(0, 48);
-      const { data, error } = await sb.rpc("consume_rate_limit", { p_scope: scope, p_limit: opts.limit.user, p_window_seconds: 60 });
-      const verdict = error ? (() => { const m = rateLimit(`${opts.name}:user:${user.id}`, opts.limit!.user!, 60_000); return { allowed: m.ok, retry_after: m.retryAfterSec }; })() : (data as { allowed: boolean; retry_after: number });
-      if (!verdict.allowed) throw new ApiError("rate_limited", "Too many requests. Try again shortly.", {}, { "Retry-After": String(verdict.retry_after) });
-    }
-
     const mode = req.method === "POST" ? opts.idempotency ?? "none" : "none";
     const key = req.headers.get("idempotency-key");
-    if (mode === "required" && !key) throw new ApiError("idempotency_key_required", "This request needs an Idempotency-Key header (8-64 letters, digits, - or _).");
-    if (mode !== "none" && key && user) {
-      const hash = createHash("sha256").update(`${req.method}\n${url.pathname}\n${raw}`).digest("hex");
-      const { data, error } = await sb.rpc("idempotency_begin", { p_key: key, p_endpoint: opts.name, p_hash: hash });
+    // The signed-in person's count and the idempotency lookup are two separate trips to the database that need only the user, so they go out together.
+    const userLimit = user && opts.limit?.user ? (async () => {
+      const scope = opts.name.toLowerCase().replace(/[^a-z0-9]+/g, ":").replace(/^:|:$/g, "").slice(0, 48);
+      const { data, error } = await sb.rpc("consume_rate_limit", { p_scope: scope, p_limit: opts.limit!.user!, p_window_seconds: 60 });
+      return error ? (() => { const m = rateLimit(`${opts.name}:user:${user.id}`, opts.limit!.user!, 60_000); return { allowed: m.ok, retry_after: m.retryAfterSec }; })() : (data as { allowed: boolean; retry_after: number });
+    })() : null;
+    userLimit?.catch(() => null);
+    if (mode === "required" && !key) { await userLimit?.catch(() => null); throw new ApiError("idempotency_key_required", "This request needs an Idempotency-Key header (8-64 letters, digits, - or _)."); }
+    const begin = mode !== "none" && key && user
+      ? sb.rpc("idempotency_begin", { p_key: key, p_endpoint: opts.name, p_hash: createHash("sha256").update(`${req.method}\n${url.pathname}\n${raw}`).digest("hex") })
+      : null;
+    const [verdict, began] = await Promise.all([userLimit, begin]);
+    const beganState = began && !began.error ? (began.data as { state: string }).state : null;
+    if (verdict && !verdict.allowed) {
+      // Refused for too many requests, but the lookup may already have claimed the key: give it back so the retry is not told "still in progress".
+      if (key && beganState && !["conflict", "in_progress", "replay"].includes(beganState)) await sb.rpc("idempotency_release", { p_key: key, p_endpoint: opts.name }).then(() => null, () => null);
+      throw new ApiError("rate_limited", "Too many requests. Try again shortly.", {}, { "Retry-After": String(verdict.retry_after) });
+    }
+    if (began && key) {
+      const { data, error } = began;
       if (error) throw error.code === "JK002" ? new ApiError("validation_failed", "Idempotency-Key must be 8-64 letters, digits, - or _.", { "Idempotency-Key": "invalid" }) : fromDbError(error);
       const st = data as { state: string; status?: number; body?: { data?: unknown; page?: Result["page"] } };
       if (st.state === "conflict") throw new ApiError("idempotency_conflict", "This Idempotency-Key was already used with a different request.");

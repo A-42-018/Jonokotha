@@ -1,19 +1,29 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError, fromDbError } from "./api";
 import { parsePoint } from "./geo";
+import { afterResponse } from "./after-response";
 import { indexIssueByRef } from "./ai/duplicates";
 import { summarize } from "./intake";
 import { afterCursor, decodeCursor, toPage } from "./pagination";
 import { redactPii } from "./pii";
 import { createCase } from "./store";
+import { serviceClient } from "./supabase/service";
 import { CATEGORIES, ISSUE_STATUSES, CaseInput, type IssueStatus } from "./types";
 import { z } from "zod";
 
 /** Used by POST /api/v1/issues. Reports are public, so personal data is removed before storing. */
-export async function submitIssue(sb: SupabaseClient, userId: string, input: z.infer<typeof CaseInput> & { lat?: number; lng?: number; locationSource?: string; locationAccuracyM?: number; duration?: string; affectedWho?: string }) {
+export async function submitIssue(sb: SupabaseClient, userId: string, input: z.infer<typeof CaseInput> & { lat?: number; lng?: number; locationSource?: string; locationAccuracyM?: number; duration?: string; affectedWho?: string }, gate?: PromiseLike<unknown>) {
   const clean = { ...input, duration: input.duration ? redactPii(input.duration).text : undefined, affectedWho: input.affectedWho ? redactPii(input.affectedWho).text : undefined, title: redactPii(input.title).text, description: redactPii(input.description).text, area: redactPii(input.area).text };
-  const ref = await createCase(sb, userId, clean, await summarize(clean, { actorId: userId }));
-  await indexIssueByRef(ref); // embedding for the Duplicate Agent; best-effort, capped at a few seconds
+  // The report is saved at once. The one-line AI summary and the embedding for the Duplicate Agent are slow (a model call each) and nobody needs
+  // them to finish the report, so they run after the answer is sent: the summary is written onto the saved report when it is ready (blank until then,
+  // exactly as it already is when no model is reachable), and the report appears in the office queue without waiting for either.
+  const ref = await createCase(sb, userId, clean, "", gate);
+  await afterResponse(async () => {
+    const summary = await summarize(clean, { actorId: userId });
+    const svc = serviceClient();
+    if (summary && svc) await svc.from("issues").update({ ai_summary: summary }).eq("ref", ref);
+    await indexIssueByRef(ref);
+  });
   return ref;
 }
 

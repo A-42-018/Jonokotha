@@ -35,12 +35,22 @@ async function callsToday(actorId: string | null): Promise<number | null> {
   }
 }
 
-/** Counts one call and says whether it may go ahead. A person over their own limit does not use up the platform's. */
+/**
+ * Counts one call and says whether it may go ahead. A person over their own limit does not use up the platform's.
+ * Each check is a trip to the database, and they used to run one after the other (four in a row before every model call). The person's hourly count
+ * and the two daily reads (which only read) now go out together, then the platform's hourly count (which must wait, so that a person over their own limit
+ * leaves it alone): two trips instead of four, with the same answers.
+ */
 export async function takeAiCall(actorId?: string | null): Promise<AiBudget> {
-  if (actorId && !(await sharedRateLimit("ai-user", actorId, positive(process.env.AI_USER_CALLS_PER_HOUR, 60), HOUR)).ok) return "user";
+  const [user, mineToday, allToday] = await Promise.all([
+    actorId ? sharedRateLimit("ai-user", actorId, positive(process.env.AI_USER_CALLS_PER_HOUR, 60), HOUR) : null,
+    actorId ? callsToday(actorId) : null,
+    callsToday(null),
+  ]);
+  if (user && !user.ok) return "user";
   if (!(await sharedRateLimit("ai-all", "platform", positive(process.env.AI_CALLS_PER_HOUR, 600), HOUR)).ok) return "platform";
-  if (actorId && ((await callsToday(actorId)) ?? 0) >= positive(process.env.AI_USER_CALLS_PER_DAY, 200)) return "user_day";
-  return ((await callsToday(null)) ?? 0) >= positive(process.env.AI_CALLS_PER_DAY, 3000) ? "platform_day" : "ok";
+  if (actorId && (mineToday ?? 0) >= positive(process.env.AI_USER_CALLS_PER_DAY, 200)) return "user_day";
+  return (allToday ?? 0) >= positive(process.env.AI_CALLS_PER_DAY, 3000) ? "platform_day" : "ok";
 }
 
 /** The same kind of ceiling for embedding calls, which are cheaper and have no language model behind them. */
