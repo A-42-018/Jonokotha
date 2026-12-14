@@ -24,6 +24,7 @@ Date: 2026-11-16. What the frontend checks, what it found, and what still needs 
    default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
    img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self';
    connect-src 'self' <supabase origin> https://demotiles.maplibre.org https://tile.openstreetmap.org;
+   frame-src https://www.youtube-nocookie.com;
    worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; object-src 'none';
    base-uri 'self'; form-action 'self'; frame-ancestors 'none'
    ```

@@ -36,6 +36,7 @@ export function buildCsp({ supabaseUrl, nonce }: CspOptions = {}): string {
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
     "media-src": ["'self'", "blob:", ...(supa ? [supa] : [])],   // blob: for read-aloud clips (Dadu's server voice plays them from object URLs); the Supabase origin for signed video links
+    "frame-src": ["https://www.youtube-nocookie.com"],   // the film on the home page (HomeFilm), loaded only after the person presses play
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
