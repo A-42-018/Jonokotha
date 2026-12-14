@@ -46,13 +46,19 @@ async function eventsFor(sb: SupabaseClient, refs: string[]) {
   return (data ?? []) as EventRow[];
 }
 
-export async function createCase(sb: SupabaseClient, userId: string, input: IntakeDraft & { constituencyId: string; lat?: number; lng?: number; locationSource?: string; locationAccuracyM?: number; duration?: string; affectedWho?: string }, summary: string) {
-  const { data: peers } = await sb.from("public_cases").select("ref,title,description").eq("category", input.category).order("created_at", { ascending: false }).limit(50);
+export async function createCase(sb: SupabaseClient, userId: string, input: IntakeDraft & { constituencyId: string; lat?: number; lng?: number; locationSource?: string; locationAccuracyM?: number; duration?: string; affectedWho?: string }, summary: string, gate?: PromiseLike<unknown>) {
+  // The reads do not depend on each other, so they go out together. `gate` is a check the caller started (for example "this area exists"):
+  // the report is not stored until it has passed, but it no longer costs a separate trip before these reads.
+  const [{ data: peers }, agencies] = await Promise.all([
+    sb.from("public_cases").select("ref,title,description").eq("category", input.category).order("created_at", { ascending: false }).limit(50),
+    getAgencies(sb),
+    gate,
+  ]);
   const text = `${input.title} ${input.description}`;
   const similar = (peers ?? []).filter((c) => similarity(text, `${c.title} ${c.description}`) > 0.35).slice(0, 3).map((c) => c.ref);
   const { data, error } = await sb.from("issues").insert({
     reporter_id: userId, title: input.title, category: input.category, description: input.description, area: input.area,
-    constituency_key: input.constituencyId, ai_summary: summary, ai_agency: pickAgency(await getAgencies(sb), input.category).id,
+    constituency_key: input.constituencyId, ai_summary: summary, ai_agency: pickAgency(agencies, input.category).id,
     ai_confidence: similar.length ? 0.85 : 0.7, ai_similar: similar,
     ...(input.duration ? { duration_text: input.duration } : {}), ...(input.affectedWho ? { affected_who: input.affectedWho } : {}),
     ...(input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng, location_source: input.locationSource ?? null, location_accuracy_m: input.locationAccuracyM ?? null } : {}),
@@ -63,6 +69,14 @@ export async function createCase(sb: SupabaseClient, userId: string, input: Inta
 
 export async function listCases(sb: SupabaseClient) {
   const { data } = await sb.from("public_cases").select(COLS).order("created_at", { ascending: false }).limit(100);
+  const rows = (data ?? []) as unknown as Row[];
+  const events = await eventsFor(sb, rows.map((r) => r.ref));
+  return rows.map((r) => unlabel(toRecord(r, events)));
+}
+
+/** The newest cases of one area (the home page shows five). Asks the database for just those, instead of the newest 100 of every area to filter here. */
+export async function listAreaCases(sb: SupabaseClient, constituencyKey: string, limit = 5) {
+  const { data } = await sb.from("public_cases").select(COLS).eq("constituency_key", constituencyKey).order("created_at", { ascending: false }).limit(limit);
   const rows = (data ?? []) as unknown as Row[];
   const events = await eventsFor(sb, rows.map((r) => r.ref));
   return rows.map((r) => unlabel(toRecord(r, events)));

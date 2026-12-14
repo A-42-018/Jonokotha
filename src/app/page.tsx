@@ -19,8 +19,8 @@ import { dict, getLang } from "@/lib/i18n";
 import { nowMs } from "@/lib/explore";
 import { loadAreaRep, loadPopularIdeas, loadSnapshot, type HomeRep, type HomeIdea, type Loaded, type Snapshot } from "@/lib/home-data";
 import { loadSolvedCount } from "@/lib/results";
-import { listCases } from "@/lib/store";
-import { currentUser } from "@/lib/supabase/server";
+import { listAreaCases } from "@/lib/store";
+import { currentUser, sessionUser } from "@/lib/supabase/server";
 import type { CaseRecord } from "@/lib/types";
 
 /**
@@ -31,8 +31,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const lang = await getLang();
   const t = dict[lang];
   const demo = await demoOn();
-  const area = await getArea();
-  const areaName = lang === "bn" ? area.nameBn : area.nameEn;
   const trackError = (await searchParams).track === "invalid";
 
   let cases: CaseRecord[] = [];
@@ -44,6 +42,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   let rep: Loaded<HomeRep | null> = { ok: false };
   let solved: Loaded<number> = { ok: false };
   let disaster: DisasterMode | null = null;
+  // Who is signed in and which area is chosen are asked together (and the layout asks the same two questions, answered once per request).
+  // The queries below only need to know whether somebody is signed in (row-level security filters the rest), so they do not wait for the
+  // role lookup; that runs beside them, for the one link only staff see.
+  const [area, session] = await Promise.all([getArea(), demo ? null : sessionUser().catch(() => null)]);
+  const staffLookup = demo || !session?.user ? null : currentUser().then((c) => c.isStaff, () => false);
+  const areaName = lang === "bn" ? area.nameBn : area.nameEn;
   if (demo) {
     const d = demoHome(lang);
     cases = d.cases;
@@ -52,11 +56,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     rep = { ok: true, data: d.rep };
     solved = { ok: true, data: d.solved };
   } else try {
-    const { sb, user, isStaff: staff } = await currentUser();
-    isStaff = staff;
+    if (!session) throw new Error("no session lookup");
+    const { sb, user } = session;
     signedIn = !!user;
-    cases = (await listCases(sb)).filter((c) => c.constituencyId === area.id).slice(0, 5);
-    [snap, ideas, rep, solved, disaster] = await Promise.all([loadSnapshot(sb, area.id), loadPopularIdeas(sb, area.id), loadAreaRep(sb, area.id), loadSolvedCount(sb), loadDisasterMode(sb, area.id)]);
+    // One round of database calls for the whole page. The newest cases are only for the signed-out news block (a signed-in person gets their own feed).
+    [cases, snap, ideas, rep, solved, disaster] = await Promise.all([
+      user ? Promise.resolve([] as CaseRecord[]) : listAreaCases(sb, area.id, 5), loadSnapshot(sb, area.id), loadPopularIdeas(sb, area.id), loadAreaRep(sb, area.id), loadSolvedCount(sb), loadDisasterMode(sb, area.id),
+    ]);
+    isStaff = (await staffLookup) ?? false;
   } catch {
     failed = true;
   }
