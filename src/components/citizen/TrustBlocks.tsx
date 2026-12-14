@@ -8,7 +8,7 @@ import { SUPPORT_EMAIL } from "@/lib/legal";
  * Trust band, in the same shape as the sections around it: a plain heading and line, then one card with the three rules side by
  * side (stacked on phones) and the two links under them. Every claim here is true of the build today.
  */
-export function TrustBand({ t, lang }: { t: Dict; lang: Lang }) {
+export function TrustBand({ t, lang, docs = true }: { t: Dict; lang: Lang; /** false while /docs is closed, so the link is not offered. */ docs?: boolean }) {
   const rows = [[t.tuTrust1, t.tuTrust1Body], [t.tuTrust2, t.tuTrust2Body], [t.tuTrust3, t.tuTrust3Body]] as const;
   const link = "inline-flex min-h-11 items-center gap-1 font-medium text-civic underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-civic";
   return (
@@ -31,7 +31,7 @@ export function TrustBand({ t, lang }: { t: Dict; lang: Lang }) {
         </ol>
         <p className="flex flex-wrap gap-x-6 border-t border-line px-5 py-1.5 lg:px-7">
           <Link href="/transparency" className={link}>{t.tuTrustLink}<span aria-hidden className="rtl:rotate-180">→</span></Link>
-          <Link href="/docs" className={link}>{t.tuTrustLink2}<span aria-hidden className="rtl:rotate-180">→</span></Link>
+          {docs && <Link href="/docs" className={link}>{t.tuTrustLink2}<span aria-hidden className="rtl:rotate-180">→</span></Link>}
         </p>
       </div>
     </section>

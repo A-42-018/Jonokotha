@@ -16,6 +16,7 @@ import { getArea, getConstituencyId } from "@/lib/constituency-server";
 import { demoHome } from "@/lib/demo/home";
 import { demoOn } from "@/lib/demo-mode-server";
 import { loadDisasterMode, type DisasterMode } from "@/lib/disaster";
+import { docsLinkOpen } from "@/lib/docs/view";
 import { dict, getLang } from "@/lib/i18n";
 import { nowMs } from "@/lib/explore";
 import { loadAreaRep, loadPopularIdeas, loadSnapshot, type HomeRep, type HomeIdea, type Loaded, type Snapshot } from "@/lib/home-data";
@@ -43,6 +44,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   let rep: Loaded<HomeRep | null> = { ok: false };
   let solved: Loaded<number> = { ok: false };
   let disaster: DisasterMode | null = null;
+  let docsOpen = true;
   // Who is signed in and which area is chosen are asked together (and the layout asks the same two questions, answered once per request).
   // The queries below only need to know whether somebody is signed in (row-level security filters the rest), so they do not wait for the
   // role lookup; that runs beside them, for the one link only staff see.
@@ -61,8 +63,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     const { sb, user } = session;
     signedIn = !!user;
     // One round of database calls for the whole page. The newest cases are only for the signed-out news block (a signed-in person gets their own feed).
-    [cases, snap, ideas, rep, solved, disaster] = await Promise.all([
-      user ? Promise.resolve([] as CaseRecord[]) : listAreaCases(sb, area.id, 5), loadSnapshot(sb, area.id), loadPopularIdeas(sb, area.id), loadAreaRep(sb, area.id), loadSolvedCount(sb), loadDisasterMode(sb, area.id),
+    [cases, snap, ideas, rep, solved, disaster, docsOpen] = await Promise.all([
+      user ? Promise.resolve([] as CaseRecord[]) : listAreaCases(sb, area.id, 5), loadSnapshot(sb, area.id), loadPopularIdeas(sb, area.id), loadAreaRep(sb, area.id), loadSolvedCount(sb), loadDisasterMode(sb, area.id), docsLinkOpen(sb).catch(() => false),
     ]);
     isStaff = (await staffLookup) ?? false;
   } catch {
@@ -121,7 +123,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
       </section>
       <VisionCard lang={lang} />
-      <TrustBand t={t} lang={lang} />
+      <TrustBand t={t} lang={lang} docs={docsOpen} />
       {signedIn ? <FollowedFeed signedIn /> : <AreaNews t={t} lang={lang} cases={cases} failed={failed} now={nowMs()} />}
       {/* The representative (wide) beside the explore links (owner's reference), then the area's popular ideas. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
