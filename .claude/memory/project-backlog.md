@@ -212,3 +212,4 @@ Performance pass (home page weight) DONE 2026-12-07 (NOT committed): home Lighth
 - 2026-12-13 decision (user): demo on/off and demo list only inside Settings.
 - 2026-12-13: demo/sample labels removed and demo controls moved to Settings (branch claude/festive-goldwasser-7f392d), checked in browser. Waiting for merge approval.
 - 2026-12-13: audit fixes merged and pushed. Still open: apply migration 0319 (Dhaka search) to the live database; hide the junk test report; check the demo-login setting on the host.
+- 2026-12-14: tests-fix branch (Update/tests-fix, from main 359a7de, not pushed): test:db 851/851 pass; Playwright failures fixed except the first-load JS budget (production build ~154.9 KB gzip vs 150 KB, a real regression from shell features; needs trimming or a decision on the budget). Waiting for the coordinator to review and merge.

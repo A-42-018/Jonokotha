@@ -63,7 +63,9 @@ export default function TopNav({ isStaff, userId = null, picker, account, workRo
           {/* White, not a second warm colour: the one filled red button on a page stays the main report action (hero, bottom tab bar). */}
           {!workRole && <div className="hidden shrink-0 lg:block"><Link href="/report" className={cx("inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-white px-3.5 font-semibold 2xl:px-5 text-civic hover:bg-white/90", ringOnDark)}>{t.reportCta}</Link></div>}
           {/* A sliding switch between the two languages: the knob sits under the one in use. A route handler sets the cookie and redirects back, so a plain anchor is intended. */}
-          <a href="/lang" aria-label={t.navLangSwitch} className={cx("group hidden sm:inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-sm", ringOnDark)}>
+          <a href="/lang" className={cx("group hidden sm:inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-sm", ringOnDark)}>
+            {/* The name is real text, not aria-label: the visible "বাং EN" is not part of the label, which breaks the rule that the name contains what is shown (WCAG 2.5.3). */}
+            <span className="sr-only">{t.navLangSwitch}</span>
             <span aria-hidden="true" lang="bn" className={lang === "bn" ? "font-semibold text-white" : "text-white/65 group-hover:text-white"}>বাং</span>
             <span aria-hidden="true" className="relative h-5 w-9 shrink-0 rounded-full bg-white/25 group-hover:bg-white/35">
               <span className={cx("absolute top-0.5 size-4 rounded-full bg-amber", lang === "bn" ? "start-0.5" : "start-[1.125rem]")} />

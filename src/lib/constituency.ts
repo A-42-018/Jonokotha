@@ -1,4 +1,4 @@
-import { DEMO_CONSTITUENCY } from "./demo-data";
+import { DEMO_CONSTITUENCY } from "./demo-constituency";
 
 // Client-safe constituency helpers. The list itself lives in the database (search via /api/v1/constituencies/search);
 // the browser remembers only the key of the chosen seat.

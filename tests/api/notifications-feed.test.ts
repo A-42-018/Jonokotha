@@ -190,7 +190,10 @@ describe("feed", () => {
     const reader = await makeUser("citizen");
     as(reader); await call(addFollow, "POST", "/api/v1/me/follows", { body: { type: "area", target: A.key } });
     await admin.from("issue_affected").insert([follower, stranger, reporter].map((u) => ({ issue_id: b3.id, user_id: u.id })));   // popular, but not followed
-    const get = async (q = "") => { const out: { ref: string; why: string | null }[] = []; let cur = ""; for (let n = 0; n < 20; n++) { const r = await call(feed, "GET", `/api/v1/me/feed?limit=2${q}${cur}`); out.push(...r.json.data); if (!r.json.page.next_cursor) break; cur = `&cursor=${r.json.page.next_cursor}`; } return out; };
+    // Pages of 2, stopping once all five reports made here have been seen: the local database keeps reports from earlier runs, and walking all of
+    // them would pass the per-user request limit (60 a minute) and fail with 429 for a reason that has nothing to do with the feed order.
+    const mine5 = [a1, a2, b1, b2, b3];
+    const get = async (q = "") => { const out: { ref: string; why: string | null }[] = []; let cur = ""; for (let n = 0; n < 20; n++) { const r = await call(feed, "GET", `/api/v1/me/feed?limit=2${q}${cur}`); expect(r.status).toBe(200); out.push(...r.json.data); if (!r.json.page.next_cursor || mine5.every((i) => out.some((x) => x.ref === i.ref))) break; cur = `&cursor=${r.json.page.next_cursor}`; } return out; };
     const mine = (await get()).filter((x) => [a1, a2, b1, b2, b3].some((i) => i.ref === x.ref));
     expect(mine.map((x) => x.ref)).toEqual([a2.ref, a1.ref, b3.ref, b2.ref, b1.ref]);
     expect(mine.slice(0, 2).every((x) => x.why === "area")).toBe(true); expect(mine[2].why).toBeNull();

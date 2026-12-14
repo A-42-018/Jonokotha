@@ -42,7 +42,9 @@ test.describe("citizen golden path", () => {
     await expect(page.locator("[data-field-error]").first()).toBeVisible();
   });
 
-  test("a signed-out visitor can fill in a report and is asked to sign in only when sending", async ({ page }) => {
+  test("a signed-out visitor can fill in a report and is asked to sign in only when sending", async ({ page, baseURL }) => {
+    // Nobody is placed in the sample area without saying so: until an area is chosen the report cannot be sent, and no sign-in is asked for. Choose one first.
+    await page.context().addCookies([{ name: "constituency", value: "demo-1", url: baseURL! }]);
     await page.goto("/report");
     await page.evaluate(() => localStorage.setItem("jonokotha:report-draft:v2", JSON.stringify({ quick: "", values: { title: "রাস্তায় বড় গর্ত", description: "বাজারের সামনে বড় গর্ত আছে।", area: "ওয়ার্ড ৩", category: "roads" }, ai: [], edited: [], step: 4 })));
     await page.reload();
