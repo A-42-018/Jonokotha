@@ -2,6 +2,7 @@ import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
+import { isDevServer } from "./prod-only";
 
 /** Phase 3.2 budget: <= 150 KB gzip of JavaScript on first load of `/` (scripts a modern browser actually runs). */
 const BUDGET = 150 * 1024;
@@ -19,6 +20,7 @@ async function firstLoadScripts(request: import("@playwright/test").APIRequestCo
 
 test("first-load JS for / stays within 150 KB gzip, without map, Supabase or Zod", async ({ request }, info) => {
   test.skip(info.project.name !== "desktop-1280", "same bytes on every viewport");
+  test.skip(await isDevServer(request), "the budget is for the production build (npm run build, then npm start); a dev server ships the hot-reload client and unminified React");
   const files = await firstLoadScripts(request, "/");
   const total = files.reduce((n, f) => n + f.gzip, 0);
   info.annotations.push({ type: "first-load-js-kb", description: (total / 1024).toFixed(1) });
