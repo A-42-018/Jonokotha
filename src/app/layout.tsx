@@ -18,7 +18,7 @@ import AccessToolbar from "@/components/ui/AccessToolbar";
 import QuickSettingsLazy from "@/components/ui/QuickSettingsLazy";
 import { ToastProvider } from "@/components/ui/Toast";
 import DaduLauncher from "@/components/dadu/DaduLauncher";
-import { getArea, getConstituencyId } from "@/lib/constituency-server";
+import { areaByKey, getArea, getConstituencyId } from "@/lib/constituency-server";
 import { signedAs as whoAmI, signedAsText } from "@/lib/signed-as";
 import type { MenuRole } from "@/lib/nav-items";
 import { DADU } from "@/lib/flags-dadu";
@@ -82,8 +82,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     if (me) {
       let area: string | null = null;
       if (me.areaKey) {
-        const { data } = await (await supabaseServer()).from("constituencies").select("name_bn,name_en").eq("key", me.areaKey).maybeSingle();
-        area = data ? (lang === "bn" ? data.name_bn : data.name_en) : null;
+        // The remembered lookup (also used by the page) first; the database only when it is not an active area.
+        const known = await areaByKey(me.areaKey).catch(() => null);
+        if (known) area = lang === "bn" ? known.nameBn : known.nameEn;
+        else {
+          const { data } = await (await supabaseServer()).from("constituencies").select("name_bn,name_en").eq("key", me.areaKey).maybeSingle();
+          area = data ? (lang === "bn" ? data.name_bn : data.name_en) : null;
+        }
       }
       signedRole = t[`rcxRole_${me.role}`];
       signedRole = signedAsText(signedRole, area);   // the account menu names the role and its office

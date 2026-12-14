@@ -8,7 +8,7 @@ import { DEMO_CONSTITUENCY } from "@/lib/demo-data";
 import { FLAGS } from "@/lib/flags-more";
 import { CATEGORIES, type Category } from "@/lib/categories";
 import { dict, getLang } from "@/lib/i18n";
-import { currentUser } from "@/lib/supabase/server";
+import { sessionUser } from "@/lib/supabase/server";
 import { demoOn } from "@/lib/demo-mode-server";
 import { pageTitle } from "@/lib/page-title";
 
@@ -18,7 +18,7 @@ export const generateMetadata = pageTitle("reportCta");
 export default async function Report({ searchParams }: PageProps<"/report">) {
   const raw = (await searchParams).category;
   const category = typeof raw === "string" && (CATEGORIES as readonly string[]).includes(raw) ? (raw as Category) : undefined;
-  const { user } = await currentUser();
+  const { user } = await sessionUser();   // only "signed in or not" is needed here, so the role lookup is not waited for
   // Draft first, sign in at send: a signed-out visitor can fill in the whole draft (it stays on the phone) and is asked to sign in only when sending.
   const demo = await demoOn();
   const signedIn = !!user || demo;

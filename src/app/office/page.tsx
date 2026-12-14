@@ -29,17 +29,16 @@ export default async function Office() {
     const { data: p } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
     return <NoAccess t={t} email={denied.email} role={denied.role} next="/office" moderator={p?.role === "moderator"} />;
   }
-  const cases = await listCases(sb);
   // Timers, exact counts, suggested priority and flags: one read, limited to the caller's own office by the database. A part that fails shows as "not available".
   const area = officeArea(actor?.offices.map((o) => o.constituencyKey).filter((k): k is string => !!k) ?? [], await getConstituencyId());
   // The AI sort is behind its own switch (demo mode shows it with a sample). The page only reads stored suggestions; the button is the only thing that calls the AI.
   const sortOn = await flagOrDemo(AI_SORT);
-  const signals = await loadQueueSignals(sb, area, { ai: sortOn });
+  // The case list, the queue signals and the work-orders switch do not depend on each other, so they are asked together.
+  const [cases, signals, work] = await Promise.all([listCases(sb), loadQueueSignals(sb, area, { ai: sortOn }), workOrdersOn(sb)]);
   // UI hint only: the database stays the authority and refuses the rest.
   const mayIn = (action: "assign" | "update") => actor?.role === "admin" || !!actor?.offices.some((o) => o.constituencyKey === area && OFFICE_PERMISSIONS[o.officeRole][action]);
   const aiSort = sortOn ? { constituency: area, canSort: mayIn("assign"), canDecide: mayIn("update") } : undefined;
   const now = nowMs();
-  const work = await workOrdersOn(sb);
   return (
     <div className="space-y-4">
       <h1 className="jk-h1">{t.odOverview}</h1>
