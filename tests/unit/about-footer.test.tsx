@@ -24,6 +24,11 @@ describe("footer on every page", () => {
     const hrefs = within(screen.getByRole("navigation", { name: t.footNav })).getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(["/area", "/projects", "/ideas", "/polls", "/results", "/report", "/ask", "/mp", "/for-offices", "/pricing", "/about", "/funding", "/donate", "/privacy", "/terms", "/help", "/accessibility", "/help#emergency", "/settings"]);
     expect(within(foot).getAllByRole("link", { name: new RegExp(t.footDonate) }).map((a) => a.getAttribute("href"))).toEqual(["/donate", "/donate"]);
+    const more = within(within(foot).getByRole("navigation", { name: t.footLinksNav }));
+    expect(more.getByRole("link", { name: t.footDocs })).toHaveAttribute("href", "/docs");
+    const repo = more.getByRole("link", { name: new RegExp(t.footSource.replace(/[()]/g, "\\$&")) });
+    expect(repo).toHaveAttribute("href", "https://github.com/A-42-018/Jonokotha");
+    expect(repo).toHaveAttribute("rel", "noopener noreferrer");
   });
   it("the page shell puts the full-width footer right after the main area", () => {
     render(<MainShell footer={<SiteFooter t={dict.bn} />}><p>body</p></MainShell>);
