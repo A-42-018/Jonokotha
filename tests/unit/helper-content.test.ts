@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { INTENTS } from "@/lib/helper/intents";
 import { PAGES } from "@/lib/helper/navigate";
-import { GUIDES } from "@/lib/helper/pagehelp";
+import { GUIDES, guideFor } from "@/lib/helper/pagehelp";
+import { KB } from "@/lib/helper/kb";
+import { minaHidden } from "@/components/ui/toolEvents";
 import { starters, unknownText } from "@/lib/helper/chat";
 
 /** Dadu's lines live in code, not the dictionary, so the Bangla rules of language.test.ts are applied to them here. */
@@ -30,6 +32,33 @@ describe("Dadu's Bangla follows the language rules", () => {
   });
   it("uses এআই, never Latin AI, and every English line exists", () => {
     expect(en.every((s) => s.trim().length > 0) && bn.every((s) => s.trim().length > 0)).toBe(true);
+  });
+});
+
+describe("Mina knows every page she is on", () => {
+  // Mina is offered on every page except the developer test pages (src/components/ui/toolEvents.ts), staff and admin pages included.
+  const routes: string[] = [];
+  (function walk(dir: string, route: string) {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) { if (!route && ["api", "auth", "lang", "dev"].includes(name)) continue; walk(full, name.startsWith("(") ? route : `${route}/${name}`); }
+      else if (name === "page.tsx") routes.push(route || "/");
+    }
+  })(join(process.cwd(), "src/app"), "");
+  it("each page has its own guide, with at least one step, not a borrowed or generic one", () => {
+    expect(routes.length).toBeGreaterThan(100);
+    expect(routes.filter((r) => !GUIDES[r])).toEqual([]);
+    expect(routes.filter((r) => GUIDES[r].steps.length === 0)).toEqual([]);
+  });
+  it("a real address finds its page's guide", () => {
+    for (const r of routes) expect(guideFor(r.replace(/\[[^\]]+\]/g, "X1")), r).toBe(GUIDES[r]);
+  });
+  it("Mina is hidden only on the developer pages", () => {
+    expect(routes.filter((r) => minaHidden(r))).toEqual([]);
+    expect(minaHidden("/dev/ui")).toBe(true);
+  });
+  it("staff guides never answer a citizen's search", () => {
+    expect(KB.some((e) => /^\/(office|admin|engineer|mfa)(\/|$)/.test(e.page ?? ""))).toBe(false);
   });
 });
 

@@ -22,7 +22,8 @@ describe("footer on every page", () => {
     expect(foot.textContent).toContain("999".replace(/9/g, l === "bn" ? "৯" : "9"));
     expect(within(foot).getByText(t.footOfficialHead)).toBeInTheDocument();
     const hrefs = within(screen.getByRole("navigation", { name: t.footNav })).getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/area", "/projects", "/ideas", "/polls", "/results", "/report", "/ask", "/mp", "/for-offices", "/pricing", "/about", "/funding", "/help", "/privacy", "/terms", "/accessibility", "/help#emergency", "/settings"]);
+    expect(hrefs).toEqual(["/area", "/projects", "/ideas", "/polls", "/results", "/report", "/ask", "/mp", "/for-offices", "/pricing", "/about", "/funding", "/donate", "/privacy", "/terms", "/help", "/accessibility", "/help#emergency", "/settings"]);
+    expect(within(foot).getAllByRole("link", { name: new RegExp(t.footDonate) }).map((a) => a.getAttribute("href"))).toEqual(["/donate", "/donate"]);
   });
   it("the page shell puts the full-width footer right after the main area", () => {
     render(<MainShell footer={<SiteFooter t={dict.bn} />}><p>body</p></MainShell>);

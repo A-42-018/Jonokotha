@@ -139,6 +139,10 @@ html[data-theme="dark"] .jk-faq .text-\[\#0f5132\] { color: var(--foreground); }
 html[data-theme="dark"] .jk-faq .text-brick-dark { color: #f4a48c; }
 html[data-theme="dark"] :is(.jk-ideas, .jk-faq) :is(.divide-slate-100, .divide-slate-200) > *,
 html[data-theme="dark"] .jk-faq .border-slate-200 { border-color: rgb(255 255 255 / 0.1); }
+/* The ideas card's boxes: each idea row and the picture panel. */
+html[data-theme="dark"] .jk-ideas { border-color: rgb(255 255 255 / 0.12); border-top-color: var(--color-brick); }
+html[data-theme="dark"] .jk-ideas :is(.jk-idea-row, .jk-idea-art) { background: rgb(255 255 255 / 0.04); border-color: rgb(255 255 255 / 0.14); }
+html[data-contrast="high"] .jk-ideas .jk-idea-row { border-color: #000; }
 @media (min-width: 64rem) { .jk-ba-wrap > .jk-card { aspect-ratio: 16 / 10; height: 100%; } }
 @media (min-width: 96rem) { .jk-ba-wrap > .jk-card { aspect-ratio: 16 / 9; } }
 @media (min-width: 40rem) {

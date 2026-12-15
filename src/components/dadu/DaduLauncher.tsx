@@ -8,7 +8,7 @@ import MinaFace from "./MinaFace";
  * A plain `import()` in the click handler (not `next/dynamic`) so the loader runtime is not added to every page's first-load JavaScript (tests/e2e/perf.spec.ts). */
 type PanelProps = { page: string; onClose: () => void };
 
-/** The floating button is for desktop; under 1024px it is hidden and the header tools button opens the same panel. */
+/** The floating button is for desktop; under 1024px it is hidden and the header tools button opens the same panel. On the report form it sits above the form's bottom band. */
 export default function DaduLauncher({ label, short }: { label: string; short: string }) {
   const path = usePathname() ?? "/";
   const [Panel, setPanel] = useState<ComponentType<PanelProps> | null>(null);
@@ -34,7 +34,7 @@ export default function DaduLauncher({ label, short }: { label: string; short: s
         aria-haspopup="dialog"
         onClick={() => { opener.current = null; show(); }}
         style={{ bottom: "var(--dadu-bottom)" }}
-        className="fixed end-3 z-40 hidden lg:inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-white bg-civic px-4 text-white shadow-lg [--dadu-bottom:6.5rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic lg:[--dadu-bottom:1.5rem]"
+        className="fixed end-3 z-40 hidden lg:inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-white bg-civic px-4 text-white shadow-lg [--dadu-bottom:6.5rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic lg:[--dadu-bottom:1.5rem] lg:[body:has(.jk-report-foot)_&]:[--dadu-bottom:7rem]"
       >
         <MinaFace />
         <span className="hidden sm:inline">{short}</span>

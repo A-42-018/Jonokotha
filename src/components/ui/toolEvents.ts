@@ -2,6 +2,6 @@
 export const OPEN_MINA = "jk:open-mina";
 export const OPEN_VOICE = "jk:open-voice";
 
-/** Pages where Mina is not offered: typing flows, sign-in, and the staff and developer areas. */
-const NO_MINA = ["/report", "/login", "/mfa", "/office", "/admin", "/dev"];
+/** Mina is on every page people use, staff and sign-in pages included, with a guide for each (src/lib/helper/pagehelp.ts). Only the developer test pages go without her. */
+const NO_MINA = ["/dev"];
 export const minaHidden = (path: string) => NO_MINA.some((p) => path === p || path.startsWith(`${p}/`));

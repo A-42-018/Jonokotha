@@ -37,9 +37,15 @@ export default function SiteFooter({ t }: { t: Dict }) {
       links: [
         { href: "/about", label: t.footAbout },
         { href: "/funding", label: t.footFunding },
-        { href: "/help", label: t.footHelp },
+        { href: "/donate", label: t.footDonate },
         { href: "/privacy", label: t.footPrivacy },
         { href: "/terms", label: t.navTerms },
+      ],
+    },
+    {
+      head: t.footColHelp,
+      links: [
+        { href: "/help", label: t.footHelp },
         { href: "/accessibility", label: t.hvFootA11y },
         { href: "/help#emergency", label: t.hvFootEmergency },
         { href: "/settings", label: t.stTitle },
@@ -54,7 +60,7 @@ export default function SiteFooter({ t }: { t: Dict }) {
           <path d={FOOTER_RINGS} stroke="currentColor" strokeOpacity="0.1" />
         </svg>
         <div className="relative mx-auto max-w-[90rem] 2xl:max-w-[120rem] px-4 pb-6 pt-10 sm:px-6 lg:px-8">
-          <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_repeat(3,minmax(0,1fr))]">
+          <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))]">
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -62,15 +68,25 @@ export default function SiteFooter({ t }: { t: Dict }) {
                 <p className="font-heading text-2xl font-semibold text-amber">{t.appName}</p>
               </div>
               <p className="max-w-sm text-[0.9375rem] leading-relaxed text-white/85">{t.tagline}</p>
+              <div className="flex flex-wrap items-center gap-2">
               <a
                 href="tel:999"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-amber/50 bg-black/20 px-4 py-2 text-[0.9375rem] font-semibold text-white hover:bg-black/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-amber/50 bg-black/20 px-4 py-2 text-[0.9375rem] font-semibold text-white hover:bg-black/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 text-amber" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
                 <strong>{t.footEmergencyHead}</strong>
               </a>
+              {/* Donate stands out here as well as in the Trust column: a small pill, not a banner. */}
+              <Link
+                href="/donate"
+                className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-amber px-4 py-2 text-[0.9375rem] font-semibold text-brand-deep hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>
+                {t.footDonate}
+              </Link>
+              </div>
             </div>
-            <nav aria-label={t.footNav} className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-3">
+            <nav aria-label={t.footNav} className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:col-span-4">
               {groups.map((g) => (
                 <div key={g.head}>
                   <p className={HEAD}>{g.head}</p>

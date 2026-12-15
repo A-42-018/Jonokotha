@@ -16,9 +16,13 @@ const words = (s: string) => tokens(normalize(s)).map(stem);
 /** Pages made for office staff or for printing: not an answer to a citizen, so neither Dadu's search nor the model sees them (a question about notices must not land on "writing office notices"). */
 const NOT_FOR_CITIZENS = new Set(["/demo", "/publish", "/join", "/for-offices", "/print/board", "/print/report-card", "/print/poster", "/print/notice", "/print/[kind]/[ref]"]);
 
+/** The staff, engineer, admin and sign-in-step pages have guides for Mina on that page, but are never a search answer for a citizen.
+ * Nor is a `[param]` route: it is one item's page, its list page is the answer. */
+const STAFF_AREA = /^\/(office|admin|engineer|mfa)(\/|$)/;
+
 export const KB: KbEntry[] = [
   ...INTENTS.filter((i) => !i.social).map((i) => ({ id: `intent-${i.id}`, title: { bn: i.kw[0][0].replace(/\+/g, " "), en: i.id }, text: i.reply })),
-  ...Object.entries(GUIDES).filter(([route]) => !NOT_FOR_CITIZENS.has(route)).map(([route, g]) => ({ id: `page-${route}`, title: g.title, text: { bn: `${g.what.bn} ${g.steps.map((s) => s.bn).join(" ")}`, en: `${g.what.en} ${g.steps.map((s) => s.en).join(" ")}` }, page: route })),
+  ...Object.entries(GUIDES).filter(([route]) => !NOT_FOR_CITIZENS.has(route) && !STAFF_AREA.test(route) && !route.includes("[")).map(([route, g]) => ({ id: `page-${route}`, title: g.title, text: { bn: `${g.what.bn} ${g.steps.map((s) => s.bn).join(" ")}`, en: `${g.what.en} ${g.steps.map((s) => s.en).join(" ")}` }, page: route })),
 ];
 
 const INDEX = KB.map((e) => ({ e, ws: words(`${e.title.bn} ${e.title.en} ${e.text.bn} ${e.text.en}`), head: new Set(words(`${e.title.bn} ${e.title.en}`)) }));

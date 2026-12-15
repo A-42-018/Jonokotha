@@ -131,7 +131,7 @@ export function HomeSnapshot({ t, lang, snap, areaName }: { t: Dict; lang: Lang;
 export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: Loaded<HomeIdea[]> }) {
   const empty = ideas.ok && ideas.data.length === 0;
   return (
-    <section aria-labelledby="home-ideas" className="jk-card jk-ideas grid gap-4 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-8 lg:rounded-[1.75rem]! lg:p-8">
+    <section aria-labelledby="home-ideas" className="jk-card jk-ideas grid gap-4 border border-[#f1d9cf] border-t-[6px] border-t-brick p-5 sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-8 lg:rounded-[1.75rem]! lg:p-8">
       <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
       <div className="flex items-center gap-3">
         <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#fde3da] text-brick lg:size-14">
@@ -145,14 +145,15 @@ export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: L
           <p className="max-w-md text-pretty text-[1.0625rem] leading-relaxed text-ink-2 lg:text-lg">{t.hvIdeasEmpty} {t.hmIdeaFirstBody}</p>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100">
-          {ideas.data.map((i) => (
-            <li key={i.ref} className="flex items-center justify-between gap-3 py-3">
-              <Link href={`/ideas/${encodeURIComponent(i.ref)}`} className="min-h-11 min-w-0 content-center break-words text-[1.0625rem] font-medium text-foreground hover:text-civic hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{i.title}</Link>
+        <ol className="space-y-2.5">
+          {ideas.data.map((i, n) => (
+            <li key={i.ref} className="jk-idea-row flex items-center gap-3 rounded-xl border border-slate-200 bg-[#fcfaf5] py-1.5 pe-2 ps-2.5 transition-colors hover:border-brick/50">
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#fde3da] text-[0.9375rem] font-semibold text-brick">{fmtNum(n + 1, lang)}</span>
+              <Link href={`/ideas/${encodeURIComponent(i.ref)}`} className="min-h-11 min-w-0 flex-1 content-center break-words text-[1.0625rem] font-medium text-foreground hover:text-civic hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic">{i.title}</Link>
               <span className="shrink-0 rounded-full bg-[#ddf1e3] px-3 py-1 text-[0.9375rem] font-medium text-ink">{fillNum(t.hvIdeasSupport, { n: i.support_count }, lang)}</span>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
       <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
         <Link href="/ideas/new" className="group inline-flex min-h-12 items-center gap-2 rounded-xl bg-brick px-5 font-semibold text-white jk-cta transition-colors hover:bg-brick-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brick">
@@ -162,8 +163,10 @@ export function PopularIdeas({ t, lang, ideas }: { t: Dict; lang: Lang; ideas: L
       </div>
       </div>
       {/* The team's picture of neighbours planning together; decoration only. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/illustrations/home/ideas.webp" alt="" width={1120} height={630} loading="lazy" decoding="async" className="mx-auto h-auto w-full max-w-md lg:max-w-xl" />
+      <div className="jk-idea-art rounded-2xl border border-[#f1d9cf] bg-[#fff8f3] p-3 lg:p-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/illustrations/home/ideas.webp" alt="" width={1120} height={630} loading="lazy" decoding="async" className="mx-auto h-auto w-full max-w-md lg:max-w-xl" />
+      </div>
     </section>
   );
 }

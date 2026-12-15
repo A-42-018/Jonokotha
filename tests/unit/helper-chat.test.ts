@@ -109,10 +109,25 @@ describe("matching helpers", () => {
     expect(isPageQuestion(normalize("how do I use this page"))).toBe(true);
     expect(isPageQuestion(normalize("সমস্যা জানাব কীভাবে?"))).toBe(false);
   });
+  it("everyday ways of asking \"what do I do here?\" reach the page guide", () => {
+    for (const q of ["what to do here?", "what can I do here", "what is this page for", "help me with this page", "explain this page",
+      "এখানে কী করতে হবে?", "এই পাতায় কী করা যায়?", "এই পাতা কিসের জন্য?", "এটা কী?", "এখানে কী কী করা যায়", "ekhane ki korte hobe"]) {
+      expect(isPageQuestion(normalize(q)), q).toBe(true);
+    }
+  });
+  it("a problem or a topic said with \"here\" is not a page question", () => {
+    for (const q of ["এখানে পানি নেই কী করব", "এখানে রাস্তা ভাঙা", "how do I report a broken road here", "how to vote in a poll here", "how do I change my password", "where is my report"]) {
+      expect(isPageQuestion(normalize(q)), q).toBe(false);
+    }
+  });
   it("dynamic routes use their prefix guide", () => {
     expect(guideFor("/issue/AB12?x=1")).toBe(GUIDES["/issue"]);
     expect(guideFor("/ideas/new")).toBe(GUIDES["/ideas/new"]);
-    expect(guideFor("/ideas/ID-1")).toBe(GUIDES["/ideas"]);
+    expect(guideFor("/ideas/ID-1")).toBe(GUIDES["/ideas/[ref]"]);
+    expect(guideFor("/mp/12/works")).toBe(GUIDES["/mp/[id]/works"]);
+    expect(guideFor("/office/JK-0001")).toBe(GUIDES["/office/[ref]"]);
+    expect(guideFor("/office/issues")).toBe(GUIDES["/office/issues"]);
+    expect(guideFor("/consultations/C1/report")).toBe(GUIDES["/consultations/[ref]/report"]);
   });
 });
 

@@ -41,7 +41,7 @@ export default function VoiceNavButton({ signedIn }: { signedIn: boolean }) {
   return (
     <div className="print:hidden">
       <button ref={btn} data-voice-launcher type="button" aria-label={label} title={label} aria-expanded={open} aria-haspopup="dialog" aria-keyshortcuts="Alt+Shift+V" onClick={() => { opener.current = null; if (open) close(); else show(); }}
-        className="fixed bottom-[6.5rem] end-3 z-30 hidden lg:inline-flex size-12 items-center justify-center rounded-full border-2 border-white bg-brand-deep text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic lg:bottom-6 lg:[body:has([data-dadu-launcher])_&]:bottom-20 [body:has(.jk-report-foot)_&]:bottom-[7rem]">
+        className="fixed bottom-[6.5rem] end-3 z-30 hidden lg:inline-flex size-12 items-center justify-center rounded-full border-2 border-white bg-brand-deep text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-civic lg:bottom-6 lg:[body:has([data-dadu-launcher])_&]:bottom-20 [body:has(.jk-report-foot)_&]:bottom-[7rem] lg:[body:has(.jk-report-foot)_&]:[body:has([data-dadu-launcher])_&]:bottom-[11rem]">
         <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           {canListen ? <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></> : <path d="M4 11 20 4l-7 16-2-7-7-2Z" />}
         </svg>

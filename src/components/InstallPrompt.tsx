@@ -5,12 +5,18 @@ import { useT } from "./ui/useT";
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
 const KEY = "jk-install-dismissed";
+/** Set on "Not now" for the rest of this visit too, so the banner stays away when storage is blocked or the component mounts again. */
+let closedThisVisit = false;
 
 function isDismissed() {
+  if (closedThisVisit) return true;
   try { return localStorage.getItem(KEY) === "1"; } catch { return false; }
 }
 
-/** Dismissible install banner driven by `beforeinstallprompt`. Hidden once installed or dismissed. */
+/**
+ * Dismissible install banner driven by `beforeinstallprompt`. Hidden once installed or dismissed, and it stays hidden: the browser may fire
+ * `beforeinstallprompt` again later in the same visit, so every event is checked against the dismissal before it can bring the banner back.
+ */
 export default function InstallPrompt() {
   const t = useT();
   const [evt, setEvt] = useState<InstallEvent | null>(() => (typeof window === "undefined" || isDismissed() ? null : ((window as Window & { __jkInstallEvent?: Event }).__jkInstallEvent as InstallEvent | undefined) ?? null));
@@ -18,7 +24,7 @@ export default function InstallPrompt() {
 
   useEffect(() => {
     if (isDismissed() || window.matchMedia("(display-mode: standalone)").matches) return;
-    const onPrompt = (e: Event) => { e.preventDefault(); setEvt(e as InstallEvent); };
+    const onPrompt = (e: Event) => { e.preventDefault(); if (!isDismissed()) setEvt(e as InstallEvent); };
     const onInstalled = () => setEvt(null);
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
@@ -35,10 +41,11 @@ export default function InstallPrompt() {
     return () => { for (const ev of ["pointerdown", "keydown", "scroll"] as const) window.removeEventListener(ev, go); };
   }, [evt, touched]);
 
-  if (!evt || !touched) return null;
+  if (!evt || !touched || isDismissed()) return null;
 
   const dismiss = () => {
-    try { localStorage.setItem(KEY, "1"); } catch { /* storage blocked: hide for this visit only */ }
+    closedThisVisit = true;
+    try { localStorage.setItem(KEY, "1"); } catch { /* storage blocked: hidden for this visit only */ }
     setEvt(null);
   };
   const install = async () => {
