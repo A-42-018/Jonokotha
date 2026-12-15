@@ -50,7 +50,7 @@ describe("dark theme tokens meet WCAG AA (F7.10)", () => {
   });
 });
 
-describe("homepage redesign colours (docs/HOMEPAGE_REDESIGN_PLAN.md §3.1)", () => {
+describe("homepage redesign colours", () => {
   it("header band: white and marigold text, and the marigold button's ink text", () => {
     expect(ratio(WHITE, token("brand-deep"))).toBeGreaterThanOrEqual(7);
     expect(ratio(token("amber"), token("brand-deep"))).toBeGreaterThanOrEqual(4.5);

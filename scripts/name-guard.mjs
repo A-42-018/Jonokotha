@@ -1,5 +1,5 @@
-// npm run check:names: fails if a name from a LOCAL-ONLY list appears in a file git tracks (or would track), or in a commit message.
-// This script holds no names. The list is read from .claude/research-local/name-guard-list.txt (git-ignored), one name per line;
+// npm run check:names: blocks names from a local deny-list. It fails if a listed name appears in a file git tracks (or would track), or in a commit message.
+// This script holds no names. The list is read from .claude/local/name-guard-list.txt (git-ignored), one name per line;
 // blank lines and lines starting with # are ignored. Override the path with NAME_GUARD_LIST.
 // No list on this machine (for example in CI or a fresh clone): it says so and exits 0, because there is nothing to compare against.
 // It never prints the name it matched, only the file and line, so logs stay clean. Matching ignores case and requires the name to
@@ -8,8 +8,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const DEFAULT_LIST = ".claude/research-local/name-guard-list.txt";
-const SKIP_PATH = /^(\.claude\/research-local\/|node_modules\/|\.next\/|package-lock\.json$)/;
+const DEFAULT_LIST = ".claude/local/name-guard-list.txt";
+const SKIP_PATH = /^(\.claude\/local\/|node_modules\/|\.next\/|package-lock\.json$)/;
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|pdf|woff2?|ttf|otf|mp4|webm|mp3|wav|zip|gz|pbf)$/i;
 const MAX_BYTES = 2 * 1024 * 1024;
 

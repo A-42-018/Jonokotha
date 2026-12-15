@@ -38,15 +38,15 @@ current addresses and numbers are **not yet verified in this repository**: two
 people must check them before they are shown (`data-sources.md`, pilot entry
 checklist in `pilot/pilot-plan.md`).
 
-**Elsewhere**, the team reviewed 32 civic-tech platforms from many countries
-(masterplan §2.10; research sheet `docs/research/Your_MP_Global_Civic_Tech_Platforms.xlsx`):
+**Elsewhere**, the team looked at civic-tech services in many countries
+(masterplan §2.10):
 map-based problem reporting, grievance tracking with a reference number,
 writing to a representative, public questions to representatives, and open
 standards such as Open311. None of them combines reporting, MP-office case
 work, a human-reviewed AI core and a Bangla-first, low-bandwidth design.
 Jonokotha adapts ideas from them and copies nothing. This is the team's own
 desk review: no figure about those platforms (users, cities, results) is
-quoted here, because none has been re-checked against the platform's own source.
+quoted here, because none has been re-checked against its own source.
 
 ## Evidence status
 - **Scale of the problem: no statistic is cited yet.** This document describes

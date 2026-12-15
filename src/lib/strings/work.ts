@@ -1,7 +1,7 @@
 import { pair } from "./pair";
 
 /**
- * Engineer office work orders (.claude/engineer-office-plan.md): the MP office's panel (wko), the engineer's screens (wke)
+ * Engineer office work orders: the MP office's panel (wko), the engineer's screens (wke)
  * and the citizen's timeline (wkc). Page-scoped (see lib/client-dict.ts): none of it is in the first load of the home page.
  * Bangla not yet reviewed by a second reader.
  */

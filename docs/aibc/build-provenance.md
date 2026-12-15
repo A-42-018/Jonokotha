@@ -8,7 +8,7 @@ Live app: https://jonokotha.vercel.app/ (checked 2026-11-16: the Bangla home pag
 
 | Layer | Tool | Evidence |
 |---|---|---|
-| AI coding agent | Claude Code (Anthropic), used in the Claude desktop app | `CLAUDE.md` and the notes under `.claude/` are in the repository; `video-script.md` scene A2 shows the Claude Code session. Commit messages carried a Claude co-author line until 9 December 2026, when the team removed those lines and rewrote the history; commit ids here are the new ones |
+| AI coding agent | Claude Code (Anthropic), used in the Claude desktop app | `CLAUDE.md` and the skills under `.claude/skills/` are in the repository; `video-script.md` scene A2 shows the Claude Code session. Commit messages carried a Claude co-author line until 9 December 2026, when the team removed those lines and rewrote the history; commit ids here are the new ones |
 | Editor / IDE | **Not yet confirmed by the team** (Claude Code ran alongside the team's editor) | not recorded in the repo |
 | Framework | Next.js 16 App Router, React 19, TypeScript, Tailwind 4 | `package.json` |
 | Database and auth | Supabase (Postgres, Row Level Security, email OTP), local stack via the Supabase CLI | `supabase/`, 94 migration files, `package.json` |
@@ -18,11 +18,11 @@ Live app: https://jonokotha.vercel.app/ (checked 2026-11-16: the Bangla home pag
 | Testing | Vitest, Testing Library, Playwright, axe-core, Lighthouse, a local-Supabase database suite (RLS, state machine, audit, API) | `package.json` scripts, `tests/`, `.github/workflows/ci.yml` |
 | CI/CD | GitHub Actions (lint, typecheck, unit, build, bundle secret scan, e2e, database suite); schedules for uptime, jobs and backup are defined but paused in favour of free alternatives | `.github/workflows/`, commit `206fd35` |
 | Design | Design tokens and primitives in code. **No Figma file was used to build it.** On 11 December 2026 a Figma file of the tokens and the home page was made from the finished code, as documentation | `docs/design-system.md`, `src/components/ui` |
-| Illustration art | Recraft (Basic plan): Recraft V4.1 Vector for the homepage scenes, cards and category tiles; Nano Banana 2.1 (Google, run inside Recraft) only for the two layout mockup images. Prompts are in the plan; the scenes are checked against a Bangladesh-accuracy list (dress, rickshaw, flag, Jatiya Sangsad) before use. Final art ships as AVIF/WebP because the traced SVGs were 100 KB to 1.6 MB each. | `docs/HOMEPAGE_REDESIGN_PLAN.md` §6, `docs/mockups/`, `public/illustrations/home/` |
+| Illustration art | Recraft (Basic plan): Recraft V4.1 Vector for the homepage scenes, cards and category tiles; Nano Banana 2.1 (Google, run inside Recraft) only for the two layout mockup images. The scenes are checked against a Bangladesh-accuracy list (dress, rickshaw, flag, Jatiya Sangsad) before use. Final art ships as AVIF/WebP because the traced SVGs were 100 KB to 1.6 MB each. | `docs/mockups/`, `public/illustrations/home/` |
 | Navbar logo art | Recraft V4.1 Vector, one prompt (street scene drawn for the deep green header, no text); the জনকথা wordmark is live text in the site heading font. Background rect removed and viewBox cropped by hand. | `public/brand/jonokotha-scene.svg`, `src/components/ui/TopNav.tsx` |
 | Desktop hero background | Recraft V4.1 Pro (raster, 3072x1536, 2:1), one detailed prompt (continuous golden-hour sky across the full width, calm empty left half for the headline, Bangladesh scene on the right). Recraft "Erase area" was used on an earlier variant; the chosen variant needed no edit beyond a warm light lift behind the copy, added with sharp so dark text keeps at least 4.7:1 contrast. The Sangsad-style building is AI-drawn and stylised, not an exact copy of the real Jatiya Sangsad. Shipped as AVIF/WebP at 1600, 2400 and 3072 px wide. | `src/components/citizen/HomeHero.tsx`, `public/illustrations/home/hero-bg-*` |
 
-Two environments built the product in parallel, one on the `frontend` branch and one on `backend`, each limited to its own folders and joined by a written API contract (`docs/WORK_SPLIT.md`, `docs/api-v1.md`, merged by pull requests #1 to #3).
+Two environments built the product in parallel, one on the `frontend` branch and one on `backend`, each limited to its own folders and joined by a written API contract (`docs/api-v1.md`, merged by pull requests #1 to #3).
 
 ## 2. MCP usage
 
@@ -95,14 +95,14 @@ The conversation history that produced the code is in the team's Claude Code ses
 
 | File | Purpose |
 |---|---|
-| `CLAUDE.md` | Instructions Claude Code loads in every session: the working rules and where the notes are |
+| `CLAUDE.md` | Instructions Claude Code loads in every session: the stack, the layout, the working rules and the checks |
 | Team notes and session memory | Notes carried between sessions, kept privately by the team (not in the repository) |
 | `specs/`, `.specify/` | A written spec, plan and task list for a feature before it is built. The second one (`specs/002-graph-helper-answers/`) was made with GitHub Spec-Kit 1.5.0 |
 | `AGENTS.md` | Project instruction file read by the coding agent. It warns that this Next.js version has breaking changes and tells the agent to read `node_modules/next/dist/docs/` first. It is re-added by `next dev`. |
 | `docs/masterplan_JONOKOTHA.md` | Product source of truth, shared by the team and the agent |
 | `docs/masterplan-coverage.md` | Section-by-section status, the agent's map of what is done |
 | `docs/backend.md`, `docs/frontend.md` | Phase plans and task lists per side |
-| `docs/WORK_SPLIT.md`, `docs/api-v1.md`, `src/lib/types.ts` | Ownership of folders and the frontend/backend contract |
+| `docs/api-v1.md`, `src/lib/types.ts` | The frontend/backend contract |
 | `docs/permission-matrix.md`, `docs/state-machine.md` | Rules the code and tests are checked against |
 | `docs/aibc/*.md` | Submission and audit documents, including this one |
 | Claude Code auto-memory (kept on the developer's machine, outside the repo) | Short notes carried between sessions: the two-environment workflow and integration order, the rule that plans cover the full masterplan, and the status of each finished phase and its open items |

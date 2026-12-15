@@ -65,7 +65,7 @@ Review every primitive and state at `/dev/ui` (bn and en side by side). The page
 
 ## Homepage redesign (Bangladesh green, Nov 2026)
 
-Plan and prompts: `docs/HOMEPAGE_REDESIGN_PLAN.md`. Branch `ui-home-redesign`.
+The homepage uses the same tokens and the illustration set in `public/illustrations/home/`.
 
 - **Tokens** (`globals.css`): `civic` is now flag green `#006a4e`; new `brand-deep` (header band, footer), `brick` / `brick-dark` (main report button on cream; never on the deep band, 2.4:1 there), `ink` (fixed dark text for light pastel surfaces in both themes), `ink-2` (body copy, 8.7:1 on cream), `cream` (page), `st-progress`, `st-done` (status accents). Each has a dark-theme value; pairs are checked in `tests/unit/contrast.test.ts`.
 - **Text colour rule:** use `text-foreground` / `text-ink-2` on the page and on `.jk-card` (they switch in the dark theme). Use `text-ink` only on surfaces that stay light in both themes (category tiles, the how-it-works panel, pastel chips).

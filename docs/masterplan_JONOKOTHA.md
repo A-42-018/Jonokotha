@@ -322,38 +322,34 @@ features and assumptions. Do not fabricate evaluation evidence. Document all
 AI usage and every collaborator's contribution. Prefer a reliable,
 well-demonstrated MVP over a broad list of incomplete features.
 
-## 2.10 Global benchmark — what Jonokotha adopts
+## 2.10 Patterns from civic-tech elsewhere: what Jonokotha adopts
 
-The team reviewed 32 civic-tech platforms from around the world (research
-sheet: *Global Civic-Tech Platforms*). No single platform combines what
-Jonokotha does: map-based problem reporting, direct communication with the
-constituency's MP office, community ideas, a human-reviewed AI core, and a
-Bangla-first, low-bandwidth design. The ideas below are adapted, not copied;
-Jonokotha builds its own product and brand.
+Civic-technology services in many countries share a small set of patterns.
+No single service combines what Jonokotha does: map-based problem reporting,
+direct communication with the constituency's MP office, community ideas, a
+human-reviewed AI core, and a Bangla-first, low-bandwidth design. The ideas
+below are adapted, not copied; Jonokotha builds its own product and brand.
+No platform is named here, and no figure about any of them is quoted.
 
-| Group | Reference platforms | Idea Jonokotha adopts | Where in this plan |
-|---|---|---|---|
-| Map-based problem reporting | FixMyStreet (UK), SeeClickFix (US), Traffy Fondue (Thailand), OneService (Singapore), Ushahidi (Kenya) | Pin, photo and track; "I have this problem too" instead of duplicate reports; routing to the responsible agency so citizens don't have to know which office handles what; alerts for a followed area | 7.4, 7.5, 7.15, 17.2 |
-| Grievance tracking | CPGRAMS (India) | Unique tracking number, satisfaction rating after resolution, formal appeal, voice/chat intake in local languages | 7.5, 8.3, 19 |
-| Citizen-to-representative | WriteToThem (UK), I Change My City "Constituency Connect" (India) | Find your MP from your area without an account; ward-level problems linked to the elected representative | 7.13 |
-| Public Q&A and accountability | Abgeordnetenwatch (Germany) | Public questions with visible answer counts and reminders to the office — shown with context, never as a ranking | 7.8, 7.9 |
-| Parliamentary transparency | TheyWorkForYou (UK), OpenParliament.ca (Canada), Mzalendo (Kenya) | MP activity from official records, with AI summaries in plain Bangla; email/SMS alerts | 4.4 |
-| Information requests | WhatDoTheyKnow (UK) | Help citizens write a Right to Information request and send it through the official channel | 4.4 |
-| Ideas and petitions | Your Priorities and Better Reykjavik (Iceland), ManaBalss (Latvia), Join (Taiwan) | Short "for / against" points instead of open comment threads; a support threshold that triggers a committed public response from the office | 7.7, 7.16 |
-| Participatory budgeting | Decidim and CONSUL Democracy (Spain/global), Ethelo (Canada), Polco (US) | Community priority ranking now; real participatory budgeting only where an office controls a real budget | 4.3, 4.4 |
-| Consensus and deliberation | Polis (US/global), vTaiwan (Taiwan), Remesh (US) | Consultations where people agree/disagree with short statements and AI shows where groups agree — no reply threads to fight in | 7.14 |
-| Consultation and AI sensemaking | Go Vocal (Belgium), Zencity (UK), EngagementHQ (Australia), Have Your Say (EU), MyGov (India) | WhatsApp/SMS intake; AI themes from citizen input; heatmaps; a published "you said, we did" report after each consultation | 4.3, 7.14, 17.2 |
-| Project monitoring | Join "monitor" module (Taiwan), I Change My City (India) | Citizens follow a project and add dated photo check-ins, labelled as citizen-submitted | 7.16 |
-| Open standards | FixMyStreet, SeeClickFix (Open311) | Open311 GeoReport v2–compatible API so other systems can exchange reports | 4.4, 13.10 |
+| Pattern | Idea Jonokotha adopts | Where in this plan |
+|---|---|---|
+| Map-based problem reporting, used in several countries | Pin, photo and track; "I have this problem too" instead of duplicate reports; routing to the responsible agency so citizens don't have to know which office handles what; alerts for a followed area | 7.4, 7.5, 7.15, 17.2 |
+| Public grievance tracking | Unique tracking number, satisfaction rating after resolution, formal appeal, voice/chat intake in local languages | 7.5, 8.3, 19 |
+| Finding and writing to your representative | Find your MP from your area without an account; ward-level problems linked to the elected representative | 7.13 |
+| Public questions to representatives | Public questions with visible answer counts and reminders to the office, shown with context, never as a ranking | 7.8, 7.9 |
+| Parliamentary transparency sites | MP activity from official records, with AI summaries in plain Bangla; email/SMS alerts | 4.4 |
+| Information-request helpers | Help citizens write a Right to Information request and send it through the official channel | 4.4 |
+| Ideas and petitions | Short "for / against" points instead of open comment threads; a support threshold that triggers a committed public response from the office | 7.7, 7.16 |
+| Participatory budgeting | Community priority ranking now; real participatory budgeting only where an office controls a real budget | 4.3, 4.4 |
+| Consensus and deliberation tools | Consultations where people agree/disagree with short statements and AI shows where groups agree, with no reply threads to fight in | 7.14 |
+| Consultation and AI sensemaking | WhatsApp/SMS intake; AI themes from citizen input; heatmaps; a published "you said, we did" report after each consultation | 4.3, 7.14, 17.2 |
+| Project monitoring | Citizens follow a project and add dated photo check-ins, labelled as citizen-submitted | 7.16 |
+| Open standards for city reports | Open311 GeoReport v2-compatible API so other systems can exchange reports | 4.4, 13.10 |
 
 **Jonokotha's difference** (for the Innovation and Business components):
 it joins reporting, MP-office case work and community ideas in one traceable
 journey, adds an AI core that does real triage and routing work under human
 review, and is built Bangla-first for low-cost phones and slow networks.
-
-Use the research sheet as background only. Re-verify any figure about these
-platforms (users, cities, laws changed) from the platform's own source before
-quoting it in a pitch.
 
 ------------------------------------------------------------------------
 

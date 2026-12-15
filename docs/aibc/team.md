@@ -6,7 +6,7 @@ Required by the submission guide: every member has a declared role, and every ro
 
 | AIBC role | Responsibilities (from the plan) | Owner (name) | Where this role's work is in the repository |
 |---|---|---|---|
-| Team Leader / Coordinator | Vision, milestones, scope decisions, submission deadlines | Not yet recorded (row 7.2) | `docs/masterplan_JONOKOTHA.md`, `docs/WORK_SPLIT.md`, `docs/aibc/signoffs.md`, `docs/aibc/submission-form.md` |
+| Team Leader / Coordinator | Vision, milestones, scope decisions, submission deadlines | Not yet recorded (row 7.2) | `docs/masterplan_JONOKOTHA.md`, `docs/aibc/signoffs.md`, `docs/aibc/submission-form.md` |
 | Business Analyst / Data Scientist | Problem, users, KPIs, data sources, AI evaluation design, business model | Not yet recorded (row 7.2) | `docs/aibc/problem.md`, `docs/aibc/impact.md`, `docs/aibc/eval-results.md`, `docs/aibc/business.md`, `docs/business/` |
 | UI/UX / Frontend Developer | Citizen and office interfaces, Bangla-first and low-bandwidth UX, accessibility | Not yet recorded (row 7.2) | `src/app/`, `src/components/`, `docs/frontend.md`, `docs/design-system.md`, `docs/aibc/screen-reader-checklist.md` |
 | Backend / Data Engineer | Database, RLS, APIs, LLM integration, RAG, deployment | Not yet recorded (row 7.2) | `supabase/migrations/`, `src/lib/`, `docs/backend.md`, `docs/aibc/ai-architecture.md` |

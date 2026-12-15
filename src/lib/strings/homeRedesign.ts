@@ -1,6 +1,6 @@
 import { pair } from "./pair";
 
-/** Homepage redesign (docs/HOMEPAGE_REDESIGN_PLAN.md §5). Wording is a draft for native-speaker review. */
+/** Homepage redesign. Wording is a draft for native-speaker review. */
 export const homeRedesign = pair(
   {
     hmHeroSub: "বলুন, লিখুন বা ছবি তুলুন। আমরা লেখা সাজিয়ে দেব, আপনি দেখে পাঠাবেন।",

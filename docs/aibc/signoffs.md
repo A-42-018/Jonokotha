@@ -8,7 +8,7 @@ This is the one list of things that **no code can do**: accounts, keys, reviews,
 - An empty row means **not done**. The pitch, the trust page and the webbook must say so plainly (see "While a row is empty" below).
 - A result is one of: `pass`, `pass with changes (say which)`, `fail (say why)`, `decided: on`, `decided: off`, `not applicable (say why)`.
 - Never put a key, token, password or personal data in this file. Write "stored in the host's secret settings" instead.
-- A webbook chip moves to Built only when the matching row here is filled (`.claude/webbook-source/README.md`).
+- A webbook chip moves to Built only when the matching row here is filled.
 
 One checklist per group (what to look at, where, what a pass looks like) lives in `docs/aibc/signoffs/`. Hand the checklist to the reviewer.
 

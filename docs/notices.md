@@ -1,6 +1,6 @@
 # Government notices and public-service features (notices track)
 
-What the track adds, how a notice travels, how to switch it on, and what has not been proven. The working notes for developers are `docs/notices-track.md`; the plan is `.claude/notices-track-plan.md`.
+What the track adds, how a notice travels, how to switch it on, and what has not been proven.
 
 **Status, said plainly.** The code is written and its unit tests pass. The database migrations 0300 to 0312 were applied to the production database on 2026-12-11; the database tests have run only in CI, and **nothing has been tried on production**. No government page has been read, no live model has been asked, and no real publisher, office or citizen has used any of it. The pages were looked at with labelled sample data from a "Sample Ministry" only.
 

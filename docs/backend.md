@@ -1,6 +1,6 @@
 # Backend implementation plan — Jonokotha (জনকথা)
 
-Owner: `backend` branch. Source of truth: `masterplan_JONOKOTHA.md` (§9 status model, §12 database, §13 API, §14 RLS, §15 notifications, §16 maps, §17 AI core, §18 security, §20 reliability, §21 testing). Frontend contract: `docs/WORK_SPLIT.md`.
+Owner: `backend` branch. Source of truth: `masterplan_JONOKOTHA.md` (§9 status model, §12 database, §13 API, §14 RLS, §15 notifications, §16 maps, §17 AI core, §18 security, §20 reliability, §21 testing). Frontend contract: `docs/api-v1.md`.
 
 Phases 0–4 follow the sprints (§24); phases 5–8 complete the whole masterplan (MVP completion, pilot, Release 1.1, Release 2). Dates are reference points, not the scope boundary. Every masterplan section is mapped in `docs/masterplan-coverage.md`.
 

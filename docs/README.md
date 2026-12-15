@@ -29,12 +29,11 @@ Every documentation folder and the main files in each. Start with the [project R
 | [`frontend.md`](frontend.md), [`design-system.md`](design-system.md) | Frontend plan; the design system in `src/components/ui` |
 | [`report-flow.md`](report-flow.md) | The report form flow |
 | [`mobile-audit.md`](mobile-audit.md) | Mobile UI audit (2026-12-12); also [`../UI_UX_AUDIT_REPORT.md`](../UI_UX_AUDIT_REPORT.md) |
-| [`HOMEPAGE_REDESIGN_PLAN.md`](HOMEPAGE_REDESIGN_PLAN.md), [`UI_UX_MASTERPLAN.md`](UI_UX_MASTERPLAN.md), [`WORK_SPLIT.md`](WORK_SPLIT.md) | Design and work-split plans |
 | [`global-readiness.md`](global-readiness.md) | What is configuration, what is tied to Bangladesh, what a second country needs |
 | [`widget.md`](widget.md) | The area widget for news sites |
 | [`video.md`](video.md) | Video reports: recording, size, upload, what was measured |
 | [`notices.md`](notices.md) | Government notices and public-service features: status, pages, how a notice travels |
-| [`notices-track.md`](notices-track.md), [`notices-track-messages.md`](notices-track-messages.md), [`notices-public-service-listings.md`](notices-public-service-listings.md), [`notices-bangla-review.md`](notices-bangla-review.md) | Notices track working notes, Bangla wording for native review |
+| [`notices-public-service-listings.md`](notices-public-service-listings.md) | The public-service listings tab: what is allowed and why it is not advertising |
 
 ## `aibc/`: AI, ethics, privacy, security, submission
 
@@ -83,7 +82,7 @@ All figures in this folder are assumptions or launch prices to test; no office p
 | [`pitch/`](pitch/README.md) | Pitch deck source (`deck.html`), PDF and images; a draft |
 | [`runbooks/`](runbooks/README.md) | 18 operational runbooks (and an index): feature flags, rate limits, scheduling, dead-letter jobs, two-step sign-in, malware scanner, notice collector, publisher onboarding, tamper-evident history, video operations, real-model run, channels launch, helper switches, demo data, area data, agency integrations, office-holder update |
 | [`performance/`](performance/2026-12-14-speed-fix.md) | The 14 December 2026 speed investigation: where the time went, what changed, numbers |
-| [`vision/`](vision/CREDITS.md) | The 3D neighbourhood page: credits (CC BY 4.0 required), build prompts, the viewer, swap scripts, screenshots |
+| [`vision/`](vision/CREDITS.md) | The 3D neighbourhood page: credits (CC BY 4.0 required), the viewer, swap scripts, screenshots |
 | [`after-final/`](after-final/README.md) | Items planned after the final (P5-1 to P5-24): phone line, payments, data products, volunteer partners and more, each with its state |
 | [`webbook/`](webbook/README.md) | A generated bilingual page listing every function and its state (Built, Partial, Planned); written on 2026-12-06 |
 | [`workbook/`](workbook/jonokotha-workbook-bn.pdf) | Bangla tester workbook (PDF) |

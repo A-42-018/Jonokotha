@@ -26,7 +26,7 @@ import { currentUser, sessionUser } from "@/lib/supabase/server";
 import type { CaseRecord } from "@/lib/types";
 
 /**
- * Home (docs/HOMEPAGE_REDESIGN_PLAN.md §4): hero with the voice-and-photo report button, three ways to take part, the area at a
+ * Home: hero with the voice-and-photo report button, three ways to take part, the area at a
  * glance, the all-time problems-solved counter, problem types, how it works, then news, ideas and the representative. Server components only (first-load JS budget).
  */
 export default async function Home({ searchParams }: PageProps<"/">) {

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Brand (homepage redesign, docs/HOMEPAGE_REDESIGN_PLAN.md §3): Bangladesh flag green, warm cream page, ink text. */
+/* Brand (homepage redesign): Bangladesh flag green, warm cream page, ink text. */
 :root { --background: #fbf6ec; --foreground: #1b2a22; }
 
 @theme inline {

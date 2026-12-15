@@ -1,4 +1,4 @@
-# Security review refresh (work packages 1 to 17)
+# Security review refresh (items 1 to 17)
 
 Date: 2026-12-07. Previous review: `docs/aibc/security-review.md` (2026-11-16, migrations 0001 to 0023). This refresh covers what was added since: routes, tables and AI routes from the 2026-12 build (migrations up to 0132). Method: code reading, grep proofs, a read-only SELECT on the live database catalog, `npm run check:bundle`. **This is a self-review. It is not an independent penetration test, and no ASVS L2 or other sign-off is claimed.**
 

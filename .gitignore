@@ -55,8 +55,9 @@ next-env.d.ts
 .next-off/
 .next-build/
 
-# local-only competitor research: never commit or push
+# local-only notes: never committed
 /.claude/research-local/
+/.claude/local/
 
 # Case-history exports read by the audit MCP server (docs/aibc/mcp-inventory.md)
 /audit-exports/
@@ -68,7 +69,7 @@ next-env.d.ts
 /agents/**/__pycache__/
 /agents/finetune/out/
 
-# Team notes and plans: local only, never committed
+# Local-only notes and plans, never committed
 /.claude/*.md
 /.claude/memory/
 /.claude/videos/
