@@ -1,5 +1,4 @@
 import Link from "next/link";
-import DemoLogin from "@/components/DemoLogin";
 import { HelpIcon } from "@/components/help/HelpParts";
 import LoginForm from "@/components/LoginForm";
 import InviteEntry from "@/components/login/InviteEntry";
@@ -7,7 +6,6 @@ import RoleDoors from "@/components/login/RoleDoors";
 import SocialLogin from "@/components/SocialLogin";
 import SessionExpired from "@/components/ui/SessionExpired";
 import State from "@/components/ui/State";
-import { demoEnabled } from "@/lib/demo";
 import { safeNext } from "@/lib/guard";
 import { dict, getLang } from "@/lib/i18n";
 import { doorFor, landingUrl } from "@/lib/landing";
@@ -85,8 +83,6 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
           {staff && <Link href="/" className="mt-3 inline-flex min-h-11 items-center justify-center text-civic underline">{t.b6StaffBack}</Link>}
         </div>
       </div>
-      {/* Temporary dev-period demo login (backend-owned, env-gated); see src/components/DemoLogin.tsx. */}
-      {demoEnabled() && <div className="mt-6"><DemoLogin bn={lang === "bn"} failed={sp.error === "demo"} /></div>}
     </div>
   );
 }

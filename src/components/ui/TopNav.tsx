@@ -6,6 +6,7 @@ import { cx, ringOnDark } from "./cx";
 import { isCurrentLink } from "./nav";
 import HeaderTools from "./HeaderTools";
 import MoreMenu from "./MoreMenu";
+import NavDemoSwitch from "./NavDemoSwitch";
 import NotificationBell from "./NotificationBell";
 import { useLang } from "./useLang";
 import { useT } from "./useT";
@@ -63,6 +64,8 @@ export default function TopNav({ isStaff, userId = null, picker, account, nav, w
           <div className={userId ? undefined : "max-sm:hidden"}><NotificationBell userId={userId} /></div>
           {/* White, not a second warm colour: the one filled red button on a page stays the main report action (hero, bottom tab bar). */}
           {!workRole && <div className="hidden shrink-0 lg:block"><Link href="/report" className={cx("inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-white px-3.5 font-semibold 2xl:px-5 text-civic hover:bg-white/90", ringOnDark)}>{t.reportCta}</Link></div>}
+          {/* Demo on/off: small, beside the language switch, from 640px. Phones get it beside the date in the home hero instead. */}
+          <div className="hidden sm:block"><NavDemoSwitch /></div>
           {/* A sliding switch between the two languages: the knob sits under the one in use. A route handler sets the cookie and redirects back, so a plain anchor is intended. */}
           <a href="/lang" className={cx("group hidden sm:inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-sm", ringOnDark)}>
             {/* The name is real text, not aria-label: the visible "বাং EN" is not part of the label, which breaks the rule that the name contains what is shown (WCAG 2.5.3). */}

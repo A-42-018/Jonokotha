@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
 import type { Category } from "@/lib/categories";
 import { BanglaToday } from "@/components/ui/AccessToolbar";
+import NavDemoSwitch from "@/components/ui/NavDemoSwitch";
 
 const ART = "/illustrations/home";
 /** Five everyday problem types shown as chips under the bar. A fixed pick, not a ranking: the label says "common", never "popular". */
@@ -14,13 +15,17 @@ const focus = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visi
  * The scene is the project team's own artwork, rasterised with a transparent sky so it sits on the light, dark and high-contrast
  * backgrounds alike (2688x728 master, 3.69:1). Phones crop it to its middle at a fixed height so the people stay a readable size.
  * The report bar is one link to /report (no fake text field): the prompt, the area and the "Report" pill are its label.
- * Server component: no client JavaScript.
+ * Server component; its only client part is the small demo switch beside the date on phones.
  */
 export default function HomeHero({ t, areaName }: { t: Dict; areaName: string }) {
   return (
     <section aria-labelledby="home-hero" className="jk-hero relative -mx-4 -mt-6 overflow-hidden sm:-mx-6 lg:-mx-8 min-[90rem]:mx-0 min-[90rem]:mt-0 min-[90rem]:rounded-3xl">
       <div className="relative z-10 mx-auto flex max-w-3xl lg:max-w-5xl flex-col items-center px-4 pt-8 text-center sm:px-6 sm:pt-12 lg:pt-16 2xl:max-w-6xl 2xl:pt-20">
-        <BanglaToday className="rounded-full border border-civic/20 bg-white/70 px-3 py-1 text-sm font-medium text-ink-2 xl:text-base" />
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <BanglaToday className="rounded-full border border-civic/20 bg-white/70 px-3 py-1 text-sm font-medium text-ink-2 xl:text-base" />
+          {/* Phones only: the header has no room for the demo switch, so it sits beside the date (the header has it from 640px). */}
+          <NavDemoSwitch variant="hero" className="sm:hidden" />
+        </div>
         <h1 id="home-hero" className="mt-4 text-balance text-[1.6rem] font-bold leading-tight text-foreground sm:text-4xl lg:text-5xl lg:leading-[1.15] 2xl:text-6xl">
           {/* On wide screens the headline is two lines, broken after its comma. */}
           {t.tagline.split(/(?<=,) /).map((part) => <span key={part} className="lg:block">{part} </span>)}
