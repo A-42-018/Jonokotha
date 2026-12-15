@@ -1,6 +1,6 @@
 # Jonokotha: instructions for Claude Code
 
-This file is loaded automatically by Claude Code. The project carries its own memory and notes, so any Claude Code account (or machine) can continue the same work.
+This file is loaded automatically by Claude Code. The team keeps its memory and notes in `.claude/` on its own machines; they are git-ignored and never committed.
 
 ## Read first, every session
 
@@ -8,7 +8,7 @@ This file is loaded automatically by Claude Code. The project carries its own me
 2. `.claude/conversation-notes.md`: running log of what the user said, word for word, with a one-line note of what was done.
 
 Rules for memory and notes:
-- Keep them **in this folder** (`.claude/`), never only in the user-profile folder, so they travel with the project.
+- Keep them **in this folder** (`.claude/`), never only in the user-profile folder. They are **local only**: `.gitignore` excludes them, so never commit, push or publish them, and never link to them from tracked files. Copy them by hand to another machine if needed.
 - Append every new user message to `.claude/conversation-notes.md` (newest at the bottom) with a one-line outcome.
 - When a decision is made or a task changes state, update `.claude/memory/project-backlog.md` the same turn.
 - Do not put secrets, passwords, API keys or the user's personal details in these files.

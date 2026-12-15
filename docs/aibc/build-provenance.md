@@ -86,7 +86,7 @@ Measured quality exists only for `intake@v1` drafting (category accuracy 96.6%, 
 ### 4.2 Build prompts (used to build the app)
 
 The conversation history that produced the code is in the team's Claude Code sessions, not in the repo. **Not yet confirmed by the team:** a one-line list of the other prompts that mattered, each with what it produced (commit or file). Prompts evidenced in the repo, listed truthfully:
-- The project lead's instructions from 6 December 2026 on, word for word, each with a one-line note of what was done (`.claude/conversation-notes.md`).
+- The project lead's instructions from 6 December 2026 on, word for word, each with a one-line note of what was done (kept privately by the team, not in the repository).
 - The masterplan's own build prompt (masterplan §31).
 - The instruction to plan the whole masterplan across Phases 0 to 8 rather than only the competition scope (result: `docs/masterplan-coverage.md`, commits `9802550`, `311514f`).
 - The phase-by-phase frontend and backend plan requests (commits `d195a2d`, `3057ca0`).
@@ -96,7 +96,7 @@ The conversation history that produced the code is in the team's Claude Code ses
 | File | Purpose |
 |---|---|
 | `CLAUDE.md` | Instructions Claude Code loads in every session: the working rules and where the notes are |
-| `.claude/memory/`, `.claude/conversation-notes.md` | Notes carried between sessions, kept in the repository |
+| Team notes and session memory | Notes carried between sessions, kept privately by the team (not in the repository) |
 | `specs/`, `.specify/` | A written spec, plan and task list for a feature before it is built. The second one (`specs/002-graph-helper-answers/`) was made with GitHub Spec-Kit 1.5.0 |
 | `AGENTS.md` | Project instruction file read by the coding agent. It warns that this Next.js version has breaking changes and tells the agent to read `node_modules/next/dist/docs/` first. It is re-added by `next dev`. |
 | `docs/masterplan_JONOKOTHA.md` | Product source of truth, shared by the team and the agent |

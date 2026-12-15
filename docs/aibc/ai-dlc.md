@@ -18,7 +18,7 @@ What really happens, with where to see it. The longer history of the first phase
 | File | Purpose |
 |---|---|
 | `CLAUDE.md`, `AGENTS.md` | Standing rules: what it must never do, and that this framework version differs from what it knows |
-| `.claude/memory/` | Short notes carried between sessions: decisions and the state of each task |
+| Team notes (kept privately, outside the repository) | Short notes carried between sessions: decisions and the state of each task |
 
 Reusable instructions ("skills") for finishing a change, changing the database and checking a page are written in [`skills/`](skills/README.md). They were installed in `.claude/skills/` on 11 December 2026. **First use, 11 December 2026:** the coordinating session loaded `finish-a-change` with Claude Code's Skill tool and followed it: ran the type check, lint and unit tests (1952 passed, 2 skipped), updated the plan row and the backlog, and committed only its own files. The other two skills have not been used yet.
 

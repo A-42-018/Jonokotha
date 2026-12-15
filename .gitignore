@@ -67,3 +67,9 @@ next-env.d.ts
 /agents/**/.venv/
 /agents/**/__pycache__/
 /agents/finetune/out/
+
+# Team notes and plans: local only, never committed
+/.claude/*.md
+/.claude/memory/
+/.claude/videos/
+/.claude/worktrees/

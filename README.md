@@ -786,7 +786,7 @@ A speed investigation on 14 December 2026 ([`docs/performance/2026-12-14-speed-f
 
 - **Code:** fewer and overlapping database trips (token checked locally on reads, reads started together, report submit answers before the AI summary). Measured on a local database with a 200 ms round trip added: signed-in home page about 1,137 ms to about 271 ms, report submit about 2,436 ms to about 1,112 ms, area page about 691 ms to about 265 ms. These are a model of the code's cost, **not** measurements on the real Vercel and Supabase.
 - **Region:** the largest gain is putting the function region next to the database, in Sydney. The owner has made that change. It is a Vercel project setting, not code, so [`vercel.json`](vercel.json) does not pin a region and this repository cannot show it; the speed note recommends it and gives the steps.
-- **Budget:** a **150 KB first-load** JavaScript budget (gzip) is checked by a test ([`tests/e2e/perf.spec.ts`](tests/e2e/perf.spec.ts)); after lazy loading, the home page measured 148.2 KB on 14 December 2026 (it was 155.2 KB before; recorded in [`.claude/conversation-notes.md`](.claude/conversation-notes.md)).
+- **Budget:** a **150 KB first-load** JavaScript budget (gzip) is checked by a test ([`tests/e2e/perf.spec.ts`](tests/e2e/perf.spec.ts)); after lazy loading, the home page measured 148.2 KB on 14 December 2026 (it was 155.2 KB before).
 
 ## Quality and CI
 
@@ -905,7 +905,7 @@ Everything else (error tracking, alert webhook, CSP mode, speech for the helper,
 | [`public`](public) | Icons, illustrations, demo images, service worker |
 | [`.github/workflows`](.github/workflows) | The seven workflows above |
 | `vercel.json` | Scheduled calls (maintenance, jobs, notifications, daily fingerprint) |
-| [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md), `.claude/` | Rules and memory for AI coding agents working in this repository |
+| [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md), [`.claude/skills`](.claude/skills) | Rules and skills for AI coding agents working in this repository |
 | [`UI_UX_AUDIT_REPORT.md`](UI_UX_AUDIT_REPORT.md) | UI and UX audit |
 
 ### Documentation map
