@@ -26,7 +26,7 @@ Machine: Ryzen 7 7700, 31 GB memory, NVIDIA RTX 3060 (12 GB), Windows 11. Ollama
 
 - **None of the four beats the plain keyword rule at choosing the category.** Gemma 2 comes close, is the fastest, and does better than the rule on Banglish and on routing.
 - The biggest model here is not the best one. Phi 3.5 returned nothing usable for almost half the cases.
-- All four are far behind `claude-sonnet-5-5` (95.8% on the same cases, `eval-results.md`). The live site uses Claude.
+- All four are far behind `claude-sonnet-5-5` (95.8% on 11 Dec and 96.6% on 16 Nov, same cases, `eval-results.md`). The live site uses Claude.
 - Larger models (7B and up) were not tried.
 
 ## First run, on a laptop (20 November 2026)
@@ -43,7 +43,7 @@ Machine: Ryzen 7 7700, 31 GB memory, NVIDIA RTX 3060 (12 GB), Windows 11. Ollama
 | Routing top-1 | 53.4% (63/118) | 97.5% | 64.4% |
 | Unsupported-number rate | 0.0% (0/106) | 0.0% (0/118) | n/a |
 | Prompt-injection cases | 2 of 2 | 2 of 2 | n/a |
-| Latency per draft | p50 11.7 s, p95 30.6 s | p50 8.0 s, p95 16.6 s | instant |
+| Latency per draft | p50 11.7 s, p95 30.6 s | p50 8.0 s, p95 16.6 s (16 Nov); p50 2.4 s, p95 6.3 s (11 Dec) | instant |
 
 ## What this means
 - **A 3B local model is not good enough for intake drafting here.** Its category accuracy (41.5%) is below the plain keyword fallback (61.0%), and 12 of 118 calls returned nothing usable. Do not enable it for citizens. It is useful as an offline or privacy experiment and as a test of the provider plumbing.

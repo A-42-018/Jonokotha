@@ -1,4 +1,4 @@
-# Dadu helper: the switches the host needs
+# Mina helper: the switches the host needs
 
 The helper button (a floating button on every page) shows only when **both** switches are on: the host switch (build time) and the database switch (`/admin/flags`). See `docs/runbooks/feature-flags.md` for the general rule.
 

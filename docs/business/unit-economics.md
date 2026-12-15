@@ -19,7 +19,7 @@ Prices per million tokens, input / output: Sonnet 5.5 USD 2 / 10, Opus 5.5 USD 4
 
 **Planning figure: BDT 5 per report** (Sonnet 5.5 plus about 15% for retries and other small calls).
 
-Which model: our measured intake accuracy is for Sonnet 5.5 (96.6% on 118 invented cases, `docs/aibc/eval-results.md`). The code's default model, if the server sets none, is Opus 5.5, so the server setting `ANTHROPIC_MODEL` decides which column applies. A small local model was tried and was not good enough (`docs/aibc/local-llm.md`).
+Which model: our measured intake accuracy is for Sonnet 5.5 (96.6% on 16 Nov and 95.8% on 11 Dec, 118 invented cases, `docs/aibc/eval-results.md`). The code's default model, if the server sets none, is Opus 5.5, so the server setting `ANTHROPIC_MODEL` decides which column applies. A small local model was tried and was not good enough (`docs/aibc/local-llm.md`).
 
 Cost per report has **not** been measured: the evaluation run did not have the price settings. To measure it, set `AI_PRICE_IN_PER_MTOK` and `AI_PRICE_OUT_PER_MTOK` on the server.
 

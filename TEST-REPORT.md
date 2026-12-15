@@ -1,5 +1,7 @@
 # Jonokotha: Test Report
 
+> **Historical report, 12 December 2026. Not the current state (note added 15 December 2026).** It describes code at commit `489c323`, including a failing unit-test run (2 failed, 2041 passed) and an open privacy finding (B2). It has not been re-run. The current test figures and their dates are in the README section [Quality and CI](README.md#quality-and-ci); whether B2 is fixed is not recorded here.
+
 **This report describes a privacy problem that is not fixed yet (B2). It was pushed on its own branch, `test-report/2026-12-12`, of the private repository, at the owner's request. Do not copy it anywhere public, and merge it into `main` only if you want it kept there.**
 
 | | |

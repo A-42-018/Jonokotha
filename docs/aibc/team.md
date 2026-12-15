@@ -1,23 +1,23 @@
-# Team roles (TEMPLATE: the team must fill this in)
+# Team roles
 
-**Nothing in this file has been filled by anyone but the team.** Required by the submission guide: every member has a declared role, and every role is owned by a named member (masterplan §23.1). Teams have 3 to 5 members; one person may hold more than one role.
+Required by the submission guide: every member has a declared role, and every role is owned by a named member (masterplan §23.1). Teams have 3 to 5 members; one person may hold more than one role.
 
-| AIBC role | Responsibilities (from the plan) | Owner (name) | Evidence of their work (files, commits, documents) |
+**Status (15 December 2026): the names of the role owners are not yet recorded in this file.** Who holds each role is a fact only the team can give, so nobody else writes a name here. Until the team adds them, the plain line from `docs/aibc/signoffs.md` (group 7) applies: "Team, collaborator, statistics and interview evidence are not in this submission yet." The sign-off row is `7.2`.
+
+| AIBC role | Responsibilities (from the plan) | Owner (name) | Where this role's work is in the repository |
 |---|---|---|---|
-| Team Leader / Coordinator | Vision, milestones, scope decisions, submission deadlines | TODO | TODO |
-| Business Analyst / Data Scientist | Problem, users, KPIs, data sources, AI evaluation design, business model | TODO | TODO |
-| UI/UX / Frontend Developer | Citizen and office interfaces, Bangla-first and low-bandwidth UX, accessibility | TODO | TODO |
-| Backend / Data Engineer | Database, RLS, APIs, LLM integration, RAG, deployment | TODO | TODO |
-| Presentation / Communication Lead | Video, demo script, documentation, pitch, Q&A preparation | TODO | TODO |
+| Team Leader / Coordinator | Vision, milestones, scope decisions, submission deadlines | Not yet recorded (row 7.2) | `docs/masterplan_JONOKOTHA.md`, `docs/WORK_SPLIT.md`, `docs/aibc/signoffs.md`, `docs/aibc/submission-form.md` |
+| Business Analyst / Data Scientist | Problem, users, KPIs, data sources, AI evaluation design, business model | Not yet recorded (row 7.2) | `docs/aibc/problem.md`, `docs/aibc/impact.md`, `docs/aibc/eval-results.md`, `docs/aibc/business.md`, `docs/business/` |
+| UI/UX / Frontend Developer | Citizen and office interfaces, Bangla-first and low-bandwidth UX, accessibility | Not yet recorded (row 7.2) | `src/app/`, `src/components/`, `docs/frontend.md`, `docs/design-system.md`, `docs/aibc/screen-reader-checklist.md` |
+| Backend / Data Engineer | Database, RLS, APIs, LLM integration, RAG, deployment | Not yet recorded (row 7.2) | `supabase/migrations/`, `src/lib/`, `docs/backend.md`, `docs/aibc/ai-architecture.md` |
+| Presentation / Communication Lead | Video, demo script, documentation, pitch, Q&A preparation | Not yet recorded (row 7.2) | `docs/aibc/video-script.md`, `docs/aibc/demo-kit/`, `docs/aibc/rehearsal.md`, `docs/pitch/` |
+
+Much of the code and many of the documents in those places were written with an AI coding agent under the team's direction; `docs/aibc/ai-usage.md` says which tools and how the work was checked. The two files must stay consistent.
 
 ## Members
 
-| Name | Institution | Role(s) | Contact (only what you want to publish) |
+Not yet recorded. The team adds one row per member (name, institution, role or roles, and only the contact details they want published), lists each member once, and says who built which part. Advisors and mentors are not members: they go in `collaborators.md`.
+
+| Name | Institution | Role(s) | Contact (only what the member wants published) |
 |---|---|---|---|
-| TODO | TODO | TODO | TODO |
-
-## Notes for the team
-
-- TODO: confirm the number of members and that each is listed once.
-- TODO: say who built which part, honestly. If a part was built mostly with AI tools, `docs/aibc/ai-usage.md` says so; keep the two files consistent.
-- Do not add a name that is not a member of the team. Advisors and mentors go in `collaborators.md`, not here.
+| Not yet recorded | | | |

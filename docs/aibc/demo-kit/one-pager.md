@@ -8,7 +8,7 @@
 
 **What is built (screens you can open).** Report form, case status page, office queue and case workspace, ideas, polls, consultations, area view, public measures (`/metrics`), technical evidence page (`/docs`).
 
-**Measured, with limits** (`docs/aibc/eval-results.md`, 118 invented cases, one run): intake category accuracy 96.6% (114/118) against 61.0% for the keyword fallback; routing top-1 97.5% (115/118) against 64.4%; 0 of 118 drafts with an unsupported number; personal-detail removal found 10 of 10 planted items with 0 false alarms on 110 clean cases. Not measured: Bangla reviewer scores for replies, speech accuracy, anything about real citizens.
+**Measured, with limits** (`docs/aibc/eval-results.md`, 118 invented cases, one run each on 16 Nov and 11 Dec): intake category accuracy 96.6% (114/118) and 95.8% (113/118) against 61.0% for the keyword fallback; routing top-1 97.5% (115/118) against 64.4%; 0 of 118 drafts with an unsupported number; personal-detail removal found 10 of 10 planted items with 0 false alarms on 110 clean cases. Not measured: Bangla reviewer scores for replies, speech accuracy, anything about real citizens.
 
 **Safety by design.** The database decides: row-level security on every table, audited state changes, no business logic in route handlers (`docs/architecture.md`, `docs/security.md`). AI output is a suggestion, never a decision (`docs/aibc/ethics.md`).
 

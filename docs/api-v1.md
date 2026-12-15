@@ -585,7 +585,7 @@ Base `/api/v1/open311/v2/`, `.json` or `.xml` on every path: `discovery`, `servi
 ### Frontend handoff for Phase 8 (backend cannot do these)
 Screens for each section; the labels "assisted report", "verified source", "advisory until the office's pledge is recorded", "self-reported date"; the volunteer conduct and consent screens and the printed consent sheet (texts are drafts); the open-data page with licence and attribution; the MP-record cards (no numbers, no sorting by performance); a kiosk mode (large text, auto-clear after a report) if kiosks are used.
 
-## Dadu (জমির দাদু)
+## Mina (মিনা)
 
 | Route | Auth | Limit | Flag | Notes |
 |---|---|---|---|---|

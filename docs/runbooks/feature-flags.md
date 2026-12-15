@@ -35,7 +35,7 @@ Run on a developer machine with every host switch on, against the live database,
 | Area events (office) | `/office/events` | `AREA_EVENTS` | `area_events` | off | Said "could not load" with a retry button. **Fixed**: now says not switched on |
 | WhatsApp and SMS | `/help/channels`, `/settings` | `CHANNELS` | `whatsapp_intake`, `sms_intake`, `sms_verification` | off | Says coming soon. Also needs the provider accounts |
 | Publisher | `/publish` | `PUBLISHER` | `gov_publishers` | off | Only the signed-out page was seen (asks to sign in) |
-| Dadu helper | every page | `DADU`, `DADU_AI`, `DADU_VOICE` | `helper`, `helper_ai`, `helper_speech` | off | No page errors with the host switch on; the helper itself was not used |
+| Mina helper | every page | `DADU`, `DADU_AI`, `DADU_VOICE` | `helper`, `helper_ai`, `helper_speech` | off | No page errors with the host switch on; the helper itself was not used |
 | Read aloud | issue pages | `READ_ALOUD` | `read_aloud` | off | Not tried |
 | AI priority sort | `/office` queue | `AI_SORT` | `ai_priority_sort` (migration 0317) | not applied | Not tried live. Seen with the demo sample only |
 

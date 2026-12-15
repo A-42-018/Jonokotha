@@ -4,7 +4,7 @@
 
 **The need.** Local complaints travel by phone and personal contact. They get lost, duplicated or sent to the wrong agency, and the citizen rarely learns what happened. *[Team to add one sourced figure.]*
 
-**What exists today.** A working product with sample data: reporting in Bangla, English and Banglish; an office queue with AI help; public follow-up with before and after photos; privacy controls enforced by the database; reporting through volunteers for people without a smartphone. On 118 invented test cases the AI picked the right category 96.6% of the time.
+**What exists today.** A working product with sample data: reporting in Bangla, English and Banglish; an office queue with AI help; public follow-up with before and after photos; privacy controls enforced by the database; reporting through volunteers for people without a smartphone. On 118 invented test cases the AI picked the right category 96.6% of the time in one run (16 Nov) and 95.8% in another (11 Dec).
 
 **What does not exist yet.** No office has used it with real citizens. No legal review, no independent security test, no registered organisation, no measured impact.
 

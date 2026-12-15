@@ -23,7 +23,7 @@ Short, current summary for the team. Detailed checklist and findings: `docs/aibc
 | Location | A coordinate change that would move jurisdiction is held for review; the guard that makes reports immutable opens only inside the reviewed move. |
 
 ## Known limits (honest list)
-- Per-IP rate limits are in memory per instance. A shared limiter is still open (see the security review).
+- Per-IP rate limits are in memory per instance. A shared limiter is built (migration `0148`, `rate-limit-shared.ts`) but not yet applied to the live database, so until it is, limits are counted per server instance.
 - No independent penetration test has happened. Phase 6 owns the pen-test plan.
 - MFA enforcement is off until TOTP enrolment exists in the UI.
 - The malware scanner is a hook; none is configured, so uploads are re-encoded (photos) or type-checked (video) but not scanned.

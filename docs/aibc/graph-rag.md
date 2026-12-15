@@ -64,7 +64,7 @@ This shows the loader and the Cypher query work. It does not make routing any be
 
 Added 11 December 2026. Spec: `specs/002-graph-helper-answers/`. Code: `src/lib/helper/offices.ts`, used by `src/lib/ai/helper.ts`.
 
-When a question reaches the model behind Dadu, the site's helper, the question (personal details already removed) is walked through the graph. If a word leads to an office, one more entry is added to what the model must answer from: the word, the office, the date the directory was checked, and that it covers **Dhaka only**. If no word matches, nothing is added. No database query and no Neo4j server is involved at run time; the graph is small enough to build in memory.
+When a question reaches the model behind Mina, the site's helper, the question (personal details already removed) is walked through the graph. If a word leads to an office, one more entry is added to what the model must answer from: the word, the office, the date the directory was checked, and that it covers **Dhaka only**. If no word matches, nothing is added. No database query and no Neo4j server is involved at run time; the graph is small enough to build in memory.
 
 Measured on the 24 "who deals with this?" questions, each answered twice by `claude-sonnet-5-5`, without the entry and with it:
 

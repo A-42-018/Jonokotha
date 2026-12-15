@@ -21,7 +21,7 @@ Slides: `docs/pitch/jonokotha-pitch-deck.pdf` (draft; fill its highlighted boxes
 | 1:45 | `/issue/JKD-2026-0103` | "রেফারেন্স পাওয়া গেল। প্রতিটি ধাপ সময়সহ দেখা যায়, নাম বা ফোন নেই।" | A reference; each step with a time; no name or phone. |
 | 2:15 | `/area` (or `/themes`) | Show the area reports with the map, or the AI themes page: each theme links to its sources and staff approve first. | Public view of area reports; themes are drafted by AI, approved by staff. |
 | 2:45 | `/office` (demo sign-in, staff) | "অফিস সাজানো সারি দেখে। সহকারী সারাংশ ও উত্তরের খসড়া দেয়; কর্মী সম্পাদনা করে সিদ্ধান্ত নেয়।" Open one case; show the summary and reply draft; edit one word. | Office sees a sorted queue; the copilot drafts; staff edit and decide. |
-| 3:45 | `/docs` | "১১৮টি বানানো পরীক্ষায় বিভাগ ঠিক হয়েছে ৯৬.৬%, শুধু শব্দ মেলানোয় ৬১%। এগুলো একজনের লেখা কাল্পনিক উদাহরণ, বাস্তব নাগরিক নয়।" Scroll to "not measured". | 96.6% against 61.0% on 118 invented cases from one author (`eval-results.md`). Say that these are not real citizens. |
+| 3:45 | `/docs` | "১১৮টি বানানো পরীক্ষায় বিভাগ ঠিক হয়েছে ৯৬.৬% (দ্বিতীয় বার ৯৫.৮%), শুধু শব্দ মেলানোয় ৬১%। এগুলো একজনের লেখা কাল্পনিক উদাহরণ, বাস্তব নাগরিক নয়।" Scroll to "not measured". | 96.6% (16 Nov) and 95.8% (11 Dec) against 61.0% on 118 invented cases from one author (`eval-results.md`). Say that these are not real citizens. |
 | 4:30 | `/demo` or `/metrics` | "সত্যিকারের পাইলট অফিস এখনও নেই। সেটাই পরের ধাপ।" | No pilot office yet; that is the next step. |
 | 5:00 | stop | Questions: use `demo-kit/qa.md`. If a number is not in `eval-results.md`, say "not measured". | |
 

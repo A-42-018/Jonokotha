@@ -181,7 +181,7 @@ What this does **not** show: any page that reads the database, any signed-in rou
 | Restore drill (`docs/aibc/restore-drill.md`) | Needs a scratch database; not repeated |
 | Load test with a seeded database, database-backed and signed-in routes (the local run above used no database) | Needs a throw-away Supabase; load must never be aimed at the live project |
 | Playwright end-to-end suite | Needs a browser setup and a seeded local database |
-| Golden path with each switch group on and off (r11, r2, Dadu, channels, MFA enforcement) | Needs a throw-away environment where switches can be flipped and data written |
+| Golden path with each switch group on and off (r11, r2, Mina, channels, MFA enforcement) | Needs a throw-away environment where switches can be flipped and data written |
 | Real phones: matrix of cheap Android and iPhone, slow network | Needs devices and people |
 | Real screen reader pass (TalkBack, VoiceOver, NVDA) | Needs a person; `docs/aibc/screen-reader-checklist.md` |
 | Bangla conjunct letters on an old Android | Needs the device |

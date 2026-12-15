@@ -8,7 +8,7 @@ Required by the submission guide (masterplan §2.4). Every statement below point
 |---|---|---|
 | Application | One Next.js 16 application (a modular monolith), stateless route handlers | `docs/architecture.md` (decision and domain module map) |
 | Hosting | Vercel (the staging deployment is currently **paused**; the address judges will use is not yet confirmed by the team) | `vercel.json`, `docs/backend-setup.md` |
-| Data | Supabase Postgres with row-level security, Auth, Storage, Realtime; pgvector with HNSW for retrieval | `supabase/migrations/` (48 files), `docs/aibc/build-provenance.md` §6 |
+| Data | Supabase Postgres with row-level security, Auth, Storage, Realtime; pgvector with HNSW for retrieval | `supabase/migrations/` (103 files), `docs/aibc/build-provenance.md` §6 |
 | Region | Current project region is Sydney (no Bangladesh region exists); the residency trade-off is documented, not yet decided by counsel | `docs/aibc/data-sovereignty.md`, `docs/aibc/pilot/governance.md` |
 | Background work | A single scheduled job runner with `skip locked` claims (safe to run in parallel), retries with backoff, dead letters | `docs/architecture.md`, `docs/runbooks/scheduling.md`, `docs/runbooks/jobs-dead-letters.md` |
 | Delivery | GitHub Actions for checks, migrations, backup, uptime and scheduled calls (the frequent schedules are off by a cost switch) | `.github/workflows/`, `docs/runbooks/scheduling.md` |

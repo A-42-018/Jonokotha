@@ -349,7 +349,7 @@ Full requirement map: `docs/masterplan-coverage.md`. Items below were in the mas
 
 Every endpoint also states: public or private, audit event, rate limit, and the §22 definition string if it returns a public metric. Every new AI feature adds eval cases in Bangla and English and a manual fallback test.
 
-## Dadu (জমির দাদু), the helper character
+## Mina (মিনা), the helper character
 
 Migration `0090_helper_agent.sql`: adds `'helper'` to `ai_runs_agent_check` (last redefined in 0015) and seeds three flags, all off: `helper` (the chat route), `helper_ai` (the model layer), `helper_speech` (the server voice).
 

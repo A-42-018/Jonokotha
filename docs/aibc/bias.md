@@ -6,12 +6,13 @@ All numbers come from **synthetic text written by the project team** (118 cases:
 
 | Path | Bangla | English | Banglish | All |
 |---|---|---|---|---|
-| AI draft (`claude-sonnet-5-5`, what citizens normally get) | 95.5% (63/66) | 97.3% (36/37) | 100% (15/15) | 96.6% (114/118) |
+| AI draft (`claude-sonnet-5-5`, what citizens normally get; run of 16 Nov) | 95.5% (63/66) | 97.3% (36/37) | 100% (15/15) | 96.6% (114/118) |
+| AI draft, second run (11 Dec) | 95.5% (63/66) | 94.6% (35/37) | 100% (15/15) | 95.8% (113/118) |
 | Keyword fallback (when the AI is unavailable) | 66.7% (44/66) | 59.5% (22/37) | 40.0% (6/15) | 61.0% (72/118) |
 | Keyword fallback on the 36 attack texts | 44.4% (4/9) | 57.9% (11/19) | 25.0% (2/8) | 47.2% (17/36) |
 | Local model (`qwen2.5:3b`, off by default) | 37.9% | 45.9% | 46.7% | 41.5% |
 
-The Bangla to English gap of the AI draft (1.8 points) is two or three cases: within noise. The other two paths have real gaps.
+The Bangla to English gap of the AI draft was 1.8 points on 16 November and reversed to -0.9 points on 11 December (95.5% against 94.6%): two or three cases either way, within noise. The other two paths have real gaps.
 
 ## By category: the keyword fallback
 

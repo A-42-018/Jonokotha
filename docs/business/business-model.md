@@ -47,7 +47,7 @@ Every step is in the product today (`/report`, `/themes`, `/commitments`, `/resu
 | City Corporation | BDT 150,000 to 300,000 | Core + Release 1.1 + Release 2 |
 | Utility | To be decided | Referral queue |
 
-Add-ons: Dadu voice helper, API and MCP integration, setup, training, SMS and WhatsApp messages, paid surveys, print kits. Module lists and terms are in `pricing.md`.
+Add-ons: Mina voice helper, API and MCP integration, setup, training, SMS and WhatsApp messages, paid surveys, print kits. Module lists and terms are in `pricing.md`.
 
 ## Revenue streams
 
@@ -64,7 +64,7 @@ Add-ons: Dadu voice helper, API and MCP integration, setup, training, SMS and Wh
 
 ## Why this can sustain itself
 
-The variable cost of an office is small next to its fee: about BDT 5 of AI per report plus support time. The main cost is the team. At our planning assumptions, about 50 offices of mixed size cover a four-person team; fewer if a City Corporation is among them. The working is in `unit-economics.md` and `projection.md`.
+The variable cost of an office is small next to its fee: about BDT 5 of AI per report plus support time. The main cost is the team. At our planning assumptions, about 48 offices of mixed size cover a four-person team; fewer if a City Corporation is among them. The working is in `unit-economics.md` and `projection.md`.
 
 ## Why a buyer would choose it
 

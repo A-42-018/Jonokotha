@@ -22,7 +22,7 @@ The items planned for after Congress Day (P5-1 to P5-24). "Built" means the code
 | P5-16 | Payments through local rails | [Licensing notes](payments.md). Nothing built, on purpose |
 | P5-17 | Volunteer-assisted reporting | Already built; [partner guide](volunteer-partners.md). Needs an NGO partner |
 | P5-18 | PostGIS index | Migration 0163 written. The PostGIS part has not been run |
-| P5-19 | Dadu voice roll-out | [Test with users first](dadu-voice-test.md) |
+| P5-19 | Mina voice roll-out | [Test with users first](dadu-voice-test.md) |
 | P5-20 | Area widget for news sites | Built ([how to embed](../widget.md)) |
 | P5-21 | Upsell and expansion | Team |
 | P5-22 | Older roadmap leftovers | Not built. The app still says "not switched on" for: appeals review, files on office updates and on ideas, how many people are affected (office view), a "still happening" button, area correction requests, and per-office reply targets and categories. Live notification updates are also still planned |

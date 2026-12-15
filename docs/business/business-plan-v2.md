@@ -29,7 +29,7 @@ Residents who use only a phone and only Bangla struggle with formal complaint ro
 - **Core:** reporting by text, voice or photo; emergency words show the 999 notice; public status timeline; "I have this problem too"; approximate area map; ask your MP; office queue with reply-time goals and an audited status flow; AI summary, reply draft, duplicate and routing suggestions; agency liaison portal; results page with before and after photos.
 - **Release 1.1 (built, behind switches):** consultations, community priorities, surveys, commitments.
 - **Release 2 (built, behind switches):** participatory budgeting, budget and project trackers, open data, right-to-information requests, MP records, assisted reporting, regional administration.
-- **Add-ons:** the Dadu voice helper; API and MCP integration.
+- **Add-ons:** the Mina voice helper; API and MCP integration.
 
 The product we lead with is **Needs-to-Proof**: AI finds what an area needs (with the reports behind it), the office commits and acts, photos prove it.
 
@@ -59,7 +59,7 @@ Launch prices, to test. Extra income: setup, training, SMS and WhatsApp per mess
 
 ## 6. What an office costs us
 
-About BDT 5 of AI per report, plus support time. At our assumptions the plans leave 40% (Union) to 70% (City Corporation) after direct cost. About 50 offices of mixed size cover a four-person team.
+About BDT 5 of AI per report, plus support time. At our assumptions the plans leave 40% (Union) to 70% (City Corporation) after direct cost. About 48 offices of mixed size cover a four-person team.
 
 ## 7. Three years (assumptions)
 
@@ -76,9 +76,9 @@ Subscriptions alone do not cover the team within three years. The gap, about BDT
 - Next.js 16 and React 19 on Supabase (Postgres, sign-in, storage, vector search), with server-side Claude. Live updates currently refresh once a minute; instant updates are planned.
 - Row-level security on the database tables, append-only audit log, tamper-evident case history. Phone numbers, emails and ID numbers are removed before any AI call. Photo location data is stripped. Exact coordinates are not published.
 - Two-step sign-in with recovery codes is built; it is not yet enforced.
-- Quality checks: 82 database migrations, 206 unit test files, browser and accessibility tests, a secret scan of the built app and an AI evaluation gate.
+- Quality checks: 103 database migrations, 281 unit test files, browser and accessibility tests, a secret scan of the built app and an AI evaluation gate.
 - A demo that needs no database, at `/demo`.
-- AI accuracy so far: 96.6% correct category on 118 invented test cases, against 61.0% for keywords. Invented cases from one author, not real citizens.
+- AI accuracy so far: 96.6% (16 Nov) and 95.8% (11 Dec) correct category on 118 invented test cases, two single runs, against 61.0% for keywords. Invented cases from one author, not real citizens.
 
 ## 9. Plan
 

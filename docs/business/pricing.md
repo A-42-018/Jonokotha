@@ -23,7 +23,7 @@ USD is shown at BDT 125 = USD 1 (market rate about 124 to 126 in early December 
 | **Core:** citizen reporting (typing, voice, photo), public status timeline, office queue with reply-time goals, AI draft, summary and reply help, duplicate and routing suggestions, agency referrals, Ask the office, announcements, results page | Yes | Yes | Yes | Yes |
 | **Release 1.1:** consultations, community priorities, surveys, commitments with evidence | | Yes | Yes | Yes |
 | **Release 2:** participatory budgeting, public budget and projects, open data, right-to-information requests, MP records, assisted reporting by volunteers, regional administration | | | Yes | Yes |
-| **Add-on:** Dadu voice helper | Add-on | Add-on | Add-on | Add-on |
+| **Add-on:** Mina voice helper | Add-on | Add-on | Add-on | Add-on |
 | **Add-on:** API and MCP integration | Add-on | Add-on | Add-on | Add-on |
 
 Safety features are never a paid extra: emergency detection and the 999 notice, privacy controls, data export and deletion, accessibility.
@@ -39,7 +39,7 @@ Safety features are never a paid extra: emergency detection and the 999 notice, 
 | Paid survey | Per survey | To be decided |
 | Print kit (QR posters, area report cards) | Per kit | To be decided |
 | API or MCP integration | Setup plus monthly | To be decided |
-| Dadu voice helper | Monthly | To be decided |
+| Mina voice helper | Monthly | To be decided |
 
 ## Terms we propose
 

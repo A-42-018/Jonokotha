@@ -11,7 +11,9 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
 
-[বাংলা README](README.bn.md) · Live site: **coming soon** (a public address will be added here) · [Try the demo](#try-it-in-two-minutes) · [Documentation index](docs/README.md)
+[বাংলা README](README.bn.md) · Live site: <https://jonokotha.vercel.app> · [Try the demo](https://jonokotha.vercel.app/demo) · [Documentation index](docs/README.md)
+
+**Judges: start here →** [`JUDGES.md`](JUDGES.md)
 
 </div>
 
@@ -27,9 +29,9 @@ Jonokotha is a Bangla-first, mobile-first web app (installable, like an app) whe
 
 | I am... | Go to |
 |---|---|
-| A **citizen** or someone curious | [Try the demo](#try-it-in-two-minutes) · [What it does](#what-it-does) · [Bangla README](README.bn.md) |
+| A **citizen** or someone curious | [Try the demo](#try-it-in-two-minutes) · [Videos](#videos) · [What it does](#what-it-does) · [Bangla README](README.bn.md) |
 | An **MP office or local office** | [Features for offices](#what-it-does) · [Business model and plan](#business-model-and-plan) · [`/for-offices` page](src/app/for-offices/page.tsx) |
-| A **judge** | [AI in Jonokotha](#ai-in-jonokotha) · [Business model and plan](#business-model-and-plan) · [How it works (technical)](#how-it-works-technical) · [Status and known limits](#status-and-known-limits) |
+| A **judge** | [`JUDGES.md`](JUDGES.md) · [Videos](#videos) · [AI in Jonokotha](#ai-in-jonokotha) · [Business model and plan](#business-model-and-plan) · [How it works (technical)](#how-it-works-technical) · [Status and known limits](#status-and-known-limits) |
 | A **developer** | [Run it locally](#run-it-locally) · [Repository map](#repository-map) · [Quality and CI](#quality-and-ci) · [Contributing](#contributing) |
 | A **security reviewer** | [AI security](#ai-security) · [Security and privacy](#security-and-privacy) · [Known limits](#status-and-known-limits) · [`docs/security.md`](docs/security.md) |
 
@@ -45,7 +47,7 @@ Jonokotha is a Bangla-first, mobile-first web app (installable, like an app) whe
 
 ## Contents
 
-1. [Try it in two minutes](#try-it-in-two-minutes)
+1. [Try it in two minutes](#try-it-in-two-minutes) · [Videos](#videos)
 2. [What it does](#what-it-does) · [Screenshots](#screenshots) · [How a report travels](#how-a-report-travels)
 3. [AI in Jonokotha](#ai-in-jonokotha): [usage](#ai-usage) · [workflow](#how-ai-works-here-workflow) · [guardrails](#ai-guardrails) · [security](#ai-security) · [quality](#ai-quality-measured-honestly) · [models](#model-and-provider-facts) · [switches](#ai-switches)
 4. [Business model and plan](#business-model-and-plan)
@@ -58,11 +60,36 @@ Jonokotha is a Bangla-first, mobile-first web app (installable, like an app) whe
 
 ## Try it in two minutes
 
-**Demo mode needs no database and no keys.** Start the app (commands in [Run it locally](#run-it-locally)), open `/demo` and press **Start the demo**. The real screens then answer from sample data kept in code (`src/lib/demo/`), nothing is read from or written to a database, the mode belongs to your browser (a cookie that lasts eight hours and is cleared in Settings), and sample report numbers start with `JKD-` so they never look like real ones. The demo hub lists every feature with a "try this" link. Everything you see there is invented sample data.
+**Demo mode needs no database and no keys.** Open <https://jonokotha.vercel.app/demo> on the live site, or start the app yourself (commands in [Run it locally](#run-it-locally)) and open `/demo`, then press **Start the demo**. The real screens then answer from sample data kept in code (`src/lib/demo/`), nothing is read from or written to a database, the mode belongs to your browser (a cookie that lasts eight hours and is cleared in Settings), and sample report numbers start with `JKD-` so they never look like real ones. The demo hub lists every feature with a "try this" link. Everything you see there is invented sample data.
 
-The public web address is **coming soon**.
+The live site is <https://jonokotha.vercel.app>. The demo is at <https://jonokotha.vercel.app/demo>.
 
 **What works without any key:** the whole citizen interface in Bangla and English, demo mode, the keyword brain of the helper, the keyword fallback for report drafts, and every offline check. **What each optional key unlocks:** an AI key turns on AI drafts and the office copilot; a speech key turns on server voice for the helper; an email key turns on email notifications. Details: [`.env.example`](.env.example).
+
+## Videos
+
+All videos speak Bangla. The voices are AI-generated; the music and sound effects were made in code by the team.
+
+**Film about the whole site (about 4 minutes, English subtitles):** <https://youtu.be/L5Jsuhe4GhY>. It plays on the home page from our own poster ([`HomeFilm.tsx`](src/components/citizen/HomeFilm.tsx)): nothing loads from YouTube until a person presses play, and the player then comes from `youtube-nocookie.com`.
+
+**Submission video for the judges (2:59, English subtitles):** one story, a blocked drain, from the citizen's voice report to the MP's office, the engineer's proof photo, the AI rules and the next step. Watch: <https://youtu.be/4lgzYRy_SZA>.
+
+**14 short how-to videos (53 to 90 seconds, phone format, Bangla subtitles)** live in the app itself: our own files in [`public/illustrations/tutorials`](public/illustrations/tutorials), listed in [`src/lib/tutorials.ts`](src/lib/tutorials.ts). A video loads only after a press (about 5 MB each).
+
+- The **help page** (`/help`, "ভিডিওতে শিখুন") lists the 12 citizen videos. The Mina and information-request videos show only when those features are switched on.
+- Feature pages show a **"ভিডিও দেখুন" (watch the video)** button: report, my reports and issue pages, ideas, ask the MP, notices, sign-in, polls and priorities, projects, commitments and budget, information requests, and settings.
+- The **office help page** and the engineer page carry the two engineer-office videos, only when the work-orders switch is on.
+
+| Video | For | Where it shows |
+|---|---|---|
+| Report a problem · Report by speaking | Citizens | `/report`, help page |
+| Follow your report | Citizens | `/me`, `/issue/...` |
+| Share an idea · Give your opinion | Citizens | `/ideas`, `/polls`, `/priorities` |
+| Ask your MP · Read public notices | Citizens | `/ask`, `/notices` |
+| Get help from Mina · Open an account | Citizens | help page, `/login` |
+| See projects and budgets · Ask for public information | Citizens | `/projects`, `/commitments`, `/budget`, `/rti` |
+| Make reading and listening easier | Citizens | `/settings` |
+| Send work to the engineer office · Engineer: from taking the work to handing it in | Offices | `/office/help`, `/engineer` |
 
 ## What it does
 
@@ -119,9 +146,9 @@ States used below: **Core** (on by default), **Flag** (built, off until a switch
 
 - **Citizen pages** (`src/app`): `about`, `accessibility`, `area`, `ask`, `budget`, `budgeting`, `challenge`, `commitments`, `consultations`, `demo`, `docs`, `embed`, `for-offices`, `funding`, `gov`, `help`, `ideas`, `invite`, `issue`, `join`, `lang`, `live`, `login`, `me`, `metrics`, `mfa`, `mp`, `mp-records`, `notices`, `notifications`, `offline`, `open-data`, `polls`, `pricing`, `print`, `priorities`, `privacy`, `projects`, `publish`, `report`, `reset-password`, `results`, `rti`, `settings`, `start`, `terms`, `themes`, `transparency`, `trust`, `verify`, `vision`, `volunteer`, `welcome`.
 - **Office (staff) area** (`src/app/office`): `agency`, `analytics`, `announcements`, `approvals`, `audit`, `budget`, `budgeting`, `commitments`, `consultations`, `events`, `help`, `ideas`, `issues`, `kpis`, `map`, `mine`, `plan`, `polls`, `priorities`, `projects`, `questions`, `region`, `settings`, `staff`, `themes`, `volunteers`, and the case page `[ref]`.
-- **Admin area** (`src/app/admin`): `ai-evals`, `ai-runs`, `appeals`, `audit`, `budget`, `categories`, `constituencies`, `countries`, `demo`, `engineer-offices`, `flags`, `gov`, `health`, `integrations`, `knowledge`, `moderation`, `mp-records`, `notice-sources`, `notices`, `pilot`, `pilot-requests`, `plans`, `project-imports`, `regional-admins`, `representatives`, `security`, `shadow`, `stats`, `users`, `verification`.
+- **Admin area** (`src/app/admin`): `ai-evals`, `ai-runs`, `appeals`, `audit`, `budget`, `categories`, `constituencies`, `countries`, `demo`, `docs`, `engineer-offices`, `flags`, `gov`, `health`, `integrations`, `knowledge`, `moderation`, `mp-records`, `notice-sources`, `notices`, `pilot`, `pilot-requests`, `plans`, `project-imports`, `regional-admins`, `representatives`, `security`, `shadow`, `stats`, `users`, `verification`.
 - **Engineer office:** `src/app/engineer` with `/api/v1/engineer/work-orders`.
-- **HTTP:** `/api/v1/**` (about 60 groups, see the [API map](#api-map)), `/api/health`, `/api/internal/**` (scheduled jobs), `/api/mcp`, `/api/demo-login` (staging only).
+- **HTTP:** `/api/v1/**` (64 groups and a catch-all, see the [API map](#api-map)), `/api/health`, `/api/internal/**` (scheduled jobs), `/api/mcp`, `/api/demo-login` (staging only).
 - For what exists and in what state, see the [webbook](docs/webbook/README.md) (a generated page listing every function with a Built, Partial or Planned chip; written on 2026-12-06, so some chips are older than the code) and [`docs/masterplan-coverage.md`](docs/masterplan-coverage.md).
 
 </details>
@@ -612,7 +639,7 @@ flowchart LR
   R -->|ok| D["Email or Web Push delivered"]
   R -->|failed| T["Retry with backoff"]
   T -->|fewer than 5 tries| R
-  T -->|5 tries| X["Dead letter: shown in /admin/jobs"]
+  T -->|5 tries| X["Dead letter: listed by GET /api/v1/admin/jobs"]
 ```
 
 Notifications carry generic text only; essential types cannot be unsubscribed. Sources: [`docs/workflows.md`](docs/workflows.md) §7, [`docs/runbooks/jobs-dead-letters.md`](docs/runbooks/jobs-dead-letters.md), [`docs/runbooks/scheduling.md`](docs/runbooks/scheduling.md).
@@ -716,7 +743,7 @@ Sources: [`.github/workflows/`](.github/workflows/), [`vercel.json`](vercel.json
 
 ### API map
 
-About 60 groups under `/api/v1`, by domain (the full endpoint tables are in [`docs/api-v1.md`](docs/api-v1.md)). Every route returns `{ data, page?, data_status, request_id }` or a typed error, and takes `Idempotency-Key` on creating requests.
+64 groups under `/api/v1` (plus a catch-all), by domain (the full endpoint tables are in [`docs/api-v1.md`](docs/api-v1.md)). Every route returns `{ data, page?, data_status, request_id }` or a typed error, and takes `Idempotency-Key` on creating requests.
 
 <details>
 <summary><b>All /api/v1 groups by domain</b></summary>
@@ -728,6 +755,7 @@ About 60 groups under `/api/v1`, by domain (the full endpoint tables are in [`do
 | Engagement | `ideas`, `questions`, `question-about`, `question-supports`, `polls`, `surveys`, `consultations`, `commitments`, `priorities`, `projects`, `participatory-budgets`, `budget`, `announcements`, `themes` |
 | Government and notices | `notices`, `gov`, `gov-invitations`, `service-notices`, `helplines`, `engineer` |
 | AI and helper | `ai`, `helper`, `answer-check`, `shadow`, `search` |
+| Public documents | `docs` (the live `/docs` page: pitch, technical paper and live figures) |
 | Open data and integrations | `open-data`, `open311`, `webhooks`, `kiosks`, `integrations`, `data-sources`, `rti`, `volunteer`, `volunteers` |
 | Accounts and notifications | `me`, `mfa`, `invitations`, `notifications`, `liaison` |
 | Admin and operations | `admin`, `audit`, `analytics`, `features`, `categories`, `country`, `kpi-baselines`, `pilot-requests`, `retention-policies` |
@@ -766,7 +794,7 @@ Counts below were measured on 2026-12-14 on this branch (commit `114635f` plus t
 
 | Suite | Command | Result on 2026-12-14 |
 |---|---|---|
-| Unit | `npm test` | 2,445 passed, 2 skipped (271 files) |
+| Unit | `npm test` | 2,445 passed, 2 skipped (271 files); re-run on 2026-12-15: 2,512 passed, 2 skipped (281 files) |
 | Database, row-level security and API | `npm run test:db` (needs Docker and a local Supabase) | 851 passed in 84 files |
 | Offline AI evaluation and gate | `npm run eval`, `npm run eval:gate` | passes |
 | Browser (Playwright, axe) | `npm run test:e2e` (needs a browser) | not re-run for this README; the last recorded run was 246 passed on a development server |
@@ -833,7 +861,7 @@ Jonokotha exposes tools to AI assistants over the Model Context Protocol (JSON-R
 | `POST /api/mcp` | Staff, with a Bearer access token; row-level security applies as that person; every call is audited | `search_cases`, `agency_directory`, `case_timeline`, `area_statistics` (read-only), `propose_note` (creates a pending suggestion only) |
 | `POST /api/mcp/public` | Anyone, no sign-in; anonymous role, read-only, rate limited per IP, never the service-role key | `list_categories`, `agency_directory`, `helplines`, `search_public_cases`, `public_case_status`, plus `government_notices`, `area_notice_board`, `government_directory` (these three answer only while their feature flags are on) |
 
-The public server can only return what a visitor to the website can already read. Local helper servers for the graph, analytics and audit are in `scripts/` (`mcp-graph.mjs`, `mcp-analytics.mjs`, `mcp-audit.mjs`).
+The public server can only return what a visitor to the website can already read. Five servers are built in all: two over HTTP (above) and three that run on a developer machine (22 distinct tools, `agency_directory` being in both web servers). The local servers for the graph, analytics and audit are in `scripts/` (`mcp-graph.mjs`, `mcp-analytics.mjs`, `mcp-audit.mjs`).
 
 ## Run it locally
 
@@ -854,7 +882,7 @@ Minimum environment for a working app (names only; never commit `.env.local`):
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | AI drafting and the office copilot (without a key the keyword fallback is used) |
 | `CRON_SECRET` | Scheduled jobs under `/api/internal/*` (16+ characters) |
 
-Everything else (error tracking, alert webhook, CSP mode, speech for the helper, demo login) is optional and described in [`.env.example`](.env.example). `npm run check:env` reports set or missing for each variable without printing keys. First-time Supabase setup, applying the 102 migrations in order, promoting a staff account and seeding sample data: [`docs/backend-setup.md`](docs/backend-setup.md). Run `npm run lint:migrations` after adding a migration.
+Everything else (error tracking, alert webhook, CSP mode, speech for the helper, demo login) is optional and described in [`.env.example`](.env.example). `npm run check:env` reports set or missing for each variable without printing keys. First-time Supabase setup, applying the 103 migrations in order, promoting a staff account and seeding sample data: [`docs/backend-setup.md`](docs/backend-setup.md). Run `npm run lint:migrations` after adding a migration.
 
 **One-click role logins (staging only).** With `DEMO_LOGIN=true` and `DEMO_PASSWORD` set on the server, `/login` shows buttons for citizen, office manager, case officer, MP, agency liaison and moderator. They sign in to pre-created accounts so RLS still applies. There is deliberately no admin button. **Turn this off before real users or judging:** while it is on, anyone who reaches the site can become an MP or a moderator.
 
@@ -866,7 +894,7 @@ Everything else (error tracking, alert webhook, CSP mode, speech for the helper,
 | [`src/components`](src/components) | UI components and design-system primitives (`ui/`), including `dadu/` (helper), `vision/` (3D page), `office/`, `report/` |
 | [`src/lib`](src/lib) | Services, Zod schemas, AI (`ai/`), helper (`helper/`), strings (`strings/`), demo data (`demo/`), country packs (`country/`), channels (`channels/`), themes (`themes/`), voice (`voice/`), MCP servers, feature flags |
 | `src/proxy.ts` | Session refresh and security headers |
-| [`supabase`](supabase) | `migrations/` (102 files, `0001` to `0320`), `seed/`, `rollback/`, `config.toml` |
+| [`supabase`](supabase) | `migrations/` (103 files, `0001` to `0321`), `seed/`, `rollback/`, `config.toml` |
 | [`tests`](tests) | `unit/`, `db/`, `rls/`, `api/`, `ai/` (evaluation datasets), `e2e/`, `helpers/` |
 | [`scripts`](scripts) | Checks, imports, evaluation gate, restore drill, screenshots, graph, load test (grouped [above](#quality-and-ci)) |
 | [`docs`](docs/README.md) | All documentation, indexed in `docs/README.md` |
@@ -902,7 +930,7 @@ An honest list, taken from [`docs/security.md`](docs/security.md), [`docs/aibc/a
 
 - **No real use yet:** no office uses it, no pilot is signed, no real citizen data has been used. No measured time saved, cost or result from real use.
 - **AI quality** is measured only on invented data (see [above](#ai-quality-measured-honestly)); embedding-based duplicate detection and reply-draft quality are unmeasured.
-- Per-address rate limits are in memory per instance, so a determined caller can spread across instances; a shared limiter is still open.
+- A shared per-address rate limit (counted in the database, migration `0148`) is built, but that migration is not yet applied to the live database. Until it is, per-address limits are counted per server instance, so a determined caller can spread across instances.
 - **No independent penetration test** (plan in [`docs/aibc/pilot/pentest.md`](docs/aibc/pilot/pentest.md)). **No legal review** yet of the privacy notice, terms and data-transfer questions.
 - **Two-step sign-in is built but not enforced** until enrolment exists in the sign-in screens.
 - **No malware scanner** is configured for uploads (photos are re-encoded, video is type-checked).
@@ -926,7 +954,7 @@ An honest list, taken from [`docs/security.md`](docs/security.md), [`docs/aibc/a
 
 > 3D models, CC BY 4.0, modified: "Coconut Palm" by evolveduk · "Rickshaw" by Indian theft auto · "Modern LED Solar Street Light FREE Low Poly" by LordSamueliSolo / Lady Lion Studios (sketchfab.com). Licence: <https://creativecommons.org/licenses/by/4.0/>
 
-The page also has a "Credits" link with the sources. Other models, textures and what was changed: [`docs/vision/CREDITS.md`](docs/vision/CREDITS.md). Illustrations were made with Recraft ([`docs/aibc/ai-usage.md`](docs/aibc/ai-usage.md)); district outlines are from geoBoundaries (CC BY 3.0 IGO).
+The page also has a "Credits" link with the sources. Other models, textures and what was changed: [`docs/vision/CREDITS.md`](docs/vision/CREDITS.md). Illustrations were made with Recraft ([`docs/aibc/ai-usage.md`](docs/aibc/ai-usage.md)); district outlines are from geoBoundaries (CC BY 3.0 IGO). The videos use geoBoundaries district outlines and Natural Earth country shapes (public domain); their Bangla voices are AI-generated.
 
 ## Licence
 

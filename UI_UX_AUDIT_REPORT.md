@@ -1,5 +1,7 @@
 # Jonokotha — UI/UX audit and responsive optimisation report
 
+> **Historical report (18 November 2026).** Figures and findings are from that date and have not been re-checked; the current state is in the README.
+
 Date: 2026-11-18 · Branch: `ui-home-redesign` · Stack: Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS 4, native `<dialog>`, no UI library · Language audited: Bangla (default); English spot-checked.
 
 All numbers below come from the audit harness [`scripts/ui-audit.mjs`](scripts/ui-audit.mjs) (`npm run audit:ui`), which uses the project's own Playwright, axe-core and Chrome (no new dependency), plus screenshots, targeted probes and the existing unit tests. Nothing was committed.

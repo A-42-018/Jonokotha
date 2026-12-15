@@ -1,6 +1,6 @@
 # Build provenance: Data and AI provenance, tooling, MCP, AI-DLC, prompts, context files
 
-How Jonokotha (জনকথা) was built with AI, and what the shipped product itself uses. Each statement points to a file or commit you can check. Items marked **TO CONFIRM** are things only the team knows; fill them in or delete them before submitting. Nothing here claims a tool or technique the repo does not show.
+How Jonokotha (জনকথা) was built with AI, and what the shipped product itself uses. Each statement points to a file or commit you can check. Items marked **Not yet confirmed by the team** are things only the team knows; nothing in them is guessed (sign-off row `7.9` in `docs/aibc/signoffs.md`). Nothing here claims a tool or technique the repo does not show.
 
 Live app: https://jonokotha.vercel.app/ (checked 2026-11-16: the Bangla home page loads and `/api/health` returns `{"ok":true}`). Repository: https://github.com/A-42-018/Jonokotha
 
@@ -9,7 +9,7 @@ Live app: https://jonokotha.vercel.app/ (checked 2026-11-16: the Bangla home pag
 | Layer | Tool | Evidence |
 |---|---|---|
 | AI coding agent | Claude Code (Anthropic), used in the Claude desktop app | `CLAUDE.md` and the notes under `.claude/` are in the repository; `video-script.md` scene A2 shows the Claude Code session. Commit messages carried a Claude co-author line until 9 December 2026, when the team removed those lines and rewrote the history; commit ids here are the new ones |
-| Editor / IDE | **TO CONFIRM** (the team's editor; Claude Code ran alongside it) | not recorded in the repo |
+| Editor / IDE | **Not yet confirmed by the team** (Claude Code ran alongside the team's editor) | not recorded in the repo |
 | Framework | Next.js 16 App Router, React 19, TypeScript, Tailwind 4 | `package.json` |
 | Database and auth | Supabase (Postgres, Row Level Security, email OTP), local stack via the Supabase CLI | `supabase/`, 94 migration files, `package.json` |
 | Hosting | Vercel (production deploy, two daily crons) | `vercel.json`; first deploy commit `ec56765` |
@@ -38,9 +38,9 @@ Two environments built the product in parallel, one on the `frontend` branch and
 - No private or AI fields are selected (a unit test checks the tool source for them). There is no caller to audit, so it is rate limited per IP (60 a minute), with 16 KB bodies and batches of at most 5.
 - Checked: 9 unit tests; a real run against the dev server with the project's anon key returned live categories (12), the LGED agency row and the public status and 2-event timeline of `JK-2026-1005`. Helplines returned no rows because none are verified yet.
 
-**Two more MCP servers we built** (11 December 2026), both read-only and run on the user's own machine: `jonokotha-audit` checks that case history was not altered (`scripts/mcp-audit.mjs`), and `jonokotha-analytics` answers from a warehouse of public counts (`scripts/mcp-analytics.mjs`, `docs/aibc/warehouse.md`). The full list is `docs/aibc/mcp-inventory.md`.
+**Three more MCP servers we built** (from 11 December 2026; five in all, two on the web and three local, `docs/aibc/mcp-inventory.md`), all read-only and run on the user's own machine: `jonokotha-audit` checks that case history was not altered (`scripts/mcp-audit.mjs`), and `jonokotha-analytics` answers from a warehouse of public counts (`scripts/mcp-analytics.mjs`, `docs/aibc/warehouse.md`), and `jonokotha-graph` tells an assistant who handles a problem, from a local graph file (`scripts/mcp-graph.mjs`, `docs/aibc/graph-rag.md`). The full list is `docs/aibc/mcp-inventory.md`.
 
-**MCP servers we used while building**: **TO CONFIRM.** The Claude desktop app session had these MCP tools available: built-in browser (preview and check pages), iOS Simulator, computer use, Claude in Chrome, scheduled tasks, terminal, Claude Docs. List only those you actually used for Jonokotha, and for each say what it was used for (for example: the built-in browser to check the deployed app, the Supabase CLI against the local database). The repo itself has no `.mcp.json`, so no project-level MCP server was configured.
+**MCP servers we used while building**: the Claude desktop app sessions had these MCP tools available: built-in browser (preview and check pages), iOS Simulator, computer use, Claude in Chrome, scheduled tasks, terminal, Claude Docs. Being available is not the same as being used: **not yet confirmed by the team** which of them were used for Jonokotha and what for, so none is claimed here. The repo itself has no `.mcp.json`, so no project-level MCP server was configured.
 
 ## 3. AI-DLC (AI development lifecycle) as practised
 
@@ -74,18 +74,19 @@ All in `src/lib/ai/prompts/index.ts`, except `themes` (`src/lib/ai/themes.ts`). 
 | `consultation` | v1 | Consultation summary | Where groups agree and differ, from totals | Only numbers in the data; never says who is in a group |
 | `weekly-brief` | v1 | Office weekly note | Four sentences from weekly totals | Only numbers in the data; nothing about individuals |
 | `mp-record` | v1 | Parliament record summary | Two sentences about one official record | No praise, criticism or comparison |
-| `helper` | v1 | Dadu, the site helper | Answers from the site's own text | Says it is not sure when the text does not cover it; no legal advice or promises |
+| `helper` | v1 | Mina, the site helper | Answers from the site's own text | Says it is not sure when the text does not cover it; no legal advice or promises |
 | `chunk-context` | v1 | Retrieval | A context line for a passage of a public document | Only facts in the document; no new phone numbers or addresses |
 | `notice_summary` | v1 | Notice collector | Drafts a summary of an official notice for a reviewer | Reviewer approves before publishing; flags notices that name private people |
 | `themes` | v1 | Public themes | Groups public texts into themes | Each theme cites at least two texts; no counts, causes or blame |
 | `paper_read` | v1 | Page reading | Copies the words from a photo of a written complaint | Marks unreadable words, never guesses; the citizen checks the text |
 | (no prompt) | n/a | Duplicate | Embedding similarity with reasons | Scoped to office and category |
 
-Measured quality exists only for `intake@v1` drafting (96.6% category accuracy, 114/118) and the keyword fallback; the other prompts are not yet measured (`eval-results.md`).
+Measured quality exists only for `intake@v1` drafting (category accuracy 96.6%, 114/118, on 16 Nov and 95.8%, 113/118, on 11 Dec; two runs) and the keyword fallback; the other prompts are not yet measured (`eval-results.md`).
 
 ### 4.2 Build prompts (used to build the app)
 
-**TO CONFIRM and fill in.** The conversation history that produced the code is in the team's Claude Code sessions, not in the repo, so these have to come from the team. For each prompt that mattered, add one line: what you asked, and what it produced (commit or file). Prompts evidenced in the repo that can be listed truthfully:
+The conversation history that produced the code is in the team's Claude Code sessions, not in the repo. **Not yet confirmed by the team:** a one-line list of the other prompts that mattered, each with what it produced (commit or file). Prompts evidenced in the repo, listed truthfully:
+- The project lead's instructions from 6 December 2026 on, word for word, each with a one-line note of what was done (`.claude/conversation-notes.md`).
 - The masterplan's own build prompt (masterplan §31).
 - The instruction to plan the whole masterplan across Phases 0 to 8 rather than only the competition scope (result: `docs/masterplan-coverage.md`, commits `9802550`, `311514f`).
 - The phase-by-phase frontend and backend plan requests (commits `d195a2d`, `3057ca0`).
@@ -119,11 +120,11 @@ There is no `.mcp.json` in the repo.
 
 ## 7. Additions of 2026-11-20 (branch `ai-depth-features`)
 
-Each item says what exists, how it was checked and what was not. The branch was merged and deployed on 2026-11-20; migrations 0091 and 0092 were applied to the live database on 2026-11-20 (migration 0090, the earlier Dadu one, was applied later the same day, and 0091 was re-run after it so the `ingest` agent value stays allowed). None of the three is recorded in the Supabase migration history table, which still ends at 0083.
+Each item says what exists, how it was checked and what was not. The branch was merged and deployed on 2026-11-20; migrations 0091 and 0092 were applied to the live database on 2026-11-20 (migration 0090, the earlier Mina one, was applied later the same day, and 0091 was re-run after it so the `ingest` agent value stays allowed). None of the three is recorded in the Supabase migration history table, which still ends at 0083.
 
 | Item | Where | Checked how | Not checked |
 |---|---|---|---|
-| Live technical page `/docs` (agents, measured results with limits, stack, privacy, what is not switched on) | `src/app/docs/page.tsx` | Rendered in the browser pane at desktop and 375 px width, no console errors, no horizontal scroll; a guide entry for Dadu is required by `tests/unit/helper-content.test.ts` and was added | Screen reader pass |
+| Live technical page `/docs` (agents, measured results with limits, stack, privacy, what is not switched on) | `src/app/docs/page.tsx` | Rendered in the browser pane at desktop and 375 px width, no console errors, no horizontal scroll; a guide entry for Mina is required by `tests/unit/helper-content.test.ts` and was added | Screen reader pass |
 | Retrieval upgrade: semantic chunking, context line per chunk (template, or model-written when `KNOWLEDGE_CONTEXT_LLM=1`), graph evidence on routing suggestions | `docs/aibc/rag-upgrade.md` | 15 unit tests | No retrieval-quality measurement; migration 0091 applied but not called with a staff session |
 | Optional local model through Ollama (`AI_PROVIDER=ollama`) | `src/lib/ai/ollama.ts`, `docs/aibc/local-llm.md` | 9 unit tests; a real run of the 118-case intake evaluation on a local `qwen2.5:3b`: 41.5% category accuracy, below the 61.0% keyword fallback, so it is not recommended for citizens (`local-llm.md`) | Bangla quality beyond that evaluation; speed on other hardware |
 | n8n workflow that alerts on urgent open cases | `workflows/n8n/urgent-cases.json`, `docs/aibc/n8n-workflow.md` | Ran in a real local n8n against mock endpoints (success path and a 401) | Real endpoint with a real database; scheduled runs |

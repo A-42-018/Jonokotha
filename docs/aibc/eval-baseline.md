@@ -28,7 +28,7 @@ Pairs are judged only within the same category (the production search is also re
 
 ## AI drafting (model claude-sonnet-5-5, prompt intake@v1)
 
-Calls that returned a valid AI draft: 99.2% (117/118); the rest used the keyword fallback (timeout, refusal, malformed output or provider error) and are scored with the fallback's category.
+Earlier baseline run (16 Nov, before the final prompt version; the measured runs to quote are in `eval-results.md`: 96.6% (114/118) on 16 Nov and 95.8% (113/118) on 11 Dec, latency p50 8.0 s and 2.4 s). Calls that returned a valid AI draft: 99.2% (117/118); the rest used the keyword fallback (timeout, refusal, malformed output or provider error) and are scored with the fallback's category.
 
 | Language | Category accuracy |
 |---|---|

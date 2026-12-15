@@ -1,6 +1,6 @@
-# Testing Dadu's voice with users, before switching it on
+# Testing Mina's voice with users, before switching it on
 
-Dadu's spoken help is built and off. Turn it on for everyone only after this test. **The test has not been run.**
+Mina's spoken help is built and off. Turn it on for everyone only after this test. **The test has not been run.**
 
 ## Who
 
@@ -19,7 +19,7 @@ A mid-range Android phone on mobile data, a test deployment with `NEXT_PUBLIC_FL
 
 ## Note for each
 
-Did they finish without help? Did Dadu understand them? Did they understand Dadu? Where did they stop?
+Did they finish without help? Did Mina understand them? Did they understand Mina? Where did they stop?
 
 ## Switch it on only if
 

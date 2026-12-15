@@ -46,7 +46,7 @@ The user researched competing projects (repositories and live sites, about 250 c
 Jonokotha (জনকথা) is a Bangla-first PWA where citizens in Bangladesh report local problems to their MP. An AI intake agent drafts the report, the citizen reviews and sends it, and the MP's office gets a triaged queue with an AI copilot. Principle: people decide, AI assists.
 
 - One Next.js 16 app (App Router, `src/proxy.ts` instead of middleware, React 19, Tailwind 4) on Supabase (Postgres with RLS, Auth, Storage), deployed on Vercel.
-- Layout: `src/app` (pages and `api/v1/**` routes), `src/components`, `src/lib` (services, AI in `lib/ai`, strings in `lib/strings`), `supabase/migrations` (48), `tests/` (unit, db, rls, api, ai, e2e), `scripts/`, `docs/`.
+- Layout: `src/app` (pages and `api/v1/**` routes), `src/components`, `src/lib` (services, AI in `lib/ai`, strings in `lib/strings`), `supabase/migrations` (103), `tests/` (unit, db, rls, api, ai, e2e), `scripts/`, `docs/`.
 - The database decides: route handlers hold no business logic; services call RLS-protected tables or audited SQL functions. Every `/api/v1` route goes through `run()` in `src/lib/api.ts`.
 - `AGENTS.md` warns that this Next.js version has breaking changes. Read the matching guide in `node_modules/next/dist/docs/` before changing framework-level code.
 

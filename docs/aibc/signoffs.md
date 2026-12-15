@@ -63,8 +63,8 @@ One checklist per group (what to look at, where, what a pass looks like) lives i
 | 6.2 | 6 | Switch decision, real launch: Group r11: support threshold, surveys, consultations, community priorities, commitments, polls and office tools, dark theme | | | | |
 | 6.3 | 6 | Switch decision, judging deployment: Group r2: budgeting, budget information, MP records, open data, assisted reporting | | | | |
 | 6.4 | 6 | Switch decision, real launch: Group r2: budgeting, budget information, MP records, open data, assisted reporting | | | | |
-| 6.5 | 6 | Switch decision, judging deployment: The Dadu helper (text, AI answers, voice) | | | | |
-| 6.6 | 6 | Switch decision, real launch: The Dadu helper (text, AI answers, voice) | | | | |
+| 6.5 | 6 | Switch decision, judging deployment: The Mina helper (text, AI answers, voice) | | | | |
+| 6.6 | 6 | Switch decision, real launch: The Mina helper (text, AI answers, voice) | | | | |
 | 6.7 | 6 | Switch decision, judging deployment: Message channels with area alerts | | | | |
 | 6.8 | 6 | Switch decision, real launch: Message channels with area alerts | | | | |
 | 6.9 | 6 | Switch decision, judging deployment: The standard open feed | | | | |

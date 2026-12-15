@@ -102,7 +102,8 @@ th { background: #0f4d3a; color: #fff; font-weight: 600; }
   <div class="cols">
     <table>
       <tr><th>Category accuracy (118 test cases)</th><th>Result</th></tr>
-      <tr><td>AI draft</td><td><b>96.6%</b> (114 of 118)</td></tr>
+      <tr><td>AI draft, run of 16 Nov</td><td><b>96.6%</b> (114 of 118)</td></tr>
+      <tr><td>AI draft, second run 11 Dec</td><td><b>95.8%</b> (113 of 118)</td></tr>
       <tr><td>Keyword fallback, no AI</td><td>61.0% (72 of 118)</td></tr>
       <tr><td>Invented numbers in drafts</td><td>0 of 118</td></tr>
     </table>
@@ -150,7 +151,7 @@ th { background: #0f4d3a; color: #fff; font-weight: 600; }
     <tr><td>Citizens get an answer</td><td>80% answered within the office's own goal</td><td>Reply-time records in the product</td></tr>
     <tr><td>Fixes are visible</td><td>Half of solved reports have before and after photos</td><td>Public results page</td></tr>
     <tr><td>People who struggle to type can report</td><td>8 of 10 testers finish unaided</td><td>Task test with consent</td></tr>
-    <tr><td>Bangla is served as well as English</td><td>Gap of 5 points or less</td><td>Evaluation run (today 1.8 points, on synthetic text)</td></tr>
+    <tr><td>Bangla is served as well as English</td><td>Gap of 5 points or less</td><td>Evaluation run (1.8 points on 16 Nov, -0.9 on 11 Dec, on synthetic text)</td></tr>
     <tr><td>Offices keep using it</td><td>Week 6 not lower than week 2</td><td>Cases handled per week</td></tr>
   </table>
   <p class="note"><b>No impact has been measured yet.</b> Supports UN goal targets 16.6 and 16.7 as a direction, not a claim.</p>
@@ -163,7 +164,7 @@ th { background: #0f4d3a; color: #fff; font-weight: 600; }
   <h2>People decide, and we say where the AI is weak</h2>
   <div class="cols">
     <div class="card"><h3>Safeguards in the code</h3><ul><li>No AI step changes a case on its own</li><li>Danger to life shows fixed emergency guidance; no model is asked</li><li>Personal numbers removed before any model call</li><li>Row-level security on every table</li><li>Public counts under five are hidden</li></ul></div>
-    <div class="card"><h3>Weak spots we publish</h3><ul><li>Without AI, Banglish is right only 40% of the time</li><li>Pollution and public-facility reports are the weakest categories</li><li>Names and addresses are not removed</li><li>Speech and dialects are not measured</li></ul></div>
+    <div class="card"><h3>Weak spots we publish</h3><ul><li>Without AI, Banglish is right only 40% of the time</li><li>Without AI, pollution and public-facility reports are the weakest categories</li><li>Names and addresses are not removed</li><li>Speech and dialects are not measured</li></ul></div>
     <div class="card"><h3>Never done with AI</h3><p>Rejecting reports, ranking citizens, guessing political opinion, judging who is believable, recognising faces, deciding who is eligible.</p></div>
   </div>
   <div class="src">docs/aibc/safeguards.md · docs/aibc/bias.md · docs/aibc/ethics.md</div>
