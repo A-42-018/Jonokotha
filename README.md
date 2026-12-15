@@ -48,7 +48,7 @@ Jonokotha is a Bangla-first, mobile-first web app (installable, like an app) whe
 ## Contents
 
 1. [Try it in two minutes](#try-it-in-two-minutes) · [Videos](#videos)
-2. [What it does](#what-it-does) · [Screenshots](#screenshots) · [How a report travels](#how-a-report-travels)
+2. [What it does](#what-it-does) · [Voice navigation](#voice-navigation) · [Screenshots](#screenshots) · [How a report travels](#how-a-report-travels)
 3. [AI in Jonokotha](#ai-in-jonokotha): [usage](#ai-usage) · [workflow](#how-ai-works-here-workflow) · [guardrails](#ai-guardrails) · [security](#ai-security) · [quality](#ai-quality-measured-honestly) · [models](#model-and-provider-facts) · [switches](#ai-switches)
 4. [Business model and plan](#business-model-and-plan)
 5. [How it works (technical)](#how-it-works-technical) · [API map](#api-map)
@@ -106,7 +106,8 @@ States used below: **Core** (on by default), **Flag** (built, off until a switch
 | Consultations, community priorities, commitments with evidence | Flag (`RELEASE11`) |
 | Participatory budgeting, open data, right-to-information help, MP records, assisted reporting for volunteers | Flag (`RELEASE2`) |
 | Government notices, area notice boards, ministries and offices, MP works and events, print sheets with QR codes | Flag (`NOTICES_TRACK`); [status in `docs/notices.md`](docs/notices.md) |
-| Mina site helper, with optional voice | Flag (`DADU`, `DADU_AI`, `DADU_VOICE`) |
+| Mina site helper on every page, with a guide for each page ("what do I do here?") and optional voice | Flag (`DADU`, `DADU_AI`, `DADU_VOICE`) |
+| [Voice navigation](#voice-navigation): say a page name to open it, or "go back", "scroll down"; typing works where the browser cannot listen | Flag (`VOICE_NAV`), on in the live app |
 | "The neighbourhood we want": an imagined clean neighbourhood in 3D, each marker leads to a report of that type ([`/vision`](src/app/vision/page.tsx), credits [below](#credits)) | Core |
 | Receipts you can verify (`/verify`), trust and daily fingerprint page, transparency hub, funding and pricing pages, accessibility, privacy and terms pages | Core |
 | Bangla and English interface, installable app with an offline page, accessibility checks in CI | Core |
@@ -140,6 +141,18 @@ States used below: **Core** (on by default), **Flag** (built, off until a switch
 | MCP servers for AI assistants (staff and public) | [MCP servers](#mcp-servers) |
 | Open data portal and versioned export | `/open-data` (flag `RELEASE2`) |
 | Multi-country readiness: one country pack per country; a second place (West Bengal, India) is drafted but cannot be switched on | [`docs/global-readiness.md`](docs/global-readiness.md), `src/lib/country/` |
+
+### Voice navigation
+
+A microphone button on every page (desktop: bottom right; phones and tablets: the tools button in the header; keyboard: Alt+Shift+V) lets a person move around the app by speaking, in Bangla, English or Banglish. Examples: "পোল", "আমার রিপোর্ট", "সমস্যা জানাতে চাই", "open my reports", "নিচে যাও", "ফিরে যাও".
+
+- **What it can do:** open a page from a fixed list of citizen pages, go back, and scroll. A page that needs an account goes through sign-in first.
+- **What it can never do:** send, submit, delete, approve, sign out or change anything. Such requests are refused with a line that says so, and there is no code path that could do them ([`src/lib/voice/commands.ts`](src/lib/voice/commands.ts)). Staff, admin and developer pages are not in the list.
+- **People decide:** the panel shows what it heard and what it will do, waits two seconds with "Cancel" and "Now", and only then acts. Escape closes it.
+- **No AI, nothing stored:** fixed rules on the device match the words; no model is called and nothing reaches our server. Before the first use the panel says that some browsers (for example Chrome) turn speech into text on the browser maker's servers; we keep no audio and log no transcript ([`data-sovereignty.md`](docs/aibc/data-sovereignty.md#voice-navigation-the-microphone-button-on-every-page)).
+- **When the browser cannot listen** (no speech support, microphone blocked or no network), a typing box appears and the same commands work. Listening stops after ten seconds or when the tab is hidden.
+- **Switches:** `NEXT_PUBLIC_FLAG_VOICE_NAV=1` shows the button, and the database switch `voice_nav` (`/admin/flags`) must also be on. Both are on in the live app.
+- **Tested:** 170 unit tests for the commands and the panel ([`voice-commands.test.ts`](tests/unit/voice-commands.test.ts), [`voice-nav-button.test.tsx`](tests/unit/voice-nav-button.test.tsx)), and a check on the live site on 2026-12-15 with a simulated speech engine: Bangla and English page names, scroll, back, cancel, the refusal, the typing fallback and the phone layout. **Not measured:** speech recognition with real speakers, accents and dialects, and noisy places.
 
 <details>
 <summary><b>Every page and area (routes)</b></summary>
